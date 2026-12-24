@@ -1,0 +1,16 @@
+=== ENGAGEMENT BRIEF ===
+objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
+updated   : 2026-12-24T21:10:56.731294+00:00
+stages:
+  [done    ] intel                    live intel: KEV 1867 (57 new in Dec), NemesIIS CVE-2026-142748 pre-auth IIS RCE, Oracle24S
+  [done    ] programs                 149 Immunefi live; shortlist IPOR (no KYC, PoC req, 13 assets ETH), Zest V2 (Clarity, 32 a
+  [done    ] plan                     PLAN-8H.md committed: 8 stages, budgets, artifacts, anti-drift, resume procedure
+  [done    ] s0_prep                  forge 1.11.0 build OK (warnings only); node_modules installed; repo commit=
+  [done    ] s1_map                   11 assets mapped: 8 proxies + 3 frozen IpTokens; impls identified by selector overlap; rep
+  [running ] s1b_source               HEAD source review started: swap math (SwapLogicBaseV1), rounding IporMath.division half-u
+next cmd  : build fork harness: anvil --fork, router 0x16d1.., USDC pool; reproduce openSwap/closeSwap; probe leverage/fee rounding invariants
+decisions : 3 (last 8)
+    - 2026-12-24T20:17:33Z | primary target = IPOR: no-KYC, Primacy-of-Impact, AMM/treasury accounting = my strongest class; Zest V2 backup (Clarity = language risk)
+    - 2026-12-24T21:04:19Z | any finding must be proven on bytecode-matched source; selector-level identity is not enough
+    - 2026-12-24T21:10:56Z | fork PoC against deployed state is the empirical source-of-truth; exact commit pinning deprioritized (2023 npm lockfiles unusable on node24)
+evidence  : /lab/outbox/evidence/

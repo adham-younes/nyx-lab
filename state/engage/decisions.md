@@ -1,0 +1,3 @@
+- 2026-12-24T20:17:33Z | primary target = IPOR: no-KYC, Primacy-of-Impact, AMM/treasury accounting = my strongest class; Zest V2 backup (Clarity = language risk)
+- 2026-12-24T21:04:19Z | any finding must be proven on bytecode-matched source; selector-level identity is not enough
+- 2026-12-24T21:10:56Z | fork PoC against deployed state is the empirical source-of-truth; exact commit pinning deprioritized (2023 npm lockfiles unusable on node24)

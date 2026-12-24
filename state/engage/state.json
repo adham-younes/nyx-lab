@@ -1,0 +1,38 @@
+{
+  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
+  "created": "2026-12-24T20:17:33.147121+00:00",
+  "updated": "2026-12-24T21:10:56.731294+00:00",
+  "stages": {
+    "intel": {
+      "status": "done",
+      "note": "live intel: KEV 1867 (57 new in Dec), NemesIIS CVE-2026-142748 pre-auth IIS RCE, Oracle24Shell CVE-2026-127507, Django4Shell CVE-2026-124827, AD CVE-2026-118148; DeFi: spot-price manipulation, proxy upgrade hijack, incorrect fee accounting, token approval abuse",
+      "at": "2026-12-24T20:17:33.202452+00:00"
+    },
+    "programs": {
+      "status": "done",
+      "note": "149 Immunefi live; shortlist IPOR (no KYC, PoC req, 13 assets ETH), Zest V2 (Clarity, 32 assets), Lombard (KYC)",
+      "at": "2026-12-24T20:17:33.256384+00:00"
+    },
+    "plan": {
+      "status": "done",
+      "note": "PLAN-8H.md committed: 8 stages, budgets, artifacts, anti-drift, resume procedure",
+      "at": "2026-12-24T20:38:13.075655+00:00"
+    },
+    "s0_prep": {
+      "status": "done",
+      "note": "forge 1.11.0 build OK (warnings only); node_modules installed; repo commit=",
+      "at": "2026-12-24T20:47:05.996452+00:00"
+    },
+    "s1_map": {
+      "status": "done",
+      "note": "11 assets mapped: 8 proxies + 3 frozen IpTokens; impls identified by selector overlap; repo HEAD does NOT match deployed bytecode -> pin historical commit",
+      "at": "2026-12-24T21:04:19.666908+00:00"
+    },
+    "s1b_source": {
+      "status": "running",
+      "note": "HEAD source review started: swap math (SwapLogicBaseV1), rounding IporMath.division half-up, router selector->service dispatch read; slither build-info running",
+      "at": "2026-12-24T21:10:56.731276+00:00"
+    }
+  },
+  "next": "build fork harness: anvil --fork, router 0x16d1.., USDC pool; reproduce openSwap/closeSwap; probe leverage/fee rounding invariants"
+}
