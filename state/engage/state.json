@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T23:05:00Z",
+  "updated": "2026-12-24T23:35:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -77,7 +77,17 @@
       "status": "done",
       "note": "S6-LEGACY-POOLS.md (block 26,703,288, read-only eth_call). M-010: USDC/USDT getExtendedBalance collatPF=collatRF=0; USDC LP 91,357.971575726717683080 / storedVault 89,316.402963 / pubFee 380 / treasuryBucket 323.624163; USDT LP 16,872.119761555879086551 / vault 17,019.482702 / pubFee 460 / treasury 435.560886. Legacy treasuries have NO getLiquidityPoolBalance() (empty revert data) while BaseV2 stETH returns 30.341217003418997808 -> S5 freeze mechanism does not exist on the legacy build; legacy analogue needs >50% AM loss => s2h/M-005 CLOSED for USDC+USDT. M-011 identity re-measured: USDC +5.016352, USDT +3.025005 (pool-favorable). M-012: both pools closed to deposits (IPOR_304 above ~4.999e14 wad ~= 0.0005 token; 4.98e14 passes, 5.00e14 reverts; monotone). M-013: redeem ratio gate inert (collat=0) and liquidity sufficient -> LP exits open.",
       "at": "2026-12-24T23:05:00Z"
+    },
+    "s2i_oracle_permission": {
+      "status": "done",
+      "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03\u2026). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x\u2026DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
+      "at": "2026-12-24T23:35:00Z"
+    },
+    "s2j_rate_provenance": {
+      "status": "done",
+      "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA\u2026 => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
+      "at": "2026-12-24T23:35:00Z"
     }
   },
-  "next": "s2i_oracle_permission (primary): the last cheap unmeasured class. 1) read router.iporOracle() then oracle.getIndex(USDC) / calculateAccruedIbtPrice(USDC) at a pinned block; 2) test whether updateIndex(address) is callable by an arbitrary EOA via eth_call (expect CALLER_NOT_APPINTED_TO_UPDATE_INDICATOR) - if it is permissionless AND accepts an arbitrary price, soap -> exchangeRate is attacker-settable and that is a real finding; 3) check whether the oracle's appointed updater is an EOA or a contract with a weaker guard. Secondary: measure stETH/weETH collat buckets (S5 needs a real liability side) and the AmmStorageBaseV1 storage layout diff vs the legacy build (needs a pinned 2023 build). Do NOT re-probe legacy pool params through the router lens (returns BaseV1 defaults 5e26/50/500)."
+  "next": "s2k_rebalance_ordering (primary): can a third party force LP provide/redeem to revert (exit DoS) via the treasury<->AM rebalance path now that the rate is proven balanceOf-derived? Read AmmPoolsServiceBaseV1._rebalanceIfNeededBeforeRedeem/_rebalanceIfNeededAfterProvideLiquidity + AmmTreasuryBaseV2.deposit/withdrawFromAssetManagementInternal; suspects: ratio from balanceOf+maxWithdraw while the same call later transfers from the treasury, toUint256() on a possibly-negative balance, division by wadTotalBalance==0. Fork PoC: donate X stETH to force ratio>target (or drain the treasury side) then have a holder redeem and show the revert. Cost of griefing = 0.5% redeem fee if the donation is recoverable. Do NOT re-probe oracle permission (M-014), rate donation sensitivity (M-015), legacy params through the router lens, or the accounting identity."
 }
