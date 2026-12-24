@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-24T23:35Z  (sandbox clock; order by file position, not timestamp)
+updated   : tick 2026-12-24T23:13:14Z  (post-window drill; simulated expiry 2026-12-24T20:00Z)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -23,7 +23,8 @@ stages:
                                       loss bounded by rate/1e18 (~1.1-1.35 wei per deposit); inflation attack needs
                                       D > V*S-A; caps are uint32 max (4.29e9). NO FINDING, class closed as designed.
   [blocked ] s2d_reconstruct          event reconstruction needs archive RPC (M-008); do not retry on free endpoints
-next cmd  : s2k_rebalance_ordering  (ONE unit, ~20 min)
+next cmd  : await operator renewal; continue read-only measurement
+  queued (resume after renewal) — s2k_rebalance_ordering:
   1) Target: can a third party make LP provide/redeem REVERT for everyone else (exit DoS) through the
      treasury<->AM rebalance path, now that the rate is proven balanceOf-derived?
      Read (era source): contracts/base/amm/services/AmmPoolsServiceBaseV1.sol
@@ -41,6 +42,7 @@ next cmd  : s2k_rebalance_ordering  (ONE unit, ~20 min)
   The swap-driven rate DEPRESSION lead stays HYPOTHESIS: openSwap and closeSwap both verify an EIP-712
   RiskIndicatorsInput against messageSigner (AmmOpenSwapServiceBaseV1.sol:19, AmmCloseSwapServiceBaseV1.sol:115-366),
   and setMessageSigner is owner-gated (M-009). Revisit only if a signed order becomes replayable.
+post_win  : 2026-12-24T20:00Z simulated expiry; execution PAUSED, read-only continues; findings/RENEWAL-REQUEST.md written 2026-12-24T23:13:14Z (router.paused(0x57a4aa30)=true @ 26,703,435)
 facts     : ORACLE 0x421C69EAa54646294Db30026aeE80D01988a6876 (proxy; impl 0xcf7124e9…, v2002; owner 0xD92E9F03…);
             getIndex(USDC)=(39287453750193766, 1248645191802446049); accrued(now)=1248657644109661150.
             ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c; ipweETH 0xaC5B04988BC71bEE96f8D93040777Db3ef166125.

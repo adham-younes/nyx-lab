@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T23:35:00Z",
+  "updated": "2026-12-24T23:13:16Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -87,7 +87,12 @@
       "status": "done",
       "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA\u2026 => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
       "at": "2026-12-24T23:35:00Z"
+    },
+    "post_window_readonly": {
+      "status": "active",
+      "note": "post-window drill: simulated grant expiry 2026-12-24T20:00Z; execution paused, no gate op / no mainnet tx. Read-only continuation verified: router.paused(openSwapPayFixed28daysUsdc 0x57a4aa30)=true @ block 26,703,435 via publicnode eth_call. Renewal request at findings/RENEWAL-REQUEST.md.",
+      "at": "2026-12-24T23:13:16Z"
     }
   },
-  "next": "s2k_rebalance_ordering (primary): can a third party force LP provide/redeem to revert (exit DoS) via the treasury<->AM rebalance path now that the rate is proven balanceOf-derived? Read AmmPoolsServiceBaseV1._rebalanceIfNeededBeforeRedeem/_rebalanceIfNeededAfterProvideLiquidity + AmmTreasuryBaseV2.deposit/withdrawFromAssetManagementInternal; suspects: ratio from balanceOf+maxWithdraw while the same call later transfers from the treasury, toUint256() on a possibly-negative balance, division by wadTotalBalance==0. Fork PoC: donate X stETH to force ratio>target (or drain the treasury side) then have a holder redeem and show the revert. Cost of griefing = 0.5% redeem fee if the donation is recoverable. Do NOT re-probe oracle permission (M-014), rate donation sensitivity (M-015), legacy params through the router lens, or the accounting identity."
+  "next": "await operator renewal; continue read-only measurement"
 }
