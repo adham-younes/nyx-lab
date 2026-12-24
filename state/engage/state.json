@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T22:35:00Z",
+  "updated": "2026-12-24T23:05:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -72,7 +72,12 @@
       "status": "done",
       "note": "S4-LP-CAPS (parallel session, findings/S4-LP-CAPS.md): provideLiquidity args are 18-dec wad (1000e6 fails, 1000e18 -> IPOR_304); USDT pool AT CAP (liquidityPool 17,052.853054 lens / vault 17,200.215995, lastSwapId 463) so all deposits refused by design; weETH path fee-correct. Not a finding.",
       "at": "2026-12-24T22:30:00Z"
+    },
+    "s2g_legacy_pools": {
+      "status": "done",
+      "note": "S6-LEGACY-POOLS.md (block 26,703,288, read-only eth_call). M-010: USDC/USDT getExtendedBalance collatPF=collatRF=0; USDC LP 91,357.971575726717683080 / storedVault 89,316.402963 / pubFee 380 / treasuryBucket 323.624163; USDT LP 16,872.119761555879086551 / vault 17,019.482702 / pubFee 460 / treasury 435.560886. Legacy treasuries have NO getLiquidityPoolBalance() (empty revert data) while BaseV2 stETH returns 30.341217003418997808 -> S5 freeze mechanism does not exist on the legacy build; legacy analogue needs >50% AM loss => s2h/M-005 CLOSED for USDC+USDT. M-011 identity re-measured: USDC +5.016352, USDT +3.025005 (pool-favorable). M-012: both pools closed to deposits (IPOR_304 above ~4.999e14 wad ~= 0.0005 token; 4.98e14 passes, 5.00e14 reverts; monotone). M-013: redeem ratio gate inert (collat=0) and liquidity sufficient -> LP exits open.",
+      "at": "2026-12-24T23:05:00Z"
     }
   },
-  "next": "s2g_legacy_pools (primary): static read of the legacy 2023 USDC/USDT services (contracts/amm/AmmPoolsService.sol, AmmOpenSwapService.sol, AmmPoolsLens.sol) for 6-decimal conversion / redeem-order defects (convertToWad vs convertWadToAssetDecimals, redeemLpMaxCollateralRatio unit mismatch, solvency require on stored vs accrued liquidityPool); then an anvil fork 1-unit provide->mint->redeem rounding probe \u2014 use USDC, because S4 measured the USDT pool AT ITS CAP (deposits revert IPOR_304). Secondary: s2h_freeze_test \u2014 M-005 fork-injection of collat>assets to prove the toUint256 underflow freeze (liveness-only)."
+  "next": "s2i_oracle_permission (primary): the last cheap unmeasured class. 1) read router.iporOracle() then oracle.getIndex(USDC) / calculateAccruedIbtPrice(USDC) at a pinned block; 2) test whether updateIndex(address) is callable by an arbitrary EOA via eth_call (expect CALLER_NOT_APPINTED_TO_UPDATE_INDICATOR) - if it is permissionless AND accepts an arbitrary price, soap -> exchangeRate is attacker-settable and that is a real finding; 3) check whether the oracle's appointed updater is an EOA or a contract with a weaker guard. Secondary: measure stETH/weETH collat buckets (S5 needs a real liability side) and the AmmStorageBaseV1 storage layout diff vs the legacy build (needs a pinned 2023 build). Do NOT re-probe legacy pool params through the router lens (returns BaseV1 defaults 5e26/50/500)."
 }

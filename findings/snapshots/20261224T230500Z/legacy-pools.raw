@@ -1,0 +1,50 @@
+# raw snapshot Thu Dec 24 22:48:03 UTC 2026 block=26703288 rpc=https://ethereum-rpc.publicnode.com (read-only eth_call)
+## USDC storage getExtendedBalance
+0
+0
+91357971575726717683080 [9.135e22]
+89316402963000000000000 [8.931e22]
+380000000000000000000 [3.8e20]
+323624163078294877047 [3.236e20]
+## USDC getBalance
+0
+0
+91357971575726717683080 [9.135e22]
+89316402963000000000000 [8.931e22]
+## USDC lastSwapId
+1378
+## USDC treasury getConfiguration
+0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+6
+0xB3d1c1aB4D30800162da40eb18B3024154924ba5
+0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2
+0x16d104009964e694761C0bf09d7Be49B7E3C26fd
+## USDC treasury token balance
+2750208094 [2.75e9]
+## AM totalAssets/totalSupply
+167437059566 [1.674e11]
+14867106895239 [1.486e13]
+## AM treasury shares / convertToAssets / maxWithdraw / maxRedeem / maxDeposit
+8038834755073 [8.038e12]
+90535358574 [9.053e10]
+90535358574 [9.053e10]
+8038834755073 [8.038e12]
+134048253677 [1.34e11]
+## lens getAmmBalance(USDC)
+(0, 0, 92576927186726717683080 [9.257e22], 90535358574000000000000 [9.053e22])
+## USDT storage getExtendedBalance / lastSwapId / treasury token
+0
+0
+16872119761555879086551 [1.687e22]
+17019482702000000000000 [1.701e22]
+460000000000000000000 [4.6e20]
+435560885665680743737 [4.355e20]
+463
+751222950 [7.512e8]
+## freeze getter presence (expect revert '0x' on legacy, value on BaseV2)
+Error: server returned an error response: error code 3: execution reverted, data: "0x"
+Error: server returned an error response: error code 3: execution reverted, data: "0x"
+30341217003418997808 [3.034e19]
+## router lens params (BaseV1 defaults, NOT enforcing)
+(500000000000000000000000000 [5e26], 50, 500)
+(500000000000000000000000000 [5e26], 50, 500)
