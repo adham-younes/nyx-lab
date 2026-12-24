@@ -18,6 +18,8 @@ stages:
                                       selectors revert IPOR_014/011/404/406 for an attacker; batchExecutor smuggling
                                       also reverts; storages IPOR_008; treasuries Ownable/IPOR_008; ipTokens
                                       IPOR_323/327. Router ETH bal = 0 (nothing to sweep).
+  [done    ] s2g_lp_caps            S4: provide args are 18-dec wad; USDT pool AT CAP (IPOR_304, lp 17,052.853054 lens /
+                                      vault 17,200.215995, lastSwapId 463) -> deposits refused by design; weETH fee-correct.
   [blocked ] s2d_reconstruct          event reconstruction needs archive RPC (M-008); do not retry on free endpoints
 next cmd  : ONE of these, in order:
   (A) s2g_legacy_pools  read the LEGACY 2023 build services for USDC/USDT (largest TVL, least-read source):
@@ -26,7 +28,7 @@ next cmd  : ONE of these, in order:
           getAmmBalance accrued interest, and redeemLpMaxCollateralRatio (unit mismatch = classic IPOR bug class);
       (ii) redeem order of operations: liquidityPool subtraction vs transfer, and whether the solvency
           require uses the accrued (lens) or the stored value.
-      Then anvil fork PoC: 1-unit deposit/redeem rounding probe on USDC (provide 1 wei USDC -> mint -> redeem)
+      Then anvil fork PoC: 1-unit deposit/redeem rounding probe on USDC (USDT is AT CAP per S4 -> deposits revert IPOR_304)
       to measure whether the minter can ever receive >= deposit. Expected -0.5% fee; any path yielding >= is a finding.
       Start: cast call 0x16d1…26fd 'getIpTokenExchangeRate(address)(uint256)' 0xA0b8…eB48
   (B) s2h_freeze_test    M-005: fork-inject a state where collatPF+collatRF+pubFee+treasury+liqDeposits > tokenBal+AM
@@ -43,7 +45,7 @@ facts     : USDC closeSwapService 0x9A9f…f8E8, openSwapService 0x4EF4…16d1, 
             IPOR_011=not-pause-guardian, IPOR_014=not-owner, IPOR_323=not-token-manager,
             IPOR_404=not-treasury-manager, IPOR_406=not-pub-fee-transferer; router ETH bal=0, router stETH=1 wei.
             RPC: publicnode latest-only (403 on archive), drpc 100-block getLogs cap, 1rpc/ankr/llama/merkle fail.
-decisions : 16 (see decisions.md; last: access-control class exhausted, no unguarded value path)
+decisions : 16 (merged S4 caps) (see decisions.md; last: access-control class exhausted, no unguarded value path)
 evidence  : findings/S2-FINDINGS.md (M-001..M-009), findings/VERIFY-2026-12-24.md, findings/S3-LP-ROUNDTRIP.md,
             findings/snapshots/20261224T223500Z/access-control-sweep.raw
 note      : No payable finding yet. Accounting identities (all 4 pools), fee surface, LP round-trip and access

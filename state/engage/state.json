@@ -67,7 +67,12 @@
       "status": "done",
       "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03\u2026D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
       "at": "2026-12-24T22:35:00Z"
+    },
+    "s2g_lp_caps": {
+      "status": "done",
+      "note": "S4-LP-CAPS (parallel session, findings/S4-LP-CAPS.md): provideLiquidity args are 18-dec wad (1000e6 fails, 1000e18 -> IPOR_304); USDT pool AT CAP (liquidityPool 17,052.853054 lens / vault 17,200.215995, lastSwapId 463) so all deposits refused by design; weETH path fee-correct. Not a finding.",
+      "at": "2026-12-24T22:30:00Z"
     }
   },
-  "next": "s2g_legacy_pools (primary): static read of the legacy 2023 USDC/USDT services (contracts/amm/AmmPoolsService.sol, AmmOpenSwapService.sol, AmmPoolsLens.sol) for 6-decimal conversion/redeem-order defects (convertToWad/convertWadToAssetDecimals, redeemLpMaxCollateralRatio unit mismatch, solvency require using stored vs accrued liquidityPool), then an anvil fork 1-unit provide->mint->redeem rounding probe on USDC. Secondary: s2h_freeze_test \u2014 M-005 fork-injection of collat>assets to prove the toUint256 underflow freeze (liveness-only unless funds are stuck)."
+  "next": "s2g_legacy_pools (primary): static read of the legacy 2023 USDC/USDT services (contracts/amm/AmmPoolsService.sol, AmmOpenSwapService.sol, AmmPoolsLens.sol) for 6-decimal conversion / redeem-order defects (convertToWad vs convertWadToAssetDecimals, redeemLpMaxCollateralRatio unit mismatch, solvency require on stored vs accrued liquidityPool); then an anvil fork 1-unit provide->mint->redeem rounding probe \u2014 use USDC, because S4 measured the USDT pool AT ITS CAP (deposits revert IPOR_304). Secondary: s2h_freeze_test \u2014 M-005 fork-injection of collat>assets to prove the toUint256 underflow freeze (liveness-only)."
 }
