@@ -1,0 +1,42 @@
+# NYX engagement — continuity, renewal and the automation's execution boundary
+
+## What the wake-up automation is
+- OpenHands Cloud automation `474fc423-bf4f-45d0-881f-bc433f7c485a`, cron `*/20 * * * *` (UTC), timeout 1500 s, `enabled: true`, `state: ACTIVE`.
+- Each run clones `github.com/adham-younes/nyx-lab` branch `nyx/engage-state`, reads `state/engage/*` + `findings/*`, does ONE bounded unit of work, then commits and pushes state back to the same branch.
+- The branch is the durable memory. The automation's own sandbox is disposable, so nothing is kept there.
+
+## Execution boundary (why the automation is read-only)
+The automation runs in a sandbox that has **no `/lab` gate and no mission grant**, therefore:
+- it performs chain reads (`cast call`), local fork work (anvil) and static source review only;
+- it never sends a mainnet transaction and never invokes a gate-bound wrapper;
+- anything that needs the gate stays in the main lab, driven by the operator.
+
+Every measurement it produces must therefore be reproducible from a read-only RPC plus the
+in-scope address list, and is labelled OBSERVED / INFERRED / HYPOTHESIS.
+
+## Window and renewal
+The current grant `G-5c3e21e6a836` expires `2026-12-25T04:45Z`. Codes are operator-held,
+single-use and hashed in `mission-policy.json`; the agent cannot mint or extend one.
+
+Renewal (operator, one command, code never in argv or history):
+```bash
+printf '%s' '<OPERATOR_CODE>' | sudo /lab/bin/gate issue --operator-code-stdin \
+  --objective "bug bounty — verified, payable finding on IPOR in-scope assets" \
+  --include 0x16d104009964e694761C0bf09d7Be49B7E3C26fd --include 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 \
+  --include 0x28BC58e600eF718B9E97d294098abecb8c96b687 --include 0x7c0e72f431FD69560D951e4C04A4de3657621a88 \
+  --include 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 --include 0xdAC17F958D2ee523a2206206994597C13D831ec7 \
+  --include 0xcC2fF2D38666723ea56c122097F6215B90d74196 --include 0xaC5B04988BC71bEE96f8D93040777Db3ef166125 \
+  --include eth-mainnet.g.alchemy.com --include github.com --ttl 480
+```
+After the window the automation keeps ticking read-only by design: the prompt's WINDOW RULE
+says "no hard stop", so measurement and state-keeping continue while execution pauses until a
+new code is issued. The first post-window tick writes `findings/RENEWAL-REQUEST.md`.
+
+## Evidence of continuity (append-only)
+| run started (UTC) | run status | conversation | state commit |
+|---|---|---|---|
+| 21:29:15 | COMPLETED | c33da1ec | 8fddb72 21:33:26 |
+| 21:40:19 | COMPLETED | 74977ad0 | 5452081 21:43:18 |
+| 21:54:27 | COMPLETED | 8fda9ee1 | bf7ad87 21:58:27 |
+| 22:00:29 | COMPLETED | cf2ba730 | 0e155c7 22:04:53 + d584020 22:05:06 |
+| 22:20:34 | COMPLETED | 2631abe6 | 8e0f738 22:25:08 + 9932aa5 22:25:29 |
