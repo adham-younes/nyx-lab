@@ -95,7 +95,7 @@
   },
   "s2k_rebalance_ordering": {
    "status": "done",
-   "note": "M-016 (S8-REBALANCE-ORDERING.md): stETH threshold=1, ratio=10 (0.1% treasury/99.9% AM), treasury 0.0256 stETH; AM maxDeposit finite 2177.29 and global (same for any address). Fork PoC: third party fills vault cap (2176.28 stETH) => provideLiquidityStEth(>=1e18) reverts ERC4626ExceededMaxDeposit; provide <1e18 and redeemFromAmmPoolStEth still succeed; attacker vault redeem restores it. Deposit griefing CONFIRMED, exit DoS REFUTED, NOT payable. Negative-toUint256 / div-by-zero candidates unreachable.",
+   "note": "M-016 (S9-REBALANCE-ORDERING.md): stETH threshold=1, ratio=10 (0.1% treasury/99.9% AM), treasury 0.0256 stETH; AM maxDeposit finite 2177.29 and global (same for any address). Fork PoC: third party fills vault cap (2176.28 stETH) => provideLiquidityStEth(>=1e18) reverts ERC4626ExceededMaxDeposit; provide <1e18 and redeemFromAmmPoolStEth still succeed; attacker vault redeem restores it. Deposit griefing CONFIRMED, exit DoS REFUTED, NOT payable. Negative-toUint256 / div-by-zero candidates unreachable.",
    "at": "2026-12-24T23:26:10Z"
   },
   "s2l_eth_refund": {

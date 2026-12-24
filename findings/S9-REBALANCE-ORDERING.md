@@ -1,6 +1,7 @@
-# S8 — s2k_rebalance_ordering: treasury↔AM rebalance path, third-party exit DoS
+# S9 — s2k_rebalance_ordering: treasury↔AM rebalance path, third-party exit DoS
 
 Stage: s2k_rebalance_ordering (queued by tick 2026-12-24T23:35Z).
+Note: numbered S9, not S8 — a parallel tick landed `S8-SWAP-OPEN-IS-SIGNER-GATED.md` first.
 Block pin: 26,703,435 (`eth_call` read-only) + local anvil fork of the same block.
 Raw evidence: `findings/snapshots/20261224T232548Z/{rebalance-probe,fork-cap-dos,fork-recheck}.raw`.
 Harness: `findings/harness/rebalance-probe.sh` (cast call only).

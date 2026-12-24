@@ -23,7 +23,7 @@ stages:
                                       +5 stETH donation, supply flat, rate 1.16250 -> 1.35408). Not payable: flooring
                                       loss bounded by rate/1e18 (~1.1-1.35 wei per deposit); inflation attack needs
                                       D > V*S-A; caps are uint32 max (4.29e9). NO FINDING, class closed as designed.
-  [done    ] s2k_rebalance_ordering  S8/M-016: stETH ratio=10 (0.1% treasury), threshold=1; AM maxDeposit finite
+  [done    ] s2k_rebalance_ordering  S9/M-016: stETH ratio=10 (0.1% treasury), threshold=1; AM maxDeposit finite
                                       (2177.29) and global. Fork: filling the vault cap makes provide >=1 stETH
                                       revert (ERC4626ExceededMaxDeposit) while redeem still works. Deposit
                                       griefing CONFIRMED, exit DoS REFUTED, NOT payable. Class CLOSED.
@@ -61,7 +61,7 @@ facts     : ORACLE 0x421C69EAa54646294Db30026aeE80D01988a6876 (proxy; impl 0xcf7
             RPC: publicnode latest + recent blocks OK (pin with -b), 403 on archive; drpc getLogs cap 100 blocks.
 decisions : 24 (see decisions.md; last: rebalance ordering closed — deposit griefing confirmed, not payable)
 evidence  : findings/S2-FINDINGS.md (M-001..M-009), S3-LP-ROUNDTRIP, S4-LP-CAPS, S5-FREEZE-MECHANISM,
-            S6-LEGACY-POOLS (M-010..M-013), S7-ORACLE-RATE (M-014, M-015), S8-REBALANCE-ORDERING (M-016),
+            S6-LEGACY-POOLS (M-010..M-013), S7-ORACLE-RATE (M-014, M-015), S9-REBALANCE-ORDERING (M-016),
             VERIFY-2026-12-24.md
 note      : No payable finding yet. Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
             access control, legacy 6-decimal conversion + redeem ordering, freeze/DoS on legacy pools, oracle update
