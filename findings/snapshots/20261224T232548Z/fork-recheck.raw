@@ -1,0 +1,25 @@
+fork_ts=1798153967
+status               1 (success) 
+status               1 (success) 
+status               1 (success) 
+A_stETH=3999999999999999999999 [3.999e21] 
+== real 1000 stETH provide (run1 anomaly recheck) ==
+status               1 (success) 
+ipstETH_after_1000=860211559806328563928 [8.602e20] 
+maxDeposit_treasury=1178289891482847859996 [1.178e21] 
+== fill vault cap from attacker wallet ==
+fill=1178289891482847859996
+Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0x79012fb2: 00000000000000000000000000000000000000000000000000000000badc0de500000000000000000000000000000000000000000000003fe00e9d74ccb6d51c00000000000000000000000000000000000000000000003fe00e798af79314fd, data: "0x79012fb200000000000000000000000000000000000000000000000000000000badc0de500000000000000000000000000000000000000000000003fe00e9d74ccb6d51c00000000000000000000000000000000000000000000003fe00e798af79314fd": ERC4626ExceededMaxDeposit(0x00000000000000000000000000000000baDc0DE5, 1178289891482847859996 [1.178e21], 1178289851995637617917 [1.178e21]) 
+maxDeposit_treasury_after_fill=1178289891482847859996 [1.178e21] 
+maxWithdraw_treasury_after_fill=1030381567785271852049 [1.03e21] 
+== DoS test: provide 1 stETH with cap full ==
+sim_provide_1| 0x 
+status               1 (success) 
+== exit test: redeem 0.5 ipstETH with cap full ==
+status               1 (success) 
+ipstETH_after_redeem=860571771382501394661 [8.605e20] 
+== reversibility: attacker redeems vault shares, provide again ==
+shares=0
+Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0xf10cc937, data: "0xf10cc937": NoSharesToRedeem 
+maxDeposit_treasury_after_exit=1177290801289330684913 [1.177e21] 
+sim_provide_1_after_exit| 0x 

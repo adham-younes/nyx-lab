@@ -1,0 +1,25 @@
+status               1 (success) 
+status               1 (success) 
+status               1 (success) 
+== baseline: provide 1 stETH ==
+status               1 (success) 
+ipstETH=860211559806328564 [8.602e17] 
+maxDeposit_treasury_before=2176290891482847859996 [2.176e21] 
+filling_vault_with=2176280891482847859996
+status               1 (success) 
+maxDeposit_treasury_AFTER_FILL=9960512789757921 [9.96e15] 
+maxWithdraw_treasury_AFTER_FILL=32380567477237534343 [3.238e19] 
+vault_totalAssets_after=4150885580134640810551 [4.15e21] 
+== DOS TEST: provide 1 stETH (>= autoRebalanceThreshold 1e18) ==
+sim_provide_1stETH| Error: server returned an error response: error code 3: execution reverted: custom error 0x79012fb2: 00000000000000000000000063395edaf74a80aa1155db7cd9bba976a88dee4e0000000000000000000000000000000000000000000000000ddd293514f21c28000000000000000000000000000000000000000000000000002363089a9d3fe1, data: "0x79012fb200000000
+send_provide_1stETH| Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0x79012fb2: 00000000000000000000000063395edaf74a80aa1155db7cd9bba976a88dee4e0000000000000000000000000000000000000000000000000ddd2935274e573500000000000000000000000000000000000000000000000000233f1ec57f3b18, data: "0x79012fb200000000000000000000000063395edaf74a80aa1155db7cd9bba976a88dee4e0000000000000000000000000000000000000000000000000ddd2935274e573500000000000000000000000000000000000000000000000000233f1ec57f3b18": ERC4626ExceededMaxDeposit(0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E, 999000000615569205 [9.99e17], 9921025579891480 [9.921e15]) 
+== BOUND: provide 0.5 stETH (< threshold => no rebalance) ==
+sim_provide_0.5stETH| 0x 
+== EXIT TEST: redeem 0.5 ipstETH with vault cap full ==
+send_redeem_0.5ipstETH| status               1 (success) 
+ipstETH_after=360211559806328564 [3.602e17] 
+== REVERSIBILITY: attacker exits vault ==
+A_vault_shares=197234613492799353017998
+status               1 (success) 
+maxDeposit_treasury_after_A_exit=2196948643879193679280 [2.196e21] 
+sim_provide_1stETH_after_exit| 0x 
