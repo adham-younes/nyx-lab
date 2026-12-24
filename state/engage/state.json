@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T21:44:00Z",
+  "updated": "2026-12-24T21:58:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -44,10 +44,15 @@
       "at": "2026-12-24T21:44:00Z"
     },
     "s2c_swapmath": {
-      "status": "running",
-      "note": "static review of SwapLogicBaseV1 / AmmOpenSwapServiceBaseV1 / AmmCloseSwapServiceBaseV1 fee+rounding on USDC/USDT, then fork round-trip PnL measurement",
-      "at": "2026-12-24T21:44:00Z"
+      "status": "done",
+      "note": "M-006: deployed USDC fee/rounding reviewed vs live params (opening=unwinding=0.8%/yr pro-rata, 50/50 split, 10 USDC pub fee, minLev 10x, unwind blocked first 7d, last-day free close). No same-block asymmetry, no round-trip extract, loss-path underflow guarded. No finding. Raw: findings/snapshots/20261224T215803Z/params.raw",
+      "at": "2026-12-24T21:58:00Z"
+    },
+    "s2d_reconstruct": {
+      "status": "todo",
+      "note": "reconstruct historical USDC/USDT swaps from SwapOpened/CloseSwap events + getSwap(direction,id); compute realized buyer net PnL vs fees, hunt for a close where payout/fee accounting is off (e.g. fee>collateral, negative transfer, deposit mispay). cast-only, no signer key needed.",
+      "at": null
     }
   },
-  "next": "static swap fee/rounding read (SwapLogicBaseV1, AmmOpen/CloseSwapServiceBaseV1); fork open+close round-trip on USDC pool measuring net PnL vs fees; keep M-005 fork-injection queued"
+  "next": "s2d_reconstruct: pull SwapOpened + CloseSwap event logs for USDC (storage 0xB3d1\u20264ba5 / treasury 0x1370\u20267Dc9) over a recent window, join with getSwap to compute per-swap realized PnL and fees; flag any anomalous close. Keep M-005 (weETH freeze) queued behind it."
 }

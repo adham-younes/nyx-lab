@@ -114,3 +114,49 @@ If pay-fixed collateral ever exceeds assets at that instant, `.toUint256()` reve
 lens exchange rate revert for the whole pool. UNKNOWN whether the deployed build matches and whether
 liquidations make the negative state unreachable. Not testable without a fork state where collat > assets;
 queued as a fork-injection experiment, not a finding.
+
+## M-006 — Swap fee / rounding review on USDC (static + live params): NO extract, NO asymmetry
+
+Scope of this unit: `SwapLogicBaseV1`, `SwapCloseLogicLibBaseV1`, `AmmOpenSwapServiceBaseV1`,
+`AmmCloseSwapServiceBaseV1`, legacy `AmmOpenSwapService`, `AmmPoolsService`, `IpToken`, `AmmLib.getExchangeRate`.
+Raw reads: `findings/snapshots/20261224T215803Z/params.raw` (block ~26,703,054, RPC publicnode, read-only).
+
+OBSERVED — deployed USDC parameters (decoded from the two `getPoolConfiguration`-family calls):
+- openingFeeRate = 0.008e18 (0.8 %/yr), openingFeeTreasuryPortionRate = 0.5e18 (50/50 LP/treasury)
+- unwindingFeeRate = 0.008e18 (identical to opening rate), unwindingFeeTreasuryPortionRate = 0.5e18
+- iporPublicationFee = 10e18 (= 10 USDC per open), maxSwapCollateralAmount = 250,000e18
+- liquidationDepositAmount = 25 raw units (×1e12 = 0.000025 USDC), minLeverage = 10e18 (10x)
+- timeBeforeMaturityAllowedToCloseSwapByBuyer(28d) = 1 day; timeAfterOpenAllowedToCloseSwapWithUnwinding(28d) = 7 days
+- minLiquidationThreshold…ByBuyer = 0.99e18, …ByCommunity = 0.995e18 (i.e. only near-total-loss is liquidatable)
+- redeemFeeRate = 0.005e18 (0.5 %), redeemLpMaxCollateralRatio = 1e18
+- ipUSDC exchangeRate = 1.3188268978257087 ; totalSupply = 70,196.48010391228 ; rate×supply = 92,577.006 wad
+  ⇒ consistent with M-001 accrued `liquidityPool` 92,577.048 (residual = SOAP/rounding). Exchange rate is
+  `division((LP − SOAP)·1e18, ipTokenSupply)` (`AmmLib.getExchangeRate`), round-half-up.
+
+OBSERVED (source, repo HEAD 434327d) — rounding directions:
+- `IporMath.division` rounds HALF-UP (x + y/2)/y; used for mint (`wad·1e18/rate`), redeem (`ip·rate/1e18`),
+  and `convertWadToAssetDecimals`. Both provide and redeem therefore round in the USER's favour, but by <1
+  asset unit per op; the 0.5 % redeem fee and 10 USDC publication fee dominate by 6+ orders of magnitude.
+- Interest uses ABDK quad precision; `_toQuadruplePrecisionInt` adds +1 only for positive remainders
+  (`number % decimals > 0` is false for negatives) → sub-wei asymmetry only.
+
+INFERRED (numeric model from the deployed params, `python3`):
+- Same-block open+close by buyer is BLOCKED: close before maturity is an unwind, and unwind is refused while
+  `block.timestamp − open ≤ 7 days` (`SWAP_CANNOT_CLOSE_WITH_UNWIND_ACTION_IS_TOO_EARLY`). No same-block asymmetry.
+- Round-trip fee drag for a 28d swap closed at the earliest allowed t+7d = 0.1074 % of notional
+  (open 0.0614 % + unwind 0.0460 %). Break-even needs the opposite-leg offered rate to move ~1.87 % in 7 days
+  — market risk, not an accounting defect. Closing in the last pre-maturity day (t+27..28d) has zero unwind fee
+  by design (`timeBeforeMaturity…ByBuyer = 1 day`).
+- Provide→redeem 1,000 USDC at current rate returns 995.0 USDC (−5.0 = 0.5 % fee). No dust arbitrage.
+- The `COLLATERAL_IS_NOT_SUFFICIENT_TO_COVER_UNWIND_SWAP` guard (`collateral + pnl > unwindFee`) provably
+  prevents the `collateral − absPnl` underflow in `_transferDerivativeAmount`; loss path is safe.
+
+VERDICT: no payable finding on the swap fee/rounding surface. Recorded so future ticks do not re-chase it.
+
+## BLOCKER (tool + command + exit) — fork open→close PoC cannot be built without the signer key
+
+`openSwap*` requires `RiskIndicatorsInputs` carrying an EIP-712 signature verified against the immutable
+`messageSigner` (`AmmOpenSwapService.messageSigner`). The key is off-chain/held by IPOR. On an anvil fork we
+cannot mint that signature, and `vm.store`/immutable-etching the signer would make the PoC non-representative.
+⇒ empirical round-trip measurement must instead be RECONSTRUCTED from historical on-chain data
+(`SwapOpened`/`CloseSwap` events + `getSwap(direction,id)`), which is reproducible with `cast` alone, no signature.

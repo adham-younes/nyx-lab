@@ -1,27 +1,29 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : 2026-12-24T21:44:00Z   (sandbox clock; earlier entries were stamped ahead of it)
+updated   : 2026-12-24T21:58:00Z   (sandbox clock; order by file position, not timestamp)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
   [done    ] plan                     PLAN-8H.md committed
-  [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin (mkdir first!), IPOR shallow clone /tmp/ipor @434327d
+  [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin; IPOR shallow clone /tmp/ipor @434327d (rebuilt each tick, sandbox is ephemeral)
   [done    ] s1_map                   11 assets mapped (S1-SCOPE-MAP.md)
   [done    ] s1b_source               read surface mapped from interfaces
   [done    ] s2_invariant             USDC +5.015, USDT +3.025 surplus; standing invariant adopted
-  [done    ] s2b_surface              router service table enumerated; M-002 CORRECTED (weETH IS wired); weETH has no swap services; weETH rate fully backed
-  [running ] s2c_swapmath             static + fork review of open/close swap fee & rounding on USDC/USDT
-next cmd  : (1) static: SwapLogicBaseV1 / AmmOpenSwapServiceBaseV1 / AmmCloseSwapServiceBaseV1 - fee, rounding
-            direction, IPOR_* guards; look for a 1-2 wei round-trip extract or same-block open+close asymmetry.
-            (2) fork: anvil --fork-block-number <latest>, open swap (USDC, 28d, small notional) then close in the
-            next block, measure net PnL vs fees on 0x1370...7Dc9 treasury + 0xB3d1...4ba5 storage.
-            (3) queued experiment M-005: inject collatPF > assets into a fork copy of AmmStorageWeEth to see if
-            getLiquidityPoolBalance() reverts (freeze) - only if the deployed build matches the HEAD formula.
-facts     : router 0x16d1...26fd = 18-field BaseV1 config; lensBaseV1 0xce96...b70d; poolsService(weETH) 0x6966defb...
-            openSwap/closeSwap services for weETH = 0x0. weETH rate 1.108586957762390199, supply 0.438684912160995870,
-            treasury 0.486320372188819783 (exactly backed). USDC lastSwapId 1378, USDT 463.
-decisions : 9 (see decisions.md; last: weETH zero lp bucket is not stuck funds)
-evidence  : findings/S2-FINDINGS.md (M-001..M-005), findings/snapshots/20261224T213128Z/
-note      : No payable finding yet. Nothing in scope has produced a negative-delta or a revert-on-demand condition.
+  [done    ] s2b_surface              router 18-field BaseV1; weETH reachable (liquidity only, no swaps); M-002 corrected
+  [done    ] s2c_swapmath             M-006: swap fee/rounding = NO finding (params verified live, no asymmetry)
+  [running ] s2d_reconstruct          reconstruct historical swaps from events; find accounting anomaly at close
+next cmd  : (1) events: cast logs --address 0xB3d1…4ba5 (USDC storage) topic SwapOpened/CloseSwap over last ~N blocks;
+            decode ids, join getSwap(direction,id) + getSwapUnwindPnl? read realized PnL/fees per swap.
+            (2) flag anomalies: fee > collateral, transfer underflow, liquidation-deposit mispay, same-swap double-close.
+            (3) only if anomaly: build exact call-sequence PoC (no signer key needed for reading; a real PoC needs a
+                signed open → document the constraint and use a historical swap's real close path instead).
+facts     : USDC closeSwapService 0x9a9f…f8e8, openSwapService 0x4ef4…16d1, poolsService 0x912a…f337;
+            fees: openingFeeRate=unwindingFeeRate=0.008e18 (0.8%/yr), 50/50 treasury split, pubFee=10 USDC,
+            minLeverage=10x, liqDeposit=25 raw units, unwind blocked first 7d (28d), last-day free close,
+            minLiqThreshold buyer=0.99 comm=0.995; redeemFeeRate=0.005e18; ipUSDC rate=1.3188268978257087.
+            router 0x16d1…26fd; lensBaseV1 0xce96…b70d; USDC lastSwapId 1378.
+decisions : 11 (see decisions.md; last: s2c closed no-finding; fork open→close blocked by EIP-712 signer key)
+evidence  : findings/S2-FINDINGS.md (M-001..M-006), findings/snapshots/20261224T215803Z/params.raw
+note      : No payable finding yet. Swap fee/rounding surface cleared. Next: historical-close reconstruction.
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor
