@@ -40,3 +40,4 @@ new code is issued. The first post-window tick writes `findings/RENEWAL-REQUEST.
 | 21:54:27 | COMPLETED | 8fda9ee1 | bf7ad87 21:58:27 |
 | 22:00:29 | COMPLETED | cf2ba730 | 0e155c7 22:04:53 + d584020 22:05:06 |
 | 22:20:34 | COMPLETED | 2631abe6 | 8e0f738 22:25:08 + 9932aa5 22:25:29 |
+| 22:40:39 | COMPLETED | 9138edbf | dd52b17 22:48:10 (S6 legacy-pools) |
