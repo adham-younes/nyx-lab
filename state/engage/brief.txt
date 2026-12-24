@@ -21,10 +21,14 @@ next cmd  : pick ONE of these, in order:
       reinitializer on the in-scope UUPS proxies). Compare deployed impl vs repo HEAD setters.
       Start: cast call 0xB64F71300626499D3D9f8E87bfA34F50c75f0470 with selectors from
       contracts/interfaces/IAmmGovernanceService.sol; read StorageId 1000009 (MessageSigner) on the router.
-  (B) s2f_steth_rebase  stETH pool accounts in rebasing stETH while AM holds shares: check AmmPoolsServiceBaseV1
-      provide/redeem math for share-vs-token mismatch (round-trip: provide 1 stETH -> redeem) by static read of
-      contracts/base/amm/services/AmmPoolsServiceBaseV1.sol + AmmLib.getExchangeRate; fork PoC needs no signer key
-      (provideLiquidity needs only an ERC20 approve) => this IS reproducible on anvil.
+  (B) s2f_provide_mint  provide/redeem mint-vs-received math (carry-over from findings/VERIFY-2026-12-24.md):
+      the parallel session observed that _provideLiquidity mints from the ARGUMENT and never compares
+      treasury balance before/after (self-transfer test minted 360819687800922419 ipweETH from a value-less
+      transfer). Next queued test, still open: repeat with an INDEPENDENT weETH holder (not the treasury) to
+      prove the mint is backed 1:1, and probe redeem rounding with a 1-wei deposit. Also read
+      AmmPoolsServiceBaseV1.sol + AmmLib.getExchangeRate for the share-vs-token leg (stETH pool accounts in
+      rebasing stETH while its AM holds vault shares). Fork PoC needs no EIP-712 signer: provideLiquidity
+      requires only an ERC20 approve, so this surface IS reproducible on anvil.
 facts     : USDC closeSwapService 0x9A9f…f8E8, openSwapService 0x4EF4…16d1, poolsService 0x912A…f337;
             BaseV1: stETH poolsService 0xcd96ba8995e6e0146df363b80e6f1f2b93fbebbc, treasury 0x63395EDA…eE4E,
             storage 0x08a8Ec037DF2e54194B397cd7c761631440197c6 (NOT in scope), AM 0xB8a45110…715e
@@ -33,7 +37,9 @@ facts     : USDC closeSwapService 0x9A9f…f8E8, openSwapService 0x4EF4…16d1, 
             minLiqThreshold buyer=0.99 comm=0.995; redeemFeeRate=0.5%; ipUSDC rate=1.3188268978257087.
             RPC: publicnode latest-only (403 on archive), drpc 100-block getLogs cap, 1rpc/ankr/llama/merkle fail.
 decisions : 13 (see decisions.md; last: stETH balanced, AM must be valued by shares)
-evidence  : findings/S2-FINDINGS.md (M-001..M-008), findings/snapshots/20261224T223000Z/steth-invariant.raw
+evidence  : findings/S2-FINDINGS.md (M-001..M-008), findings/VERIFY-2026-12-24.md (independent re-measure,
+            all automation numbers CONFIRMED; open hypothesis: mint not backed by received amount),
+            findings/snapshots/20261224T223000Z/steth-invariant.raw
 note      : No payable finding yet. Fee surface + all four pool identities cleared. Next: privileged-path
             (governance/reinit) review, then stETH provide/redeem share-math with an anvil fork PoC.
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
