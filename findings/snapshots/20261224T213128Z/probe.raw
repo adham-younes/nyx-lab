@@ -1,0 +1,26 @@
+router_version|0x16d104009964e694761C0bf09d7Be49B7E3C26fd|getVersion()(uint256)|REVERT:Error: server returned an error response: error code 3: execution reverted: IPOR_012, data: "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000849504f525f303132000000000000000000000000000000000000000000000000"
+usdc_storage_version|0xB3d1c1aB4D30800162da40eb18B3024154924ba5|getVersion()(uint256)|2000
+usdc_last_swap_id|0xB3d1c1aB4D30800162da40eb18B3024154924ba5|getLastSwapId()(uint256)|1378
+usdc_balance|0xB3d1c1aB4D30800162da40eb18B3024154924ba5|getBalance()((uint256,uint256,uint256,uint256))|(0, 0, 91357971575726717683080 [9.135e22], 89316402963000000000000 [8.931e22])
+usdc_extended_balance|0xB3d1c1aB4D30800162da40eb18B3024154924ba5|getExtendedBalance()((uint256,uint256,uint256,uint256,uint256,uint256))|(0, 0, 91357971575726717683080 [9.135e22], 89316402963000000000000 [8.931e22], 380000000000000000000 [3.8e20], 323624163078294877047 [3.236e20])
+usdc_balances_open_swap|0xB3d1c1aB4D30800162da40eb18B3024154924ba5|getBalancesForOpenSwap()((uint256,uint256,uint256,uint256,uint256))|(0, 0, 0, 0, 91357971575726717683080 [9.135e22])
+usdc_soap_indicators|0xB3d1c1aB4D30800162da40eb18B3024154924ba5|getSoapIndicators()((uint256,uint256,uint256,uint256))|(0, 0, 0, 0)
+usdt_storage_version|0x364f116352EB95033D73822bA81257B8c1f5B1CE|getVersion()(uint256)|2000
+usdt_last_swap_id|0x364f116352EB95033D73822bA81257B8c1f5B1CE|getLastSwapId()(uint256)|463
+usdt_balance|0x364f116352EB95033D73822bA81257B8c1f5B1CE|getBalance()((uint256,uint256,uint256,uint256))|(0, 0, 16872119761555879086551 [1.687e22], 17019482702000000000000 [1.701e22])
+usdt_extended_balance|0x364f116352EB95033D73822bA81257B8c1f5B1CE|getExtendedBalance()((uint256,uint256,uint256,uint256,uint256,uint256))|(0, 0, 16872119761555879086551 [1.687e22], 17019482702000000000000 [1.701e22], 460000000000000000000 [4.6e20], 435560885665680743737 [4.355e20])
+usdt_balances_open_swap|0x364f116352EB95033D73822bA81257B8c1f5B1CE|getBalancesForOpenSwap()((uint256,uint256,uint256,uint256,uint256))|(0, 0, 0, 0, 16872119761555879086551 [1.687e22])
+usdt_soap_indicators|0x364f116352EB95033D73822bA81257B8c1f5B1CE|getSoapIndicators()((uint256,uint256,uint256,uint256))|(0, 0, 0, 0)
+weeth_storage_version|0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5|getVersion()(uint256)|2001
+weeth_last_swap_id|0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5|getLastSwapId()(uint256)|0
+weeth_balance|0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5|getBalance()((uint256,uint256,uint256,uint256))|(0, 0, 0, 0)
+weeth_extended_balance|0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5|getExtendedBalance()((uint256,uint256,uint256,uint256,uint256,uint256))|REVERT:Error: server returned an error response: error code 3: execution reverted, data: "0x"
+weeth_balances_open_swap|0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5|getBalancesForOpenSwap()((uint256,uint256,uint256,uint256,uint256))|REVERT:Error: could not decode output; did you specify the wrong function return data type?
+weeth_soap_indicators|0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5|getSoapIndicators()((uint256,uint256,uint256,uint256))|(0, 0, 0, 0)
+usdc_treasury_version|0x137000352B4ed784e8fa8815d225c713AB2e7Dc9|getVersion()(uint256)|2000
+usdc_token_bal_of_treasury|0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48|balanceOf(address)(uint256)|2750208094 [2.75e9]
+usdt_treasury_version|0x28BC58e600eF718B9E97d294098abecb8c96b687|getVersion()(uint256)|2000
+usdt_token_bal_of_treasury|0xdAC17F958D2ee523a2206206994597C13D831ec7|balanceOf(address)(uint256)|751222950 [7.512e8]
+eth_treasury_version|0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E|getVersion()(uint256)|2003
+weeth_treasury_version|0xcC2fF2D38666723ea56c122097F6215B90d74196|getVersion()(uint256)|2003
+weeth_token_bal_of_treasury|0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee|balanceOf(address)(uint256)|486320372188819783 [4.863e17]

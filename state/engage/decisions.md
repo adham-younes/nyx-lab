@@ -1,3 +1,6 @@
 - 2026-12-24T20:17:33Z | primary target = IPOR: no-KYC, Primacy-of-Impact, AMM/treasury accounting = my strongest class; Zest V2 backup (Clarity = language risk)
 - 2026-12-24T21:04:19Z | any finding must be proven on bytecode-matched source; selector-level identity is not enough
 - 2026-12-24T21:10:56Z | fork PoC against deployed state is the empirical source-of-truth; exact commit pinning deprioritized (2023 npm lockfiles unusable on node24)
+- 2026-12-24T21:52:00Z | standing invariant adopted: assets (tokenBal + AM balance) vs liabilities (collatPF+collatRF+lp+pubFee+treasuryBucket); delta<0 = unbacked claims. Measured at block ~26702930: USDC +5.015318194987439873, USDT +3.025004778440169712 (both pool-favorable) -> not reportable
+- 2026-12-24T21:53:00Z | sandbox is ephemeral (no forge/anvil/IPOR clone on wake): toolchain rebuilt in ~2 min from foundry release tarball (not curl|bash) + shallow clone; recipe recorded in brief.txt s0_prep
+- 2026-12-24T21:54:00Z | weETH pool (storage v2001 / treasury v2003) rejected by in-scope router lens with IPOR_017 -> treated as out-of-reach surface until proven otherwise; no finding claimed
