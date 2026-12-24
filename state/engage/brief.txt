@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : 2026-12-24T22:32:00Z   (sandbox clock; order by file position, not timestamp)
+updated   : tick 2026-12-24T22:35Z  (sandbox clock; order by file position, not timestamp)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -11,36 +11,43 @@ stages:
   [done    ] s2_invariant             USDC +5.015, USDT +3.025 surplus; standing invariant adopted
   [done    ] s2b_surface              router 18-field BaseV1; weETH liquidity-only; M-002 corrected
   [done    ] s2c_swapmath             M-006: swap fee/rounding = NO finding (params verified live)
-  [done    ] s2d_steth_identity       M-007: stETH pool measured (AM valued by SHARES) = -7.2e-8 stETH => balanced.
-                                      ALL FOUR in-scope pools now measured; none unbacked.
+  [done    ] s2d_steth_identity       M-007: stETH balanced (AM valued by SHARES); all four pools measured
+  [done    ] s2f_lp_roundtrip         S3: weETH provide/redeem with independent holder = -0.5% (fee), no leak
+  [done    ] s2e_governance           M-009: access-control sweep of ALL in-scope value paths => no unguarded path.
+                                      8/8 proxies UUPS + initialized + single owner 0xD92E…D248; 10 router privileged
+                                      selectors revert IPOR_014/011/404/406 for an attacker; batchExecutor smuggling
+                                      also reverts; storages IPOR_008; treasuries Ownable/IPOR_008; ipTokens
+                                      IPOR_323/327. Router ETH bal = 0 (nothing to sweep).
   [blocked ] s2d_reconstruct          event reconstruction needs archive RPC (M-008); do not retry on free endpoints
-next cmd  : pick ONE of these, in order:
-  (A) s2e_governance  static read of in-scope AmmGovernanceService 0xB64F…0470 + router StorageLibBaseV1
-      MessageSigner/AssetGovernancePoolConfig slots: look for privileged path that moves value WITHOUT the
-      operator key (e.g. rebalance/treasury withdrawal guarded only by owner, unset-checked setters,
-      reinitializer on the in-scope UUPS proxies). Compare deployed impl vs repo HEAD setters.
-      Start: cast call 0xB64F71300626499D3D9f8E87bfA34F50c75f0470 with selectors from
-      contracts/interfaces/IAmmGovernanceService.sol; read StorageId 1000009 (MessageSigner) on the router.
-  (B) s2f_provide_mint  provide/redeem mint-vs-received math (carry-over from findings/VERIFY-2026-12-24.md):
-      the parallel session observed that _provideLiquidity mints from the ARGUMENT and never compares
-      treasury balance before/after (self-transfer test minted 360819687800922419 ipweETH from a value-less
-      transfer). Next queued test, still open: repeat with an INDEPENDENT weETH holder (not the treasury) to
-      prove the mint is backed 1:1, and probe redeem rounding with a 1-wei deposit. Also read
-      AmmPoolsServiceBaseV1.sol + AmmLib.getExchangeRate for the share-vs-token leg (stETH pool accounts in
-      rebasing stETH while its AM holds vault shares). Fork PoC needs no EIP-712 signer: provideLiquidity
-      requires only an ERC20 approve, so this surface IS reproducible on anvil.
+next cmd  : ONE of these, in order:
+  (A) s2g_legacy_pools  read the LEGACY 2023 build services for USDC/USDT (largest TVL, least-read source):
+      contracts/amm/AmmPoolsService.sol + AmmOpenSwapService.sol + AmmPoolsLens.sol, focused on
+      (i) decimal conversion on the 6-decimal path: convertToWad/convertWadToAssetDecimals in provide/redeem,
+          getAmmBalance accrued interest, and redeemLpMaxCollateralRatio (unit mismatch = classic IPOR bug class);
+      (ii) redeem order of operations: liquidityPool subtraction vs transfer, and whether the solvency
+          require uses the accrued (lens) or the stored value.
+      Then anvil fork PoC: 1-unit deposit/redeem rounding probe on USDC (provide 1 wei USDC -> mint -> redeem)
+      to measure whether the minter can ever receive >= deposit. Expected -0.5% fee; any path yielding >= is a finding.
+      Start: cast call 0x16d1…26fd 'getIpTokenExchangeRate(address)(uint256)' 0xA0b8…eB48
+  (B) s2h_freeze_test    M-005: fork-inject a state where collatPF+collatRF+pubFee+treasury+liqDeposits > tokenBal+AM
+      on a local anvil (vm.store on the storage proxy), then call provide/redeem/lens. If they revert (toUint256
+      underflow) the pool is frozen; grade impact as liveness-only unless funds are stuck. Requires forging state
+      -> HYPOTHESIS unless reachable via liquidation ordering.
 facts     : USDC closeSwapService 0x9A9f…f8E8, openSwapService 0x4EF4…16d1, poolsService 0x912A…f337;
             BaseV1: stETH poolsService 0xcd96ba8995e6e0146df363b80e6f1f2b93fbebbc, treasury 0x63395EDA…eE4E,
             storage 0x08a8Ec037DF2e54194B397cd7c761631440197c6 (NOT in scope), AM 0xB8a45110…715e
             (totalAssets/totalSupply share valuation REQUIRED - direct balanceOf gives a phantom -28.65 stETH);
             fees: opening=unwinding=0.8%/yr, 50/50 treasury split, pubFee=10 USDC, minLev 10x, unwind blocked 7d,
             minLiqThreshold buyer=0.99 comm=0.995; redeemFeeRate=0.5%; ipUSDC rate=1.3188268978257087.
+            access: router owner 0xD92E9F039E4189c342b4067CC61f5d063960D248; IPOR_008=not-router,
+            IPOR_011=not-pause-guardian, IPOR_014=not-owner, IPOR_323=not-token-manager,
+            IPOR_404=not-treasury-manager, IPOR_406=not-pub-fee-transferer; router ETH bal=0, router stETH=1 wei.
             RPC: publicnode latest-only (403 on archive), drpc 100-block getLogs cap, 1rpc/ankr/llama/merkle fail.
-decisions : 13 (see decisions.md; last: stETH balanced, AM must be valued by shares)
-evidence  : findings/S2-FINDINGS.md (M-001..M-008), findings/VERIFY-2026-12-24.md (independent re-measure,
-            all automation numbers CONFIRMED; open hypothesis: mint not backed by received amount),
-            findings/snapshots/20261224T223000Z/steth-invariant.raw
-note      : No payable finding yet. Fee surface + all four pool identities cleared. Next: privileged-path
-            (governance/reinit) review, then stETH provide/redeem share-math with an anvil fork PoC.
+decisions : 16 (see decisions.md; last: access-control class exhausted, no unguarded value path)
+evidence  : findings/S2-FINDINGS.md (M-001..M-009), findings/VERIFY-2026-12-24.md, findings/S3-LP-ROUNDTRIP.md,
+            findings/snapshots/20261224T223500Z/access-control-sweep.raw
+note      : No payable finding yet. Accounting identities (all 4 pools), fee surface, LP round-trip and access
+            control are cleared. Remaining IPOR classes: legacy 6-decimal conversion/redeem ordering, oracle/ibt
+            price manipulation, liquidation ordering, cross-version storage layout on the BaseV1 storages.
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor

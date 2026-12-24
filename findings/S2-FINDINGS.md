@@ -201,3 +201,80 @@ getLogs at 100 blocks on the free plan (error code 35). A recent 5,000-block win
 on the in-scope USDC storage 0xB3d1…4ba5 returned **zero logs** with no RPC error (OBSERVED), i.e. no cheap
 recent sample; the 100,000-block window was *rejected* by the RPC (403 archive), so older history is
 UNMEASURED, not empty. Reproduction needs an archive-capable endpoint or ~5k chunked 100-block requests.
+
+## M-009 — s2e_governance: access-control sweep of every in-scope value-moving entrypoint: NO unguarded path
+
+Unit: static read of `IporProtocolRouterEthereum._getRouterImplementation`, `AccessControl`, `AmmGovernanceServiceBaseV1`,
+`AmmTreasury`/`AmmTreasuryBaseV2`, `AmmStorage`/`AmmStorageBaseV1`, `IpToken`; plus live `eth_call` probes from an
+unprivileged caller (`0x00000000000000000000000000000000deadbeef`) at block 26,703,192.
+Raw: `findings/snapshots/20261224T223500Z/access-control-sweep.raw` (read-only, no tx sent).
+
+### Proxy initialization / upgrade authority (OBSERVED)
+| in-scope proxy | EIP-1967 impl | admin slot | slot0 | `owner()` |
+|---|---|---|---|---|
+| router 0x16d1…26fd | 0xcc735caf…61d6 | 0 | 0x01 | 0xD92E9F03…D248 |
+| ETH treasury 0x6339…eE4E | 0x30ae182c…153c | 0 | 0x01 | 0xD92E9F03…D248 |
+| weETH treasury 0xcC2f…4196 | 0xb1c0ccb1…f0c0 | 0 | 0x01 | 0xD92E9F03…D248 |
+| USDC treasury 0x1370…7Dc9 | 0x866d6c95…eb49 | 0 | 0x01 | 0xD92E9F03…D248 |
+| USDT treasury 0x28BC…b687 | 0xabcb3ad4…a82b | 0 | 0x01 | 0xD92E9F03…D248 |
+| USDC storage 0xB3d1…4ba5 | 0x91c35e8e…6ab1 | 0 | 0x01 | 0xD92E9F03…D248 |
+| USDT storage 0x364f…B1CE | 0x622827f7…3f2e | 0 | 0x01 | 0xD92E9F03…D248 |
+| weETH storage 0x77Fe…e3b5 | 0x4f4f1613…ef8c | 0 | 0x01 | 0xD92E9F03…D248 |
+
+All are UUPS (admin slot empty ⇒ upgrade auth lives in the impl), all `_initialized = 1`, single owner
+0xD92E9F039E4189c342b4067CC61f5d063960D248 (INFERRED: protocol multisig/governance; not verified as multisig).
+`initialize()` on USDC storage, USDC/ETH/weETH treasuries ⇒ `Initializable: contract is already initialized`
+⇒ no reinitializer takeover. `upgradeToAndCall` via router ⇒ `IPOR_014` (CALLER_NOT_OWNER).
+
+### Router privileged dispatch from an attacker EOA (OBSERVED — every one reverts)
+| selector | revert |
+|---|---|
+| setMessageSigner(address) | IPOR_014 CALLER_NOT_OWNER |
+| depositToAssetManagement(address,uint256) | IPOR_014 |
+| withdrawAllFromAssetManagement(address) | IPOR_014 |
+| unpause(bytes4[]) | IPOR_014 |
+| addSwapLiquidator(address,address) | IPOR_014 |
+| appointToOwnership(address) | IPOR_014 |
+| upgradeToAndCall(address,bytes) | IPOR_014 |
+| pause(bytes4[]) | IPOR_011 CALLER_NOT_PAUSE_GUARDIAN |
+| transferToTreasury(address,uint256) | IPOR_404 CALLER_NOT_TREASURY_MANAGER |
+| transferToCharlieTreasury(address,uint256) | IPOR_406 CALLER_NOT_PUBLICATION_FEE_TRANSFERER |
+
+The source risk that `AmmGovernanceServiceBaseV1.setMessageSigner` has no modifier is **neutralised at the router**:
+`_getRouterImplementation` applies `_onlyOwner()` for the whole governance setter branch
+(setMessageSigner / setAssetLensData / setAmmGovernancePoolConfiguration / setAssetServices / addSwapLiquidator /
+removeSwapLiquidator / addAppointedToRebalanceInAmm / removeAppointedToRebalanceInAmm / depositToAssetManagement /
+withdrawFromAssetManagement / withdrawAllFromAssetManagement / setAmmPoolsParams). Verified live for 6 of those
+selectors; the 3 tuple-encoded ones (setAssetLensData, setAssetServices, setAmmGovernancePoolConfiguration) share the
+identical dispatch branch, so they are INFERRED guarded — UNVERIFIED at call level (ABI tuple encode not attempted).
+Attacker-set `messageSigner` (⇒ forged EIP-712 risk indicators ⇒ arbitrary-rate swaps) is therefore NOT reachable.
+
+### batchExecutor cannot smuggle governance calls (OBSERVED)
+`batchExecutor(bytes[])` is unpermissioned and the batch path skips `_nonReentrantBefore`, so it was tested as a
+bypass: `batchExecutor([setMessageSigner(0x…dEaD)])` ⇒ **IPOR_014**; `batchExecutor([transferToTreasury(USDC,1)])`
+⇒ **IPOR_404**. The per-call dispatch still runs `_onlyOwner()` before the delegatecall. No bypass.
+
+### Storage / treasury / ipToken entrypoints (OBSERVED)
+| call | revert |
+|---|---|
+| USDC storage updateStorageWhenOpenSwapPayFixedInternal(tuple,0) | IPOR_008 CALLER_NOT_IPOR_PROTOCOL_ROUTER |
+| USDC storage addLiquidityInternal / subtractLiquidityInternal | IPOR_008 |
+| USDT storage updateStorageWhenTransferToTreasuryInternal | IPOR_008 |
+| weETH storage updateStorageWhenTransferToCharlieTreasuryInternal | IPOR_008 (raw `0x83849d95…IPOR_008`) |
+| USDC storage postUpgrade() | `Ownable: caller is not the owner` |
+| USDC treasury depositToAssetManagementInternal | IPOR_008 |
+| ETH treasury withdrawAllFromAssetManagementInternal | IPOR_008 |
+| USDC treasury grantMaxAllowanceForSpender | `Ownable: caller is not the owner` |
+| ipUSDC mint/burn | `IPOR_327` (legacy 2023 build's guard string; repo-HEAD numbering differs) |
+| ipweETH / ipstETH mint/burn | IPOR_323 CALLER_NOT_TOKEN_MANAGER |
+
+### `_returnBackRemainingEth` sweep — not exploitable at this block (OBSERVED)
+`IporProtocolRouterAbstract._returnBackRemainingEth()` sends the router's whole ETH balance to `msg.sender` whenever
+the reentrancy flag is `_ENTERED` (i.e. inside any nonReentrant call). Live: router ETH balance = **0**, router
+stETH = **1 wei**. Nothing to sweep; the mechanism is a latent design smell only (HYPOTHESIS: if ETH were ever
+stranded in the router — e.g. a reverting `openSwapEth` path that forwards value — any user's next nonReentrant call
+could take it. UNTESTED; needs a stranded-balance state that does not exist today).
+
+VERDICT: no payable finding. The "privileged path moves value without the operator key" class is exhausted on live
+state: every in-scope proxy is initialized, single-owner UUPS, and every value-moving selector reverts for an
+unprivileged caller — directly and through `batchExecutor`. Recorded so later ticks do not re-chase it.

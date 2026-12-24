@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T22:32:00Z",
+  "updated": "2026-12-24T22:35:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -57,7 +57,17 @@
       "status": "done",
       "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89\u2026, treasury 0x63395EDA\u2026eE4E, storage 0x08a8Ec03\u2026 (out of scope), AM 0xB8a45110\u2026. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
       "at": "2026-12-24T22:32:00Z"
+    },
+    "s2f_lp_roundtrip": {
+      "status": "done",
+      "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c\u202608A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
+      "at": "2026-12-24T22:20:00Z"
+    },
+    "s2e_governance": {
+      "status": "done",
+      "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03\u2026D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
+      "at": "2026-12-24T22:35:00Z"
     }
   },
-  "next": "s2e_governance (primary): static review of in-scope AmmGovernanceService 0xB64F\u20260470 + router StorageLibBaseV1 slots (MessageSigner 1000009, AssetGovernancePoolConfig 1000011) for a value-moving path reachable without the operator key or an unguarded initializer/reinitializer on the in-scope UUPS proxies. Secondary: s2f_steth_rebase \u2014 stETH provide/redeem share-vs-token math with an anvil fork PoC (needs only an ERC20 approve, no EIP-712 signer)."
+  "next": "s2g_legacy_pools (primary): static read of the legacy 2023 USDC/USDT services (contracts/amm/AmmPoolsService.sol, AmmOpenSwapService.sol, AmmPoolsLens.sol) for 6-decimal conversion/redeem-order defects (convertToWad/convertWadToAssetDecimals, redeemLpMaxCollateralRatio unit mismatch, solvency require using stored vs accrued liquidityPool), then an anvil fork 1-unit provide->mint->redeem rounding probe on USDC. Secondary: s2h_freeze_test \u2014 M-005 fork-injection of collat>assets to prove the toUint256 underflow freeze (liveness-only unless funds are stuck)."
 }
