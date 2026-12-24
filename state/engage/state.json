@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T21:56:00Z",
+  "updated": "2026-12-24T21:44:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -39,10 +39,15 @@
       "at": "2026-12-24T21:56:00Z"
     },
     "s2b_surface": {
+      "status": "done",
+      "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb\u2026, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check \u21d2 weETH reachable. M-002 corrected.",
+      "at": "2026-12-24T21:44:00Z"
+    },
+    "s2c_swapmath": {
       "status": "running",
-      "note": "confirm weETH unreachable via in-scope router (IPOR_017 on both lens calls, storage v2001 getExtendedBalance absent, treasury v2003); next: enumerate router selectors, probe ETH pool",
-      "at": "2026-12-24T21:56:00Z"
+      "note": "static review of SwapLogicBaseV1 / AmmOpenSwapServiceBaseV1 / AmmCloseSwapServiceBaseV1 fee+rounding on USDC/USDT, then fork round-trip PnL measurement",
+      "at": "2026-12-24T21:44:00Z"
     }
   },
-  "next": "enumerate router impl selectors for WeEth/Eth service ids; run invariant-probe on ETH pool (0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E); then static read AmmOpenSwapServiceStable + SwapLogicBaseV1 fee/rounding"
+  "next": "static swap fee/rounding read (SwapLogicBaseV1, AmmOpen/CloseSwapServiceBaseV1); fork open+close round-trip on USDC pool measuring net PnL vs fees; keep M-005 fork-injection queued"
 }
