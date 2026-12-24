@@ -160,3 +160,44 @@ VERDICT: no payable finding on the swap fee/rounding surface. Recorded so future
 cannot mint that signature, and `vm.store`/immutable-etching the signer would make the PoC non-representative.
 ⇒ empirical round-trip measurement must instead be RECONSTRUCTED from historical on-chain data
 (`SwapOpened`/`CloseSwap` events + `getSwap(direction,id)`), which is reproducible with `cast` alone, no signature.
+
+## M-007 — stETH (ETH) pool accounting identity measured: BALANCED (no finding), plus a valuation trap
+
+OBSERVED (read-only, publicnode + drpc, block 26,703,083 = latest at tick start):
+- stETH pool resolved from AssetServices[stETH] at router StorageLibBaseV1 slot 1000012:
+  `AmmPoolsServiceStEth` = 0xcd96ba8995e6e0146df363b80e6f1f2b93fbebbc. Its immutables give
+  asset=0xae7a…D7fE84 (stETH), ipToken=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c,
+  **ammTreasury=0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E** (in-scope proxy), 
+  ammStorage=0x08a8Ec037DF2e54194B397cd7c761631440197c6 (**NOT one of the 11 in-scope addresses**),
+  ammAssetManagement=0xB8a451107A9f87FDe481D4D686247D6e43Ed715e.
+- Treasury: getLiquidityPoolBalance()=30.341224062019841619 ; storage.getBalance() =
+  (collatPF=0, collatRF=0, pubFee=0.36, treasury=0.711770259375914196, liqDeposits=0).
+- ipstETH totalSupply = 26.099860015917816652.
+- AM vault 0xB8a4…: asset()=stETH, totalAssets()=1973.604454823467483919, totalSupply()=178866.130025621427589414
+  shares, treasury shares=2844.611436591447877984 ⇒ treasury AM value = 31.387372235841830912 stETH.
+- stETH sitting directly at treasury = 0.025622013893001175.
+
+INFERRED (exact rational arithmetic, `findings/snapshots/20261224T223000Z/steth-invariant.raw`):
+- assets = 31.412994249734832128 stETH ; liabilities = 31.412994321395757056 stETH
+- **delta = −71,660,922,272 wei = −7.166e-8 stETH** (−0.000000 % of liabilities) ⇒ balanced;
+  the residual is AM share-price rounding, pool-neutral. No unbacked claim, no finding.
+
+METHOD TRAP (recorded so no later tick reports a false positive):
+Naively valuing the AM leg as `stETH.balanceOf(ammAssetManagement)` gives 2.2498 stETH and produces a
+−28.65 stETH delta (≈−91 % shortfall) — a phantom insolvency. The vault holds *shares*, not tokens
+(direct holdings: 2.2498 stETH + 1.56e13 wstETH). Correct leg = shares × totalAssets / totalSupply.
+The `IAssetManagementLens.balanceOfAmmTreasuryInAssetManagement` helper that made the USDC/USDT probe easy
+reverts for stETH (IPOR_017) and for weETH; `IAmmPoolsLensBaseV1.getIpTokenExchangeRate` also reverts (0x)
+for both at this block, so exchange rate must be computed as (lp − SOAP)/supply from storage reads.
+
+Coverage status: USDC +5.015 surplus, USDT +3.025 surplus, weETH (rate×supply == treasury balance, M-004),
+stETH −7.2e-8 ⇒ all four in-scope asset pools now measured; none shows unbacked liabilities.
+
+## M-008 — HYPOTHESIS (blocked, not a finding): archive log range required for event reconstruction
+
+The s2d plan (rebuild historical swaps from `OpenSwap`/`CloseSwap` logs) is blocked on free public RPCs:
+publicnode rejects historical ranges (`Archive requests require a personal token`, HTTP 403) and drpc caps
+getLogs at 100 blocks on the free plan (error code 35). A recent 5,000-block window (26,698,084-26,703,083)
+on the in-scope USDC storage 0xB3d1…4ba5 returned **zero logs** with no RPC error (OBSERVED), i.e. no cheap
+recent sample; the 100,000-block window was *rejected* by the RPC (403 archive), so older history is
+UNMEASURED, not empty. Reproduction needs an archive-capable endpoint or ~5k chunked 100-block requests.

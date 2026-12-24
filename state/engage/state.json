@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-24T21:58:00Z",
+  "updated": "2026-12-24T22:32:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -49,10 +49,15 @@
       "at": "2026-12-24T21:58:00Z"
     },
     "s2d_reconstruct": {
-      "status": "todo",
-      "note": "reconstruct historical USDC/USDT swaps from SwapOpened/CloseSwap events + getSwap(direction,id); compute realized buyer net PnL vs fees, hunt for a close where payout/fee accounting is off (e.g. fee>collateral, negative transfer, deposit mispay). cast-only, no signer key needed.",
-      "at": null
+      "status": "blocked",
+      "note": "M-008: needs archive RPC. publicnode 403 on historical ranges; drpc caps getLogs at 100 blocks (code 35); recent 5000-block window on USDC storage returned zero logs. Not retried on free endpoints.",
+      "at": "2026-12-24T22:32:00Z"
+    },
+    "s2d_steth_identity": {
+      "status": "done",
+      "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89\u2026, treasury 0x63395EDA\u2026eE4E, storage 0x08a8Ec03\u2026 (out of scope), AM 0xB8a45110\u2026. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
+      "at": "2026-12-24T22:32:00Z"
     }
   },
-  "next": "s2d_reconstruct: pull SwapOpened + CloseSwap event logs for USDC (storage 0xB3d1\u20264ba5 / treasury 0x1370\u20267Dc9) over a recent window, join with getSwap to compute per-swap realized PnL and fees; flag any anomalous close. Keep M-005 (weETH freeze) queued behind it."
+  "next": "s2e_governance (primary): static review of in-scope AmmGovernanceService 0xB64F\u20260470 + router StorageLibBaseV1 slots (MessageSigner 1000009, AssetGovernancePoolConfig 1000011) for a value-moving path reachable without the operator key or an unguarded initializer/reinitializer on the in-scope UUPS proxies. Secondary: s2f_steth_rebase \u2014 stETH provide/redeem share-vs-token math with an anvil fork PoC (needs only an ERC20 approve, no EIP-712 signer)."
 }

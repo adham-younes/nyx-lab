@@ -1,29 +1,40 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : 2026-12-24T21:58:00Z   (sandbox clock; order by file position, not timestamp)
+updated   : 2026-12-24T22:32:00Z   (sandbox clock; order by file position, not timestamp)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
   [done    ] plan                     PLAN-8H.md committed
-  [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin; IPOR shallow clone /tmp/ipor @434327d (rebuilt each tick, sandbox is ephemeral)
+  [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin; IPOR shallow clone /tmp/ipor @434327d (rebuilt each tick)
   [done    ] s1_map                   11 assets mapped (S1-SCOPE-MAP.md)
   [done    ] s1b_source               read surface mapped from interfaces
   [done    ] s2_invariant             USDC +5.015, USDT +3.025 surplus; standing invariant adopted
-  [done    ] s2b_surface              router 18-field BaseV1; weETH reachable (liquidity only, no swaps); M-002 corrected
-  [done    ] s2c_swapmath             M-006: swap fee/rounding = NO finding (params verified live, no asymmetry)
-  [running ] s2d_reconstruct          reconstruct historical swaps from events; find accounting anomaly at close
-next cmd  : (1) events: cast logs --address 0xB3d1…4ba5 (USDC storage) topic SwapOpened/CloseSwap over last ~N blocks;
-            decode ids, join getSwap(direction,id) + getSwapUnwindPnl? read realized PnL/fees per swap.
-            (2) flag anomalies: fee > collateral, transfer underflow, liquidation-deposit mispay, same-swap double-close.
-            (3) only if anomaly: build exact call-sequence PoC (no signer key needed for reading; a real PoC needs a
-                signed open → document the constraint and use a historical swap's real close path instead).
-facts     : USDC closeSwapService 0x9a9f…f8e8, openSwapService 0x4ef4…16d1, poolsService 0x912a…f337;
-            fees: openingFeeRate=unwindingFeeRate=0.008e18 (0.8%/yr), 50/50 treasury split, pubFee=10 USDC,
-            minLeverage=10x, liqDeposit=25 raw units, unwind blocked first 7d (28d), last-day free close,
-            minLiqThreshold buyer=0.99 comm=0.995; redeemFeeRate=0.005e18; ipUSDC rate=1.3188268978257087.
-            router 0x16d1…26fd; lensBaseV1 0xce96…b70d; USDC lastSwapId 1378.
-decisions : 11 (see decisions.md; last: s2c closed no-finding; fork open→close blocked by EIP-712 signer key)
-evidence  : findings/S2-FINDINGS.md (M-001..M-006), findings/snapshots/20261224T215803Z/params.raw
-note      : No payable finding yet. Swap fee/rounding surface cleared. Next: historical-close reconstruction.
+  [done    ] s2b_surface              router 18-field BaseV1; weETH liquidity-only; M-002 corrected
+  [done    ] s2c_swapmath             M-006: swap fee/rounding = NO finding (params verified live)
+  [done    ] s2d_steth_identity       M-007: stETH pool measured (AM valued by SHARES) = -7.2e-8 stETH => balanced.
+                                      ALL FOUR in-scope pools now measured; none unbacked.
+  [blocked ] s2d_reconstruct          event reconstruction needs archive RPC (M-008); do not retry on free endpoints
+next cmd  : pick ONE of these, in order:
+  (A) s2e_governance  static read of in-scope AmmGovernanceService 0xB64F…0470 + router StorageLibBaseV1
+      MessageSigner/AssetGovernancePoolConfig slots: look for privileged path that moves value WITHOUT the
+      operator key (e.g. rebalance/treasury withdrawal guarded only by owner, unset-checked setters,
+      reinitializer on the in-scope UUPS proxies). Compare deployed impl vs repo HEAD setters.
+      Start: cast call 0xB64F71300626499D3D9f8E87bfA34F50c75f0470 with selectors from
+      contracts/interfaces/IAmmGovernanceService.sol; read StorageId 1000009 (MessageSigner) on the router.
+  (B) s2f_steth_rebase  stETH pool accounts in rebasing stETH while AM holds shares: check AmmPoolsServiceBaseV1
+      provide/redeem math for share-vs-token mismatch (round-trip: provide 1 stETH -> redeem) by static read of
+      contracts/base/amm/services/AmmPoolsServiceBaseV1.sol + AmmLib.getExchangeRate; fork PoC needs no signer key
+      (provideLiquidity needs only an ERC20 approve) => this IS reproducible on anvil.
+facts     : USDC closeSwapService 0x9A9f…f8E8, openSwapService 0x4EF4…16d1, poolsService 0x912A…f337;
+            BaseV1: stETH poolsService 0xcd96ba8995e6e0146df363b80e6f1f2b93fbebbc, treasury 0x63395EDA…eE4E,
+            storage 0x08a8Ec037DF2e54194B397cd7c761631440197c6 (NOT in scope), AM 0xB8a45110…715e
+            (totalAssets/totalSupply share valuation REQUIRED - direct balanceOf gives a phantom -28.65 stETH);
+            fees: opening=unwinding=0.8%/yr, 50/50 treasury split, pubFee=10 USDC, minLev 10x, unwind blocked 7d,
+            minLiqThreshold buyer=0.99 comm=0.995; redeemFeeRate=0.5%; ipUSDC rate=1.3188268978257087.
+            RPC: publicnode latest-only (403 on archive), drpc 100-block getLogs cap, 1rpc/ankr/llama/merkle fail.
+decisions : 13 (see decisions.md; last: stETH balanced, AM must be valued by shares)
+evidence  : findings/S2-FINDINGS.md (M-001..M-008), findings/snapshots/20261224T223000Z/steth-invariant.raw
+note      : No payable finding yet. Fee surface + all four pool identities cleared. Next: privileged-path
+            (governance/reinit) review, then stETH provide/redeem share-math with an anvil fork PoC.
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor
