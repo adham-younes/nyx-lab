@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-24T23:26:10Z",
+ "updated": "2026-12-24T23:44:41Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -99,11 +99,12 @@
    "at": "2026-12-24T23:26:10Z"
   },
   "s2l_eth_refund": {
-   "status": "queued",
-   "note": "provideLiquidityEth is payable; test msg.value > ethAmount and reverting inner paths for stranded ETH in the router (_returnBackRemainingEth). Highest-value cheap measurement left."
+   "status": "done",
+   "note": "M-017 (findings/S10-ETH-REFUND.md, pin 26,703,582 + anvil fork): payable provideLiquidityEth is refund-correct (value 2e18 / ethAmount 1e18 -> sender net spend 1e18+gas, router ETH 0), underfunded submit reverts atomically StEthSubmitFailed(2e18,IPOR_338), and no in-scope flow leaves a residual balance. Router does NOT isolate per-call deltas: _returnBackRemainingEth refunds the WHOLE router ETH balance and _depositEth credits balanceOf(address(this)), so pre-stranded ETH (1 ETH test) and pre-stranded stETH (1 stETH test) are handed to the next caller/depositor. Live router holds 0 ETH / 1 wei stETH => nothing sweepable, no in-scope victim => NOT payable, class closed.",
+   "at": "2026-12-24T23:44:41Z"
   }
  },
- "next": "await operator renewal; continue read-only measurement",
+ "next": "s2m_iptoken_static: static review of IpToken (ipUSDC 0x7c0e72f4, ipstETH 0xc40431b6, ipweETH 0xaC5B0498) mint/burn/transfer accounting + onlyPoolsService gating + burn rounding (non-upgradeable => permanent).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,

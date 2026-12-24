@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-24T23:26:00Z  (read-only; real grant expiry 2026-12-25T04:45Z is still in the future,
+updated   : tick 2026-12-24T23:45:00Z  (read-only; real grant expiry 2026-12-25T04:45Z is still in the future,
             the earlier 2026-12-24T20:00Z "expiry" was a drill. No mainnet tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -28,19 +28,24 @@ stages:
                                       revert (ERC4626ExceededMaxDeposit) while redeem still works. Deposit
                                       griefing CONFIRMED, exit DoS REFUTED, NOT payable. Class CLOSED.
   [blocked ] s2d_reconstruct          event reconstruction needs archive RPC (M-008); do not retry on free endpoints
-next cmd  : s2l_eth_refund (highest-value cheap measurement left) — provideLiquidityEth is payable and the
-            router keeps msg.value; _returnBackRemainingEth refunds only on some paths (router ETH = 0 today).
-  Fork test: (1) send msg.value > ethAmount, check whether the excess is refunded or stranded in the router;
-             (2) trigger a reverting inner path with value attached and re-check router ETH;
-             (3) if ETH strands, quantify and check who can sweep it (it is in-scope fund loss if not the sender).
-  Then: static review of IpToken (non-upgradeable -> any bug is permanent) for mint/burn/transfer accounting.
-  Do NOT re-probe: rebalance ordering (closed, S8), oracle update permission (S7), rate donation sensitivity (S7),
-  legacy pool params through the router lens, the 4-pool accounting identity, LP round-trip fees.
-  METHOD (binding): on an anvil fork advance time with evm_setNextBlockTimestamp between sends, or Lido reverts
-  AccountIsLocked on stETH transfers out of the treasury and it looks like a protocol bug (it is not).
-  METHOD (binding): AM maxDeposit rebases per block; fill it with a >=1e16 wei buffer.
+  [done    ] s2l_eth_refund          M-017: excess msg.value IS refunded (value 2e18/ethAmount 1e18 -> sender net
+                                      spend 1e18+gas, router ETH 0); underfunded submit reverts atomically
+                                      StEthSubmitFailed(2e18, IPOR_338); no in-scope flow leaves a residual. Router
+                                      does NOT isolate deltas (whole-balance refund + whole-balance stETH credit):
+                                      pre-stranded 1 ETH / 1 stETH went to the next caller/depositor. Live router
+                                      0 ETH / 1 wei stETH => nothing sweepable. Class CLOSED, informational only.
+next cmd  : s2m_iptoken_static — static review of the 3 NON-UPGRADEABLE ipTokens (any bug is permanent):
+            ipUSDC 0x7c0e72f431FD69560D951e4C04A4de3657621a88, ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c,
+            ipweETH 0xaC5B04988BC71bEE96f8D93040777Db3ef166125. Check mint/burn/transfer accounting, onlyPoolsService
+            gating on mint/burn, and the burn rounding (IporMath.division on redeem) for a depositor-favorable path;
+            cross-check each ipToken's poolsService against the in-scope service addresses.
+            Fork checks that are cheap if a smell appears: 1-wei provide + redeem round trip, mint to address(0).
+            Do NOT re-probe: ETH refund/stranding (closed, S10), rebalance ordering (S9), oracle update (S7),
+            rate donation (S7), legacy pool params (S6), swap fee math (M-006).
+            METHOD (binding): `cast send --unlocked` needs anvil_impersonateAccount, not just anvil_setBalance.
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
-facts     : ORACLE 0x421C69EAa54646294Db30026aeE80D01988a6876 (proxy; impl 0xcf7124e9…, v2002; owner 0xD92E9F03…);
+facts     : router ETH 0, router stETH 1 wei (pin 26,703,582);
+            ORACLE 0x421C69EAa54646294Db30026aeE80D01988a6876 (proxy; impl 0xcf7124e9…, v2002; owner 0xD92E9F03…);
             getIndex(USDC)=(39287453750193766, 1248645191802446049); accrued(now)=1248657644109661150.
             ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c; ipweETH 0xaC5B04988BC71bEE96f8D93040777Db3ef166125.
             stETH pool: poolsService 0xcd96ba89…, treasury 0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E,
@@ -59,14 +64,14 @@ facts     : ORACLE 0x421C69EAa54646294Db30026aeE80D01988a6876 (proxy; impl 0xcf7
             redeemFeeRate=0.5%; ipUSDC rate=1.3188268978257087; USDC pubFee bucket 380.0, treasury 323.624163.
             access: owner 0xD92E9F039E4189c342b4067CC61f5d063960D248; IPOR_008/011/014/323/404/406 all measured denied.
             RPC: publicnode latest + recent blocks OK (pin with -b), 403 on archive; drpc getLogs cap 100 blocks.
-decisions : 24 (see decisions.md; last: rebalance ordering closed — deposit griefing confirmed, not payable)
+decisions : 28 (see decisions.md; last: ETH refund path closed — refund correct, stranding not reachable)
 evidence  : findings/S2-FINDINGS.md (M-001..M-009), S3-LP-ROUNDTRIP, S4-LP-CAPS, S5-FREEZE-MECHANISM,
             S6-LEGACY-POOLS (M-010..M-013), S7-ORACLE-RATE (M-014, M-015), S9-REBALANCE-ORDERING (M-016),
-            VERIFY-2026-12-24.md
+            S10-ETH-REFUND (M-017), VERIFY-2026-12-24.md
 note      : No payable finding yet. Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
             access control, legacy 6-decimal conversion + redeem ordering, freeze/DoS on legacy pools, oracle update
             permission, exchange-rate donation/inflation, rebalance-ordering exit DoS (deposit-side griefing only).
-            Remaining: ETH-refund path on the payable provide (next), swap-driven rate depression (needs EIP-712
-            signer), cross-version storage layout (needs admin action or pinned 2023 build), IpToken static review.
+            Remaining: IpToken static review (next), swap-driven rate depression (needs EIP-712 signer),
+            cross-version storage layout (needs admin action or pinned 2023 build).
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor
