@@ -41,3 +41,18 @@ new code is issued. The first post-window tick writes `findings/RENEWAL-REQUEST.
 | 22:00:29 | COMPLETED | cf2ba730 | 0e155c7 22:04:53 + d584020 22:05:06 |
 | 22:20:34 | COMPLETED | 2631abe6 | 8e0f738 22:25:08 + 9932aa5 22:25:29 |
 | 22:40:39 | COMPLETED | 9138edbf | dd52b17 22:48:10 (S6 legacy-pools) |
+
+## Post-window drill (executed, evidence)
+A throwaway automation (`aaae985a-…`, cron `0 6 * * *`, deleted after the run) executed the post-window
+path with a simulated expiry of 2026-12-24T20:00Z:
+
+| evidence | value |
+|---|---|
+| drill run | `COMPLETED 23:11:45Z`, conversation `49cd3339` |
+| commit | `6cbce9b 23:13:20Z  post-window drill: renewal request + read-only continuation` |
+| file | `findings/RENEWAL-REQUEST.md` (operator command + read-only measurement) |
+| state | `stages.post_window_readonly.status = active` |
+| measurement | `router.paused(0x57a4aa30) = true` at block 26,703,435 (read-only eth_call) |
+
+This proves the continuation path across the window boundary: execution pauses, read-only work and
+state-keeping continue, and the operator gets a ready-to-run renewal request.
