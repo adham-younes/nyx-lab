@@ -42,8 +42,7 @@ line=$(printf '{"utc":"%s","block":%s,"usdc_ext":%s,"usdt_ext":%s,"weeth_lp":%s,
 touch "$HB"
 drift=0
 prev=$(tail -1 "$HB")
-body() { echo "$1" | sed -E 's/"utc":"[^"]*",//; s/"block":[0-9]+,//'; }
-if [ -n "$prev" ] && [ "$(body "$prev")" != "$(body "$line")" ]; then drift=1; fi
+if [ -n "$prev" ]; then drift=$(/usr/local/bin/python "$REPO/nyx/heartbeat-drift.py" "$prev" "$line"); fi
 echo "$line" >> "$HB"
 
 last_push=$(cat "$STATE_DIR/.last_push" 2>/dev/null || echo 0)

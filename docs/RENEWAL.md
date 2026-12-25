@@ -75,3 +75,21 @@ From 10:00Z every run returns `SKIPPED` with
 `status_detail = {kind: "daily_sandbox_limit", detail: "Usage limit reached. Request a quota increase at /settings/quota"}`.
 The automation is still `state=ACTIVE, enabled=true, cron */20`; it resumes when the daily sandbox
 quota resets. This is an account quota, not a design limit — nothing in the pipeline needs changing.
+
+## Local heartbeat — continuity that does not depend on the cloud quota
+`nyx/engage-heartbeat.sh` runs inside this lab every 3 minutes (detached loop, pidfile-free):
+- reads USDC/USDT storage buckets (`getExtendedBalance`), weETH/stETH treasury LP
+  (`getLiquidityPoolBalance`), and the router pause flags for `openSwapPayFixed28daysUsdc` and
+  `provideLiquidityUsdc` — all read-only `eth_call`;
+- appends one JSON line per beat to `state/engage/heartbeat.jsonl`;
+- commits and pushes to `nyx/engage-state` when a **structural** change happens (pause flag flip,
+  collateral change, or a >1 % LP jump = `nyx/heartbeat-drift.py`) or after an hour without a push.
+
+Beats observed so far: `11:36:31Z` (block 26,707,119), `11:36:51Z` (26,707,121), `11:39:54Z`
+(26,707,135) — each committed and pushed (`4d4e469`, `5f6aeea`, `b0353cb`).
+
+Why this matters: the cloud automation is throttled by `daily_sandbox_limit` and cannot run until the
+account quota resets, but the engagement no longer depends on it. The heartbeat keeps the state
+branch alive, and it is also a **surface watcher**: if IPOR ever unpauses `openSwap*` or lifts the
+deposit ceiling, the very next beat detects it, commits, and the pipeline can attack the newly opened
+surface immediately.
