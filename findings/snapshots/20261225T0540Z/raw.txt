@@ -1,0 +1,31 @@
+# S27 raw (read-only eth_call / eth_getCode / eth_getStorageAt). No tx.
+# RPC: ethereum-rpc.publicnode.com + eth.drpc.org. pins ~26,705,363-365.
+RESOLVED Scope: 13 Immunefi entries; entry#3 = "Primacy of Impact" url=https://immunefi.com (program-level, NOT a contract) -> 12 real contracts.
+S1 tracked 11. Missing 12th = ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6 (description "ipUSDT", type smart_contract).
+
+ipUSDT @pin 26705363/64
+  runtime bytes           = 4412   sha256[:16]=0xee22a7c22e625953
+  ipUSDC  runtime bytes   = 4412   sha256[:16]=0x068d71f80e9fe408
+  ipstETH runtime bytes   = 4027   sha256[:16]=0x4b42cbaaf8b626aa
+  ipUSDT==ipUSDC bytecode  = False
+  EIP-1967 impl slot       = 0x00..00 (NOT a proxy)
+  name                     = 'IP USDT'   symbol='ipUSDT'   decimals=18
+  totalSupply()            = 12839637170776289259984
+  slot0 = 0x000000000000000000000000d92e9f039e4189c342b4067cc61f5d063960d248  (owner)
+  slot4 = 0x...2b809c29b81fe3731d0  (= totalSupply)   slot5='IP USDT' slot6='ipUSDT'
+  slot7 = 0x00000000000000000000000016d104009964e694761c0bf09d7be49b7e3c26fd  (<= ROUTER = manager)
+  PUSH4 selectors: ipUSDT=30, ipUSDC=30, diff=∅ ; permit(0xd505accf) absent in BOTH
+  direct mint(..dead,0)  from EOA -> reverts "IPOR_327"
+  direct burn(..dead,0)  from EOA -> reverts "IPOR_327"
+  transfer(..dead,1) from 0-bal EOA -> "ERC20: transfer amount exceeds balance"  (stock OZ)
+  router getAmmPoolsLensConfiguration(USDT).ipToken == 0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6  (LIVE binding)
+
+DRIFT PIN block 26705365 (router 0x16d10400..; RPC publicnode)
+  USDC : supply=70196480103912275467038 LP=92585372155.726717651203562640 float=2750.208094 AM=90543.803543 surplus=708.639481 coverage=1.007654x rate=1.318946078473906803
+  USDT : supply=12839637170776289259984 LP=17052708874.555879091730379250 float=751.222950 AM=17200.071815 surplus=898.585890 coverage=1.052695x rate=1.328130121415640123
+  stETH: supply=26099860015917816652 LP=30.334751424848062202 treasury=0.025622013893001175 AM=31.380899670330975220 coverage=1.035331x rate=1.162257246067506280
+  weETH: supply=438684912160995870 LP=0.486320372188819783 treasury=0.486320372188819783 AM=0 coverage=1.000000x rate=1.108586957762390199
+  vs M-045 (pin 26704531): USDC surplus 708.639481==708.639481 ; USDT 898.585890==898.585890 (exact)
+  vs M-045: weETH rate 1.108586957762390199==1.108586957762390199 (exact), coverage 1.000000x
+  stETH AM: M-077(26705170)=31380906691671505371 -> now(26705365)=31380899670330975220 ;
+            delta=7021340530151 wei / 195 blk = 3.6007e10 wei/blk = ~3.00e9 wei/s  (matches M-034 vault fee -2.985e9/s)

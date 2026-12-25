@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T05:40:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick decided the exit-wall candidate (S26/M-083..M-086): the wall is real (max single redeem 1.9593 ipstETH = 7.507% of LP, vault error BALANCE_EXCEEDED) but NOT PAYABLE - root cause is the out-of-scope Fusion vault and the program forbids third-party-contract testing and DoS. weETH vault is empty => no wall there. Zero payable candidates open.)
+updated   : tick 2026-12-25T05:58:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick closed s3e_scope_reaudit: the Immunefi scope is 13 ENTRIES = 11 of S1 + ipUSDT (the missing 12th contract, now measured) + 1 program-level "Primacy of Impact" meta entry (no address). ipUSDT = same hardened IpToken class, no bug. Fresh four-pool drift pin @26,705,365 matches M-045 (surpluses 708.639481 / 898.585890 unchanged, weETH exact). NO PAYABLE CANDIDATE; only live structural issue = stETH exit wall = NOT PAYABLE.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -284,9 +284,22 @@ stages:
                                       third-party Fusion vault (out of the 11), and the program prohibits testing
                                       with third-party smart contracts + DoS against project assets; critical is a
                                       flat $1,000. Griefing hypothesis recorded, not claimed. Class CLOSED.
-next cmd  : s3e_scope_reaudit - the program page says 13 in-scope assets while we track 11. Pull the
-            authoritative asset list (Immunefi program data API / page JSON; read-only) and diff it against
-            state/engage/S1-SCOPE-MAP.md. If any asset is unmeasured, map + measure it next; if not, run one
-            fresh drift pin of all four pools (findings/harness/invariant-probe.sh + basev1-pool-pin.sh) and
-            write the engagement summary of closed classes with an explicit "no payable candidate" verdict.
-            Read-only eth_call; no tx; renewal is operator-held (findings/RENEWAL-REQUEST.md).
+  [done    ] s3e_scope_reaudit       S27/M-087..M-089: the reported "13" Immunefi assets reconcile to 12
+                                      contracts + 1 meta entry ("Primacy of Impact", url=immunefi.com, no
+                                      address). S1 tracked 11; the missing 12th is ipUSDT
+                                      0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6, never read by S11 (which
+                                      covered only ipUSDC/ipweETH/ipstETH). ipUSDT MEASURED (read-only, pin
+                                      26,705,363): 4412 B runtime (ipUSDC 4412 B, different build), not a
+                                      proxy, name "IP USDT"/decimals 18/supply 12,839.637171776289259984e18
+                                      (== M-045), slot7 manager=ROUTER, 30 PUSH4 selectors identical to
+                                      ipUSDC, no permit/hooks, direct mint/burn -> IPOR_327. LIVE binding:
+                                      router lens USDT.ipToken == 0x9Bd2..edC6 (the token S17/M-038 drained).
+                                      Same hardened class, NO BUG. Drift pin @26,705,365: USDC surplus
+                                      708.639481 + USDT 898.585890 exact vs M-045; weETH rate + coverage(1.0)
+                                      exact; stETH AM -3.00e9 wei/s == M-034 vault fee. All pools solvent.
+                                      In-scope set = 12 contracts, ALL read. No payable candidate. Class CLOSED.
+next cmd  : s4_summary - write the engagement summary findings/S28-ENGAGEMENT-SUMMARY.md: full surface
+            census (12 contracts), every closed class (S3..S27), the single not-payable structural issue
+            (stETH exit wall S26) with its non-payability reasoning, and an explicit "NO PAYABLE CANDIDATE"
+            verdict. Read-only; no tx. (One more four-pool drift pin only if a new pool event appears.)
+            Renewal is operator-held (findings/RENEWAL-REQUEST.md); execution stays paused (post-window).

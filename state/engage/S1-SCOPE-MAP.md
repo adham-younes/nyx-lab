@@ -17,6 +17,16 @@ RPC: Alchemy eth-mainnet (verified, block 0x197734b). Read-only chain access onl
 | 0x7c0e…1a88 ipUSDC (no proxy) | — | 8827 | IpToken (0.56) |
 | 0xaC5B…6125 ipweETH (no proxy) | — | 11157 | IpToken (0.65) |
 | 0xc404…1F0c ipstETH (no proxy) | — | 8057 | IpToken (0.62) |
+| 0x9Bd2…edC6 ipUSDT (no proxy) | — | 4412 B | IpToken (0.65) — **added S27** (byte count; ipUSDC is also 4412 B) |
+
+### S27 scope reconciliation (2026-12-25, read-only)
+- OBSERVED: the Immunefi program asset list has **13 entries**; entry #3 **"Primacy of Impact"** is a
+  program-level designation (`url=https://immunefi.com`, no address), not a contract. Net **12 contracts**.
+- The 12th contract, originally absent from this map, is **ipUSDT `0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6`**
+  (description "ipUSDT"); S11/M-018 had read only ipUSDC/ipweETH/ipstETH. Measured in `findings/S27-SCOPE-REAUDIT.md`:
+  not a proxy, `name="IP USDT"`, `decimals=18`, `totalSupply=12839637170776289259984`, slot7 manager = ROUTER,
+  30 PUSH4 selectors identical to ipUSDC, no permit/hooks, direct mint/burn → `IPOR_327`. Same hardened class, no bug.
+  Confirmed live: `router.getAmmPoolsLensConfiguration(USDT).ipToken == 0x9Bd2…edC6`.
 
 Notes:
 - Three pairs are identical implementations (USDC/USDT share AmmTreasury+AmmStorage; ETH and weETH share AmmTreasuryBaseV2 family). One code bug can hit several assets.
