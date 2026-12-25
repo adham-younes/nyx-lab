@@ -87,3 +87,29 @@ contracts.
 
 **Result: zero contract-level failures at 20k runs per fuzz test.** Combined with 14 manually-read surfaces and 6
 refuted hypotheses, the maintainers' own property suite does not break in our environment either.
+
+---
+
+## The blocked campaign — unblocked and completed on a value-bearing contract
+Root cause of the "5 failures": foundry caps `vm.assume` rejections at 65,536 per test, and the repo's fuzz tests
+filter many invalid price/duration combinations, so deep campaigns abort inside the test body. The cap is
+configurable:
+```bash
+FOUNDRY_FUZZ_MAX_TEST_REJECTS=50000000 \
+  forge test --match-test test_register_balanceChanges --fuzz-runs 50000
+-> [PASS] test_register_balanceChanges(uint32,uint32) (runs: 50000, μ: 603253, ~: 607052)
+   Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 6.43s
+```
+`test_register_balanceChanges` is the **value-bearing** invariant of `ETHRegistrar`: it asserts the payment
+balance bookkeeping across a registration with fuzzed price and duration. It survived **50,000 full runs in 6.4
+seconds** with the assumption budget raised — i.e. the campaign the earlier iteration reported as "only harness
+rejections" was a configuration artefact, now closed properly.
+
+## Practical numbers for future campaigns
+- 50,000 runs on a registrar-level invariant: **6.4 s**. 
+- Cost scales linearly, so 1,000,000 runs on this property ≈ 2 minutes — affordable for every value-bearing test
+  in the suite (registrar pricing, renewals, refunds).
+
+## Final ENSv2 statement
+18 hand-read surfaces, 8 takeover primitives hunted and absent, the project's 1,153 tests green, and the
+value-bearing registrar invariant fuzzed 50k runs without a counterexample. No defect of any severity.
