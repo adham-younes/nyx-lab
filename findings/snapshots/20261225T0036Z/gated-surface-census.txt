@@ -1,0 +1,121 @@
+== legacy_AmmTreasury_impl_0x866d6c95 (USDC treasury)   (body from "contract AmmTreasury is")
+   WRITE     initialize                                           initializer
+   view/pure getConfiguration                                     
+   view/pure getVersion                                           
+   WRITE     depositToAssetManagementInternal                     onlyRouter
+   WRITE     withdrawFromAssetManagementInternal                  onlyRouter
+   WRITE     withdrawAllFromAssetManagementInternal               onlyRouter
+   WRITE     grantMaxAllowanceForSpender                          onlyOwner
+   WRITE     revokeAllowanceForSpender                            onlyOwner
+   WRITE     pause                                                onlyPauseGuardian
+   WRITE     unpause                                              onlyOwner
+   view/pure isPauseGuardian                                      
+   WRITE     addPauseGuardians                                    onlyOwner
+   WRITE     removePauseGuardians                                 onlyOwner
+   view/pure getImplementation                                    
+   --> external/public: 14  write: 10  UNGUARDED WRITE: 0
+
+== legacy_AmmTreasury_impl_0xabcb3ad4 (USDT treasury)   (body from "contract AmmTreasury is")
+   WRITE     initialize                                           initializer
+   view/pure getConfiguration                                     
+   view/pure getVersion                                           
+   WRITE     depositToAssetManagementInternal                     onlyRouter
+   WRITE     withdrawFromAssetManagementInternal                  onlyRouter
+   WRITE     withdrawAllFromAssetManagementInternal               onlyRouter
+   WRITE     grantMaxAllowanceForSpender                          onlyOwner
+   WRITE     revokeAllowanceForSpender                            onlyOwner
+   WRITE     pause                                                onlyPauseGuardian
+   WRITE     unpause                                              onlyOwner
+   view/pure isPauseGuardian                                      
+   WRITE     addPauseGuardians                                    onlyOwner
+   WRITE     removePauseGuardians                                 onlyOwner
+   view/pure getImplementation                                    
+   --> external/public: 14  write: 10  UNGUARDED WRITE: 0
+
+== legacy_AmmStorage_impl_0x91c35e8e (USDC storage)   (body from "contract AmmStorage is")
+   WRITE     initialize                                           initializer
+   WRITE     postUpgrade                                          onlyOwner
+   view/pure getVersion                                           
+   view/pure getConfiguration                                     
+   view/pure getLastSwapId                                        
+   view/pure getLastOpenedSwap                                    
+   view/pure getBalance                                           
+   view/pure getBalancesForOpenSwap                               
+   view/pure getExtendedBalance                                   
+   view/pure getSwap                                              
+   view/pure getSwapsPayFixed                                     
+   view/pure getSwapsReceiveFixed                                 
+   view/pure getSwapIds                                           
+   WRITE     addLiquidityInternal                                 onlyRouter
+   WRITE     subtractLiquidityInternal                            onlyRouter
+   WRITE     updateStorageWhenOpenSwapPayFixedInternal            onlyRouter
+   WRITE     updateStorageWhenOpenSwapReceiveFixedInternal        onlyRouter
+   WRITE     updateStorageWhenCloseSwapPayFixedInternal           onlyRouter
+   WRITE     updateStorageWhenCloseSwapReceiveFixedInternal       onlyRouter
+   WRITE     updateStorageWhenWithdrawFromAssetManagement         onlyAmmTreasury
+   WRITE     updateStorageWhenDepositToAssetManagement            onlyAmmTreasury
+   WRITE     updateStorageWhenTransferToCharlieTreasuryInternal   onlyRouter
+   WRITE     updateStorageWhenTransferToTreasuryInternal          onlyRouter
+   WRITE     pause                                                onlyPauseGuardian
+   WRITE     unpause                                              onlyOwner
+   view/pure isPauseGuardian                                      
+   WRITE     addPauseGuardians                                    onlyOwner
+   WRITE     removePauseGuardians                                 onlyOwner
+   view/pure getImplementation                                    
+   view/pure getSoapIndicators                                    
+   --> external/public: 30  write: 16  UNGUARDED WRITE: 0
+
+== legacy_AmmStorage_impl_0x622827f7 (USDT storage)   (body from "contract AmmStorage is")
+   WRITE     initialize                                           initializer
+   WRITE     postUpgrade                                          onlyOwner
+   view/pure getVersion                                           
+   view/pure getConfiguration                                     
+   view/pure getLastSwapId                                        
+   view/pure getLastOpenedSwap                                    
+   view/pure getBalance                                           
+   view/pure getBalancesForOpenSwap                               
+   view/pure getExtendedBalance                                   
+   view/pure getSwap                                              
+   view/pure getSwapsPayFixed                                     
+   view/pure getSwapsReceiveFixed                                 
+   view/pure getSwapIds                                           
+   WRITE     addLiquidityInternal                                 onlyRouter
+   WRITE     subtractLiquidityInternal                            onlyRouter
+   WRITE     updateStorageWhenOpenSwapPayFixedInternal            onlyRouter
+   WRITE     updateStorageWhenOpenSwapReceiveFixedInternal        onlyRouter
+   WRITE     updateStorageWhenCloseSwapPayFixedInternal           onlyRouter
+   WRITE     updateStorageWhenCloseSwapReceiveFixedInternal       onlyRouter
+   WRITE     updateStorageWhenWithdrawFromAssetManagement         onlyAmmTreasury
+   WRITE     updateStorageWhenDepositToAssetManagement            onlyAmmTreasury
+   WRITE     updateStorageWhenTransferToCharlieTreasuryInternal   onlyRouter
+   WRITE     updateStorageWhenTransferToTreasuryInternal          onlyRouter
+   WRITE     pause                                                onlyPauseGuardian
+   WRITE     unpause                                              onlyOwner
+   view/pure isPauseGuardian                                      
+   WRITE     addPauseGuardians                                    onlyOwner
+   WRITE     removePauseGuardians                                 onlyOwner
+   view/pure getImplementation                                    
+   view/pure getSoapIndicators                                    
+   --> external/public: 30  write: 16  UNGUARDED WRITE: 0
+
+== AmmStorageBaseV1_impl_0x4f4f1613 (weETH storage)   (body from "contract AmmStorageBaseV1 is")
+   WRITE     initialize                                           initializer
+   view/pure getVersion                                           
+   view/pure getLastSwapId                                        
+   view/pure getLastOpenedSwap                                    
+   view/pure getBalance                                           
+   view/pure getBalancesForOpenSwap                               
+   view/pure getSwap                                              
+   view/pure getSwapsPayFixed                                     
+   view/pure getSwapsReceiveFixed                                 
+   view/pure getSwapIds                                           
+   WRITE     updateStorageWhenOpenSwapPayFixedInternal            onlyRouter
+   WRITE     updateStorageWhenOpenSwapReceiveFixedInternal        onlyRouter
+   WRITE     updateStorageWhenCloseSwapPayFixedInternal           onlyRouter
+   WRITE     updateStorageWhenCloseSwapReceiveFixedInternal       onlyRouter
+   WRITE     updateStorageWhenTransferToCharlieTreasuryInternal   onlyRouter
+   WRITE     updateStorageWhenTransferToTreasuryInternal          onlyRouter
+   view/pure getImplementation                                    
+   view/pure getSoapIndicators                                    
+   --> external/public: 18  write: 7  UNGUARDED WRITE: 0
+

@@ -1,0 +1,56 @@
+# pin: 26703779  rpc: https://ethereum-rpc.publicnode.com
+# router.getVersion: Error: server returned an error response: error code 3: execution reverted: IPOR_012, data: "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000849504f525f303132000000000000000000000000000000000000000000000000" 
+=== USDC ===
+treasury        = 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9
+storage         = 0xB3d1c1aB4D30800162da40eb18B3024154924ba5
+token           = 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+storage.getVersion              : 2000 
+storage.getConfiguration        : 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 0x16d104009964e694761C0bf09d7Be49B7E3C26fd 
+treasury.getVersion             : 2000 
+treasury.getConfiguration       : 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 6 0xB3d1c1aB4D30800162da40eb18B3024154924ba5 0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 0x16d104009964e694761C0bf09d7Be49B7E3C26fd 
+storage.getBalance              : (0, 0, 91357971575726717683080 [9.135e22], 89316402963000000000000 [8.931e22]) 
+storage.getExtendedBalance      : (0, 0, 91357971575726717683080 [9.135e22], 89316402963000000000000 [8.931e22], 380000000000000000000 [3.8e20], 323624163078294877047 [3.236e20]) 
+storage.getSoapIndicators       : (0, 0, 0, 0, 1768917131 [1.768e9]) (0, 0, 0, 0, 1770884543 [1.77e9]) 
+storage.owner                   : 0xD92E9F039E4189c342b4067CC61f5d063960D248 
+treasury.owner                  : 0xD92E9F039E4189c342b4067CC61f5d063960D248 
+treasury.paused                 : false 
+storage.paused                  : false 
+token.balanceOf(treasury)       : 2750208094 [2.75e9] 
+token.balanceOf(storage)        : 0 
+token.balanceOf(router)         : 0 
+token.allowance(treasury,router): 115792089237316195423570985008687907853269984665640564039457584001703961853141 [1.157e77] 
+AM (from treasury config)       = 0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2
+AM.asset                        : 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 
+AM.totalAssets                  : 167451614961 [1.674e11] 
+AM.totalSupply                  : 14867238930790 [1.486e13] 
+AM.balanceOf(treasury) shares   : 8038834755073 [8.038e12] 
+AM.maxWithdraw(treasury) assets : 90542424750 [9.054e10] 
+AM.maxDeposit(treasury) assets  : 134057228849 [1.34e11] 
+AM.paused?                      : Error: server returned an error response: error code 3: execution reverted, data: "0x1425ea42" 
+=== USDT ===
+treasury        = 0x28BC58e600eF718B9E97d294098abecb8c96b687
+storage         = 0x364f116352EB95033D73822bA81257B8c1f5B1CE
+token           = 0xdAC17F958D2ee523a2206206994597C13D831ec7
+storage.getVersion              : 2000 
+storage.getConfiguration        : 0x28BC58e600eF718B9E97d294098abecb8c96b687 0x16d104009964e694761C0bf09d7Be49B7E3C26fd 
+treasury.getVersion             : 2000 
+treasury.getConfiguration       : 0xdAC17F958D2ee523a2206206994597C13D831ec7 6 0x364f116352EB95033D73822bA81257B8c1f5B1CE 0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e 0x16d104009964e694761C0bf09d7Be49B7E3C26fd 
+storage.getBalance              : (0, 0, 16872119761555879086551 [1.687e22], 17019482702000000000000 [1.701e22]) 
+storage.getExtendedBalance      : (0, 0, 16872119761555879086551 [1.687e22], 17019482702000000000000 [1.701e22], 460000000000000000000 [4.6e20], 435560885665680743737 [4.355e20]) 
+storage.getSoapIndicators       : (0, 0, 0, 0, 1767732971 [1.767e9]) (0, 0, 0, 0, 1770997643 [1.77e9]) 
+storage.owner                   : 0xD92E9F039E4189c342b4067CC61f5d063960D248 
+treasury.owner                  : 0xD92E9F039E4189c342b4067CC61f5d063960D248 
+treasury.paused                 : false 
+storage.paused                  : false 
+token.balanceOf(treasury)       : 751222950 [7.512e8] 
+token.balanceOf(storage)        : 0 
+token.balanceOf(router)         : 0 
+token.allowance(treasury,router): 115792089237316195423570985008687907853269984665640564039457584007913129639935 [1.157e77] 
+AM (from treasury config)       = 0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e
+AM.asset                        : 0xdAC17F958D2ee523a2206206994597C13D831ec7 
+AM.totalAssets                  : 73477912274 [7.347e10] 
+AM.totalSupply                  : 6611458869779 [6.611e12] 
+AM.balanceOf(treasury) shares   : 1547652293674 [1.547e12] 
+AM.maxWithdraw(treasury) assets : 17200176497 [1.72e10] 
+AM.maxDeposit(treasury) assets  : 1804241433 [1.804e9] 
+AM.paused?                      : Error: server returned an error response: error code 3: execution reverted, data: "0x1425ea42" 

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T00:12:00Z",
+ "updated": "2026-12-25T00:45:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -117,9 +117,14 @@
    "status": "done",
    "note": "Method unlock: all 11 in-scope addresses now have Sourcify verified sources with runtime bytecode match (router+BaseV2 treasuries+storages = match; legacy AmmTreasury/AmmStorage = exact_match; ipUSDC 0.8.15, ipstETH/ipweETH 0.8.20). S1's 'pinned historical build required' blocker is removed; deployed-era source is available directly.",
    "at": "2026-12-25T00:12:00Z"
+  },
+  "s2o_legacy_static": {
+   "status": "done",
+   "note": "S12/M-020+M-021 (pin 26,703,779, read-only eth_call + Sourcify exact_match sources). Deployed-era sources fetched for 5 impls (legacy AmmTreasury 0x866d6c95 USDC / 0xabcb3ad4 USDT = byte-identical; legacy AmmStorage 0x91c35e8e / 0x622827f7 = identical; AmmStorageBaseV1 0x4f4f1613 weETH). Machine census of every external/public function: legacy treasury 14 fns / 10 writes / 0 unguarded, legacy storage 30/16/0, weETH storage 18/7/0 -> no unguarded write path. Immutable wiring verified: storage.getConfiguration = (in-scope treasury, in-scope router) on both; treasury.getConfiguration = (asset, 6, storage, AM, router); owner 0xD92E9F03, paused=false, soap all-zero. Solvency at new pin: USDC LP 91,357.971575726717683080, assets (float 2,750.208094 + AM maxWithdraw 90,542.424750) 93,292.632844, full-exit need 90,901.181718 => 1.0263x; USDT LP 16,872.119761555879086551, assets 17,951.399447, need 16,787.759163 => 1.0693x. Stored LP UNDER-states accrued LP by 1,231.037105 / 183.718800 = unbooked AM interest (1,226.021788 / 180.693795) + standing surplus (5.015317 / 3.025005) -> redeemer forfeits unbooked interest to stayers; pool-favourable, deposits capped (M-012) so no capture. M-021: convertWadToAssetDecimals is round-half-up while the storage reconciles the un-rounded wad => |delta| <= 0.5 asset unit (5e-7 USDC/USDT) per router-only rebalance, phantom credit in the deposit direction; not attacker-addressable, not payable. Legacy static class CLOSED.",
+   "at": "2026-12-25T00:45:00Z"
   }
  },
- "next": "s2m_iptoken_static: static review of IpToken (ipUSDC 0x7c0e72f4, ipstETH 0xc40431b6, ipweETH 0xaC5B0498) mint/burn/transfer accounting + onlyPoolsService gating + burn rounding (non-upgradeable => permanent).",
+ "next": "s2p_router_static: read the in-scope router impl 0xcc735caf5354415308dbd826e9734a70b69461d6 (Sourcify match, 0.8.26) end-to-end - the only in-scope contract whose logic is unreviewed (S11 censused selectors only). Focus: fallback dispatch + _onlyOwner branches, delegatecall surface, ETH handling, provideLiquidityStEth/WeEth + redeem fee plumbing, and whether the router validates recipient/amount itself.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -134,7 +139,49 @@
    "weeth_ratio": 0,
    "weeth_threshold": 0
   },
-  "pin_block": 26703435,
-  "window": "grant G-5c3e21e6a836 expires 2026-12-25T04:45Z; work this tick was READ-ONLY (eth_call + local anvil fork), no mainnet tx"
+  "pin_block": 26703779,
+  "window": "grant G-5c3e21e6a836 expires 2026-12-25T04:45Z; work this tick was READ-ONLY (eth_call + local anvil fork), no mainnet tx",
+  "legacy_pools_pin26703779": {
+   "USDC": {
+    "lp": "91357971575726717683080",
+    "vault_bucket": "89316402963000000000000",
+    "pub_fee": "380000000000000000000",
+    "treasury_bucket": "323624163078294877047",
+    "treasury_float_units": "2750208094",
+    "am_max_withdraw_units": "90542424750",
+    "am_total_assets_units": "167451614961",
+    "am_total_supply": "14867238930790",
+    "am_treasury_shares": "8038834755073",
+    "am_max_deposit_units": "134057228849",
+    "allowance_to_router_deficit": "6209167786794"
+   },
+   "USDT": {
+    "lp": "16872119761555879086551",
+    "vault_bucket": "17019482702000000000000",
+    "pub_fee": "460000000000000000000",
+    "treasury_bucket": "435560885665680743737",
+    "treasury_float_units": "751222950",
+    "am_max_withdraw_units": "17200176497",
+    "am_total_assets_units": "73477912274",
+    "am_total_supply": "6611458869779",
+    "am_treasury_shares": "1547652293674",
+    "am_max_deposit_units": "1804241433",
+    "allowance_to_router_deficit": "0"
+   },
+   "am_usdc": "0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2",
+   "am_usdt": "0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e",
+   "coverage_full_exit": {
+    "USDC": "1.0263",
+    "USDT": "1.0693"
+   },
+   "unbooked_interest": {
+    "USDC": "1226.021788",
+    "USDT": "180.693795"
+   },
+   "stored_vs_accrued_lp": {
+    "USDC": "+1231.037105",
+    "USDT": "+183.718800"
+   }
+  }
  }
 }

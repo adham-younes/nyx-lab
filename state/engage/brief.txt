@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T00:12:00Z  (read-only; real grant expiry 2026-12-25T04:45Z is still in the future,
+updated   : tick 2026-12-25T00:45:00Z  (read-only; real grant expiry 2026-12-25T04:45Z is still in the future,
             the earlier 2026-12-24T20:00Z "expiry" was a drill. No mainnet tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -44,17 +44,33 @@ stages:
   [done    ] s3a_sourcify_pin        ALL 11 in-scope addresses now have Sourcify runtime-matched source
                                       (legacy AmmTreasury/AmmStorage = exact_match) => S1 "pin historical build"
                                       blocker VOID. Fetch, do not re-clone.
-next cmd  : s2o_legacy_treasury_static — with exact-match sources, static-review the LEGACY build (largest in-scope
-            TVL): AmmTreasury.sol impl 0x866d6c951c4b29120e5a545440280ad8d4a0eb49 (USDC) / 0xabcb3ad4f5ec4f662c4e253916d952244049a82b
-            (USDT), AmmStorage.sol impl 0x91c35e8edc103468692d2394b48b0b3d228f6ab1 / 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e.
-            Fetch via Sourcify (`/server/v2/contract/1/<addr>?fields=sources,compilation`), then review
-            `_redeem`/`provideLiquidity` fee + 6-decimal conversion rounding, the stored `liquidityPool` bucket write
-            surface, and any path that can drive the bucket below the redeem amount. Then AmmStorageBaseV1 (weETH).
-            Do NOT re-probe: ipToken mint/burn + routing table (closed, S11), treasury write surface (closed, S11),
+  [done    ] s2o_legacy_static        S12/M-020: legacy USDC/USDT treasury+storage and weETH storage expose ZERO
+                                      unguarded state-changing functions (machine census: 10/16/7 writes, all gated);
+                                      immutable wiring verified at pin 26,703,779 (storage.config = in-scope
+                                      treasury + in-scope router; treasury.config = asset/6dec/storage/AM/router).
+                                      Solvency: full-exit coverage USDC 1.0263x (need 90,901.18, have 93,292.63),
+                                      USDT 1.0693x; stored LP bucket UNDER-states accrued LP by 1,231.04 / 183.72
+                                      (= unbooked AM interest 1,226.02 / 180.69 + standing surplus 5.016 / 3.025).
+                                      S12/M-021: only arithmetic smell = convertWadToAssetDecimals is round-half-up
+                                      while storage reconciles the un-rounded wad => |error| <= 0.5 asset unit
+                                      (5e-7 USDC) per router-only rebalance, not attacker-addressable. NOT payable.
+next cmd  : s2p_router_static — the in-scope router impl 0xcc735caf5354415308dbd826e9734a70b69461d6 (0.8.26,
+            Sourcify match) is the ONLY in-scope contract whose logic has not been read end-to-end (S11 censused
+            its selector table only). Read IporProtocolRouter: fallback/dispatch, _onlyOwner branches,
+            delegatecall surface, ETH handling (_depositEth/_returnBackRemainingEth — already closed in S10),
+            provideLiquidityStEth/WeEth + redeem fee plumbing, and whether the router itself validates anything
+            the services rely on (e.g. recipient==msg.sender checks, amount>0). Then AmmPoolsServiceBaseV1 fee
+            math only as context (out of scope). Do NOT re-probe: ipToken mint/burn + routing table (closed, S11), treasury write surface (closed, S11),
             freeze reachability (closed, S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7),
             rate donation (S7), legacy pool params (S6), swap fee math (M-006).
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
-facts     : router ETH 0, router stETH 1 wei (pin 26,703,582);
+facts     : pin 26,703,779: legacy USDC LP 91,357.971575726717683080 / vault bucket 89,316.402963 / pubFee 380 /
+              treasuryBucket 323.624163078294877047 / float 2,750.208094 / AM maxWithdraw 90,542.424750 (value
+              90,542.424751, maxDeposit 134,057.228849); legacy USDT LP 16,872.119761555879086551 / vault
+              17,019.482702 / pubFee 460 / treasuryBucket 435.560885665680743737 / float 751.222950 / AM
+              maxWithdraw 17,200.176497 / maxDeposit 1,804.241433; owner 0xD92E9F03 both, paused=false both,
+              soap all-zero (totalNotional=0), allowance(treasury->router) = MAX on USDT and MAX-6,209,167.786794
+              on USDC. Router ETH 0, router stETH 1 wei (pin 26,703,582);
             ORACLE 0x421C69EAa54646294Db30026aeE80D01988a6876 (proxy; impl 0xcf7124e9…, v2002; owner 0xD92E9F03…);
             getIndex(USDC)=(39287453750193766, 1248645191802446049); accrued(now)=1248657644109661150.
             ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c; ipweETH 0xaC5B04988BC71bEE96f8D93040777Db3ef166125.
@@ -82,15 +98,18 @@ facts     : router ETH 0, router stETH 1 wei (pin 26,703,582);
               31380958957670678794 = 31406581071563679969; buckets pubFee 3.6e17 + treasury 711770259375914196;
               ipstETH supply 26099860015917816652; lens rate 1.162259523115441834 = LP/supply (soap 0).
             weETH pool @same pin: LP = treasury weETH 486320372188819783, AM maxWithdraw 0, all buckets 0.
-decisions : 33 (see decisions.md; last: Sourcify method unlock + s2o_legacy_treasury_static queued)
+decisions : 35 (see decisions.md; last: Sourcify method unlock + s2o_legacy_treasury_static queued)
 evidence  : findings/S2-FINDINGS.md (M-001..M-009), S3-LP-ROUNDTRIP, S4-LP-CAPS, S5-FREEZE-MECHANISM,
             S6-LEGACY-POOLS (M-010..M-013), S7-ORACLE-RATE (M-014, M-015), S9-REBALANCE-ORDERING (M-016),
-            S10-ETH-REFUND (M-017), S11-IPTOKEN-TREASURY-SURFACE (M-018, M-019), VERIFY-2026-12-24.md
-            harness: findings/harness/iptoken-treasury-probe.sh -> snapshots/20261225T0015Z/{probe.raw,router-selectors.tsv}
+            S10-ETH-REFUND (M-017), S11-IPTOKEN-TREASURY-SURFACE (M-018, M-019), S12-LEGACY-STATIC (M-020, M-021),
+            VERIFY-2026-12-24.md
+            harness: findings/harness/iptoken-treasury-probe.sh -> snapshots/20261225T0015Z/{probe.raw,router-selectors.tsv};
+            findings/harness/legacy-treasury-probe.sh -> snapshots/20261225T0036Z/{probe.raw,gated-surface-census.txt},
+            Sourcify sources in snapshots/20261225T0021Z/src/
 note      : No payable finding yet. Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
             access control, legacy 6-decimal conversion + redeem ordering, freeze/DoS on legacy pools, oracle update
             permission, exchange-rate donation/inflation, rebalance-ordering exit DoS (deposit-side griefing only).
-            Remaining: legacy-build static review (next, now unblocked by Sourcify exact-match), swap-driven rate
-            depression (needs EIP-712 signer), cross-version storage layout (needs admin action).
+            Remaining: router-impl static review (next), swap-driven rate depression (needs EIP-712 signer),
+            cross-version storage layout (needs admin action).
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor
