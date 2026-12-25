@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T01:00:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
+updated   : tick 2026-12-25T01:25:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
             tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -73,17 +73,42 @@ stages:
                                       ipweETH, router eETH back to 1 wei). Not payable: only a donor can create the
                                       balance, no in-protocol flow strands eETH (dust = 1 wei). ALL 11 in-scope
                                       deployed contracts are now read.
-next cmd  : s2q_weeth_input_paths — the two weETH provide input paths never measured: provideLiquidity(weETH,WETH)
-            (_unwrapWethToEth -> IWETH.withdraw(amount) -> deposit, msg.value unchecked) and provideLiquidity(weETH,eETH)
-            (_wrapEethToWeEth(amount, msg.sender) -> approve(weETH, amount) -> weETH.wrap). Measure on a fork:
-            exact ipweETH minted per input, wrap/unwrap rounding direction, whether the eETH allowance to weETH is left
-            non-zero after wrap, and whether the WETH path leaves WETH/ETH in the router. Reuse
-            findings/harness/weeth-generic-provide-probe.sh. Then a fresh 4-pool solvency pin for drift.
-            Do NOT re-probe: router dispatch/pause table (S13), ipToken mint/burn (S11), treasury writes (S11),
-            freeze (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7), rate donation (S7),
-            legacy params (S6), swap fee math (M-006).
-post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
-facts     : pin 26,703,779: legacy USDC LP 91,357.971575726717683080 / vault bucket 89,316.402963 / pubFee 380 /
+  [done    ] s2q_weeth_input_paths    S14/M-025..M-027: the two unmeasured input paths measured on a fork
+                                      (pin 26,703,977). All four routes (ETH / WETH / eETH / weETH) mint the SAME
+                                      ipweETH per unit value: 81,164,939,487,462,886..887 for 0.1 ETH of value, spread
+                                      1 wei. Residue after every call: router ETH 0, WETH 0, weETH 0, eETH 1 wei (the
+                                      pre-existing dust), eETH.allowance(router->weETH)=0 (the service's approve is
+                                      consumed by wrap in the same call), WETH.allowance(caller->router)=0. msg.value
+                                      attached to a NON-ETH path is refunded to msg.sender (not beneficiary): fresh-key
+                                      reconciliation gives value_kept = 0 in all three cases; a third-party beneficiary
+                                      received 0 ETH; ETH branch over-send reverts WrongAmount("IPOR_006", msg.value).
+                                      => value-conservative, class CLOSED, no finding.
+                                      M-027 METHOD RULE: anvil default accounts carry EIP-7702 delegation on mainnet
+                                      (code 0xef0100<delegate>) and the delegate sweeps ETH, which fakes "value kept".
+                                      Generate fresh keys + anvil_setBalance/impersonate for ANY ETH-delta test.
+                                      M-026 drift pin @26,703,987: USDC +5.015318194987439873, USDT +3.025004778440169712,
+                                      stETH coverage 1.040534x (rate 1.162259151156435966), weETH coverage exactly
+                                      1.005025x (=1/0.995, assets==LP to 11 wei). No drift.
+next cmd  : s2r_steth_roundtrip — the weETH round-trip was measured (S3, -0.5% fee) but the stETH pool was not:
+            it is the only pool with BOTH a live treasury float (0.025622 stETH) and a live AM position, and its
+            rebalance ratio (0.1% treasury / 99.9% AM) means a provide may push funds into the ERC-4626 vault and a
+            redeem may pull them back. Measure on a fork with a FRESH key (M-027): provideLiquidityStEth(1e18) then
+            redeemFromAmmPoolStEth(all), tracking (a) stETH in/out vs the 0.5% redeem fee, (b) ipstETH minted vs
+            rate*supply, (c) treasury<->AM balance moves and whether the AM share rounding leaks >=1 wei to the pool
+            or the user, (d) whether a provide of amount just under / over autoRebalanceThreshold (1 stETH) produces
+            different mint amounts for the same value. Then a second pin for drift.
+            Do NOT re-probe: weETH input paths + msg.value (S14), router dispatch/pause table (S13), ipToken mint/burn
+            (S11), treasury writes (S11), freeze (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7),
+            rate donation (S7), legacy params (S6), swap fee math (M-006).
+post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick, 01:25Z). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
+facts     : pin 26,703,987 (this tick): USDC identity +5.015318194987439873, USDT +3.025004778440169712;
+              stETH LP 30.334801147402448036 / treasury 0.025622013893001175 / AM maxWithdraw 31.380949392885361057 /
+              supply 26.099860015917816652 / rate 1.162259151156435966 / full-exit coverage 1.040534x;
+              weETH LP = treasury 0.486320372188819783 / AM empty / supply 0.438684912160995870 / rate
+              1.108586957762390135 / coverage 1.005025x; legacy lens LP (accrued) USDC 92,583.920651726717683080 vs
+              stored 91,357.971575726717683080 (gap = unbooked AM interest 1,225.949076, was 1,231.037105 @26,703,779);
+              fork-measured 0.1 ETH of value through ANY weETH input route -> 81,164,939,487,462,886..887 ipweETH.
+              pin 26,703,779: legacy USDC LP 91,357.971575726717683080 / vault bucket 89,316.402963 / pubFee 380 /
               treasuryBucket 323.624163078294877047 / float 2,750.208094 / AM maxWithdraw 90,542.424750 (value
               90,542.424751, maxDeposit 134,057.228849); legacy USDT LP 16,872.119761555879086551 / vault
               17,019.482702 / pubFee 460 / treasuryBucket 435.560885665680743737 / float 751.222950 / AM

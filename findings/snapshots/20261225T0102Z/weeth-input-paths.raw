@@ -1,0 +1,94 @@
+RPC=https://ethereum-rpc.publicnode.com pin=26703977
+
+== 0. pool state at fork ==
+ipweETH totalSupply = 438684912160995870
+treasury weETH bal  = 486320372188819783
+treasury LP balance = 486320372188819783
+implied rate        = 1108586957762390198
+router residue @start:
+    router ETH   = 0
+    router WETH  = 0
+    router eETH  = 1
+    router weETH = 0
+    eETH allowance router->weETH = 0
+
+== 1. control: inputAsset = ETH (msg.value == amount) ==
+{"status":"0x1","gasUsed":"0x53815"}
+  ipweETH(1) after ETH path        = 81164939487462887
+    router ETH   = 0
+    router WETH  = 0
+    router eETH  = 1
+    router weETH = 0
+    eETH allowance router->weETH = 0
+
+== 2. inputAsset = WETH ==
+{"status":"0x1","gasUsed":"0xafee"}
+  WETH(2) = 100000000000000000
+{"status":"0x1","gasUsed":"0xb3d8"}
+{"status":"0x1","gasUsed":"0x5858c","logs":14}
+  ipweETH(2) after WETH path       = 81164939487462887
+  WETH(2) left = 0
+    router ETH   = 0
+    router WETH  = 0
+    router eETH  = 1
+    router weETH = 0
+    eETH allowance router->weETH = 0
+
+== 3. inputAsset = eETH ==
+{"status":"0x1","gasUsed":"0x1d78a"}
+  eETH(3) = 99999999999999999
+{"status":"0x1","gasUsed":"0xc80e"}
+{"status":"0x1","gasUsed":"0x4a7e6","logs":12}
+  ipweETH(3) after eETH path       = 81164939487462886
+  eETH(3) left = 1
+    router ETH   = 0
+    router WETH  = 0
+    router eETH  = 1
+    router weETH = 0
+    eETH allowance router->weETH = 0
+
+== 4. inputAsset = weETH (direct control) ==
+{"status":"0x1","gasUsed":"0x1d78a"}
+{"status":"0x1","gasUsed":"0xc81a"}
+{"status":"0x1","gasUsed":"0x1fb96"}
+  weETH(0) from 99999999999999999 eETH = 89978393343374975
+{"status":"0x1","gasUsed":"0xc7fc"}
+{"status":"0x1","gasUsed":"0x33b46"}
+  ipweETH(0) after weETH path      = 81164939487462886
+    router ETH   = 0
+    router WETH  = 0
+    router eETH  = 1
+    router weETH = 0
+    eETH allowance router->weETH = 0
+
+== 5. WETH path with unintended msg.value (refund test) ==
+{"status":"0x1","gasUsed":"0xafee"}
+{"status":"0x1","gasUsed":"0xb3d8"}
+{"status":"0x1","gasUsed":"0x58db6"}
+  msg.value = 0.05 ETH + WETH 0.1; ipweETH delta = 81164939487462887
+  sender ETH delta (incl. gas) = -50002602149385346
+    router ETH   = 0
+    router WETH  = 0
+    router eETH  = 1
+    router weETH = 0
+    eETH allowance router->weETH = 0
+
+== 6. eETH path: does the service leave an allowance on the router? ==
+  eETH(3) second deposit = 1
+{"status":"0x1"}
+jq: parse error: Invalid numeric literal at line 1, column 6
+  post-call eETH allowance router->weETH = 0
+  router wETH/eETH/weETH = 0 / 1 / 0
+  router ETH = 0
+
+== 7. per-path mint comparison (same 0.1 ETH of value) ==
+  ETH    ipweETH = 81164939487462887  (0.081164939)
+  WETH   ipweETH = 81164939487462887  (0.081164939)
+  eETH   ipweETH = 81164939487462886  (0.081164939)
+  weETH  ipweETH = 81164939487462886  (0.081164939)
+  spread = 1 wei (0.000000 bp of 0.1 ETH)
+
+== 8. pool state after ==
+ipweETH totalSupply = 844509609598310303  (delta 405824697437314433)
+treasury weETH bal  = 936212338905694661
+treasury LP balance = 936212338905694661  (delta 449891966716874878)

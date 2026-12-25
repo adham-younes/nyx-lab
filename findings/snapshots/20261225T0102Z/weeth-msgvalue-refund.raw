@@ -1,0 +1,30 @@
+RPC=https://ethereum-rpc.publicnode.com pin=26703986
+P1=0x28a1e2a5f8BA71Ea3d63ea850d84ABB5328321c5
+P2=0x5823D7aeD0d36b3dD8deb2C1f2Cc97955f1DC68d
+BEN=0xBbdf7B335cE23ec670a84F08622D58d3bA4d6677 (unfunded third party)
+code(P1)=0x  code(BEN)=0x
+
+== A. WETH path, msg.value = 0.05, beneficiary = msg.sender ==
+{"status":"0x1","gasUsed":"0x5a1ca","effectiveGasPrice":"0x32fc963"}
+  A(WETH +0.05 value): delta=-19733232167710  gas_fee=19733232167710  value_kept=0
+  ipweETH(P1)=81164939487462887 routerETH=0 routerWETH=0
+
+== B. weETH path, msg.value = 0.05, beneficiary = msg.sender ==
+{"status":"0x1","gasUsed":"0x35778","effectiveGasPrice":"0x177c4d8"}
+  B(weETH +0.05 value): delta=-5393179848000  gas_fee=5393179848000  value_kept=0
+  ipweETH(P2)=81164939487462886 routerETH=0
+
+== B2. weETH path, beneficiary = third party, msg.value = 0.05 ==
+{"status":"0x1","gasUsed":"0x35778","effectiveGasPrice":"0xb17b67"}
+  BEN ETH delta = 0  (expect 0: refund -> msg.sender)
+  BEN ipweETH   = 81164939487462887
+  B2(weETH beneficiary=BEN +0.05): delta=-2547290397000  gas_fee=2547290397000  value_kept=0
+
+== C. ETH path, msg.value 0.15 for amount 0.1 (must revert) ==
+  Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0x5ed911de: 00000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000214e8348c4f000000000000000000000000000000000000000000000000000
+  router ETH after = 0
+
+== D. residue table ==
+  router ETH=0 WETH=0 eETH=1 weETH=0
+  eETH allowance router->weETH = 0
+  WETH allowance P1->router    = 0

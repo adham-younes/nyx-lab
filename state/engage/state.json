@@ -127,9 +127,14 @@
    "status": "done",
    "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03\u2026, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
    "at": "2026-12-25T01:00:00Z"
+  },
+  "s2q_weeth_input_paths": {
+   "status": "done",
+   "note": "S14/M-025..M-027 (findings/S14-WEETH-INPUT-PATHS.md, pin 26,703,977 fork + 26,703,986 + 26,703,987 pin, read-only). All four weETH provide input routes (weETH/eETH/ETH/WETH) mint the same ipweETH for the same value (81,164,939,487,462,886..887 per 0.1 ETH, spread 1 wei). Zero router residue after every call (ETH 0 / WETH 0 / weETH 0 / eETH 1 wei pre-existing dust), eETH.allowance(router->weETH)=0 after wrap, WETH allowance fully consumed. msg.value on non-ETH paths is refunded to msg.sender (fresh-key reconciliation: value_kept=0 in 3/3 cases; third-party beneficiary got 0 ETH); ETH branch over-send reverts WrongAmount(IPOR_006, msg.value). M-027 METHOD RULE: anvil default accounts carry EIP-7702 delegation on mainnet and sweep ETH - any ETH-delta test must use fresh keys. M-026 drift pin: USDC +5.015318194987439873, USDT +3.025004778440169712, stETH coverage 1.040534x, weETH 1.005025x. No finding, class CLOSED.",
+   "at": "2026-12-25T01:25:00Z"
   }
  },
- "next": "s2q_weeth_input_paths: fork-measure provideLiquidity(weETH,WETH) and provideLiquidity(weETH,eETH) (mint per input, wrap/unwrap rounding, leftover eETH->weETH allowance, WETH/ETH residue), then a fresh 4-pool solvency pin",
+ "next": "s2r_steth_roundtrip: fork-measure provideLiquidityStEth -> redeemFromAmmPoolStEth round-trip with a fresh key (M-027), incl. treasury<->AM rebalance moves and AM share rounding at threshold 1 stETH; then a second drift pin",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -187,6 +192,34 @@
     "USDC": "+1231.037105",
     "USDT": "+183.718800"
    }
+  },
+  "pin_block_latest": 26703987,
+  "pin_26703987": {
+   "USDC_delta": "5.015318194987439873",
+   "USDT_delta": "3.025004778440169712",
+   "USDC_lens_lp_accrued": "92583920651726717683080",
+   "USDC_stored_lp": "91357971575726717683080",
+   "stETH": {
+    "lp": "30334801147402448036",
+    "treasury": "25622013893001175",
+    "am_maxWithdraw": "31380949392885361057",
+    "supply": "26099860015917816652",
+    "rate": "1.162259151156435966",
+    "coverage": "1.040534"
+   },
+   "weETH": {
+    "lp": "486320372188819783",
+    "am_maxWithdraw": "0",
+    "supply": "438684912160995870",
+    "rate": "1.108586957762390135",
+    "coverage": "1.005025"
+   }
+  },
+  "weeth_input_routes": {
+   "ipweETH_per_0.1_eth": "81164939487462886..887",
+   "spread_wei": 1,
+   "residue": "router ETH 0 / WETH 0 / weETH 0 / eETH 1 wei; eETH allowance router->weETH 0",
+   "msg_value_non_eth_path": "refunded to msg.sender, value_kept=0 (fresh keys)"
   }
  }
 }
