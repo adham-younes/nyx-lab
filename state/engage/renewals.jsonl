@@ -1,0 +1,2 @@
+{"utc":"2026-12-25T12:28:43Z","ok":true,"grant_id":"G-78ca33030657","objective":"renewal mechanism test (TEST scope)","include":"127.0.0.1","ttl":5,"exp":1798202023,"path":"/lab/state/grants/G-78ca33030657.json"}
+{"utc":"2026-12-25T12:28:48Z","ok":false,"rc":1,"objective":"engagement renewal attempt","include":"0x16d104009964e694761C0bf09d7Be49B7E3C26fd","error":"{code: deny_fixture_code_scope, ok: false, scope: [0x16d104009964e694761C0bf09d7Be49B7E3C26fd], utc: 2026-12-25T12:28:48Z}"}

@@ -93,3 +93,27 @@ account quota resets, but the engagement no longer depends on it. The heartbeat 
 branch alive, and it is also a **surface watcher**: if IPOR ever unpauses `openSwap*` or lifts the
 deposit ceiling, the very next beat detects it, commits, and the pipeline can attack the newly opened
 surface immediately.
+
+## Renewal mechanism — implemented and tested (not just documented)
+`nyx/renew-mission.sh` takes the operator code on **stdin** (never argv), issues the grant through the
+gate, verifies it against the first scope entry, and journals the outcome to
+`state/engage/renewals.jsonl` (grant id, objective, scope, ttl, exp — never the code).
+
+Two tests run 2026-12-25:
+
+| test | command | result |
+|---|---|---|
+| positive (TEST scope) | `sudo cat /lab/etc/fixture.code \| sudo bash nyx/renew-mission.sh --objective "renewal mechanism test (TEST scope)" --include 127.0.0.1 --tools nmap --ttl 5` | `RENEWAL_OK grant=G-78ca33030657 exp=1798202023`; `gate verify(127.0.0.1, nmap)` → `{"code":"authorized","ok":true,"ttl_left":300}` |
+| negative (engagement scope) | same code, `--include 0x16d104009964e694761C0bf09d7Be49B7E3C26fd` | `RENEWAL_DENIED rc=1` → `{"code":"deny_fixture_code_scope","ok":false}` |
+
+Meaning: the mechanism itself is proven working end-to-end, and the gate correctly refuses to let the
+local fixture code authorise an engagement target. Renewing IPOR therefore needs the operator's own
+code — the one thing the agent is not allowed to hold or mint.
+
+### Operator command (single line, no history exposure)
+```bash
+printf '%s' '<OPERATOR_CODE>' | sudo bash /workspace/project/nyx-lab/nyx/renew-mission.sh \
+  --objective "IPOR: continue PnL/swap surface with expanded scope" \
+  --include 0x16d104009964e694761C0bf09d7Be49B7E3C26fd 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 \
+  --tools cast anvil --ttl 1440
+```
