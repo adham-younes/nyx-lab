@@ -1,0 +1,12 @@
+### fork https://ethereum-rpc.publicnode.com @ block 26704271 (read-only; local fork only)
+=== DRIFT CONTROL (M-034: AM fee is per second) ===
+AM.maxWithdraw 31380939075813557656 -> 31380938896697727736 over +60s: delta -179115829920 (-2985263832.00 wei/s)
+
+=== K: provideLiquidityEth 1.1 ETH (>= 1 stETH threshold) ===
+[K_eth] route=eth amount=1100000000000000000 status=0x1 mint=946432970235773084 treasury_stETH_delta=1100000000000000000 AM_maxWithdraw_delta=0
+=== L: provideLiquidityStEth 1.1 stETH (control) ===
+[L_direct] route=direct amount=1100000000000000000 status=0x1 mint=946432970328912085 treasury_stETH_delta=6884547014604291 AM_maxWithdraw_delta=1093115450760866915
+=== M: provideLiquidityEth 0.999 ETH (below threshold, control) ===
+[M_eth_below] route=eth amount=999000000000000000 status=0x1 mint=859533215780530157 treasury_stETH_delta=998999999999999999 AM_maxWithdraw_delta=-2985263832
+
+### done (no mainnet transaction; local fork only)
