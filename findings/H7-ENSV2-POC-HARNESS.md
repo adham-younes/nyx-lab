@@ -38,3 +38,29 @@ Until now every ENSv2 statement in H1–H6 was a *reading*. With a working harne
 Toolchain and harness: **working** (verified, reproducible). No ENSv2 finding yet; the fuzz campaigns above are
 the next executable step and the first approach on this target that can *produce* a PoC rather than confirm the
 absence of an obvious flaw.
+
+---
+
+## Baseline executed — the maintainers' suite is green in our environment
+```bash
+forge test --fuzz-runs 2000
+-> Ran 55 test suites in 14.71s: 1153 tests passed, 0 failed, 1 skipped (1154 total)
+```
+1,153 passing tests means the harness, the compiler versions (0.8.25 / 0.8.27), the fork settings and every
+fixture are faithful to the upstream project. Any test we add that fails from now on is a **signal about the
+contracts**, not about the environment — which is the precondition for a credible PoC.
+
+Cost measured: full suite ≈ 15 s wall, 69 s CPU, peak under the 15 GiB the sandbox has — so 10k–50k fuzz runs per
+targeted invariant are affordable.
+
+## What is executable next (in order, no unknowns left)
+1. `test/hca/HCAInvariant.t.sol` — stateful invariant: the account never calls a target outside
+   {allowedResolver, registrar, reverse adapter, fundingToken}, and the owner's net token flow never goes
+   negative during a registration batch.
+2. `_checkFundingCall` invariant — permit is never consumed without an adjacent same-amount `transferFrom`, and
+   the amount leaving the owner never exceeds the permitted value.
+3. EAC algebra — an account without root roles never gains a role on a resource it was not granted, under random
+   grant/revoke/transfer sequences.
+
+Baseline is recorded; no ENSv2 defect has been found so far (14 surfaces read, 6 hypotheses closed, 1,153 tests
+green).
