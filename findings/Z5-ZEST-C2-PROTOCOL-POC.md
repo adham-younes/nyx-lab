@@ -41,3 +41,13 @@ so the harness and the position are valid and only the sentinel input aborts.
   the exact debt off-chain. No funds at risk, no griefing of other users (the revert is atomic and
   affects only the caller).
 - Not submittable as anything above Low; deliberately not inflated.
+
+## Scope of the defect — all three public entry points
+```
+liquidate               (1543) -> liquidate-internal (1355) -> process-debt-asset (1410)
+liquidate-redeem        (1565) -> liquidate(...)             -> same path
+liquidate-multi-with-feeds (1555) -> liquidate-batch (920)   -> liquidate-internal
+```
+Every documented liquidation variant reaches `(* debt-amount debt-price)` with the caller's amount
+unmodified, so the `MAX-LIQUIDATION-AMOUNT` sentinel is unusable on all of them — not just the single
+path exercised by the PoC.
