@@ -37,3 +37,36 @@ ENSv2 and the next thing to read (`HCAResolverPolicyLib._checkCalls`, lines 60�
 ENSv2: 10 surfaces read, all sound, **no finding**. Queue: `_checkCalls` (60–94), `checkDeployment` (115–165),
 `_validateFundingClaim`/`_validateFundingOperation` bodies, `EnhancedAccessControl` census (486),
 `PermissionedRegistry` (718).
+
+---
+
+## `_checkCalls` read — **the pivot hypothesis is refuted**
+```solidity
+function _checkCalls(bytes[] memory calls) private pure {
+    for (uint256 i; i < calls.length; ++i) checkCall(calls[i]);
+}
+function checkCall(bytes memory callData) internal pure {
+    bytes4 s = HCAExecutionLib.selector(callData);
+    if (s == IMulticallable.multicall.selector) { _checkCalls(abi.decode(callArgs(callData), (bytes[]))); return; }
+    if (!_isRecordSelector(s)) revert ActionNotAllowed(address(0), s);
+}
+```
+The multicall form decoded is `bytes[]` — **calldata only, no per-entry target** — so every nested call executes
+in the resolver's own context, against the resolver itself. There is no address field an attacker could use to
+pivot to an arbitrary contract, and nesting is handled by unbounded recursion into `checkCall`, so a
+multicall-of-multicalls is checked leaf by leaf.
+
+`_isRecordSelector` is a closed whitelist: `linkToRecord`, `linkToNode`, `setABI`, `setAddress`, `setContenthash`,
+`setData`, `setInterface`, `setName` (and the remaining setters). Anything else -> `ActionNotAllowed`.
+
+Residual risk moves to the resolver's own authorisation: these setters take a `node` argument that the policy
+does not pin, so the guarantee that a session can only write records for names the HCA owns rests on
+`PermissionedResolver` (role grants per node) — which is the next surface to read, together with
+`checkDeployment` (already read: byte-exact calldata equality plus a derived-address check).
+
+## Status after this read
+ENSv2: **11 surfaces read, all sound, no finding** — entry points, gas refund, session salt, calldata decoder,
+Permit2 destination binding, multichain authorisation, funding call, funding validator, registration policy,
+resolver multicall policy, resolver deployment binding. Queue: `PermissionedResolver` (388) +
+`EnhancedAccessControl` (486) as one unit, `_validateFundingClaim`/`_validateFundingOperation` bodies,
+`PermissionedRegistry` (718).
