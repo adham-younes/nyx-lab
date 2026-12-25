@@ -137,9 +137,14 @@
    "status": "done",
    "note": "S15/M-028 (findings/S15-STETH-ROUNDTRIP.md, fork pin 26,704,076, read-only). stETH provide->redeem round-trip with an independent holder (-0xDC24 Curve pool seed) = -0.5% redeem fee, fee-correct, matching weETH S3. Rebalance fires at >=1 stETH (0.999 no rebalance; 1.000 and 1.001 rebalance) and deposits to the ERC-4626 AM at FAIR share price (Deposit event assets 994,214,445,725,234,070 / shares 90,123,279,546,911,081,521 => implied 0.0110317162305 vs vault 0.0110317162313). Mint is computed BEFORE the rebalance (AmmPoolsServiceBaseV1), so under/at/over-threshold provide mint identical up to integer floor (per-value diff <=8.5e7 ipToken wei, all from the vault-fee drift between my read block and the tx block). M-028 METHOD TRAP: AM.maxWithdraw (hence getLiquidityPoolBalance) drifts -2,985,263,832 wei/block from the out-of-scope vault's continuous fee; every wei residual is below/equal this control and pool-favourable (LP loses). No finding; class CLOSED.",
    "at": "2026-12-25T01:40:00Z"
+  },
+  "s2s_steth_eth_weth_paths": {
+   "status": "done",
+   "note": "S16/M-029..M-034 (findings/S16-STETH-ETH-WETH-PATHS.md, fork pin 26,704,174 + live pin 26,704,265, read-only). M-031 SAME-BLOCK control (automine off, 3 provides in one block, identical exchangeRate 1162258884736063776): provideLiquidityStEth / provideLiquidityEth / provideLiquidityWEth all minted exactly 86,039,350,882,405,946 ipstETH for 0.1 ETH of value (spread 0 wei) -> the sequential per-block spread (86,039,350,270,344,053 / ...371,616,362 / ...682,163,577) is pure elapsed-time vault-fee drift, not a path difference. M-029 whole-balance credit CONFIRMED: 1 stETH donated to the router -> the next 0.1 ETH provider minted 946,432,859,706,465,409 (implied credit 1,099,999,999,999,999,998 wei = 0.1 paid + 1.0 donation), router stETH back to 1 wei. M-030 whole-balance refund: 1 ETH donated to the router + provideLiquidityEth(0.1) with msg.value=1 wei -> full 0.1 ETH of credit and the caller was PAID +899,997,965,055,613,700 wei; msg.value=0.15 vs ethAmount=0.1 -> net spend exactly 1e17 (0.05 refunded); stray msg.value=0.05 on the WETH path -> net ETH spend 0; under-funded submit with an empty router reverts atomically StEthSubmitFailed(2e17, IPOR_338). M-032 the persistent 1 wei router stETH is a Lido share-rounding invariant (submit credits amt-1, the dust tops it back to amt, the treasury transfer re-creates it) -> recycled, never grows. M-033 a donated WETH balance on the router is permanently stranded (withdraw is exact, refund is ETH-only). M-034 CORRECTION to M-028: the out-of-scope AM vault fee is PER SECOND (-2,985,263,832 wei/s measured at +1s/+60s/+3600s), not per block; 12 s mainnet blocks ~ -3.58e10 wei. No in-protocol flow strands stETH/ETH/WETH on the router (residue 1 wei stETH, 0 ETH, 0 WETH after every call) => donor-only, NOT payable. Class CLOSED, no finding.",
+   "at": "2026-12-25T02:15:00Z"
   }
  },
- "next": "s2s_steth_eth_weth_paths: fork-measure provideLiquidityEth and provideLiquidityWEth on the stETH pool (AmmPoolsServiceStEth._depositEth credits WHOLE router stETH balance, not the submit() delta \u2014 M-017/M-024 class), with the M-028 two-block vault-fee drift control: mint-per-value vs direct path, Lido submit slippage, msg.value refund on the WETH path, router ETH/WETH/stETH residue, and capture of pre-stranded router stETH by the next provider",
+ "next": "s2t_legacy_redeem: the legacy USDC/USDT pools have never been EXITED on a fork. Impersonate an existing ipUSDC holder at a fresh pin, redeem-all through the router, and measure (a) ipUSDC burned vs USDC received (0.5% fee?), (b) the treasury-float -> AM-withdrawal path (float 2,750 USDC vs 91,357 LP bucket, so the AM leg must be withdrawn), (c) whether the redeemer is paid the stored LP (91,357.97) or the accrued LP (+1,231.04 unbooked interest, M-020) and who keeps the difference, (d) router/treasury residue, (e) USDT the same way, (f) fresh pin + per-second drift control (M-034).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -198,7 +203,7 @@
     "USDT": "+183.718800"
    }
   },
-  "pin_block_latest": 26703987,
+  "pin_block_latest": 26704265,
   "pin_26703987": {
    "USDC_delta": "5.015318194987439873",
    "USDT_delta": "3.025004778440169712",
@@ -234,6 +239,27 @@
    "stETH_rate_LP_over_supply": "1162259027170100837",
    "AM_maxWithdraw_drift_wei_per_block": "-2985263832",
    "note": "fork pin 26,704,076; out-of-scope vault fee drift constant per block (M-028)"
+  },
+  "pin_26704265": {
+   "stETH_LP": "30334791045269640539",
+   "stETH_supply": "26099860015917816652",
+   "stETH_rate": "1162258764099463316",
+   "stETH_treasury": "25622013893001175",
+   "stETH_AM_maxWithdraw": "31380939290752553560",
+   "stETH_assets": "31406561304645554735",
+   "stETH_coverage_full_exit": "1.035331388",
+   "router_stETH_wei": "1",
+   "router_ETH": "0",
+   "note": "live read-only pin this tick"
+  },
+  "am_vault_fee_per_second_wei": "-2985263832",
+  "steth_input_paths": {
+   "same_block_mint_0.1eth": "86039350882405946 (all three paths, spread 0)",
+   "eth_path_credit": "exactly ethAmount (Lido submit credits amt-1, the 1 wei router dust tops it up)",
+   "residue": "router ETH 0 / WETH 0 / stETH 1 wei after every call",
+   "whole_balance_credit_demo": "1 stETH donation -> next 0.1 ETH provider minted 946,432,859,706,465,409",
+   "whole_balance_refund_demo": "1 ETH donation + msg.value 1 wei -> caller +899,997,965,055,613,700 wei",
+   "donated_WETH": "stranded forever (no sweep/refund path)"
   }
  }
 }

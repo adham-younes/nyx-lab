@@ -1,0 +1,136 @@
+### fork https://ethereum-rpc.publicnode.com @ block 26704174  port 8601
+### actors (fresh keys, no 7702): eth=0xeCF8976770B98a299054983A9F4fF4628AC0F219 weth=0x4B3f2F32e36A39b502622273f977d372081ab2c9 direct=0xFE2ee5F5E1a1802D40B58A2E78ceca1976931C2f donor=0xC2DDF66c37a33bc621b65Ff79606f851c1106650
+
+=== 0. DRIFT CONTROL (two empty blocks; out-of-scope vault fee, M-028) ===
+  AM.maxWithdraw  31380942658130156059 -> 31380942655144892227 -> 31380942655144892227
+  LP              30334794412647243038 -> 30334794409661979206 -> 30334794409661979206
+  per-block delta AM=-2985263832 LP=-2985263832
+  ipstETH supply=26099860015917816652  LP=30334794409661979206  rate=1162258893004075701  treasury stETH=25622013893001175
+  router residue @start:
+    router ETH=0 WETH=0 stETH=1
+
+=== A. CONTROL: direct provideLiquidityStEth (Lido submit then approve+provide) ===
+  Lido submit 0.1 ETH -> stETH received = 99999999999999999 (slippage vs 0.1e18 = -1 wei)
+  provide -> status=0x1 gas=253792 gasPrice=44292214
+  ipstETH minted=86039350270344053  treasuryDelta=100000000000000000  ipToken supplyDelta=86039350270344053
+  mint per 0.1e18 value = 86039350270344053
+    router ETH=0 WETH=0 stETH=1
+
+=== B. provideLiquidityEth(0.1 ETH), msg.value == ethAmount ===
+  send: status=0x1 gas=297337 gasPrice=33952250
+  ipstETH minted=86039350371616362
+  sender ETH spend net of gas = 100000000000000000  (gross 100010095260158250, gas 10095260158250)
+  treasuryDelta=99999999999999999
+    router ETH=0 WETH=0 stETH=1
+
+=== C. provideLiquidityEth(0.1 ETH) with msg.value = 0.15 ETH (over-send) ===
+  send: status=0x1 gas=287651 gasPrice=26031534
+  ipstETH minted this call = 86039350472557010
+  sender ETH spend net of gas = 100000000000000000  (expect 1e17 == ethAmount if 0.05 refunded)
+  router ETH after = 0
+    router ETH=0 WETH=0 stETH=1
+
+=== D. provideLiquidityWEth(0.1 WETH), msg.value = 0 ===
+  WETH(weth actor)=100000000000000000
+  send: status=0x1 gas=316830 gasPrice=13375920
+  ipstETH minted=86039350682163577
+  sender ETH spend net of gas = 0 (expect 0: value came from WETH)
+  treasuryDelta=99999999999999999
+  WETH allowance caller->router = 0
+    router ETH=0 WETH=0 stETH=1
+
+=== E. provideLiquidityWEth(0.1 WETH) with msg.value = 0.05 ETH (payable path, stray value) ===
+  send: status=0x1 gas=307032 gasPrice=7855971
+  ipstETH minted this call = 86039350782447376
+  sender ETH spend net of gas = 0 (expect 0 if 0.05 refunded)
+  router ETH after = 0
+    router ETH=0 WETH=0 stETH=1
+
+=== F. pre-stranded router stETH captured by the next ETH provider (snapshot/revert) ===
+  router stETH before = 1  (live-state dust carried by the fork)
+  after 1 stETH donation to router: router stETH = 1000000000000000000
+  provide 0.1 ETH: status=0x1 gas=283107 gasPrice=4615208
+  ipstETH minted = 946432859706465409   (0.1 ETH alone would mint ~86039350882405946)
+  implied stETH credited = 1099999999999999998 wei  (0.1e18 = value paid, +1.0e18 = the donation)
+  router stETH after = 1
+
+=== F2. donated router ETH lets a caller pay less than ethAmount (whole-balance submit) ===
+  after 1 ETH donation to router: router ETH = 1000000000000000000
+  provideLiquidityEth(0.1 ETH) with msg.value = 1 wei: status=0x1 gas=287525 gasPrice=3538726
+  ipstETH minted = 86039350882405946 (0.1 ETH of credit)
+  caller net ETH change (incl. gas) = 899997965055613700  positive => caller was PAID the donor's ETH
+  router ETH after = 0
+
+=== F3. donated router WETH is NOT swept and NOT refunded (stranded) ===
+  after 1 WETH donation to router: router WETH = 1000000000000000000
+  provideLiquidityWEth(0.1): status=0x1 gas=299814 gasPrice=1819119
+  router WETH after = 1000000000000000000  (unchanged => donated WETH is stranded, no sweep path)
+  router ETH after  = 0
+  reverted; router stETH back to 1
+
+=== H. SAME-BLOCK control: direct / ETH / WETH provide in ONE block (automine off) ===
+    (removes the vault-fee drift entirely: identical block.timestamp and identical rate)
+  pending txs: 0xffca77eb0230748c0440294f229c5e0329fe2a7fe94be051de07bc689abedc14 0x0e6b9a175c0404ddecb8c922d1b1d5d085c2ec66ba0ac92dac0975f0fac9b734 0x5b254473e23c4a186d5bd3c7a940c19857971064dc2e1e14ffef8a914db5fd55
+  block=26704200 timestamp=0x6b2dca3d  rate(pre-block)=1162258884736063776
+  direct provideLiquidityStEth minted = 86039350882405946   (expect 86039350882405946)
+  ETH    provideLiquidityEth    minted = 86039350882405946   (expect 86039350882405947, +1 wei recycled dust)
+  WETH   provideLiquidityWEth   minted = 86039350882405946   (same expectation)
+  spread ETH-vs-direct = 0 wei ; WETH-vs-ETH = 0 wei
+  router residue after same-block batch:
+    router ETH=0 WETH=0 stETH=1
+
+=== G. fresh pool pin (drift check) ===
+  block=26704200 ipstETH supply=26788174821144162868 LP=31134794191737719466 rate=1162258884736063776
+  treasury stETH=825622013893001171 AM.maxWithdraw=31380942437220632491 assets=32206564451113633662 coverage=1.034423554
+  router residue @end:
+    router ETH=0 WETH=0 stETH=1
+
+### DONE (fork only, no mainnet tx)
+
+=== APPENDIX 1: same-block decode (separate fork, pin 26,704,174) ===
+router stETH before batch = 1
+mined block 26704179
+tx1=0x0a08d11e0192c1063cf919b5c15d85beb0069c285ef60f2a5b79e57f8e3c36f2 tx2=0x5bdc6bc69533b03da4de40e8b1e07010cb5095ec59645df7f08041aa6f1e5b2e tx3=0xa6e44e2c5160c66dc11efde863a5b242388054c32f393c6d1d8dd88714da8c65
+--- 0x0a08d11e0192c1063cf919b5c15d85beb0069c285ef60f2a5b79e57f8e3c36f2 status=0x1 253806 6
+--- 0x0a08d11e0192c1063cf919b5c15d85beb0069c285ef60f2a5b79e57f8e3c36f2
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x8c5be1e5 words [0]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0xddf252ad words [100000000000000000]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x9d9c9092 words [79814642812747485]
+ addr 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c topic0 0xddf252ad words [86039350278811232]
+ addr 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c topic0 0x0f6798a5 words [86039350278811232]
+ addr 0x16d104009964e694761c0bf09d7be49b7e3c26fd topic0 0x6bd66bee words [1162258892889697164, 100000000000000000, 86039350278811232]
+--- 0x5bdc6bc69533b03da4de40e8b1e07010cb5095ec59645df7f08041aa6f1e5b2e status=0x1 297435 8
+--- 0x5bdc6bc69533b03da4de40e8b1e07010cb5095ec59645df7f08041aa6f1e5b2e
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x96a25c8c words [100000000000000000, 0]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0xddf252ad words [99999999999999999]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x9d9c9092 words [79814642812747485]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0xddf252ad words [100000000000000000]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x9d9c9092 words [79814642812747485]
+ addr 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c topic0 0xddf252ad words [86039350278811232]
+ addr 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c topic0 0x0f6798a5 words [86039350278811232]
+ addr 0x16d104009964e694761c0bf09d7be49b7e3c26fd topic0 0xcd7ebdef words [1162258892889697164, 100000000000000000, 100000000000000000, 86039350278811232]
+--- 0xa6e44e2c5160c66dc11efde863a5b242388054c32f393c6d1d8dd88714da8c65 status=0x1 317012 10
+--- 0xa6e44e2c5160c66dc11efde863a5b242388054c32f393c6d1d8dd88714da8c65
+ addr 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 topic0 0xddf252ad words [100000000000000000]
+ addr 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 topic0 0x7fcf532c words [100000000000000000]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x96a25c8c words [100000000000000000, 0]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0xddf252ad words [99999999999999999]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x9d9c9092 words [79814642812747485]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0xddf252ad words [100000000000000000]
+ addr 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 topic0 0x9d9c9092 words [79814642812747485]
+ addr 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c topic0 0xddf252ad words [86039350278811232]
+ addr 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c topic0 0x0f6798a5 words [86039350278811232]
+ addr 0x16d104009964e694761c0bf09d7be49b7e3c26fd topic0 0xcd7ebdef words [1162258892889697164, 100000000000000000, 100000000000000000, 86039350278811232]
+ipstETH supply delta total = 258118050836433696
+
+=== APPENDIX 2: AM vault fee is per SECOND (controlled timestamps, pin 26704273) ===
+t0 ts=0x6b2dcebb maxWithdraw=31380939004167225688
+after +1s: maxWithdraw=31380939001181961856 delta=-2985263832 wei/s=-2985263832.0
+after +60s: maxWithdraw=31380938822066131935 delta=-179115829921 wei/s=-2985263832.016667
+after +3600s: maxWithdraw=31380928075116336726 delta=-10746949795209 wei/s=-2985263832.0025
+
+=== APPENDIX 3: under-funded provideLiquidityEth reverts atomically (pin 26704273) ===
+router ETH before=0
+Error: Failed to estimate gas: server returned an error response: error code 3: execution reverted: custom error 0xded1634e: 00000000000000000000000000000000000000000000000002c68af0bb1400000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000849504f525f333338000000000000000000000000000000000000000000000000, data: "0xded1634e00000000000000000000000000000000000000000000000002c68af0bb1400000000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000849504f525f333338000000000000000000000000000000000000000000000000": StEthSubmitFailed(200000000000000000 [2e17], "IPOR_338")
+router ETH after=0
+actor stETH after=0
