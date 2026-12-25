@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T01:00:00Z",
+ "updated": "2026-12-25T01:40:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -132,9 +132,14 @@
    "status": "done",
    "note": "S14/M-025..M-027 (findings/S14-WEETH-INPUT-PATHS.md, pin 26,703,977 fork + 26,703,986 + 26,703,987 pin, read-only). All four weETH provide input routes (weETH/eETH/ETH/WETH) mint the same ipweETH for the same value (81,164,939,487,462,886..887 per 0.1 ETH, spread 1 wei). Zero router residue after every call (ETH 0 / WETH 0 / weETH 0 / eETH 1 wei pre-existing dust), eETH.allowance(router->weETH)=0 after wrap, WETH allowance fully consumed. msg.value on non-ETH paths is refunded to msg.sender (fresh-key reconciliation: value_kept=0 in 3/3 cases; third-party beneficiary got 0 ETH); ETH branch over-send reverts WrongAmount(IPOR_006, msg.value). M-027 METHOD RULE: anvil default accounts carry EIP-7702 delegation on mainnet and sweep ETH - any ETH-delta test must use fresh keys. M-026 drift pin: USDC +5.015318194987439873, USDT +3.025004778440169712, stETH coverage 1.040534x, weETH 1.005025x. No finding, class CLOSED.",
    "at": "2026-12-25T01:25:00Z"
+  },
+  "s2r_steth_roundtrip": {
+   "status": "done",
+   "note": "S15/M-028 (findings/S15-STETH-ROUNDTRIP.md, fork pin 26,704,076, read-only). stETH provide->redeem round-trip with an independent holder (-0xDC24 Curve pool seed) = -0.5% redeem fee, fee-correct, matching weETH S3. Rebalance fires at >=1 stETH (0.999 no rebalance; 1.000 and 1.001 rebalance) and deposits to the ERC-4626 AM at FAIR share price (Deposit event assets 994,214,445,725,234,070 / shares 90,123,279,546,911,081,521 => implied 0.0110317162305 vs vault 0.0110317162313). Mint is computed BEFORE the rebalance (AmmPoolsServiceBaseV1), so under/at/over-threshold provide mint identical up to integer floor (per-value diff <=8.5e7 ipToken wei, all from the vault-fee drift between my read block and the tx block). M-028 METHOD TRAP: AM.maxWithdraw (hence getLiquidityPoolBalance) drifts -2,985,263,832 wei/block from the out-of-scope vault's continuous fee; every wei residual is below/equal this control and pool-favourable (LP loses). No finding; class CLOSED.",
+   "at": "2026-12-25T01:40:00Z"
   }
  },
- "next": "s2r_steth_roundtrip: fork-measure provideLiquidityStEth -> redeemFromAmmPoolStEth round-trip with a fresh key (M-027), incl. treasury<->AM rebalance moves and AM share rounding at threshold 1 stETH; then a second drift pin",
+ "next": "s2s_steth_eth_weth_paths: fork-measure provideLiquidityEth and provideLiquidityWEth on the stETH pool (AmmPoolsServiceStEth._depositEth credits WHOLE router stETH balance, not the submit() delta \u2014 M-017/M-024 class), with the M-028 two-block vault-fee drift control: mint-per-value vs direct path, Lido submit slippage, msg.value refund on the WETH path, router ETH/WETH/stETH residue, and capture of pre-stranded router stETH by the next provider",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -220,6 +225,15 @@
    "spread_wei": 1,
    "residue": "router ETH 0 / WETH 0 / weETH 0 / eETH 1 wei; eETH allowance router->weETH 0",
    "msg_value_non_eth_path": "refunded to msg.sender, value_kept=0 (fresh keys)"
+  },
+  "pin_26704076": {
+   "stETH_LP": "30334797917346981809",
+   "stETH_treasury": "25622013893001175",
+   "stETH_AM_maxWithdraw": "31380946162829894830",
+   "stETH_supply": "26099860015917816652",
+   "stETH_rate_LP_over_supply": "1162259027170100837",
+   "AM_maxWithdraw_drift_wei_per_block": "-2985263832",
+   "note": "fork pin 26,704,076; out-of-scope vault fee drift constant per block (M-028)"
   }
  }
 }

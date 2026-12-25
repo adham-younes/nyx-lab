@@ -1,0 +1,39 @@
+### fork https://ethereum-rpc.publicnode.com @ block 26704076
+### fresh actor 0xc8F3254A44FBD781547Ea84d9aeE908d62Bdb778 (not treasury)
+### seeded stETH.fresh = 29999999999999999999
+
+=== DRIFT CONTROL: two empty blocks, measure AM.maxWithdraw / LP drift (out-of-scope vault fee) ===
+AM.maxWithdraw: 31380946162829894830 -> 31380946159844630998 (d=-2985263832) -> 31380946156859367166 (d=-2985263832)
+getLiquidityPoolBalance: 30334797917346981809 -> 30334797914361717977 (d=-2985263832) -> 30334797911376454145 (d=-2985263832)
+=> out-of-scope vault fee drift ~ 2985263832..2985263832 wei/block
+
+=== TEST A: provide 0.999 stETH (JUST UNDER threshold) then redeem all ===
+[A_under/afterProvide(status=0x1)] stETH.fresh=29001000000000000000 ipstETH.fresh=859533010064635827 LP=31333797908391190312 supply=26959393025982452479 treasury_stETH=1024622013893001174 AM_maxWithdraw=31380946153874103334 AM_shares=2844611436591447877984
+[A_under/afterRedeem(status=0x1)] stETH.fresh=29995004999905298194 ipstETH.fresh=0 LP=30339792905500628286 supply=26099860015917816652 treasury_stETH=30617013987702980 AM_maxWithdraw=31380946150888839502 AM_shares=2844611436591447877984
+[A_under] provide=999000000000000000  rate(pre)=LP/supply=1162259027170100837  mint=859533010064635827  expected_floor(amt*1e18/rate)=859533009980048720  diff=84587107 wei
+[A_under] lp_delta=998999997014736167  neutral=999000000000000000  delta_vs_neutral=-2985263833 wei   (compare to drift control)
+[A_under] treasury_stETH_move(during provide)=998999999999999999  AM_maxWithdraw_move=-2985263832
+[A_under] redeem_out=994004999905298194  net_vs_principal=-4995000094701806  fee_floor(-0.5%)=-4995000000000000  excess_loss=-94701806 wei
+
+=== TEST B: provide 1.001 stETH (JUST OVER threshold -> AM rebalance) then redeem all ===
+[B_over/afterProvide(status=0x1)] stETH.fresh=28999000000000000000 ipstETH.fresh=861253796871572035 LP=31335797909082113102 supply=26961113812789388687 treasury_stETH=32407568167767105 AM_maxWithdraw=32375160600290260193 AM_shares=2934734716138358959505
+[B_over/afterRedeem(status=0x1)] stETH.fresh=29994994999924069637 ipstETH.fresh=0 LP=30331611107515099598 supply=26099860015917816652 treasury_stETH=23087394252652756 AM_maxWithdraw=31380293972638361038 AM_shares=2844540318075091757359
+[B_over] provide=1001000000000000000  rate(pre)=LP/supply=1162259027170100837  mint=861253796871572035  expected_floor(amt*1e18/rate)=861253796786815585  diff=84756450 wei
+[B_over] lp_delta=1000999997705658957  neutral=1001000000000000000  delta_vs_neutral=-2294341043 wei   (compare to drift control)
+[B_over] treasury_stETH_move(during provide)=6785554274765930  AM_maxWithdraw_move=994214443430893027
+[B_over] redeem_out=995994999924069637  net_vs_principal=-5005000075930363  fee_floor(-0.5%)=-5005000000000000  excess_loss=-75930363 wei
+
+=== TEST B2: provide 1.000 stETH (AT threshold, >= triggers rebalance) then redeem all ===
+[B2_at/afterProvide(status=0x1)] stETH.fresh=29000000000000000000 ipstETH.fresh=860393403468103931 LP=31334797909082113102 supply=26960253419385920583 treasury_stETH=32406568167767106 AM_maxWithdraw=32374161600290260192 AM_shares=2934644159059195128625
+[B2_at/afterRedeem(status=0x1)] stETH.fresh=29994999999924146088 ipstETH.fresh=0 LP=30331614291109350279 supply=26099860015917816652 treasury_stETH=23095705115702539 AM_maxWithdraw=31380288845369561936 AM_shares=2844539865289697578028
+[B2_at] provide=1000000000000000000  rate(pre)=LP/supply=1162259027170100837  mint=860393403468103931  expected_floor(amt*1e18/rate)=860393403383432152  diff=84671779 wei
+[B2_at] lp_delta=999999997705658957  neutral=1000000000000000000  delta_vs_neutral=-2294341043 wei   (compare to drift control)
+[B2_at] treasury_stETH_move(during provide)=6784554274765931  AM_maxWithdraw_move=993215443430893026
+[B2_at] redeem_out=994999999924146088  net_vs_principal=-5000000075853912  fee_floor(-0.5%)=-5000000000000000  excess_loss=-75853912 wei
+
+=== TEST C: two consecutive provides (1.001 then 0.5) in one frame; post-rebalance mint check ===
+[C] provide1 status=0x1 mint1(of 1.001)=861253796871572035 midLP=31335797909082113102 midSupply=26961113812789388687 rate_after_rebalance=1162259027081348940
+[C] provide2 status=0x1 mint2(of 0.5)=430196701766848306  expected_floor=430196701724566561  diff=42281745 wei
+[C] total_lp_delta=1500999994625830131 neutral=1501000000000000000 delta_vs_neutral=-5374169869 wei (since 2 provide blocks)
+
+### done (no mainnet transaction; local fork only)

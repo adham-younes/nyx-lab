@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T01:25:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
+updated   : tick 2026-12-25T01:40:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
             tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -89,21 +89,31 @@ stages:
                                       M-026 drift pin @26,703,987: USDC +5.015318194987439873, USDT +3.025004778440169712,
                                       stETH coverage 1.040534x (rate 1.162259151156435966), weETH coverage exactly
                                       1.005025x (=1/0.995, assets==LP to 11 wei). No drift.
-next cmd  : s2r_steth_roundtrip — the weETH round-trip was measured (S3, -0.5% fee) but the stETH pool was not:
-            it is the only pool with BOTH a live treasury float (0.025622 stETH) and a live AM position, and its
-            rebalance ratio (0.1% treasury / 99.9% AM) means a provide may push funds into the ERC-4626 vault and a
-            redeem may pull them back. Measure on a fork with a FRESH key (M-027): provideLiquidityStEth(1e18) then
-            redeemFromAmmPoolStEth(all), tracking (a) stETH in/out vs the 0.5% redeem fee, (b) ipstETH minted vs
-            rate*supply, (c) treasury<->AM balance moves and whether the AM share rounding leaks >=1 wei to the pool
-            or the user, (d) whether a provide of amount just under / over autoRebalanceThreshold (1 stETH) produces
-            different mint amounts for the same value. Then a second pin for drift.
-            Do NOT re-probe: weETH input paths + msg.value (S14), router dispatch/pause table (S13), ipToken mint/burn
-            (S11), treasury writes (S11), freeze (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7),
-            rate donation (S7), legacy params (S6), swap fee math (M-006).
+  [done    ] s2r_steth_roundtrip    S15/M-028: stETH provide/redeem round-trip with an independent holder = -0.5% fee
+                                      (fee-correct), matching weETH S3; rebalance fires at >=1 stETH and deposits to the
+                                      ERC-4626 vault at FAIR share price (implied 0.0110317162305 vs vault
+                                      0.0110317162313); mint is computed BEFORE the rebalance => under/at/over threshold
+                                      mint identical up to integer floor. Every wei residual is bounded by and
+                                      directionally consistent with the out-of-scope AM vault's continuous fee
+                                      (-2,985,263,832 wei/block). Class CLOSED, no finding.
+next cmd  : s2s_steth_eth_weth_paths — the stETH pool's ETH and WETH provide paths were not measured (only the direct
+            provideLiquidityStEth this tick). `AmmPoolsServiceStEth._depositEth` sets stEthAmount =
+            IStETH(stEth).balanceOf(address(this)) — the router's WHOLE stETH balance, not the delta from Lido
+            submit() (same whole-balance-credit class as M-017/M-024). Measure on a fork with a FRESH key (M-027):
+            provideLiquidityEth(0.1 ETH) and provideLiquidityWEth(0.1 WETH), tracking (a) ipstETH minted per unit of
+            value vs the direct provideLiquidityStEth path, (b) Lido submit() slippage / stETH actually received,
+            (c) msg.value refund on the WETH (non-ETH) path, (d) router ETH/WETH/stETH residue after each call, and
+            (e) whether pre-stranded router stETH (currently ~1 wei dust) is captured whole by the next ETH/WETH
+            provider. Carry the M-028 two-block vault-fee drift control. Then a fresh stETH pool pin for drift.
+            Do NOT re-probe: stETH direct provide/redeem + rebalance-threshold (S15), weETH input paths + msg.value
+            (S14), router dispatch/pause (S13), ipToken mint/burn (S11), treasury writes (S11), freeze (S11), ETH
+            refund (S10), rebalance ordering (S9), oracle update (S7), rate donation (S7), legacy params (S6),
+            swap fee math (M-006).
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick, 01:25Z). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
-facts     : pin 26,703,987 (this tick): USDC identity +5.015318194987439873, USDT +3.025004778440169712;
-              stETH LP 30.334801147402448036 / treasury 0.025622013893001175 / AM maxWithdraw 31.380949392885361057 /
-              supply 26.099860015917816652 / rate 1.162259151156435966 / full-exit coverage 1.040534x;
+facts     : pin 26,704,076 (this tick): USDC identity +5.015318194987439873, USDT +3.025004778440169712 (unchanged);
+              stETH LP 30.334797917346981809 / treasury 0.025622013893001175 / AM maxWithdraw 31.380946162829894830 /
+              supply 26.099860015917816652 / rate 1.162259027170100837 (LP/supply). AM.maxWithdraw drifts
+              -2,985,263,832 wei/block (out-of-scope vault fee, M-028) => carry a 2-block drift control on any fork.
               weETH LP = treasury 0.486320372188819783 / AM empty / supply 0.438684912160995870 / rate
               1.108586957762390135 / coverage 1.005025x; legacy lens LP (accrued) USDC 92,583.920651726717683080 vs
               stored 91,357.971575726717683080 (gap = unbooked AM interest 1,225.949076, was 1,231.037105 @26,703,779);
