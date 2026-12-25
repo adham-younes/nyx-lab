@@ -1,0 +1,68 @@
+TITLE
+Instant-withdrawal (withdraw-idle) fee is burned-and-retained in the reserve instead of being paid to the
+treasury, permanently socialising 1% of protocol fee revenue to stSTX holders
+
+SEVERITY
+Low (Impact: fee mis-routing / protocol revenue loss. No user principal at risk, no theft, no freeze.)
+
+ASSET
+SP4SZE494VC2YC5JYG7AYFQ44F5Q4PYV7DVMDPBG.stacking-dao-core-stx-v2
+
+DESCRIPTION
+`withdraw-idle` charges a 1% fee on the instant-withdrawal path. The full stSTX amount is burned, but only the
+net STX amount (stx-amount - stx-fee) is paid out; the fee itself is never transferred anywhere:
+
+  (stx-fee (if (is-fee-exempt tx-sender) u0
+             (/ (* (var-get withdraw-idle-fee) stx-amount) DENOMINATOR_BPS)))
+  (stx-user (- stx-amount stx-fee))
+  (burn-for-protocol ststx-amount receiver)      ;; full token amount burned
+  (pay-stx-from-idle stx-user receiver)          ;; net only; the fee stays in the reserve
+
+The sibling contract `stacking-dao-core-ststxbtc-v2::withdraw-idle` implements the same flow correctly and routes
+the fee explicitly:
+
+  (if (> stx-fee u0)
+    (try! (contract-call? .stx-reserve-v2 pay-stx-from-idle-ststxbtc stx-fee (var-get treasury)))
+    u0)
+
+`stx-reserve-v2::pay-stx-from-idle` (the stSTX path) has no treasury parameter and no counter, so the fee cannot
+be routed by the caller of the current implementation — it is structurally retained.
+
+IMPACT
+Every instant withdrawal burns stSTX 1:1 while paying out 99%, so the retained 1% increases `get-stx-per-ststx`
+for all remaining holders. Protocol fee revenue that should accrue to the treasury is instead socialised to
+holders. Sustained over volume, this is a permanent, unrecoverable revenue leak. No user loses more than the
+advertised fee and the system stays solvent, so severity is Low.
+
+LIVE EVIDENCE (read-only, no keys, api.hiro.so call-read, verified 2026-12-25 17:14 UTC)
+  get-withdraw-fee        -> {"okay":true,"result":"0x0100000000000000000000000000000000"}  = (ok u0)
+  get-withdraw-idle-fee   -> {"okay":true,"result":"0x0100000000000000000000000000000064"}  = (ok u100)
+  => the cooldown path charges 0, the instant path charges 100 bps.
+
+ON-CHAIN USAGE
+Of the last 50 transactions on the core contract, 7 were `withdraw-idle` (14%), i.e. the fee-retaining path is in
+active use, not dead code.
+
+PROOF OF CONCEPT / REPRODUCTION
+1) Confirm the fee value on chain:
+   P=SP4SZE494VC2YC5JYG7AYFQ44F5Q4PYV7DVMDPBG; C=stacking-dao-core-stx-v2
+   curl -s -X POST "https://api.hiro.so/v2/contracts/call-read/$P/$C/get-withdraw-idle-fee" \
+        -H 'Content-Type: application/json' -d "{\"sender\":\"$P\",\"arguments\":[]}"
+   -> {"okay":true,"result":"0x0100000000000000000000000000000064"}   (u100 = 1%)
+2) Execute `withdraw-idle` with any stSTX amount A (caller is not fee-exempt):
+   - stSTX burned: A (full)
+   - STX paid to the caller: A * ratio * 0.99
+   - STX credited to the treasury: 0
+3) Observe that the reserve's STX balance decreased by only the net amount while the burned supply fell by the
+   full A, so `get-stx-per-ststx` increases for every remaining holder.
+
+RECOMMENDATION
+Mirror the stSTXbtc contract: after computing stx-fee, pay it to the treasury explicitly on the stSTX idle path
+(e.g. add a treasury-parameterised payment function to stx-reserve-v2, or reuse the stSTXbtc helper), so that
+burned value is fully accounted for:
+  burn A stSTX  ->  pay (A - fee) to the user  +  pay fee to treasury
+This keeps solvency identical and restores the intended revenue routing.
+
+OUT OF SCOPE / DROPPED CLAIM
+An earlier line in the draft cited `shutdown=false`; the deployed contract has no `shutdown` function
+(RuntimeCheck(UndefinedFunction)), so that claim is withdrawn and is not part of this report.
