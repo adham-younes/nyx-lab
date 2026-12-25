@@ -1,6 +1,6 @@
 # S27 — scope re-audit: the 13th entry is a meta designation; the 12th contract (ipUSDT) was unmeasured and is now measured
 
-Tick: 2026-12-25T05:40Z–06:00Z (post-window, read-only). Stage: `post_window_readonly`.
+Tick: 2026-12-25T05:40Z–05:43Z (post-window, read-only). Stage: `post_window_readonly`.
 Work item: `s3e_scope_reaudit` — reconcile the Immunefi asset list (reported as "13") with S1-SCOPE-MAP (11).
 Chain access: `eth_call` / `eth_getCode` / `eth_getStorageAt` only. **No transaction, no fork, no gate operation.**
 RPC: `ethereum-rpc.publicnode.com` + `eth.drpc.org`. Pins ~26,705,363–365. Raw: `findings/snapshots/20261225T0540Z/raw.txt`.

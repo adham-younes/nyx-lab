@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T05:58:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick closed s3e_scope_reaudit: the Immunefi scope is 13 ENTRIES = 11 of S1 + ipUSDT (the missing 12th contract, now measured) + 1 program-level "Primacy of Impact" meta entry (no address). ipUSDT = same hardened IpToken class, no bug. Fresh four-pool drift pin @26,705,365 matches M-045 (surpluses 708.639481 / 898.585890 unchanged, weETH exact). NO PAYABLE CANDIDATE; only live structural issue = stETH exit wall = NOT PAYABLE.)
+updated   : tick 2026-12-25T05:44:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick closed s3e_scope_reaudit: the Immunefi scope is 13 ENTRIES = 11 of S1 + ipUSDT (the missing 12th contract, now measured) + 1 program-level "Primacy of Impact" meta entry (no address). ipUSDT = same hardened IpToken class, no bug. Fresh four-pool drift pin @26,705,365 matches M-045 (surpluses 708.639481 / 898.585890 unchanged, weETH exact). NO PAYABLE CANDIDATE; only live structural issue = stETH exit wall = NOT PAYABLE.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)

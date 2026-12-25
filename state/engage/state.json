@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-25T05:58:00Z",
+  "updated": "2026-12-25T05:44:00Z",
   "stages": {
     "intel": {
       "status": "done",
