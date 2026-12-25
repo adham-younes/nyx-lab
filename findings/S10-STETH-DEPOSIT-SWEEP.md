@@ -76,3 +76,13 @@ left the treasury's weETH unchanged (`delta = 0`) because the call reverts with 
 state change. So the weETH variant of the sweep is **dead code from the router's perspective** and has
 no live impact; only the stETH path (`provideLiquidityEth` / `provideLiquidityWEth`) is wired and
 exploitable for stray dust.
+
+## Class audit — every `balanceOf(address(this))` in the contracts tree
+| location | what it credits | reachability | impact |
+|---|---|---|---|
+| `amm-stEth/AmmPoolsServiceStEth.sol:171` `_depositEth` | caller (`beneficiary`) | **reachable** (`provideLiquidityEth`/`provideLiquidityWEth`) | stray stETH stolen from donor — **PoC'd above**, Low |
+| `amm-stEth/AmmOpenSwapServiceStEth.sol:257` `_submitEth` | `ammTreasury` | unreachable: swap open is paused (`IPOR_015`) and ECDSA-gated (S8) | stray stETH absorbed by the pool (benefits LPs, no theft) |
+| `amm-weEth/AmmPoolsServiceWeEth.sol:163` `getTotalEtherClaimOf(router)` | caller | unreachable: selector `0x694233f0` → `IPOR_012` | none live |
+| `base/amm/AmmTreasuryBaseV1.sol:74`, `AmmTreasuryBaseV2.sol:89,119` | the treasury itself | intended accounting base | none |
+Conclusion: the antipattern exists in four places, but only one is reachable, and its impact is bounded by
+stray dust (1 wei live). No reachable path lets an attacker touch treasury, AM-vault or user balances.
