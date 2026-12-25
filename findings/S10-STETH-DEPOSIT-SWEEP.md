@@ -58,3 +58,21 @@ Every other in-scope entry point is either capped (USDC/USDT deposits `IPOR_304`
 Any ETH left in the router is therefore claimable by the next caller. Live balance measured
 `0` (so no exposure today); same informational class as the stETH sweep, and the same fix
 (track the per-call delta instead of the absolute balance).
+
+## Same pattern in the weETH service — NOT reachable on the deployed router
+`AmmPoolsServiceWeEth._depositEthToEethLiquidityPoolExternal` credits
+`getTotalEtherClaimOf(iporProtocolRouter)` (the router's whole eETH claim, not the delta), and
+`_wrapEethToWeEth` wraps that full amount — the same "absolute balance" pattern as the stETH path.
+Live dust: `eETH.balanceOf(router) = 1 wei`.
+
+Reachability test on the fork (the entry point is the 4-argument provide):
+```
+cast call $ROUTER "provideLiquidity(address,address,uint256,address)" \
+  0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE 0 $ATT
+-> execution reverted: IPOR_012          # selector 0x694233f0 is NOT registered on the deployed router
+```
+A donation of 0.001 eETH to the router followed by `provideLiquidity(weETH, eth, 1 wei, attacker)`
+left the treasury's weETH unchanged (`delta = 0`) because the call reverts with `IPOR_012` before any
+state change. So the weETH variant of the sweep is **dead code from the router's perspective** and has
+no live impact; only the stETH path (`provideLiquidityEth` / `provideLiquidityWEth`) is wired and
+exploitable for stray dust.
