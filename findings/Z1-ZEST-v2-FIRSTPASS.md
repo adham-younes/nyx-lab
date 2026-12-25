@@ -38,9 +38,11 @@ Target: `Zest-Protocol/zest-v2-contracts` @ `main` (public, cloned to
    read-only preview functions.
 
 ## Next hypotheses (ranked, each testable with `clarinet test`)
-1. **Reserve-share minting under a near-empty vault** — `mul-div-down reserve-inc (total-supply) (- ta-preview reserve-inc)`
-   divides by an expression that can reach zero (panic) when the vault is drained; check whether a
-   borrower can force that state to block `accrue`.
+1. ~~**Reserve-share minting under a near-empty vault**~~ — **CHECKED, dismissed.** The divisor
+   `(- ta-preview reserve-inc)` cannot reach zero: `ta-preview` already includes the accrued interest, and
+   `reserve-inc = interest * fee-reserve / BPS` with `fee-reserve < BPS`, so `reserve-inc < interest <= ta`.
+   The formula `x = reserve-inc * S / (ta - reserve-inc)` is the algebraically correct dilution-neutral
+   mint (post-mint, `x/(S+x) * ta = reserve-inc`). No bug.
 2. **Liquidation `coll-final` when `scaled-to-remove = curr-scaled`** — proportional seizure
    `mul-div-down coll-actual scaled-to-remove scaled-debt`; verify no path seizes 100 % of collateral while
    leaving debt (or vice versa).
