@@ -1,0 +1,2 @@
+u100000000000000000000000000000
+error: Runtime Error: Runtime error while interpreting ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.contract-1: Runtime(ArithmeticOverflow, Some([FunctionIdentifier { identifier: "ST1PQHQKV0RJXZFY1DGX8MNSNYVE3VGZJSRTPGZGM.probe:sentinel-with-usdc-price" }, FunctionIdentifier { identifier: "_native_:native_mul" }]))
