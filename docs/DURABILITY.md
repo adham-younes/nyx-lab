@@ -43,3 +43,15 @@ the sandbox executes at boot — brings the loop back and a new beat is appended
 3. The detached loop inherited the caller's stdin, which kept the calling shell's pipe open. Fixed with
    `</dev/null`.
 4. Beat lock moved from `/tmp` (cross-user permission clash) to `/lab/var/run`.
+
+## Gap found after the 15:00Z container restart (and fixed)
+A real restart on 2026-12-25 15:00Z left the loop **down** (`loops=0`, beats frozen at 29): the launcher
+depended on `/lab` being ready, and `/etc/profile.d/99-nyx-session.sh` was missing in the rebuilt image,
+so nothing called `session-up.sh` at boot. Fixes:
+1. `nyx/engage-heartbeat-daemon.sh` re-creates the `/lab` symlink if absent and falls back to
+   `state/engage/run` + `state/engage/heartbeat.log` when `/lab` is not writable — it can no longer die
+   because the lab layer is not mounted yet.
+2. `/etc/profile.d/99-nyx-session.sh` restored (0644, root): one-shot background
+   `session-up.sh --fast` per boot, which in turn calls the launcher.
+3. Re-tested: kill all loops → launcher → `HEARTBEAT_STARTED pid=2060`, beats 30→32; second call →
+   `HEARTBEAT_ALREADY_UP pid=2060`.

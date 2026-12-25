@@ -3,8 +3,16 @@
 # and from every session start; only one loop can run (pgrep guard + pidfile).
 set -uo pipefail
 REPO=/workspace/project/nyx-lab
+# /lab is a symlink recreated at boot; never depend on it being ready
+if [ ! -d /lab/var ]; then
+  [ -d /workspace/lab ] && ln -sfn /workspace/lab /lab 2>/dev/null || true
+fi
 RUN=/lab/var/run
 LOG=/lab/var/log/nyx-heartbeat.log
+if ! mkdir -p "$RUN" "$(dirname "$LOG")" 2>/dev/null; then
+  RUN="$REPO/state/engage/run"
+  LOG="$REPO/state/engage/heartbeat.log"
+fi
 PIDF="$RUN/nyx-heartbeat.pid"
 INTERVAL=${NYX_HB_INTERVAL:-180}
 
