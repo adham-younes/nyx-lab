@@ -51,3 +51,17 @@ Route the fee the same way the stSTXbtc core does — add a treasury-aware payme
 ## Why this is not presented as High/Critical
 The programme's payable impacts are theft/freezing of user funds, insolvency, governance manipulation, yield
 and royalties. Retained protocol fees are none of those; this is submitted as a Low/Info with full evidence.
+
+## Live usage evidence (sampled after writing the draft)
+`GET /extended/v1/address/SP4SZE….stacking-dao-core-stx-v2/transactions?limit=50` — the most recent 50
+transactions on the contract:
+```
+deposit        35
+withdraw-idle   7      <- the path that retains the 1 % fee
+init-withdraw   4
+withdraw        4      <- cooldown path, fee = 0 on the live config
+```
+So the instant path is not theoretical: **14 % of the contract's recent activity** is `withdraw-idle`, and each
+of those calls retains 1 % of the withdrawn STX in the reserve instead of routing it to `treasury`.
+Combined with the measured `withdraw-idle-fee = u100` and `withdraw-fee = u0`, the finding is live, recurring,
+and quantifiable per call — it is still a fee-routing issue (Low/Info), not a loss of user principal.
