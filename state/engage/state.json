@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-25T05:44:00Z",
+  "updated": "2026-12-25T06:02:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -200,9 +200,14 @@
       "status": "done",
       "finding": "none",
       "note": "S27/M-087..M-089 (read-only, pins 26,705,363..365). Immunefi scope = 13 entries = 12 contracts + 1 meta entry 'Primacy of Impact' (url=immunefi.com, no address). S1 tracked 11; missing 12th = ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6, never read by S11. ipUSDT: 4412B runtime (ipUSDC 4412B, different build), EIP-1967 slot 0 (not proxy), name 'IP USDT', decimals 18, supply 12839637170776289259984 (==M-045), slot7 manager=ROUTER, 30 PUSH4 selectors identical to ipUSDC, no permit/hooks, direct mint/burn -> IPOR_327, live binding router lens USDT.ipToken==0x9Bd2. Same hardened class, no bug. Drift pin @26,705,365: USDC surplus 708.639481 + USDT 898.585890 exact vs M-045, weETH rate 1.108586957762390199 + coverage 1.000000x exact, stETH AM -3.00e9 wei/s == M-034 vault fee; all pools solvent. In-scope set = 12 contracts ALL read."
+    },
+    "s4_summary": {
+      "status": "done",
+      "finding": "S28-ENGAGEMENT-SUMMARY.md",
+      "note": "12-contract census + S3..S27 closed classes + stETH exit wall NOT PAYABLE + explicit NO PAYABLE CANDIDATE; plus fresh four-pool drift pin @26,705,462 (M-090)."
     }
   },
-  "next": "s4_summary - write findings/S28-ENGAGEMENT-SUMMARY.md: surface census (12 contracts), closed classes S3..S27, the single not-payable structural issue (stETH exit wall S26) + non-payability reasoning, explicit NO PAYABLE CANDIDATE verdict. Read-only, no tx; renewal operator-held.",
+  "next": "s4_summary DONE (S28 written). Idle read-only; next productive action only on a new pool event (drift pin) or an on-chain impl-slot change (re-open static).",
   "facts": {
     "steth_pool_config": {
       "autoRebalanceThreshold": 1,
@@ -597,6 +602,41 @@
         "rate": "1.108586957762390199"
       },
       "vs_M045": "USDC/USDT surplus exact; weETH rate+coverage exact; stETH AM -3.00e9 wei/s == M-034 vault fee"
+    },
+    "pin_26705462": {
+      "USDC": {
+        "supply": "70196480103912275467038",
+        "float_units": "2750208094",
+        "am_maxWithdraw_units": "90543769427",
+        "rate": "1318945592466631944",
+        "lp_accrued": "92585.338040",
+        "surplus": "708.639481",
+        "coverage": "1.007654"
+      },
+      "USDT": {
+        "supply": "12839637170776289259984",
+        "float_units": "751222950",
+        "am_maxWithdraw_units": "17200065334",
+        "rate": "1328129616650597793",
+        "lp_accrued": "17052.702394",
+        "surplus": "898.585890",
+        "coverage": "1.052695"
+      },
+      "stETH": {
+        "supply": "26099860015917816652",
+        "float_wei": "25622013893001175",
+        "am_maxWithdraw_wei": "31380896123837542801",
+        "rate": "1162257110185803073",
+        "coverage": "1.035331"
+      },
+      "weETH": {
+        "supply": "438684912160995870",
+        "float_wei": "486320372188819783",
+        "am_maxWithdraw_wei": "0",
+        "rate": "1108586957762390199",
+        "coverage": "1.000000"
+      },
+      "note": "M-090 read-only eth_call pin; USDC/USDT surplus identical to M-045 to the wei; all pools solvent; no anomaly."
     }
   },
   "mode": "post_window_readonly",

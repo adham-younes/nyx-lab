@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T05:44:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick closed s3e_scope_reaudit: the Immunefi scope is 13 ENTRIES = 11 of S1 + ipUSDT (the missing 12th contract, now measured) + 1 program-level "Primacy of Impact" meta entry (no address). ipUSDT = same hardened IpToken class, no bug. Fresh four-pool drift pin @26,705,365 matches M-045 (surpluses 708.639481 / 898.585890 unchanged, weETH exact). NO PAYABLE CANDIDATE; only live structural issue = stETH exit wall = NOT PAYABLE.)
+updated   : tick 2026-12-25T06:02:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick closed s4_summary: wrote findings/S28-ENGAGEMENT-SUMMARY.md (12-contract census, S3..S27 closed classes, stETH exit wall NOT PAYABLE, explicit NO PAYABLE CANDIDATE) and ran a fresh read-only four-pool drift pin @block 26,705,462 (M-090): USDC surplus 708.639481 / USDT 898.585890 identical to M-045 to the wei, weETH rate 1.108586957762390199 exact, stETH AM declined 6.73e-6 stETH ~= vault fee; all pools solvent. No new surface, no candidate.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -298,8 +298,8 @@ stages:
                                       708.639481 + USDT 898.585890 exact vs M-045; weETH rate + coverage(1.0)
                                       exact; stETH AM -3.00e9 wei/s == M-034 vault fee. All pools solvent.
                                       In-scope set = 12 contracts, ALL read. No payable candidate. Class CLOSED.
-next cmd  : s4_summary - write the engagement summary findings/S28-ENGAGEMENT-SUMMARY.md: full surface
-            census (12 contracts), every closed class (S3..S27), the single not-payable structural issue
-            (stETH exit wall S26) with its non-payability reasoning, and an explicit "NO PAYABLE CANDIDATE"
-            verdict. Read-only; no tx. (One more four-pool drift pin only if a new pool event appears.)
-            Renewal is operator-held (findings/RENEWAL-REQUEST.md); execution stays paused (post-window).
+next cmd  : s4_summary DONE (S28 written). Idle read-only. On subsequent ticks: one cheap four-pool drift pin
+            (pin-4pools equivalent via eth_call) only if a new pool event appears, and re-open static review only
+            if the router or a treasury implementation slot changes on-chain (upgrade). Renewal is operator-held
+            (findings/RENEWAL-REQUEST.md); execution stays paused (post-window). No further spend on unchanged
+            surfaces is justified.

@@ -1,0 +1,42 @@
+selectors {'totalSupply': '0x18160ddd', 'balanceOf': '0x70a08231', 'maxWithdraw': '0xce96cb77', 'rate': '0x07b540e8'}
+pin_block 26705462
+{
+"stETH": {
+"supply": 26099860015917816652,
+"float": 25622013893001175,
+"am_maxWithdraw": 31380896123837542801,
+"rate": 1162257110185803073,
+"dec": 18,
+"kind": "basev1"
+},
+"weETH": {
+"supply": 438684912160995870,
+"float": 486320372188819783,
+"am_maxWithdraw": 0,
+"rate": 1108586957762390199,
+"dec": 18,
+"kind": "basev1"
+},
+"USDC": {
+"supply": 70196480103912275467038,
+"float": 2750208094,
+"am_maxWithdraw": 90543769427,
+"rate": 1318945592466631944,
+"dec": 6,
+"kind": "legacy"
+},
+"USDT": {
+"supply": 12839637170776289259984,
+"float": 751222950,
+"am_maxWithdraw": 17200065334,
+"rate": 1328129616650597793,
+"dec": 6,
+"kind": "legacy"
+}
+}
+
+=== DERIVED (pin 26,705,462) ===
+stETH: LP=30.334747878354629775 float=0.025622013893001175 AM=31.380896123837542801 coverage=1.035331x rate=1.162257110185803073
+weETH: LP=0.486320372188819783 float=0.486320372188819783 AM=0.000000000000000000 coverage=1.000000x rate=1.108586957762390199
+USDC: LP(accrued)=92585.338040 float=2750.208094 AM=90543.769427 surplus=708.639481 coverage=1.007654x
+USDT: LP(accrued)=17052.702394 float=751.222950 AM=17200.065334 surplus=898.585890 coverage=1.052695x
