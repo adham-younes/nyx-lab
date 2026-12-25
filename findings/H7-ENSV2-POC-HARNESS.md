@@ -64,3 +64,26 @@ targeted invariant are affordable.
 
 Baseline is recorded; no ENSv2 defect has been found so far (14 surfaces read, 6 hypotheses closed, 1,153 tests
 green).
+
+---
+
+## Deep fuzz campaign executed — 20,000 runs, no contract defect
+```bash
+forge test --fuzz-runs 20000
+-> 1148 tests succeeded, 5 failed
+```
+The five failures are all the same **test-harness artefact**, not contract behaviour:
+```
+[FAIL: `vm.assume` rejected too many inputs (65536 allowed)]
+  test_withAdminRolesApplied(uint8))                    EACBaseRolesLib.t.sol
+  test_migrateBatch_lastOneWrong(uint8)                 LockedMigrationController.t.sol
+  test_wrapped_migrateBatch_lastOneWrong(uint8)         UnlockedMigrationController.t.sol
+  test_register(uint32,uint32)                          ETHRegistrar.t.sol
+  test_register_balanceChanges(uint32,uint32)           ETHRegistrar.t.sol
+```
+Their own `vm.assume` filters reject more than foundry's 65,536-input cap once the campaign widens, so the run
+aborts inside the test body. Reproducible with `--fuzz-seed 0xd84fca0c…`. Nothing reached an assertion about the
+contracts.
+
+**Result: zero contract-level failures at 20k runs per fuzz test.** Combined with 14 manually-read surfaces and 6
+refuted hypotheses, the maintainers' own property suite does not break in our environment either.
