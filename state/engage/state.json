@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-24T23:44:41Z",
+ "updated": "2026-12-25T00:12:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -102,6 +102,21 @@
    "status": "done",
    "note": "M-017 (findings/S10-ETH-REFUND.md, pin 26,703,582 + anvil fork): payable provideLiquidityEth is refund-correct (value 2e18 / ethAmount 1e18 -> sender net spend 1e18+gas, router ETH 0), underfunded submit reverts atomically StEthSubmitFailed(2e18,IPOR_338), and no in-scope flow leaves a residual balance. Router does NOT isolate per-call deltas: _returnBackRemainingEth refunds the WHOLE router ETH balance and _depositEth credits balanceOf(address(this)), so pre-stranded ETH (1 ETH test) and pre-stranded stETH (1 stETH test) are handed to the next caller/depositor. Live router holds 0 ETH / 1 wei stETH => nothing sweepable, no in-scope victim => NOT payable, class closed.",
    "at": "2026-12-24T23:44:41Z"
+  },
+  "s2m_iptoken_static": {
+   "status": "done",
+   "note": "S11/M-018 (read-only eth_call + Sourcify exact-match sources, pin 26,703,719/723). Three ipTokens: stock OZ ERC20 (4.9 / 4.4.1), no permit, no hooks, immutable decimals=18, owner 0xD92E9F03, manager slot7 = ROUTER 0x16d1..26fd on all three (getTokenManager on 0.8.20 build; legacy ipUSDC has no getter -> slot read). router.mint/burn -> IPOR_012; direct ipstETH/ipweETH mint/burn -> IPOR_323; ipUSDC -> IPOR_327 (CALLER_NOT_JOSEPH). Routing table: 110 selector refs, 110 distinct selectors, 0 collisions. No permanent-bug surface. Class CLOSED.",
+   "at": "2026-12-25T00:12:00Z"
+  },
+  "s2n_treasury_surface": {
+   "status": "done",
+   "note": "S11/M-019: 12/12 state-changing functions of the BaseV2 treasury (impl getVersion 2003) revert for an EOA on BOTH in-scope treasuries (stETH 0x6339, weETH 0xcC2f) - Ownable/IPOR_007/IPOR_008/IPOR_011/already-initialized. Wiring confirmed (router/asset/ammStorage/AM). Freeze reachability answered: LP = treasuryBal + AM.maxWithdraw - (collatPF+collatRF+pubFee+treasuryBucket+liqDep) reconciled to the wei at two pins; subtracted terms need signer-gated openSwap or owner governance, added terms only fall via bounded redeem or out-of-scope vault loss => NOT attacker-reachable. M-005 CLOSED.",
+   "at": "2026-12-25T00:12:00Z"
+  },
+  "s3a_sourcify_pin": {
+   "status": "done",
+   "note": "Method unlock: all 11 in-scope addresses now have Sourcify verified sources with runtime bytecode match (router+BaseV2 treasuries+storages = match; legacy AmmTreasury/AmmStorage = exact_match; ipUSDC 0.8.15, ipstETH/ipweETH 0.8.20). S1's 'pinned historical build required' blocker is removed; deployed-era source is available directly.",
+   "at": "2026-12-25T00:12:00Z"
   }
  },
  "next": "s2m_iptoken_static: static review of IpToken (ipUSDC 0x7c0e72f4, ipstETH 0xc40431b6, ipweETH 0xaC5B0498) mint/burn/transfer accounting + onlyPoolsService gating + burn rounding (non-upgradeable => permanent).",
