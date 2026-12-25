@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T03:30:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
+updated   : tick 2026-12-25T03:07:20Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
             tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -234,23 +234,37 @@ facts     : pin 26,704,531 (this tick, findings/harness/pin-4pools.sh): ipstETH 
               redeemFromAmmPoolStEth/openSwapPayFixed28daysStEth/transferToTreasury/closeSwapsStEth; router holds 0 ETH
               and 1 wei eETH; weETH service 0x6966defb920d4d0aa8886feddc7f84e1b1c5a318 (AmmPoolsServiceWeEth, match).
 decisions : 38 (see decisions.md; last: Sourcify method unlock + s2o_legacy_treasury_static queued)
+  [done    ] s2v_batch_msgvalue       S19/M-047..M-050: batchExecutor fork-executed for the first time (pin 26,704,570).
+                                      A) msg.value 0.2 + two stETH ETH items 0.1 -> both mint 86,039,391,014,432,866,
+                                      router ETH 0, no refund; B) msg.value 0.1 + two items 0.1 -> StEthSubmitFailed(1e17,
+                                      IPOR_338) atomic; C1) [weETH ETH 0.1, stETH ETH 0.1] -> StEthSubmitFailed (weETH item's
+                                      msg.value==amount check passed on the BATCH total, then Lido had 0 balance);
+                                      C2) reversed order -> "Address: low-level delegate call failed" (ether.fi deposit
+                                      with empty balance); D) msg.value 0.2 + items 0.1/0.05 -> exactly 0.05 ETH refunded,
+                                      router 0 => refund is the true remainder. M-050: the BATCH refund callback is a second
+                                      lock-release point (control nested provide -> IPOR_016; one routed view first ->
+                                      nested provide succeeds and is correctly priced). Corrects S18/M-043; no state advantage
+                                      because the refund runs after the loop. VERDICT: value-bounded, NOT payable, CLOSED.
 evidence  : findings/S2-FINDINGS.md (M-001..M-009), S3-LP-ROUNDTRIP, S4-LP-CAPS, S5-FREEZE-MECHANISM,
             S6-LEGACY-POOLS (M-010..M-013), S7-ORACLE-RATE (M-014, M-015), S9-REBALANCE-ORDERING (M-016),
             S10-ETH-REFUND (M-017), S11-IPTOKEN-TREASURY-SURFACE (M-018, M-019), S12-LEGACY-STATIC (M-020, M-021), S13-ROUTER-STATIC (M-022..M-024),
+            S14-WEETH-INPUT-PATHS (M-025..M-027), S15-STETH-ROUNDTRIP (M-028), S16 (M-029..M-034), S16b (M-035),
+            S17-LEGACY-REDEEM (M-036..M-040), S18-ROUTER-LOCK-RELEASE (M-041..M-046), S19-BATCH-MSGVALUE (M-047..M-050),
             VERIFY-2026-12-24.md
             harness: findings/harness/router-dispatch-census.py -> snapshots/20261225T0100Z/router-dispatch-census.tsv
             (110 rows), findings/harness/weeth-generic-provide-probe.sh -> snapshots/20261225T0100Z/{weeth-generic-provide.raw,router-state.raw};
             findings/harness/iptoken-treasury-probe.sh -> snapshots/20261225T0015Z/{probe.raw,router-selectors.tsv};
             findings/harness/legacy-treasury-probe.sh -> snapshots/20261225T0036Z/{probe.raw,gated-surface-census.txt},
             Sourcify sources in snapshots/20261225T0021Z/src/
-note      : No payable finding yet. ALL in-scope contracts read (S11/S12/S13) AND all in-scope value paths now executed
-            on a fork (S3/S14/S15/S16/S16b/S17/S18); the router's shared lock is releasable (S18/M-041) but yields no
-            state advantage. Last unmeasured in-scope entry point: batchExecutor (queued s2v).
+note      : No payable finding yet. ALL in-scope contracts read (S11/S12/S13) AND ALL in-scope entry points now executed
+            on a fork (S3/S14/S15/S16/S16b/S17/S18/S19). S19 closed batchExecutor as value-bounded (M-047..M-049) and
+            corrected S18/M-043: the batch's ETH refund is a SECOND lock-release point (M-050), still no state advantage.
             Previously cleared classes: Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
             access control, legacy 6-decimal conversion + redeem ordering, freeze/DoS on legacy pools, oracle update
             permission, exchange-rate donation/inflation, rebalance-ordering exit DoS (deposit-side griefing only).
-            Remaining: ALL in-scope deployed code now read (S11,S12,S13). Open leads: swap-driven rate depression (needs an
-            EIP-712 messageSigner signature), cross-version storage layout (needs an admin upgrade), and the weETH
-            eETH/WETH input paths (next tick).
+            Remaining: ALL in-scope deployed code read AND all in-scope entry points fork-executed. Open leads:
+            swap-driven rate depression (needs an EIP-712 messageSigner signature), cross-version storage layout (needs an
+            admin upgrade), M-008 archive-RPC event reconstruction (blocked), and static review of the out-of-scope
+            dependencies the in-scope contracts trust (Fusion vault share pricing, eETH claim, Lido rounding).
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor
