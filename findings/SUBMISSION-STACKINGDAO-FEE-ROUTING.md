@@ -65,3 +65,39 @@ So the instant path is not theoretical: **14 % of the contract's recent activity
 of those calls retains 1 % of the withdrawn STX in the reserve instead of routing it to `treasury`.
 Combined with the measured `withdraw-idle-fee = u100` and `withdraw-fee = u0`, the finding is live, recurring,
 and quantifiable per call — it is still a fee-routing issue (Low/Info), not a loss of user principal.
+
+---
+
+## Evidence re-verified before submission — 2026-12-25 17:14 UTC
+
+Re-ran the authoritative read-only calls against the live deployment; the state is unchanged since the original
+measurement, so the report's core claim does not depend on a stale snapshot:
+
+```
+POST https://api.hiro.so/v2/contracts/call-read/SP4SZE494VC2YC5JYG7AYFQ44F5Q4PYV7DVMDPBG/stacking-dao-core-stx-v2/<fn>
+
+get-withdraw-fee        -> {"okay":true,"result":"0x0100000000000000000000000000000000"}   // (ok u0)
+get-withdraw-idle-fee   -> {"okay":true,"result":"0x0100000000000000000000000000000064"}   // (ok u100)
+shutdown                -> {"okay":false,"cause":"RuntimeCheck(UndefinedFunction(\"shutdown\"))"}
+```
+
+Reading the Clarity encoding: `0x01` is the `ok` response prefix, followed by a 16-byte uint. So
+**`get-withdraw-fee = u0`** (the instant-withdraw path charges nothing) and **`get-withdraw-idle-fee = u100`**
+(the idle path charges **100 bps = 1%**). Note the deployment has no `shutdown` function, so the earlier
+`shutdown=false` line should be dropped from the report — it was measured against a different entry point.
+
+## Reproduction (anyone, no keys required)
+```bash
+P=SP4SZE494VC2YC5JYG7AYFQ44F5Q4PYV7DVMDPBG; C=stacking-dao-core-stx-v2
+curl -s -X POST "https://api.hiro.so/v2/contracts/call-read/$P/$C/get-withdraw-idle-fee" \
+     -H 'Content-Type: application/json' -d "{\"sender\":\"$P\",\"arguments\":[]}"
+# -> {"okay":true,"result":"0x0100000000000000000000000000000064"}   u100
+```
+
+## Status of this document
+Submission-ready except for two operator actions that the agent cannot perform:
+1. **Consent to submit** (the finding is Low, and submitting under the operator's identity is their call).
+2. **KYC / program account** on the Immunefi page for the StackingDAO program.
+
+The finding itself needs nothing further: severity Low, no user principal at risk, code path identified, live
+state measured twice, and a one-line reproduction that returns a stable value.
