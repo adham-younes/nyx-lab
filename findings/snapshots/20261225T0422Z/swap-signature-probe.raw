@@ -1,0 +1,44 @@
+# block head=26704978 pin=latest rpc=https://eth.drpc.org
+
+[L2] router storage[1000009] (messageSigner) = 0xe10ceaaf30885fbce8e58d044355990931ea71fd
+
+== stETH openSwap 0x0ccccdc5b809c71ce5cd298907aad117513ab361 codesize=16766B
+   version()          = 0x00000000000000000000000000000000000000000000000000000000000007d2
+   asset()            = 0x000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe84
+   messageSigner()    = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   storage[1000009] own-context = 0x0000000000000000000000000000000000000000
+
+== stETH closeSwap 0xa07f30cb9797b537f7bc4739477ab3a650292734 codesize=24521B
+   version()          = 0x00000000000000000000000000000000000000000000000000000000000007d3
+   asset()            = 0x000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe84
+   messageSigner()    = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   storage[1000009] own-context = 0x0000000000000000000000000000000000000000
+
+== legacy openSwap 0x4EF45ECcc64E4Bb36b9C46B9AD353855A48016d1 codesize=12655B
+   version()          = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   asset()            = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   messageSigner()    = 0x000000000000000000000000e10ceaaf30885fbce8e58d044355990931ea71fd
+   storage[1000009] own-context = 0x0000000000000000000000000000000000000000
+   poolCfg[USDC] = {"raw": "REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}"}
+   poolCfg[USDT] = {"raw": "REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}"}
+
+== legacy closeSwapUsdc 0x9A9f60349E2dA59250433276B3eF474F1f69f8E8 codesize=24525B
+   version()          = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   asset()            = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   messageSigner()    = 0x000000000000000000000000e10ceaaf30885fbce8e58d044355990931ea71fd
+   storage[1000009] own-context = 0x0000000000000000000000000000000000000000
+
+== legacy closeSwapUsdt 0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9 codesize=24525B
+   version()          = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   asset()            = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   messageSigner()    = 0x000000000000000000000000e10ceaaf30885fbce8e58d044355990931ea71fd
+   storage[1000009] own-context = 0x0000000000000000000000000000000000000000
+
+== stETH openSwap immutables (bound on any single signed swap)
+   maxSwapCollateralAmount()    = 50000000000000000000 (50.000000 wad)
+   minLeverage()                = 10000000000000000000 (10.000000 wad)
+   openingFeeRate()             = 500000000000000 (0.000500 wad)
+   liquidationDepositAmount()   = 1000 (0.000000 wad)
+   iporPublicationFee() = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   balances: collateralPayFixed=0.000000 notionalPayFixed=0.000000 collateralReceiveFixed=0.000000 notionalReceiveFixed=0.000000
+   treasury LP balance = 30.334765 stETH

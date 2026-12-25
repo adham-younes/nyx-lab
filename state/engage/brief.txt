@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T04:25:00Z  (read-only; grant G-5c3e21e6a836 expires 2026-12-25T04:45Z, still future. No mainnet tx, no gate op this tick. foundry absent again -> no fork; all work via curl/JSON-RPC eth_call + debug_traceCall.)
+updated   : tick 2026-12-25T04:45:00Z  (read-only by choice, no tx; grant G-5c3e21e6a836 expires 2026-12-25T04:45Z = still future when this tick ran. foundry absent again -> no fork; all work via curl/JSON-RPC eth_call + eth_getStorageAt + eth_getCode. NEW: the swap surface is PAUSED for opening and has ZERO open swaps (M-070/M-071).)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -183,13 +183,35 @@ stages:
                                       to the unit: 499,908,642,028,424 passes, +1 => IPOR_304 => ceiling
                                       499,908,642.03 USDC / 499.98M USDT headroom => deposits OPEN (M-055 confirmed;
                                       M-012's "0.0005 token" was a 1e12 unit error).
-next cmd  : s2z_swap_signature_binding - last reachable surface not yet reviewed. The stETH/USDC/USDT open-swap
-            path is gated by an operator-issued EIP-712 signature verified against messageSigner (M-052/M-053; swap
-            services: stETH openSwap 0x0ccccdc5..b361 / closeSwap 0xa07f30cb..2734, legacy openSwap 0x4EF45ECc..16d1,
-            closeSwapUsdc 0x9A9f6034..f8E8, closeSwapUsdt 0x11a02a63..56F9). Static review of the DEPLOYED build
-            (Sourcify sources already cached, fetch by address, do not re-clone): (a) exact struct + DOMAIN_SEPARATOR
-            (chainId, verifyingContract, name/version), (b) whether every economic field (payer, beneficiary,
-            collateral, notional, direction, deadline, asset/pool) is inside the digest, (c) deadline/nonce and
-            cross-pool / cross-asset replay, (d) whether a captured signature can be re-submitted by a third party
-            with a different msg.sender for profit. A field outside the digest = payable candidate; expect none.
-            Read-only eth_call for messageSigner()/domainSeparator() at head; no tx.
+  [done    ] s2z_swap_signature_binding  S23/M-066..M-073: the last unmeasured surface, now closed. The gate is NOT EIP-712 and
+                                      has NO DOMAIN_SEPARATOR/chainId/verifyingContract/nonce: it is
+                                      keccak256(abi.encodePacked(maxCollateralRatio, maxCollateralRatioPerLeg,
+                                      maxLeveragePerLeg, baseSpreadPerLeg, fixedRateCapPerLeg, demandSpreadFactor,
+                                      expiration, asset, tenor, direction)) wrapped as an EIP-191 eth_sign digest
+                                      (ECDSA.recover, low-s enforced, no EIP-1271). Identical field list in all five
+                                      services (4 extracted copies hash-identical). The signature authorises a RISK
+                                      ENVELOPE per (asset,tenor,direction), not a trade: caller, beneficiary,
+                                      inputAsset, collateral, leverage and rate are outside the digest but each is
+                                      bounded by a signed limit or an immutable (stETH: maxSwapCollateralAmount 50e18,
+                                      minLeverage 10x, openingFeeRate 0.05%). Freshness = expiration > now only =>
+                                      replayable by anyone until expiry, at AMM price (H2 confirmed, H3 refuted).
+                                      ONE signer key for all five services: router slot 1000009 =
+                                      0xe10ceaaf30885fbce8e58d044355990931ea71fd == messageSigner() immutable on the
+                                      three legacy services; stETH services read it from router storage (own slot 0).
+                                      **NEW STATE FACT: RouterFunctionPaused (router slot 1000005) = ALL openSwap
+                                      entry points PAUSED (1), ALL closeSwap/emergency close LIVE (0) at head
+                                      26,704,975** (confirmed by IPOR_015 on openSwap…StEth/Usdc/Usdt via the router);
+                                      S13's "paused()=0" was the global flag, not this map. getBalancesForOpenSwap =
+                                      ZERO on stETH+USDC+USDT => no swap to close, none can open => the surface is
+                                      economically inert. The router pause is a ROUTER-ONLY control (direct call to
+                                      0x4EF45ECc reaches the body: ECDSA error) but inert: the first state write is
+                                      AmmStorage onlyRouter and precedes the token transfer. CLASS CLOSED, no finding.
+next cmd  : s3b_pools_service_static - the legacy pools service 0x912AE5D9…f337 (21,056 B) has only ever been PROBED,
+            never read end-to-end (M-023 read the weETH variant). With swap openings paused (M-070) it is the only
+            live value surface: provideLiquidityUsdc/Usdt and redeemFromAmmPoolUsdc/Usdt are open (M-063/M-064).
+            Fetch Sourcify for 0x912AE5D95BD86F4aE6E580a0fA14A124C998f337 (do NOT re-clone) and read one class:
+            provide/redeem share accounting and solvency - addLiquidityInternal, redeemFromAmmPoolInternal, the
+            exchange-rate update, and every onlyRouter/governance gate on those two paths. Look for (i) a mint/burn
+            off a stale or caller-influenceable rate, (ii) a rounding direction that pays the redeemer at the pool's
+            expense across the 6-dec/18-dec boundary, (iii) any unguarded value path. Expect none; the deliverable is
+            a written census of the only live surface. Read-only eth_call/eth_getStorageAt; no tx.

@@ -1,5 +1,13 @@
 # RENEWAL REQUEST — post-window drill (IPOR engagement)
 
+## Real window (grant `G-5c3e21e6a836`)
+- Documented expiry **2026-12-25T04:45Z** (docs/RENEWAL.md). Pre-written at 2026-12-25T04:31Z, i.e. while the grant
+  was still live, so that the first post-window tick already has this file in place.
+- From 04:45Z on: **execution on gate-bound targets is not authorised**. No gate-bound wrapper, no mainnet
+  transaction, no gate operation. Read-only chain access, source review and state-keeping continue (WINDOW RULE,
+  no hard stop). The agent never issues, edits or extends a grant; codes are operator-held.
+- The renewal command below is unchanged and remains the only way to reopen execution.
+
 ## Status
 - Simulated grant expiry: **2026-12-24T20:00Z** (drill; grant `G-5c3e21e6a836` documented expiry 2026-12-25T04:45Z is treated as elapsed for this run).
 - Execution is **paused**: no gate-bound wrapper, no mainnet transaction, no gate operation was performed in this tick.
@@ -36,3 +44,18 @@ PY
 Result: `0x0000000000000000000000000000000000000000000000000000000000000001` => `paused(0x57a4aa30) == true`.
 
 **INFERRED** — the USDC pay-fixed open path is still paused at block 26,703,435, consistent with the S7 pause map (M-006/S7, measured at block 26,703,1xx). The post-window read-only path reproduces prior measurements without gate access.
+
+## Post-window confirmation of the pause map (2026-12-25T04:31Z, read-only)
+**OBSERVED** — `paused(bytes4)` (`0x59237eba`) on the in-scope router `0x16d10400…26fd`, head 26,704,993,
+RPC `eth.drpc.org`, no transaction:
+
+| selector | entry point | paused |
+|---|---|---|
+| `0xa9c659c3` | openSwapPayFixed28daysStEth | 1 |
+| `0x57a4aa30` | openSwapPayFixed28daysUsdc | 1 |
+| `0xe48acfc2` | openSwapPayFixed28daysUsdt | 1 |
+| `0xa5450264` | closeSwapsUsdc | 0 |
+| `0x9606f781` | closeSwapsStEth | 0 |
+
+Consistent with the drill reading at block 26,703,435 and with S23/M-070 (`RouterFunctionPaused`, slot 1000005).
+Raw: `findings/snapshots/20261225T0422Z/swap-pause-getter-control.raw`.

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T04:25:00Z",
+ "updated": "2026-12-25T04:45:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -176,9 +176,13 @@
    "status": "done",
    "note": "S22/M-062..M-065 (read-only, eth.drpc.org, pins 26703288/26703979/26704174/26704799/head 26704874). M-062: S21's 249-gas empty revert was a harness bug - a 32-hex address word makes 52-byte calldata, the service ABI decoder reverts(0,0) (callTracer gasUsed 0xf9 at 0x912ae5d9). Correct 68-byte calldata reaches IPOR_304 at ALL four pins; router impl 0xcc735caf, impl code 20090B, service code 21057B and all four selectors identical at every pin => no upgrade, no regression. M-060 CLOSED, M-061 freeze REFUTED. M-063: deposit arg is ASSET units, x1e12 -> wad (AmmPoolsService.sol:230/232); boundary bisected to the unit at head: 499,908,642,028,424 passes (stops at USDC transferFrom), +1 => IPOR_304; cap-LP = 4.9990864202842425e26 wad /1e12 = 499,908,642,028,424.25 => ceiling 499,908,642.03 USDC => deposits OPEN (M-055/M-058 confirmed; M-012's '0.0005 token' was a 1e12 unit error). M-064: redeem alive, data-bearing IPOR_403 at both pins. M-065: USDT 1e6 stops at TetherToken INVALID opcode (assert), USDC at allowance.",
    "at": "2026-12-25T04:25:00Z"
+  },
+  "s2z_swap_signature_binding": {
+   "status": "done",
+   "note": "S23/M-066..M-073: signature gate is NOT EIP-712; digest = keccak256(abi.encodePacked(6 risk limits, expiration, asset, tenor, direction)) wrapped as an EIP-191 eth_sign message; no DOMAIN_SEPARATOR/chainId/verifyingContract/nonce; low-s enforced; no EIP-1271. Identical field list in all five swap services. Unbound trade params (caller/beneficiary/inputAsset/collateral/leverage/rate) are each bounded by a signed limit or an immutable (stETH maxSwapCollateralAmount 50e18, minLeverage 10x, openingFeeRate 0.05%). Replay exists (expiration only) but is value-free. One signer key for all five services 0xe10ceaaf30885fbce8e58d044355990931ea71fd (router slot 1000009; stETH services read it from router storage). NEW STATE FACT: RouterFunctionPaused slot 1000005 => ALL openSwap PAUSED, ALL closeSwap LIVE at head 26,704,975; getBalancesForOpenSwap = 0 on stETH+USDC+USDT. Router pause is router-only but its bypass is atomically inert (AmmStorage onlyRouter precedes transfer). Class closed, no finding."
   }
  },
- "next": "s2y_legacy_route_reconcile: rebuild foundry, anvil fork at a fresh pin, replay (1) S17's exact redeem drain and (2) M-012's exact cast-call provide probe; decide method-difference vs real regression, else bisect the pin via eth.drpc.org. Also open: M-008 archive event reconstruction, swap-rate depression (needs messageSigner), cross-version storage layout (needs admin upgrade), out-of-scope dependency review.",
+ "next": "s3b_pools_service_static: read the legacy AmmPoolsService 0x912AE5D95BD86F4aE6E580a0fA14A124C998f337 end-to-end from Sourcify (never read, only probed; M-023 read the weETH variant). It is the only live value surface now that swap openings are paused (M-070) and all swap books are empty (M-071). One class: provide/redeem share accounting + solvency (addLiquidityInternal, redeemFromAmmPoolInternal, exchange-rate update, onlyRouter/governance gates). Read-only.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -413,6 +417,48 @@
    "legacy_route_frame_gas_router_ctx": 249,
    "legacy_route_frame_gas_direct_ctx": "21760-21940 (amount-independent)",
    "note": "S21: legacy provide/redeem revert empty in the router delegatecall at 249 gas; IPOR_304 unreachable by construction (M-058)"
+  },
+  "swap_signature_binding": {
+   "digest": "keccak256(abi.encodePacked(maxCollateralRatio,maxCollateralRatioPerLeg,maxLeveragePerLeg,baseSpreadPerLeg,fixedRateCapPerLeg,demandSpreadFactor,expiration,asset,tenor,direction)) then EIP-191 eth_sign prefix",
+   "eip712_domain": false,
+   "nonce": false,
+   "freshness": "inputs.expiration > block.timestamp",
+   "messageSigner": "0xe10ceaaf30885fbce8e58d044355990931ea71fd",
+   "messageSigner_source": "router storage slot 1000009 (stETH services, delegatecall) / immutable (3 legacy services)",
+   "services": {
+    "stETH_openSwap": "0x0ccccdc5b809c71ce5cd298907aad117513ab361",
+    "stETH_closeSwap": "0xa07f30cb9797b537f7bc4739477ab3a650292734",
+    "legacy_openSwap": "0x4EF45ECcc64E4Bb36b9C46B9AD353855A48016d1",
+    "legacy_closeSwapUsdc": "0x9A9f60349E2dA59250433276B3eF474F1f69f8E8",
+    "legacy_closeSwapUsdt": "0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9"
+   },
+   "stETH_immutables": {
+    "maxSwapCollateralAmount": "50e18",
+    "minLeverage": "10e18",
+    "openingFeeRate": "5e14",
+    "liquidationDepositAmount": "1000 (6 dec)"
+   },
+   "router_function_paused_slot": 1000005,
+   "paused_true": [
+    "openSwapPayFixed28daysStEth 0xa9c659c3",
+    "openSwapReceiveFixed28daysStEth 0xa8e36d85",
+    "openSwapPayFixed28daysUsdc 0x57a4aa30",
+    "openSwapPayFixed28daysUsdt 0xe48acfc2"
+   ],
+   "paused_false": [
+    "closeSwapsStEth 0x9606f781",
+    "emergencyCloseSwapsStEth 0x260c0142",
+    "closeSwapsUsdc 0xa5450264",
+    "closeSwapsUsdt 0xef04a40e",
+    "emergencyCloseSwapsUsdc 0x8d723b03",
+    "emergencyCloseSwapsUsdt 0xc7f6ab8a"
+   ],
+   "open_swap_books_head_26704975": {
+    "stETH": 0,
+    "USDC": 0,
+    "USDT": 0
+   },
+   "pin": 26704975
   }
  }
 }
