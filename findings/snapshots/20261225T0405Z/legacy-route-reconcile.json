@@ -1,0 +1,98 @@
+{
+ "26703288": {
+  "router_impl": [
+   "impl",
+   "0x000000000000000000000000cc735caf5354415308dbd826e9734a70b69461d6"
+  ],
+  "service_code_len": [
+   "len",
+   42114
+  ],
+  "service_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  },
+  "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+  "impl_code_len": 40180,
+  "impl_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  }
+ },
+ "26703979": {
+  "router_impl": [
+   "impl",
+   "0x000000000000000000000000cc735caf5354415308dbd826e9734a70b69461d6"
+  ],
+  "service_code_len": [
+   "len",
+   42114
+  ],
+  "service_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  },
+  "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+  "impl_code_len": 40180,
+  "impl_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  }
+ },
+ "26704174": {
+  "router_impl": [
+   "impl",
+   "0x000000000000000000000000cc735caf5354415308dbd826e9734a70b69461d6"
+  ],
+  "service_code_len": [
+   "len",
+   42114
+  ],
+  "service_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  },
+  "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+  "impl_code_len": 40180,
+  "impl_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  }
+ },
+ "26704799": {
+  "router_impl": [
+   "impl",
+   "0x000000000000000000000000cc735caf5354415308dbd826e9734a70b69461d6"
+  ],
+  "service_code_len": [
+   "len",
+   42114
+  ],
+  "service_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  },
+  "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+  "impl_code_len": 40180,
+  "impl_has_selectors": {
+   "provideUsdc": true,
+   "provideUsdt": true,
+   "redeemUsdc": true,
+   "redeemUsdt": true
+  }
+ }
+}

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T04:05:00Z",
+ "updated": "2026-12-25T04:25:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -70,7 +70,7 @@
   },
   "s2g_lp_caps": {
    "status": "done",
-   "note": "S4-LP-CAPS (parallel session, findings/S4-LP-CAPS.md): provideLiquidity args are 18-dec wad (1000e6 fails, 1000e18 -> IPOR_304); USDT pool AT CAP (liquidityPool 17,052.853054 lens / vault 17,200.215995, lastSwapId 463) so all deposits refused by design; weETH path fee-correct. Not a finding.",
+   "note": "S4-LP-CAPS (superseded by S21/M-058 + S22/M-063): the 'USDT at cap / all deposits refused by design' reading was a unit error. provideLiquidityUsdc/Usdt take ASSET units (6 dec) and the service converts with convertToWad (x1e12). Measured boundary at head: 499,908,642,028,424 asset units pass the cap (stop at transferFrom), +1 => IPOR_304; ceiling 499,908,642.03 USDC / ~499.98M USDT => deposits OPEN with ~499.9M headroom. Not a finding.",
    "at": "2026-12-24T22:30:00Z"
   },
   "s2g_legacy_pools": {
@@ -171,6 +171,11 @@
    "status": "done",
    "note": "S21/M-058..M-061 (read-only, no fork - foundry absent). M-058: cap formula cfgMax=maxLiquidityPoolBalance*1e18 (AmmPoolsService.sol:232) vs wad-vs-wad check (AmmStorage.sol:249); router slot 1000008 USDC/USDT=(5e8,50,500) => cfgMax 5e26 wad vs stored LP 91,357.97/16,872.12 tokens => M-055 CONFIRMED, IPOR_304 unreachable, 'at cap' line withdrawn. M-059: legacy route reverts EMPTY at 249 gas inside the router->service delegatecall (callTracer) for provide Usdc/Usdt/Dai + redeemUsdc, at 26,703,288 / 26,703,979 / latest; direct calls revert empty after ~21.8k gas, amount-independent. M-060: contradicts S6/M-012 and S17 at those same pins => cause UNKNOWN, no finding claimed. M-061 HYPOTHESIS only (freeze of ~$108k) not claimed.",
    "at": "2026-12-25T04:05:00Z"
+  },
+  "s2y_legacy_route_reconcile": {
+   "status": "done",
+   "note": "S22/M-062..M-065 (read-only, eth.drpc.org, pins 26703288/26703979/26704174/26704799/head 26704874). M-062: S21's 249-gas empty revert was a harness bug - a 32-hex address word makes 52-byte calldata, the service ABI decoder reverts(0,0) (callTracer gasUsed 0xf9 at 0x912ae5d9). Correct 68-byte calldata reaches IPOR_304 at ALL four pins; router impl 0xcc735caf, impl code 20090B, service code 21057B and all four selectors identical at every pin => no upgrade, no regression. M-060 CLOSED, M-061 freeze REFUTED. M-063: deposit arg is ASSET units, x1e12 -> wad (AmmPoolsService.sol:230/232); boundary bisected to the unit at head: 499,908,642,028,424 passes (stops at USDC transferFrom), +1 => IPOR_304; cap-LP = 4.9990864202842425e26 wad /1e12 = 499,908,642,028,424.25 => ceiling 499,908,642.03 USDC => deposits OPEN (M-055/M-058 confirmed; M-012's '0.0005 token' was a 1e12 unit error). M-064: redeem alive, data-bearing IPOR_403 at both pins. M-065: USDT 1e6 stops at TetherToken INVALID opcode (assert), USDC at allowance.",
+   "at": "2026-12-25T04:25:00Z"
   }
  },
  "next": "s2y_legacy_route_reconcile: rebuild foundry, anvil fork at a fresh pin, replay (1) S17's exact redeem drain and (2) M-012's exact cast-call provide probe; decide method-difference vs real regression, else bisect the pin via eth.drpc.org. Also open: M-008 archive event reconstruction, swap-rate depression (needs messageSigner), cross-version storage layout (needs admin upgrade), out-of-scope dependency review.",

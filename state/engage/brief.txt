@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T04:05:00Z  (read-only; grant G-5c3e21e6a836 expires 2026-12-25T04:45Z, still future. No mainnet tx, no gate op this tick. foundry absent again -> no fork this tick; work done with curl/JSON-RPC only.)
+updated   : tick 2026-12-25T04:25:00Z  (read-only; grant G-5c3e21e6a836 expires 2026-12-25T04:45Z, still future. No mainnet tx, no gate op this tick. foundry absent again -> no fork; all work via curl/JSON-RPC eth_call + debug_traceCall.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -14,7 +14,9 @@ stages:
   [done    ] s2d_steth_identity       M-007: stETH balanced (AM valued by SHARES); all four pools measured
   [done    ] s2f_lp_roundtrip         S3: weETH provide/redeem with independent holder = -0.5% (fee), no leak
   [done    ] s2e_governance           M-009: access-control sweep of ALL in-scope value paths => no unguarded path
-  [done    ] s2g_lp_caps              S4: provide args are wad; USDT 'at cap' CLAIM WITHDRAWN by S21/M-058 (cap cannot fire)
+  [done    ] s2g_lp_caps              S4: 'at cap' CLAIM WITHDRAWN (S21/M-058 + S22/M-063). Deposit arg is ASSET
+                                      units, x1e12 -> wad; real ceiling 499,908,642.03 USDC / ~499.98M USDT; a 1 USDC
+                                      deposit passes the cap and stops only at transferFrom => deposits OPEN.
   [done    ] s2g_legacy_pools         S6: legacy USDC/USDT carry ZERO collateral; freeze getter absent => M-005 closed
   [done    ] s2i_oracle_permission    S7: M-014 oracle update is IPOR_202 for any EOA; no updateIndex(address) on the
                                       deployed build; oracle live (last publish ~2.2h before pin). CLASS CLOSED.
@@ -172,11 +174,22 @@ stages:
                                       weETH (uint32max; 0; 0). M-055 HYPOTHESIS: "USDC/USDT at their liquidity cap" is
                                       NOT reproducible (cap 5e8 units vs LP 92,583.78 / 17,052.77; the deployed
                                       addLiquidityInternal check is wad-vs-wad and cannot fire) => demote to UNVERIFIED.
-next cmd  : s2y_legacy_route_reconcile - reconcile S21 with S6/M-012 and S17. S21/M-059 measured that the legacy
-            pools-service route (provideLiquidityUsdc/Usdt/Dai, redeemFromAmmPoolUsdc) reverts EMPTY at 249 gas in the
-            router delegatecall, at pins 26,703,288 / 26,703,979 / latest, while S6 got IPOR_304 at 26,703,288 and S17
-            drained the pools at 26,703,979. Rebuild foundry (tarball), anvil fork at a fresh pin, then run BOTH shapes:
-            (1) S17's exact redeem drain; (2) M-012's exact `cast call --from deadbeef` provide probe. Decide: method
-            difference vs real regression. If real, bisect the pin with eth.drpc.org (serves historical debug_traceCall;
-            publicnode now refuses archive eth_call). S21/M-058 already settled M-055: cfgMax = max*1e18 = 5e26 wad vs
-            stored LP 91,357.97 USDC / 16,872.12 USDT => IPOR_304 is unreachable by construction; do not re-derive.
+  [done    ] s2y_legacy_route_reconcile S22/M-062..M-065: the S21 249-gas empty revert was a HARNESS BUG
+                                      (32-hex address word => short calldata => ABI decoder revert(0,0), gasUsed 0xf9).
+                                      Correct 68-byte calldata reaches IPOR_304 at ALL four pins; router impl, impl
+                                      code, service code and all four selectors identical at every pin => no upgrade,
+                                      no regression. M-061 freeze REFUTED. Redeem alive (IPOR_403, data-bearing).
+                                      M-063: deposit arg is ASSET units (x1e12 -> wad, source :230); boundary bisected
+                                      to the unit: 499,908,642,028,424 passes, +1 => IPOR_304 => ceiling
+                                      499,908,642.03 USDC / 499.98M USDT headroom => deposits OPEN (M-055 confirmed;
+                                      M-012's "0.0005 token" was a 1e12 unit error).
+next cmd  : s2z_swap_signature_binding - last reachable surface not yet reviewed. The stETH/USDC/USDT open-swap
+            path is gated by an operator-issued EIP-712 signature verified against messageSigner (M-052/M-053; swap
+            services: stETH openSwap 0x0ccccdc5..b361 / closeSwap 0xa07f30cb..2734, legacy openSwap 0x4EF45ECc..16d1,
+            closeSwapUsdc 0x9A9f6034..f8E8, closeSwapUsdt 0x11a02a63..56F9). Static review of the DEPLOYED build
+            (Sourcify sources already cached, fetch by address, do not re-clone): (a) exact struct + DOMAIN_SEPARATOR
+            (chainId, verifyingContract, name/version), (b) whether every economic field (payer, beneficiary,
+            collateral, notional, direction, deadline, asset/pool) is inside the digest, (c) deadline/nonce and
+            cross-pool / cross-asset replay, (d) whether a captured signature can be re-submitted by a third party
+            with a different msg.sender for profit. A field outside the digest = payable candidate; expect none.
+            Read-only eth_call for messageSigner()/domainSeparator() at head; no tx.
