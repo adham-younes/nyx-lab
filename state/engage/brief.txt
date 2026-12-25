@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T02:35:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
+updated   : tick 2026-12-25T03:30:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
             tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -136,22 +136,53 @@ stages:
                                       74/77 and 16/18 succeeded; the 5 failures are dust (<0.5 asset units) that
                                       revert IPOR_405, while a 0.59-unit claim is paid 1 unit (round-half-up, M-021
                                       corroborated) => total dust exposure < 1 USDC unit, not payable. CLASS CLOSED.
-next cmd  : s2u_router_lock_release_poc - prove/refute lock-clear reachability of the router's shared reentrancy
-            guard (M-022b). _delegate order is functionDelegateCall -> _returnBackRemainingEth ->
-            _nonReentrantAfter, so the lock IS held during the ETH refund; the escape needs a nested VIEW selector
-            (whose _delegate runs the unconditional _nonReentrantAfter) followed by a state-changing selector after
-            the service frame returned => expect no state advantage. Fork PoC: a minimal caller contract whose
-            receive() (during the router ETH refund) calls a routed VIEW selector, then a state-changing selector;
-            log whether the second call executes while the outer _delegate frame is still on the stack. Also inspect
-            batchExecutor for a refund/release between items. Budget: one tick, then close as HYPOTHESIS-if-unproven.
-            Do NOT re-probe: legacy exit path (S17), stETH direct/ETH/WETH provide + rebalance threshold (S15/S16),
-            weETH input paths (S14), router dispatch (S13), ipToken mint/burn (S11), treasury writes (S11), freeze
-            (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7), rate donation (S7), legacy
-            params/caps (S6), swap fee math (M-006).
-secondary : s2v_archive_pin - s2d_reconstruct still blocked on archive RPC (M-008). Only retry if a keyless
-            archive endpoint appears; do not burn ticks on free endpoints.
+  [done    ] s2u_router_lock_release_poc  S18/M-041..M-046: M-022b CLOSED - reachable, no state advantage, not payable.
+                                      A/B in ONE block (fork pin 26,704,467): CONTROL (no view call) -> both nested
+                                      provideLiquidityEth calls made from the router's ETH refund callback revert
+                                      Error("IPOR_016") REENTRANCY; ATTACK (one routed VIEW call 0x07b540e8 first) ->
+                                      both nested state-changing calls SUCCEED while the outer _delegate frame is live
+                                      (callTracer: refund CALL to the probe contains view + 2 provides).
+                                      Cause: _nonReentrantAfter is `if (status == _ENTERED) status = _NOT_ENTERED` - it
+                                      tests the GLOBAL flag, so a view branch that never took the lock still releases
+                                      the outer holder's lock (S13's "unconditional" wording corrected; REENTRANCY is
+                                      IPOR_016, not IPOR_009). No pricing advantage: nested 0.05 ETH minted
+                                      43,019,690,177,122,320 ipstETH vs same-block standalone 43,019,690,177,122,319
+                                      (1 wei floor). batchExecutor has no per-item release (raw functionDelegateCall,
+                                      one refund after the loop, nonReentrant entry). Not exploitable: the refund runs
+                                      AFTER functionDelegateCall(msg.data) returned and no in-scope path calls back into
+                                      caller code mid-state (Lido/WETH/ether.fi/ERC-20 only, no hook tokens).
+                                      Fresh pin 26,704,531: USDC surplus 708.639481 / USDT 898.585890 (== S17 residual);
+                                      stETH rate 1.162258396258084939 == LP/supply; weETH rate 1.108586957762390199 ==
+                                      LP/supply; stETH AM drift -3.008e9 wei/s (M-034 confirmed). CLASS CLOSED.
+next cmd  : s2v_batch_msgvalue_poc - batchExecutor is the ONE in-scope entry point never executed on a fork, and
+            the router (in scope) validates nothing (M-023). Every item is a raw functionDelegateCall, so msg.value is
+            IDENTICAL for every item while the router's ETH balance is the only real constraint. Falsifiable
+            hypothesis: N payable items each consume the full batch msg.value (value multiplication). Fork cases in one
+            block (M-031: automine off, --async, one evm_mine, fresh key): (a) msg.value 0.2 + two
+            provideLiquidityEth(0.1) items -> expect 0.2 ETH deposited in total and 0 refunded; (b) msg.value 0.1 + two
+            provideLiquidityEth(0.1) items -> expect item 2 to revert and the whole batch to revert atomically; (c) a
+            batch mixing a weETH ETH-branch item (checks msg.value == inputAssetAmount, M-025b) with an stETH item ->
+            expect WrongAmount("IPOR_006") because the batch msg.value cannot equal one item's amount; (d) confirm the
+            final _returnBackRemainingEth refunds only the true remainder. Close as no-finding if value is
+            balance-bounded. Do NOT re-probe: router lock release (S18), legacy exit (S17), stETH direct/ETH/WETH
+            provide + rebalance threshold (S15/S16/S16b), weETH input paths (S14), router dispatch (S13), ipToken
+            mint/burn + treasury writes + freeze (S11), legacy static/params/caps (S12/S6), ETH refund (S10), rebalance
+            ordering (S9), oracle update + rate donation (S7), swap fee math (M-006).
+secondary : s2w_trust_graph_static - enumerate the out-of-scope contracts that hold power over in-scope funds (AM
+            vaults 0xB8a4/0x087b/0x43Ee/0xAbAb, pools services 0xcd96/0x6966, lens contracts, oracle 0x421c) and
+            verify at a fresh pin that each in-scope treasury/storage getConfiguration() and the router assetServices
+            slots (1000012+) point at the expected contracts and that none is swappable by a non-owner.
+            s2d_reconstruct stays blocked on an archive RPC (M-008) - do not burn ticks on free endpoints.
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick, 01:25Z). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
-facts     : pin 26,704,379 (this tick): ipUSDC supply 70,196.480103912275467038, stored LP 91,357.971575726717683080,
+facts     : pin 26,704,531 (this tick, findings/harness/pin-4pools.sh): ipstETH supply 26.099860015917816652 /
+              treasury 0.025622013893001175 / AM.maxWithdraw 31.380929690144069839 / rate 1.162258396258084939 (== LP/supply);
+              ipweETH supply 0.438684912160995870 / treasury 0.486320372188819783 / AM 0 / rate 1.108586957762390199
+              (== LP/supply); ipUSDC supply 70,196.480103912275467038 / float 2,750.208094 / AM.maxWithdraw 90,542.162510 /
+              rate 1.318922700763264179 / surplus 708.639481; ipUSDT supply 12,839.637171776289259984 / float 751.222950 /
+              AM 17,200.126676 / rate 1.328134394199930699 / surplus 898.585890; router impl 0xcc735caf / status slot 1 /
+              ETH 0. Coverage quoted GROSS (assets/LP): stETH 1.035331x, weETH 1.000000x, USDC 1.007654x, USDT 1.052694x
+              (S12/S17 quoted NET of the 0.5% fee, i.e. /0.995 => 1.012717x / 1.057984x). Fork pin for S18: 26,704,467.
+            pin 26,704,379 (previous tick): ipUSDC supply 70,196.480103912275467038, stored LP 91,357.971575726717683080,
               accrued 92,583.784190726717683080 (U=1,225.812615), float 2,750.208094, AM.maxWithdraw 90,542.215578,
               AM.totalAssets 167,451.228113; ipUSDT supply 12,839.637171776289259984, stored 16,872.119761555879086551,
               accrued 17,052.773818555879086551 (U=180.654057), float 751.222950, AM 17,200.136759. Legacy AM drift
@@ -212,7 +243,10 @@ evidence  : findings/S2-FINDINGS.md (M-001..M-009), S3-LP-ROUNDTRIP, S4-LP-CAPS,
             findings/harness/iptoken-treasury-probe.sh -> snapshots/20261225T0015Z/{probe.raw,router-selectors.tsv};
             findings/harness/legacy-treasury-probe.sh -> snapshots/20261225T0036Z/{probe.raw,gated-surface-census.txt},
             Sourcify sources in snapshots/20261225T0021Z/src/
-note      : No payable finding yet. Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
+note      : No payable finding yet. ALL in-scope contracts read (S11/S12/S13) AND all in-scope value paths now executed
+            on a fork (S3/S14/S15/S16/S16b/S17/S18); the router's shared lock is releasable (S18/M-041) but yields no
+            state advantage. Last unmeasured in-scope entry point: batchExecutor (queued s2v).
+            Previously cleared classes: Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
             access control, legacy 6-decimal conversion + redeem ordering, freeze/DoS on legacy pools, oracle update
             permission, exchange-rate donation/inflation, rebalance-ordering exit DoS (deposit-side griefing only).
             Remaining: ALL in-scope deployed code now read (S11,S12,S13). Open leads: swap-driven rate depression (needs an
