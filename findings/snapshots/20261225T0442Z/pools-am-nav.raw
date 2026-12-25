@@ -1,0 +1,83 @@
+# block=26705066 rpc=https://ethereum-rpc.publicnode.com
+#   sel balanceOf(address) = 0x70a08231
+#   sel totalSupply() = 0x18160ddd
+#   sel convertToAssets(uint256) = 0x07a2d13a
+#   sel maxWithdraw(address) = 0xce96cb77
+#   sel totalAssets() = 0x01e1d114
+#   sel maxDeposit(address) = 0x402d267d
+#   sel asset() = 0x38d52e0f
+
+== USDC 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+   cfg.asset = 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+   cfg.decimals = 6
+   cfg.ipToken = 0x7c0e72f431fd69560d951e4c04a4de3657621a88
+   cfg.ammStorage = 0xb3d1c1ab4d30800162da40eb18b3024154924ba5
+   cfg.ammTreasury = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9
+   cfg.assetManagement = 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+   cfg.redeemFeeRate = 5000000000000000
+   cfg.redeemLpMaxCollateralRatio = 1000000000000000000
+   storage.liquidityPool = 91357971575726717683080 (91357.971575726725859568 wad)
+   storage.collatPF=0 collatRF=0 storage.vault = 89316402963000000000000 (89316.402963000000454485 wad)
+   ipToken.totalSupply    = 70196480103912275467038 (70196.480103912283084355 wad)
+   am.balanceOf(treasury) = 8038834755073 shares
+   am.convertToAssets     = 90543906925 (90543.906925 USDC)   <- NAV
+   am.maxWithdraw(treasury)= 90543906925 (90543.906925 USDC)   <- what the pool uses
+   am.totalAssets=167454752698 am.totalSupply=14867274139097 am idle USDC=11263206058 (11263.206058)
+   am.maxDeposit(treasury) = 134059026797
+   NAV - maxWithdraw = 0 wei (0.000000 USDC)
+   rate_meas = 1318947551225814690 (1.318947551225814863)
+   rate_nav  = 1318947551225814690 (1.318947551225814863)
+   rate_nav/rate_meas - 1 = 0.000000 %
+   maxWithdraw is liquidity-capped: NO (== NAV)
+   1.0 USDC deposit mints: meas=758180262035902411 nav=758180262035902411  (delta=0 ipToken wei)
+   lens getIpTokenExchangeRate = 1318947551225814691
+
+== USDT 0xdAC17F958D2ee523a2206206994597C13D831ec7
+   cfg.asset = 0xdac17f958d2ee523a2206206994597c13d831ec7
+   cfg.decimals = 6
+   cfg.ipToken = 0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6
+   cfg.ammStorage = 0x364f116352eb95033d73822ba81257b8c1f5b1ce
+   cfg.ammTreasury = 0x28bc58e600ef718b9e97d294098abecb8c96b687
+   cfg.assetManagement = 0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e
+   cfg.redeemFeeRate = 5000000000000000
+   cfg.redeemLpMaxCollateralRatio = 1000000000000000000
+   storage.liquidityPool = 16872119761555879086551 (16872.119761555877630599 wad)
+   storage.collatPF=0 collatRF=0 storage.vault = 17019482702000000000000 (17019.482701999997516396 wad)
+   ipToken.totalSupply    = 12839637170776289259984 (12839.637170776290076901 wad)
+   am.balanceOf(treasury) = 1547652293674 shares
+   am.convertToAssets     = 17200091455 (17200.091455 USDT)   <- NAV
+   am.maxWithdraw(treasury)= 17200091455 (17200.091455 USDT)   <- what the pool uses
+   am.totalAssets=73477548983 am.totalSupply=6611458869779 am idle USDT=11111548427 (11111.548427)
+   am.maxDeposit(treasury) = 1804232513
+   NAV - maxWithdraw = 0 wei (0.000000 USDT)
+   rate_meas = 1328131651053879799 (1.328131651053879869)
+   rate_nav  = 1328131651053879799 (1.328131651053879869)
+   rate_nav/rate_meas - 1 = 0.000000 %
+   maxWithdraw is liquidity-capped: NO (== NAV)
+   1.0 USDT deposit mints: meas=752937405871243621 nav=752937405871243621  (delta=0 ipToken wei)
+   lens getIpTokenExchangeRate = 1328131651053879800
+
+== DAI 0x6B175474E89094C44Da98b954EedeAC495271d0F
+   cfg.asset = 0x6b175474e89094c44da98b954eedeac495271d0f
+   cfg.decimals = 18
+   cfg.ipToken = 0x8537b194bff354c4738e9f3c81d67e3371dadaf8
+   cfg.ammStorage = 0xb99f2a02c0851efdd417bd6935d2efcd23c56e61
+   cfg.ammTreasury = 0xed7d74aa7eb1f12f83da36dfac1de2257b4e7523
+   cfg.assetManagement = 0x20e934c725b6703f0ac696f1689008057db9ac44
+   cfg.redeemFeeRate = 5000000000000000
+   cfg.redeemLpMaxCollateralRatio = 1000000000000000000
+   storage.liquidityPool = 7678824516397794022987 (7678.824516397793559008 wad)
+   storage.collatPF=0 collatRF=0 storage.vault = 6065325956259469555046 (6065.325956259469421639 wad)
+   ipToken.totalSupply    = 5755286950307719232436 (5755.286950307719052944 wad)
+   am.balanceOf(treasury) = 560869389138576387368862 shares
+   am.convertToAssets     = 6215383023073636418803 (6215.383023 DAI)   <- NAV
+   am.maxWithdraw(treasury)= 6215383023073636418803 (6215.383023 DAI)   <- what the pool uses
+   am.totalAssets=6435298148620210030324 am.totalSupply=580714290357012329398735 am idle DAI=1075031521067770857853 (1075.031521)
+   am.maxDeposit(treasury) = 697814051850332405819
+   NAV - maxWithdraw = 0 wei (0.000000 DAI)
+   rate_meas = 1360293874277349854 (1.360293874277349824)
+   rate_nav  = 1360293874277349854 (1.360293874277349824)
+   rate_nav/rate_meas - 1 = 0.000000 %
+   maxWithdraw is liquidity-capped: NO (== NAV)
+   1.0 DAI deposit mints: meas=735135266657909201 nav=735135266657909201  (delta=0 ipToken wei)
+   lens getIpTokenExchangeRate = 1360293874277349855

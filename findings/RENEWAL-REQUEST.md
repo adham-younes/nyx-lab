@@ -59,3 +59,14 @@ RPC `eth.drpc.org`, no transaction:
 
 Consistent with the drill reading at block 26,703,435 and with S23/M-070 (`RouterFunctionPaused`, slot 1000005).
 Raw: `findings/snapshots/20261225T0422Z/swap-pause-getter-control.raw`.
+
+## Real-window confirmation (2026-12-25T04:58Z) — window is now CLOSED
+**OBSERVED** — the documented expiry **2026-12-25T04:45Z** has elapsed (`date -u` at tick start = 04:41Z, tick end = 04:58Z).
+- Stage moved to `post_window_readonly` in `state/engage/state.json`.
+- This tick used **read-only chain access only**: `eth_call` / `eth_getStorageAt` against
+  `https://ethereum-rpc.publicnode.com`, Sourcify sources already on disk, plus static reading. No gate-bound
+  wrapper was invoked, no gate operation was performed, and no transaction was broadcast.
+- Work continued as the WINDOW RULE requires: the legacy pools service was read end-to-end and the AM valuation
+  hypothesis was measured and refuted (`findings/S24-POOLS-SERVICE-STATIC.md`, M-074/M-075, pin 26,705,066).
+- The renewal command above is unchanged. Only the operator can mint a code; the agent will not issue, edit or
+  extend the grant.

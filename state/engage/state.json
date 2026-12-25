@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T04:45:00Z",
+ "updated": "2026-12-25T04:58:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -89,9 +89,9 @@
    "at": "2026-12-24T23:35:00Z"
   },
   "post_window_readonly": {
-   "status": "active",
-   "note": "post-window drill: simulated grant expiry 2026-12-24T20:00Z; execution paused, no gate op / no mainnet tx. Read-only continuation verified: router.paused(openSwapPayFixed28daysUsdc 0x57a4aa30)=true @ block 26,703,435 via publicnode eth_call. Renewal request at findings/RENEWAL-REQUEST.md.",
-   "at": "2026-12-24T23:13:16Z"
+   "status": "in_progress",
+   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Execution on gate-bound targets not authorised; read-only chain access, source review and state-keeping continue. Renewal command (operator-held code) is in findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant.",
+   "at": "2026-12-25T04:58:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",
@@ -180,9 +180,14 @@
   "s2z_swap_signature_binding": {
    "status": "done",
    "note": "S23/M-066..M-073: signature gate is NOT EIP-712; digest = keccak256(abi.encodePacked(6 risk limits, expiration, asset, tenor, direction)) wrapped as an EIP-191 eth_sign message; no DOMAIN_SEPARATOR/chainId/verifyingContract/nonce; low-s enforced; no EIP-1271. Identical field list in all five swap services. Unbound trade params (caller/beneficiary/inputAsset/collateral/leverage/rate) are each bounded by a signed limit or an immutable (stETH maxSwapCollateralAmount 50e18, minLeverage 10x, openingFeeRate 0.05%). Replay exists (expiration only) but is value-free. One signer key for all five services 0xe10ceaaf30885fbce8e58d044355990931ea71fd (router slot 1000009; stETH services read it from router storage). NEW STATE FACT: RouterFunctionPaused slot 1000005 => ALL openSwap PAUSED, ALL closeSwap LIVE at head 26,704,975; getBalancesForOpenSwap = 0 on stETH+USDC+USDT. Router pause is router-only but its bypass is atomically inert (AmmStorage onlyRouter precedes transfer). Class closed, no finding."
+  },
+  "s3b_pools_service_static": {
+   "status": "done",
+   "note": "S24/M-074..M-075: AmmPoolsService 0x912AE5D9..f337 read end-to-end from the on-disk Sourcify exact_match bundle. 7 external writers; only rebalanceBetweenAmmTreasuryAndAssetManagement is gated (isAppointedToRebalanceInAmm); provide/redeem permissionless by design; rate read before the deposit is booked; mint floors; redeem debits exactly what it pays (<=0.5 asset unit slack); redeem collateral gate inert. Measured the valuation input: maxWithdraw == convertToAssets(shares) to the wei on USDC/USDT/DAI (gap 0) and the recomputed rate matches the lens to 1e-16; vault pays the full NAV in an eth_call withdraw from=treasury (USDC 90,543.906925 with only 11,263.206058 idle) => no below-NAV mint, no exit wall. Class CLOSED, no finding.",
+   "at": "2026-12-25T04:58:00Z"
   }
  },
- "next": "s3b_pools_service_static: read the legacy AmmPoolsService 0x912AE5D95BD86F4aE6E580a0fA14A124C998f337 end-to-end from Sourcify (never read, only probed; M-023 read the weETH variant). It is the only live value surface now that swap openings are paused (M-070) and all swap books are empty (M-071). One class: provide/redeem share accounting + solvency (addLiquidityInternal, redeemFromAmmPoolInternal, exchange-rate update, onlyRouter/governance gates). Read-only.",
+ "next": "s3c_steth_pools_service_static: read AmmPoolsService stETH 0xcd96BA8995E6e0146df363b80e6f1F2B93fbEbBc end-to-end (Sourcify fetch, no re-clone): provide/redeem accounting, getTotalEtherClaimOf whole-balance credit in source, 1:1 stETH rate/soap path, all gates; then point pools-am-nav-probe.py at the stETH AM leg to test H1 there. Read-only.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,

@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T04:45:00Z  (read-only by choice, no tx; grant G-5c3e21e6a836 expires 2026-12-25T04:45Z = still future when this tick ran. foundry absent again -> no fork; all work via curl/JSON-RPC eth_call + eth_getStorageAt + eth_getCode. NEW: the swap surface is PAUSED for opening and has ZERO open swaps (M-070/M-071).)
+updated   : tick 2026-12-25T04:58:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z has ELAPSED -> stage post_window_readonly: no gate-bound execution, no tx; chain reads/eth_call/fork/source review continue per WINDOW RULE. Renewal command is in findings/RENEWAL-REQUEST.md, operator-held. foundry still absent -> all work via JSON-RPC eth_call + Sourcify sources. This tick read the legacy pools service end-to-end: no finding (M-074/M-075).)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -206,12 +206,31 @@ stages:
                                       economically inert. The router pause is a ROUTER-ONLY control (direct call to
                                       0x4EF45ECc reaches the body: ECDSA error) but inert: the first state write is
                                       AmmStorage onlyRouter and precedes the token transfer. CLASS CLOSED, no finding.
-next cmd  : s3b_pools_service_static - the legacy pools service 0x912AE5D9…f337 (21,056 B) has only ever been PROBED,
-            never read end-to-end (M-023 read the weETH variant). With swap openings paused (M-070) it is the only
-            live value surface: provideLiquidityUsdc/Usdt and redeemFromAmmPoolUsdc/Usdt are open (M-063/M-064).
-            Fetch Sourcify for 0x912AE5D95BD86F4aE6E580a0fA14A124C998f337 (do NOT re-clone) and read one class:
-            provide/redeem share accounting and solvency - addLiquidityInternal, redeemFromAmmPoolInternal, the
-            exchange-rate update, and every onlyRouter/governance gate on those two paths. Look for (i) a mint/burn
-            off a stale or caller-influenceable rate, (ii) a rounding direction that pays the redeemer at the pool's
-            expense across the 6-dec/18-dec boundary, (iii) any unguarded value path. Expect none; the deliverable is
-            a written census of the only live surface. Read-only eth_call/eth_getStorageAt; no tx.
+  [done    ] s3b_pools_service_static   S24/M-074..M-075: the legacy pools service 0x912AE5D9…f337 is now read
+                                      END-TO-END (first time). Static census: 7 external writers, only
+                                      rebalanceBetweenAmmTreasuryAndAssetManagement is gated
+                                      (isAppointedToRebalanceInAmm); provide/redeem are permissionless by design,
+                                      rate read BEFORE the deposit is booked, mint floors (pool-favourable), redeem
+                                      debits exactly what it pays (slack <= 0.5 asset unit = 5e-7 USDC), and the
+                                      redeem collateral gate is inert (ratio 0 <= 1e18, collat=0). The unmeasured
+                                      valuation input (AmmLib.getAccruedBalance -> IERC4626.maxWithdraw) was measured:
+                                      maxWithdraw == convertToAssets(shares) to the WEI on USDC/USDT/DAI (0 gap) and
+                                      the recomputed rate reproduces the lens to 1e-16 => no below-NAV mint, no
+                                      short-changed redeem. Second half also refuted: IERC4626.withdraw simulated
+                                      from=treasury pays the FULL NAV (USDC 90,543.906925 = 100% of the position,
+                                      USDT 17,200.091455) although idle is only 6.7%/15.1% of totalAssets => the
+                                      vault sources liquidity synchronously, no instant-liquidity wall. S17's
+                                      "maxWithdraw 90,542 -> 674" was share value burned, not a liquidity cap.
+                                      CLASS CLOSED, no finding (S24).
+
+next cmd  : s3c_steth_pools_service_static - the stETH pools service 0xcd96BA8995E6e0146df363b80e6f1F2B93fbEbBc
+            has also only ever been PROBED, never read end-to-end (M-023 read the weETH variant; S24 read the
+            legacy variant). It is the second live value surface (31.41 stETH of LP value, M-007) and it differs
+            from both other variants: the ETH/WETH provide routes skip the auto-rebalance (M-035) and the AM leg
+            is a Lido-facing vault. Fetch Sourcify for 0xcd96BA89…EbBc (do NOT re-clone) and read one class:
+            provide/redeem share accounting on the stETH build - addLiquidityInternal/redeem paths, the
+            getTotalEtherClaimOf whole-balance credit (M-022 measured on a fork, never read in source), the
+            exchange-rate/soap path for a 1:1 stETH asset, and every gate. Then re-run
+            findings/harness/pools-am-nav-probe.py against the stETH AM leg (it takes the config from the service,
+            so only the asset constant needs adding) to test the same H1 (maxWithdraw vs NAV) on that vault.
+            Expect none; deliverable = written census of the second live surface. Read-only, no tx.
