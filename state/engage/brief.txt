@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T04:58:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z has ELAPSED -> stage post_window_readonly: no gate-bound execution, no tx; chain reads/eth_call/fork/source review continue per WINDOW RULE. Renewal command is in findings/RENEWAL-REQUEST.md, operator-held. foundry still absent -> all work via JSON-RPC eth_call + Sourcify sources. This tick read the legacy pools service end-to-end: no finding (M-074/M-075).)
+updated   : tick 2026-12-25T05:22:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly: no gate-bound execution, no tx; chain reads/eth_call/eth_getStorageAt/source review continue per WINDOW RULE. Renewal command in findings/RENEWAL-REQUEST.md (operator-held). foundry absent -> all work via JSON-RPC eth_call + Sourcify sources. This tick read the stETH pools service end-to-end (clean) AND measured the stETH AM vault: the pool's exit path is bounded by the vault's IDLE balance (M-081/M-082) - one open candidate.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -222,15 +222,52 @@ stages:
                                       vault sources liquidity synchronously, no instant-liquidity wall. S17's
                                       "maxWithdraw 90,542 -> 674" was share value burned, not a liquidity cap.
                                       CLASS CLOSED, no finding (S24).
+  [done    ] s3c_steth_pools_service_static S25/M-077..M-079: AmmPoolsServiceStEth 0xcd96BA89..EbBc read end-to-end
+                                      (Sourcify match = runtimeMatch = creationMatch, solc 0.8.26, 40 files). 5 external
+                                      writers: provide stETH/WETH/ETH + redeem permissionless by design, only
+                                      rebalanceBetweenAmmTreasuryAndAssetManagementStEth gated (isAppointedToRebalanceInAmm).
+                                      M-077: H1 REFUTED on the stETH AM leg - maxWithdraw(treasury) ==
+                                      convertToAssets(shares) == 31.380906691671505371 (gap 0 wei) at pin 26,705,170;
+                                      idle stETH is only 0.114% of totalAssets yet the whole position is withdrawable
+                                      => vault sources liquidity synchronously (same shape as M-075/USDC).
+                                      M-078: the stETH lane prices from treasury.getLiquidityPoolBalance() (dynamic), NOT
+                                      from AmmLib.getAccruedBalance => the S24 storage-derived rate formula is +2.29% off
+                                      here (1.188862 vs 1.162258); observed identity treasuryLP == float + maxWithdraw
+                                      - storage.vault - storage.liquidityPool (exact). Rate lens == treasuryLP/supply
+                                      half-up to the wei (1.162257515085827780), soap 0.
+                                      M-079: mint rounding is IporMath.division = HALF-UP (corrects S24's "floor",
+                                      same expression at legacy AmmPoolsService.sol:240) => <= 0.5 ipToken wei per
+                                      deposit and ~1 wei per redeem, ~1e18 calls to move 1 stETH => not payable.
+                                      Whole-balance credit + missing msg.value>=ethAmount now confirmed IN SOURCE
+                                      (AmmPoolsServiceStEth.sol:170-198) as the root cause of M-022/M-029/M-030
+                                      (donor-only, never in-protocol).
+                                      Config (NEW, eth_getStorageAt on router, slot keccak(asset,1_000_008)): stETH
+                                      max=uint32max threshold=1 stETH ratio=10 (0.10%); USDC max=5e8 threshold=50
+                                      ratio=500 (5.00%); weETH max=uint32max threshold=0 ratio=0 (rebalance off).
+                                      Service-context params are all ZERO => a direct service call sees cap 0 and no
+                                      rebalance (shield, not a bug; and a zero param there is not evidence about the
+                                      router path). Float is 0.0845% of LP (0.025622013893001176 stETH of 30.3348).
+  [open    ] s3c_steth_pools_service_static S25/M-077..M-082: AmmPoolsServiceStEth 0xcd96BA89..EbBc read end-to-end
+                                      (Sourcify match, solc 0.8.26, 40 files). The SERVICE is clean: 5 external writers
+                                      (provide stETH/WETH/ETH + redeem permissionless by design, rebalance gated by
+                                      isAppointedToRebalanceInAmm), rate read before booking, mint rounding half-up
+                                      (<=0.5 wei, not payable), whole-balance credit + missing msg.value>=ethAmount
+                                      confirmed in source (donor-only), AM leg priced at NAV (gap 0 wei).
+                                      **NEW CANDIDATE (M-081/M-082, exit wall):** the AM vault is `Fusion stETH
+                                      looping Ethereum` (fusnstETH 0xb8a45110..715e). Simulated IERC4626.withdraw from
+                                      the treasury pays ONLY the vault's idle stETH (2.249785440619148869) and reverts
+                                      Error("BALANCE_EXCEEDED") above it, while maxWithdraw reports 100% of NAV
+                                      (31.380906333439848250). The pool's OWN redeem path inherits it: simulated
+                                      treasury.withdrawFromAssetManagementInternal(W) from the router is OK for a
+                                      2.25 stETH redeem and reverts for 2.5/5/31 -> max single redeem ~2.2462 stETH
+                                      = 7.4% of the 30.3348 stETH LP; each success consumes the idle. No value loss,
+                                      nothing mispriced => NOT payable yet; UNKNOWN = vault instant-withdraw fuse
+                                      config, and whether the wall is designed or a misconfiguration.
 
-next cmd  : s3c_steth_pools_service_static - the stETH pools service 0xcd96BA8995E6e0146df363b80e6f1F2B93fbEbBc
-            has also only ever been PROBED, never read end-to-end (M-023 read the weETH variant; S24 read the
-            legacy variant). It is the second live value surface (31.41 stETH of LP value, M-007) and it differs
-            from both other variants: the ETH/WETH provide routes skip the auto-rebalance (M-035) and the AM leg
-            is a Lido-facing vault. Fetch Sourcify for 0xcd96BA89…EbBc (do NOT re-clone) and read one class:
-            provide/redeem share accounting on the stETH build - addLiquidityInternal/redeem paths, the
-            getTotalEtherClaimOf whole-balance credit (M-022 measured on a fork, never read in source), the
-            exchange-rate/soap path for a 1:1 stETH asset, and every gate. Then re-run
-            findings/harness/pools-am-nav-probe.py against the stETH AM leg (it takes the config from the service,
-            so only the asset constant needs adding) to test the same H1 (maxWithdraw vs NAV) on that vault.
-            Expect none; deliverable = written census of the second live surface. Read-only, no tx.
+next cmd  : s3d_steth_vault_fuse_config - decide payability of the exit wall (M-081/M-082). Read on fusnstETH
+            0xb8a45110..715e: instantWithdrawalFusesLength(), getInstantWithdrawalFuses() (+ each fuse's market
+            and balance), and whether any fuse is meant to cover stETH. If a fuse EXISTS and is expected to pay
+            => transient (informational); if the vault is configured with NO instant-withdraw fuse while the AMM
+            prices the position as fully convertible => reportable exit-DoS on an in-scope pool. Also bisect the
+            exact redeem bound (between 2.25 and 2.30 stETH) and repeat the withdraw bracket on the weETH pool's
+            vault. Read-only eth_call, no tx. Renewal is operator-held; nothing here needs the gate.

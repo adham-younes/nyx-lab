@@ -1,0 +1,21 @@
+# block 26705180 vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e
+  name() = 'Fusion stETH looping Ethereum'
+  symbol() = 'fusnstETH'
+  decimals() = 20
+  totalAssets() = 1973197885783882913861
+  totalSupply() = 178866130025621427589414
+  asset() = 0xae7ab96520de3a18e5e111b5eaab095312d7fe84
+  owner() -> ERR eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425ea42'}
+  maxWithdraw(address) = 31380906333439848250
+  maxRedeem(address) = 2844611436591447877984
+# preview / simulate withdraw sizes (assets, receiver=T, owner=T)
+  withdraw(1000000000000000) -> OK shares=89866139252517144
+  withdraw(1000000000000000000) -> OK shares=89866139252517143481
+  withdraw(2000000000000000000) -> OK shares=179732278505034286962
+  withdraw(2249785440619149175) -> OK shares=202179531694966098732
+  withdraw(2300000000000000000) -> revert data=0x08c379a0 Error('BALANCE_EXCEEDED')
+  withdraw(3000000000000000000) -> revert data=0x08c379a0 Error('BALANCE_EXCEEDED')
+  withdraw(5000000000000000000) -> revert data=0x08c379a0 Error('BALANCE_EXCEEDED')
+# previewWithdraw / previewRedeem
+  previewWithdraw(uint256)(5000000000000000000) = 52558547063520004451462
+  previewRedeem(uint256)(1000000000000000000) = 10936570226003984

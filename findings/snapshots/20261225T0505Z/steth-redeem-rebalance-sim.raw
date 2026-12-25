@@ -1,0 +1,10 @@
+# block 26705182 selector 0x666ffbe5 caller=router 0x16d104009964e694761C0bf09d7Be49B7E3C26fd treasury 0x63395edaf74a80aa1155db7cd9bba976a88dee4e
+  redeem 1.000000 stETH -> rebalance withdraw 1004784514454331392 -> OK
+  redeem 2.000000 stETH -> rebalance withdraw 2003784514454331392 -> OK
+  redeem 2.240000 stETH -> rebalance withdraw 2243544514454331392 -> OK
+  redeem 2.250000 stETH -> rebalance withdraw 2253534514454331392 -> OK
+  redeem 2.500000 stETH -> rebalance withdraw 2503284514454331392 -> Error(BALANCE_EXCEEDED)
+  redeem 5.000000 stETH -> rebalance withdraw 5000784514454331392 -> Error(BALANCE_EXCEEDED)
+  redeem 31.000000 stETH -> rebalance withdraw 30974784514454331392 -> Error(BALANCE_EXCEEDED)
+# control: same call from an EOA (not router) must be denied
+  EOA caller -> revert eth_call: {'code': 3, 'message': 'execution reverted: IPOR_008', 'data': '0x08c379a0000000000000000000000000000000000000

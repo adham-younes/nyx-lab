@@ -1,0 +1,41 @@
+# block=26705170
+#   sel asset() = 0x38d52e0f
+#   sel ipToken() = 0xba35971e
+#   sel ammTreasury() = 0xbf93f991
+#   sel ammStorage() = 0xe96b181c
+#   sel ammAssetManagement() = 0x5019005a
+#   sel stEth() = 0x99940ece
+#   sel wEth() = 0xdf6d9212
+#   sel redeemFeeRate() = 0x5872e6fa
+#   sel autoRebalanceThresholdMultiplier() = 0xfb3b93d8
+#   sel getLiquidityPoolBalance() = 0x4fcf9f71
+#   sel getBalance() = 0x12065fe0
+#   sel getAccruedBalance() = 0x04a56627
+   cfg.asset = 0xae7ab96520de3a18e5e111b5eaab095312d7fe84
+   cfg.ipToken = 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c
+   cfg.ammTreasury = 0x63395edaf74a80aa1155db7cd9bba976a88dee4e
+   cfg.ammStorage = 0x08a8ec037df2e54194b397cd7c761631440197c6
+   cfg.ammAssetManagement = 0xb8a451107a9f87fde481d4d686247d6e43ed715e
+   cfg.stEth = 0xae7ab96520de3a18e5e111b5eaab095312d7fe84
+   cfg.wEth = 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+   cfg.redeemFeeRate = 5000000000000000
+   cfg.autoRebalanceThresholdMultiplier = 1
+   asset.decimals = 18  asset.symbol =  
+   storage.getBalance = collatPF 0 collatRF 0 liquidityPool 360000000000000000 vault 711770259375914196
+   ipToken.totalSupply = 26099860015917816652 (26.099860015917819567)
+   treasury float (asset.balanceOf(treasury)) = 25622013893001175 (0.025622013893001176 stETH)
+   treasury.getLiquidityPoolBalance()          = 30334758446188595069 (30.334758446188594405)
+   ratio float / LP = 0.084464 %
+   am.asset = 0xae7ab96520de3a18e5e111b5eaab095312d7fe84  (matches pool asset: True)
+   am.balanceOf(treasury)   = 2844611436591447877984 shares
+   am.convertToAssets       = 31380906691671508090 (31.380906691671505371)   <- NAV
+   am.maxWithdraw(treasury) = 31380906691671508090 (31.380906691671505371)   <- what the pool can pull
+   NAV - maxWithdraw        = 0 wei
+   am.totalAssets=1973197908309107211304 (1973.197908309107333480) am.totalSupply=178866130025621427589414 am idle=2249785440619149175 (2.249785440619148869)
+   am.maxDeposit(treasury)  = 2176844403810498330862
+   lens router.getIpTokenExchangeRate   = 1162257515085827780 (1.162257515085827864)
+   computed (lp_storage + maxWithdraw - vault)/supply = 1188862178317106057 (1.188862178317106277)
+   computed (lp_storage + NAV         - vault)/supply = 1188862178317106057 (1.188862178317106277)
+   1.0 stETH deposit mints at lens/maxWithdraw/NAV: 860394522745808400 / 841140393090433806 / 841140393090433806 ipstETH wei
+   treasury.getLiquidityPoolBalance() vs lp_storage+maxWithdraw-vault: 30334758446188595069 vs 31029136432295593894 (delta -694377986106998825)
+   H1 (vault understates NAV): NO
