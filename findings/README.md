@@ -1,17 +1,49 @@
 # Findings index — NYX engagement (branch `nyx/engage-state`)
 
-| doc | target | verdict | evidence |
-|---|---|---|---|
-| `S10-ETH-REFUND.md`, `S10-STETH-DEPOSIT-SWEEP.md` | IPOR stETH router | **Low/Info** — sweep of the whole router balance instead of the delta; PoC on fork, live exposure 1 wei | `evidence/` |
-| `Z1-ZEST-v2-FIRSTPASS.md` | Zest V2 | first pass; reserve-share hypothesis dismissed algebraically | — |
-| `Z2-ZEST-v2-CANDIDATES.md` | Zest V2 | candidates C1/C2/C3 | — |
-| `Z3-ZEST-VERIFICATION.md` | Zest V2 | C2 confirmed (clarinet), C1/C3 dismissed by egroup validation | `evidence/Z3-*` |
-| `Z4-ZEST-STATE-OPS-DAO.md` | Zest V2 | strategy-vault state/ops/token + DAO chain: auth model verified, E4–E6 informational | — |
-| `Z5-ZEST-C2-PROTOCOL-POC.md` | Zest V2 | **C2 PoC on the real market contract** (`ArithmeticOverflow`), all 3 entry points | `evidence/Z5-*` |
-| `Z6-ZEST-COVERAGE-CLOSURE.md` | Zest V2 | six vaults proven one codebase; `v0-5-data` has zero public functions | — |
-| `Z7-ZEST-DYNAMIC-INVARIANCE.md` | Zest V2 | supply/redeem round-trip creates no wei (path untested by the team) | `evidence/Z7-*` |
+## IPOR / Immunefi (12 in-scope contracts) — verdict S28: NO PAYABLE
+
+- `S10-ETH-REFUND.md` — S10 — s2l_eth_refund: payable ETH provide path, refund / stranding / residual sweep
+- `S10-STETH-DEPOSIT-SWEEP.md` — S10 — stETH ETH/WETH deposits credit the router's whole stETH balance to the caller (Low, PoC verified)
+- `S11-IPTOKEN-TREASURY-SURFACE.md` — S11 — IpToken static review + treasury write-surface sweep (M-018, M-019)
+- `S12-LEGACY-STATIC.md` — S12 — Legacy build static review (USDC/USDT treasury + storage) + weETH storage (M-020, M-021)
+- `S13-ROUTER-STATIC.md` — S13 — IporProtocolRouter static review (M-022, M-023, M-024)
+- `S14-WEETH-INPUT-PATHS.md` — S14 — weETH provide input paths (M-025), fresh 4-pool pin (M-026), fork-account method rule (M-027)
+- `S15-STETH-ROUNDTRIP.md` — S15 — stETH pool provide/redeem round-trip (s2r), rebalance-threshold behaviour, and the vault-fee drift trap (M-028)
+- `S16-STETH-ETH-WETH-PATHS.md` — S16 — stETH pool ETH and WETH provide paths: whole-balance credit, whole-balance refund, value-equivalence (s2s)
+- `S16b-REBALANCE-BYPASS.md` — S16b — the stETH ETH/WETH provide paths BYPASS the auto-rebalance (M-035), plus an independent replication of S16
+- `S17-LEGACY-REDEEM.md` — S17 — LEGACY LP EXIT (USDC / USDT) — first live redemption, and a full-holder drain
+- `S18-ROUTER-LOCK-RELEASE.md` — S18 — ROUTER SHARED-LOCK RELEASE (M-022b) — reachable, no state advantage
+- `S19-BATCH-MSGVALUE.md` — S19 — `batchExecutor` msg.value accounting (s2v) — value-bounded; the batch refund IS a second lock-release point
+- `S2-FINDINGS.md` — S2 — FINDINGS / MEASUREMENTS (IPOR, Immunefi)
+- `S20-TRUST-GRAPH.md` — S20 — TRUST GRAPH (static + live wiring census) — 2026-12-25
+- `S21-IPOR304-CAP.md` — S21 — IPOR_304 / liquidity-cap provenance (+ a legacy-route anomaly) — 2026-12-25
+- `S22-LEGACY-ROUTE-RECONCILE.md` — S22 — legacy-route reconcile: M-060 was a calldata bug (M-062..M-065) — 2026-12-25
+- `S23-SWAP-SIGNATURE-BINDING.md` — S23 — SWAP SIGNATURE BINDING (static + live census) — 2026-12-25
+- `S24-POOLS-SERVICE-STATIC.md` — S24 — legacy pools service, read end-to-end (provide/redeem accounting) — NO FINDING
+- `S25-STETH-POOLS-SERVICE-STATIC.md` — S25 — stETH pools service read end-to-end + MEASURED EXIT WALL on its AM vault — CANDIDATE (DoS-shaped, not yet payable)
+- `S26-EXIT-WALL.md` — S26 — stETH AM vault: exit wall is real, root cause is the third-party vault ⇒ NOT PAYABLE
+- `S27-SCOPE-REAUDIT.md` — S27 — scope re-audit: the 13th entry is a meta designation; the 12th contract (ipUSDT) was unmeasured and is now measured
+- `S28-ENGAGEMENT-SUMMARY.md` — S28 — ENGAGEMENT SUMMARY (IPOR, Immunefi) — verdict: NO PAYABLE CANDIDATE
+- `S3-LP-ROUNDTRIP.md` — S3 — LP provide/redeem round-trip on the weETH pool (fork, local anvil, no mainnet tx)
+- `S4-LP-CAPS.md` — S4 — LP deposit reachability across pools (fork, local anvil, read+local tx only)
+- `S5-FREEZE-MECHANISM.md` — S5 — `getLiquidityPoolBalance()` freeze condition: mechanism confirmed in source, reachability NOT established
+- `S6-LEGACY-POOLS.md` — S6 — Legacy USDC/USDT pools: 6-decimal path, deposit ceiling, and where the freeze class does NOT apply
+- `S7-DEPLOYED-ABI-AND-PAUSES.md` — S7 — Deployed router ABI resolved + pause map (block 26,703,1xx, fork, read-only)
+- `S7-ORACLE-RATE.md` — S7 — Oracle update permission + ipToken exchange-rate source
+- `S8-SWAP-OPEN-IS-SIGNER-GATED.md` — S8 — Swap opening is closed to every third party (pause + off-chain signer). End of the swap surface.
+- `S9-REBALANCE-ORDERING.md` — S9 — s2k_rebalance_ordering: treasury↔AM rebalance path, third-party exit DoS
+- `S9-STETH-LP-ROUNDTRIP.md` — S9 — stETH LP round-trip measured on fork: −0.505%, no value leak
+
+## Zest V2 (Stacks/Clarity) — pivot track
+
+- `Z1-ZEST-v2-FIRSTPASS.md` — first pass, clarinet check, panic surface, 3 ranked hypotheses
+- `Z2-ZEST-v2-CANDIDATES.md` — candidates C1/C2/C3
+- `Z3-ZEST-VERIFICATION.md` — C2 confirmed (clarinet), C1/C3 dismissed by egroup validation
+- `Z4-ZEST-STATE-OPS-DAO.md` — strategy vault state/ops/token + DAO auth model verified (E4–E6 Info)
+- `Z5-ZEST-C2-PROTOCOL-POC.md` — **C2 PoC on the real market contract**, all three liquidation entries
+- `Z6-ZEST-COVERAGE-CLOSURE.md` — six vaults proven one codebase; `v0-5-data` has zero public functions
+- `Z7-ZEST-DYNAMIC-INVARIANCE.md` — supply/redeem round-trip creates no wei (path untested by the team)
 
 ## Status
-No payable finding. Zest V2 surface (~12.9k lines) is reviewed or proven equivalent and the arithmetic
-paths are executed; IPOR's reachable surface is exhausted. Live-deployment confirmation and any new
-target require an operator decision (grant renewal / scope expansion).
+No payable finding on either target. Live-deployment confirmation and any new target require an
+operator decision (grant renewal / scope expansion). Automation continuity measured in `docs/RENEWAL.md`.

@@ -117,3 +117,13 @@ printf '%s' '<OPERATOR_CODE>' | sudo bash /workspace/project/nyx-lab/nyx/renew-m
   --include 0x16d104009964e694761C0bf09d7Be49B7E3C26fd 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 \
   --tools cast anvil --ttl 1440
 ```
+
+## Measured automation gap (2026-12-25, evidence from git history)
+- Last automation commit **`a7be43c` 2026-12-25T06:02:58Z** ("wake-up tick 2026-12-25T06:02Z: s4_summary S28…").
+- Cron is `*/20 * * * *`, so the expected gap is <=20 min; the measured gap to 15:30Z is **~9.5 h** with
+  zero commits — the wake-up automation stopped producing state, consistent with `daily_sandbox_limit`.
+- Introspection from this sandbox is not possible: with `$OPENHANDS_API_KEY`, only
+  `/api/v1/sandboxes/search` returns JSON; `/api/v1/automations*`, `/api/v1/conversations`,
+  `/api/v1/me` all fall through to the SPA HTML (verified with three probes, HTTP 200 + `<!DOCTYPE html>`).
+  Reading the automation's run status therefore requires the Cloud UI (operator).
+- Local heartbeat remains the proven durable path (39+ beats, survives kill/boot/restart).
