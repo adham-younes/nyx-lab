@@ -1,0 +1,58 @@
+# block=26705277 (latest) rpc=https://ethereum-rpc.publicnode.com
+
+## stETH vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e
+   asset()                = 0xae7ab96520de3a18e5e111b5eaab095312d7fe84
+   totalAssets            = 1973197667289207228663
+   totalSupply            = 178866130025621427589414
+   balanceOf(treasury)    = 2844611436591447877984 shares
+   convertToAssets(shares)= 31380902858592747799
+   idle asset in vault    = 2249785440619149175
+   maxWithdraw(treasury)  = 31380902858592747799
+   maxRedeem(treasury)    = 2844611436591447877984
+   getUnrealizedManagementFee = 11981166803809957
+   authority()            = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238
+
+## weETH vault 0x087b40429637F5366175b1C9379613b01d00a860
+   asset()                = 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee
+   totalAssets            = 0
+   totalSupply            = 0
+   balanceOf(treasury)    = 0 shares
+   convertToAssets(shares)= 0
+   idle asset in vault    = 0
+   maxWithdraw(treasury)  = 0
+   maxRedeem(treasury)    = 0
+   getUnrealizedManagementFee = 0
+   authority()            = 0x986c1b41f7a7edf6240bea39ed3f762c027f7b87
+
+## stETH vault: withdraw() bound (owner=treasury 0x63395edaf74a80aa1155db7cd9bba976a88dee4e)
+   maxWithdraw(treasury)  = 31380902858592747799
+   idle asset in vault    = 2249785440619149175
+   withdraw(1) from=treasury -> OK
+   withdraw(31000000000000000000) from=treasury -> REVERT (bracket valid) eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379
+   largest OK withdraw    = 2269354820251464843   (first reverting = 2269356667995452880)
+   bound - idle           = 19569379632315668
+
+## weETH vault: withdraw() bound (owner=treasury 0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5)
+   maxWithdraw(treasury)  = 0
+   idle asset in vault    = 0
+   withdraw(1) from=treasury -> REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x24a01144'}
+   withdraw(1000000000000000000000) from=treasury -> REVERT (bracket valid) eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x24a01144'}
+   largest OK withdraw    = 1   (first reverting = 59604644775391)
+   bound - idle           = 1
+
+## treasury async-exit surface (stETH treasury)
+   requestRedeem(uint256,address,address)               -> eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   redeemFromRequest(uint256,address,address)           -> eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   withdrawFromAssetManagementInternal(uint256)         -> eth_call: {'code': 3, 'message': 'execution reverted: IPOR_008', 'data
+   depositToAssetManagementInternal(uint256)            -> eth_call: {'code': 3, 'message': 'execution reverted: IPOR_008', 'data
+   ammAssetManagement()                                 -> OK
+   getLiquidityPoolBalance()                            -> OK
+
+## idle stock at recent blocks (is the wall replenished?)
+   block  26705277: idle=2249785440619149175 maxWithdraw=31380902858592747799 totalAssets=1973197667289207228663
+   block  26705272: idle=2249785440619149175 maxWithdraw=31380903037708577719 totalAssets=1973197678551819377385
+   block  26705257: idle=2249785440619149175 maxWithdraw=31380903575056067479 totalAssets=1973197712339655823549
+   block  26705217: idle=2249785440619149175 maxWithdraw=31380905007982706841 totalAssets=1973197802440553013321
+   block  26705157: unavailable (HTTP Error 403: Forbidden)
+   block  26705077: unavailable (HTTP Error 403: Forbidden)
+   block  26704777: unavailable (HTTP Error 403: Forbidden)

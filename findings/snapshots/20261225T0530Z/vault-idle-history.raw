@@ -1,0 +1,10 @@
+# block 26705278; getLogs stETH Transfer topic-filtered to/from vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e
+== IN (stETH -> vault): events=3 chunks_ok=5 chunks_403=2
+   blk 26698193 (7085 back) 3082211070950113 wei = 0.003082211 stETH
+   blk 26698616 (6662 back) 4142160099626366 wei = 0.004142160 stETH
+   blk 26699997 (5281 back) 4000000000000000 wei = 0.004000000 stETH
+   total 11224371170576479 wei
+== OUT (vault -> stETH): events=2 chunks_ok=5 chunks_403=2
+   blk 26698879 (6399 back) 2528717624282991 wei = 0.002528718 stETH
+   blk 26700222 (5056 back) 4958565151837826 wei = 0.004958565 stETH
+   total 7487282776120817 wei

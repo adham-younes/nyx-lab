@@ -1,0 +1,14 @@
+# block 26705275 rate=1162257370968869833 treasury_float=25622013893001175 (0.025622 stETH)
+## ipstETH balance of TEST under override: 100000000000000000000
+   redeem   0.0100 ipstETH (~  0.0116 stETH gross) -> OK
+   redeem   0.5000 ipstETH (~  0.5811 stETH gross) -> OK
+   redeem   1.0000 ipstETH (~  1.1623 stETH gross) -> OK
+   redeem   1.9000 ipstETH (~  2.2083 stETH gross) -> OK
+   redeem   1.9500 ipstETH (~  2.2664 stETH gross) -> OK
+   redeem   1.9600 ipstETH (~  2.2780 stETH gross) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000
+   redeem   2.0000 ipstETH (~  2.3245 stETH gross) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000
+   redeem   2.5000 ipstETH (~  2.9056 stETH gross) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000
+   redeem   3.0000 ipstETH (~  3.4868 stETH gross) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000
+   redeem  10.0000 ipstETH (~ 11.6226 stETH gross) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000
+## MAX single redeem = 1959310172142068038 wei ipstETH (1.959310172) ~ 2.277222690 stETH gross; first failing 1959310172151162985
+## as share of LP: 7.507%

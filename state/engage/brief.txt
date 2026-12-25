@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T05:22:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly: no gate-bound execution, no tx; chain reads/eth_call/eth_getStorageAt/source review continue per WINDOW RULE. Renewal command in findings/RENEWAL-REQUEST.md (operator-held). foundry absent -> all work via JSON-RPC eth_call + Sourcify sources. This tick read the stETH pools service end-to-end (clean) AND measured the stETH AM vault: the pool's exit path is bounded by the vault's IDLE balance (M-081/M-082) - one open candidate.)
+updated   : tick 2026-12-25T05:40:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick decided the exit-wall candidate (S26/M-083..M-086): the wall is real (max single redeem 1.9593 ipstETH = 7.507% of LP, vault error BALANCE_EXCEEDED) but NOT PAYABLE - root cause is the out-of-scope Fusion vault and the program forbids third-party-contract testing and DoS. weETH vault is empty => no wall there. Zero payable candidates open.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -247,7 +247,7 @@ stages:
                                       Service-context params are all ZERO => a direct service call sees cap 0 and no
                                       rebalance (shield, not a bug; and a zero param there is not evidence about the
                                       router path). Float is 0.0845% of LP (0.025622013893001176 stETH of 30.3348).
-  [open    ] s3c_steth_pools_service_static S25/M-077..M-082: AmmPoolsServiceStEth 0xcd96BA89..EbBc read end-to-end
+  [done    ] s3c_steth_pools_service_static S25/M-077..M-082: AmmPoolsServiceStEth 0xcd96BA89..EbBc read end-to-end
                                       (Sourcify match, solc 0.8.26, 40 files). The SERVICE is clean: 5 external writers
                                       (provide stETH/WETH/ETH + redeem permissionless by design, rebalance gated by
                                       isAppointedToRebalanceInAmm), rate read before booking, mint rounding half-up
@@ -263,11 +263,30 @@ stages:
                                       = 7.4% of the 30.3348 stETH LP; each success consumes the idle. No value loss,
                                       nothing mispriced => NOT payable yet; UNKNOWN = vault instant-withdraw fuse
                                       config, and whether the wall is designed or a misconfiguration.
-
-next cmd  : s3d_steth_vault_fuse_config - decide payability of the exit wall (M-081/M-082). Read on fusnstETH
-            0xb8a45110..715e: instantWithdrawalFusesLength(), getInstantWithdrawalFuses() (+ each fuse's market
-            and balance), and whether any fuse is meant to cover stETH. If a fuse EXISTS and is expected to pay
-            => transient (informational); if the vault is configured with NO instant-withdraw fuse while the AMM
-            prices the position as fully convertible => reportable exit-DoS on an in-scope pool. Also bisect the
-            exact redeem bound (between 2.25 and 2.30 stETH) and repeat the withdraw bracket on the weETH pool's
-            vault. Read-only eth_call, no tx. Renewal is operator-held; nothing here needs the gate.
+  [done    ] s3d_steth_vault_fuse_config S26/M-083..M-086: exit wall DECIDED, NOT PAYABLE. Read-only, pins
+                                      26,705,266..278. (M-083) stETH vault 0xb8a45110..715e: totalAssets 1973.1972
+                                      stETH / totalSupply 178,866.13 sh, treasury 2,844.6114 sh = NAV 31.3809028586
+                                      stETH, idle 2.249785440619148869, maxWithdraw = NAV (13.83x over-report),
+                                      maxRedeem = shares. (M-084) withdraw() bisected: max 2.269354820251464843 stETH,
+                                      first revert 2.269356667995452880, Error("BALANCE_EXCEEDED"); bound-idle =
+                                      0.019569379632315668 stETH = instant-fuse payout capacity (no fuse getter
+                                      in the ABI => config UNKNOWN, capacity measured). (M-085) END-TO-END redeem
+                                      via router.redeemFromAmmPoolStEth with an eth_call state-override holder
+                                      (ipstETH _balances = slot 2): OK at 1.95 ipstETH, revert BALANCE_EXCEEDED at
+                                      1.96/2/2.5/3/10; MAX single redeem = 1.959310172142068038 ipstETH =
+                                      2.277222690 stETH gross = 7.507% of the 30.3348 stETH LP. Vault error string,
+                                      no IPOR error code => the bound is the vault's. (M-086) treasury 0x63395eda
+                                      has NO requestRedeem/redeemFromRequest (empty revert) => the AMM cannot use
+                                      the vault's async flow; idle constant 2.249785440619148869 over 120 blocks,
+                                      last ~10k blocks of stETH logs show 3 IN (0.011224 stETH) / 2 OUT (0.007487)
+                                      => refill is not systematic. weETH vault 0x087b4042 is EMPTY (0 assets /
+                                      0 supply) => no wall on weETH. PAYABILITY: NOT PAYABLE - root cause is the
+                                      third-party Fusion vault (out of the 11), and the program prohibits testing
+                                      with third-party smart contracts + DoS against project assets; critical is a
+                                      flat $1,000. Griefing hypothesis recorded, not claimed. Class CLOSED.
+next cmd  : s3e_scope_reaudit - the program page says 13 in-scope assets while we track 11. Pull the
+            authoritative asset list (Immunefi program data API / page JSON; read-only) and diff it against
+            state/engage/S1-SCOPE-MAP.md. If any asset is unmeasured, map + measure it next; if not, run one
+            fresh drift pin of all four pools (findings/harness/invariant-probe.sh + basev1-pool-pin.sh) and
+            write the engagement summary of closed classes with an explicit "no payable candidate" verdict.
+            Read-only eth_call; no tx; renewal is operator-held (findings/RENEWAL-REQUEST.md).
