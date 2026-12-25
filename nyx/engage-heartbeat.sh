@@ -53,5 +53,9 @@ if [ "$drift" = "1" ] || [ $((now - last_push)) -ge 3300 ]; then
   if timeout 60 git push -q "https://${GITHUB_TOKEN}@github.com/adham-younes/nyx-lab.git" HEAD:nyx/engage-state >/dev/null 2>&1; then
     echo "$now" > "$STATE_DIR/.last_push"
   fi
+  # root-owned git objects would break the operator's own git commands
+  if [ "$(id -u)" = "0" ] && [ -n "${SUDO_UID:-}" ]; then
+    chown -R "$SUDO_UID:${SUDO_GID:-$SUDO_UID}" "$REPO/.git" 2>/dev/null || true
+  fi
 fi
 echo "$line"
