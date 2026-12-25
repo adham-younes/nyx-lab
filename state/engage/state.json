@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T03:07:20Z",
+ "updated": "2026-12-25T03:45:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -161,6 +161,11 @@
    "status": "done",
    "note": "S19/M-047..M-050: batchExecutor executed on a fork for the first time (pin 26,704,570). A) msg.value 0.2 + two stETH provideLiquidityEth(0.1) -> both mint 86,039,391,014,432,866, router ETH 0, no refund; B) msg.value 0.1 + two items of 0.1 -> StEthSubmitFailed(1e17, IPOR_338), atomic; C1) [weETH ETH 0.1, stETH ETH 0.1] msg.value 0.1 -> StEthSubmitFailed (weETH item passed msg.value==amount, then Lido had 0); C2) reversed -> 'Address: low-level delegate call failed' (ether.fi deposit with empty balance); D) msg.value 0.2 + items 0.1/0.05 -> both mint, exactly 0.05 ETH refunded, router 0 => refund = true remainder; E/M-050) the BATCH refund callback is a SECOND lock-release point: control nested provide -> IPOR_016, one routed view first -> nested provide succeeds (90,341,360,582,775,964 vs 86,039,391,031,215,204 outer = +4,301,969,551,560,760 for 0.005 ETH, correctly priced). Corrects S18/M-043 ('batch offers no release point'); no state advantage because the refund runs after the loop (M-044 reasoning holds). VERDICT: value-bounded, NOT payable, class CLOSED.",
    "at": "2026-12-25T03:07:20Z"
+  },
+  "s2w_trust_graph_static": {
+   "status": "done",
+   "note": "M-051..M-057 (findings/S20-TRUST-GRAPH.md, live pin 26,704,677, read-only). Trust graph intact: treasury wiring is immutable and matches S1/S12 to the address; the router AssetServices mapping (slot 1000012) gives stETH (pools 0xcd96BA89, openSwap 0x0ccccdc5, closeSwap 0xa07f30cb) and weETH (pools 0x6966DEfb, 0, 0), with legacy USDC/USDT routed to immutables (0x912AE5D9 / 0x4EF45ECc / 0x9A9f6034 / 0x11a02a63); every wiring setter reverts IPOR_014 for a non-owner (IPOR_404/406 for the two treasury transfers) and upgradeTo reverts on all 9 proxies. Caps corrected: USDC/USDT (5e8, 50, 500), stETH (uint32max, 1, 10), weETH (uint32max, 0, 0). New HYPOTHESIS M-055: \"USDC/USDT at cap\" is not reproducible from configuration (cap 5e8 vs LP 92.6k/17.1k).",
+   "at": "2026-12-25T03:45:00Z"
   }
  },
  "next": "every in-scope entry point has now been executed on a fork. Open leads left: (1) M-008 archive-RPC event reconstruction (blocked on a free archive endpoint); (2) static-only review of out-of-scope dependencies that the in-scope contracts trust (IPOR Fusion Plasma vault share pricing, ether.fi eETH claim accounting, Lido share rounding) for a class that becomes payable THROUGH an in-scope call; (3) re-pin drift check of the four pools (cheap, do at the top of any tick with spare budget).",

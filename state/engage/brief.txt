@@ -1,7 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T03:07:20Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
-            tx, no gate op this tick.)
+updated   : tick 2026-12-25T03:45:00Z  (read-only; grant G-5c3e21e6a836 expires 2026-12-25T04:45Z, still future. No mainnet tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -154,24 +153,39 @@ stages:
                                       Fresh pin 26,704,531: USDC surplus 708.639481 / USDT 898.585890 (== S17 residual);
                                       stETH rate 1.162258396258084939 == LP/supply; weETH rate 1.108586957762390199 ==
                                       LP/supply; stETH AM drift -3.008e9 wei/s (M-034 confirmed). CLASS CLOSED.
-next cmd  : s2v_batch_msgvalue_poc - batchExecutor is the ONE in-scope entry point never executed on a fork, and
-            the router (in scope) validates nothing (M-023). Every item is a raw functionDelegateCall, so msg.value is
-            IDENTICAL for every item while the router's ETH balance is the only real constraint. Falsifiable
-            hypothesis: N payable items each consume the full batch msg.value (value multiplication). Fork cases in one
-            block (M-031: automine off, --async, one evm_mine, fresh key): (a) msg.value 0.2 + two
-            provideLiquidityEth(0.1) items -> expect 0.2 ETH deposited in total and 0 refunded; (b) msg.value 0.1 + two
-            provideLiquidityEth(0.1) items -> expect item 2 to revert and the whole batch to revert atomically; (c) a
-            batch mixing a weETH ETH-branch item (checks msg.value == inputAssetAmount, M-025b) with an stETH item ->
-            expect WrongAmount("IPOR_006") because the batch msg.value cannot equal one item's amount; (d) confirm the
-            final _returnBackRemainingEth refunds only the true remainder. Close as no-finding if value is
-            balance-bounded. Do NOT re-probe: router lock release (S18), legacy exit (S17), stETH direct/ETH/WETH
-            provide + rebalance threshold (S15/S16/S16b), weETH input paths (S14), router dispatch (S13), ipToken
-            mint/burn + treasury writes + freeze (S11), legacy static/params/caps (S12/S6), ETH refund (S10), rebalance
-            ordering (S9), oracle update + rate donation (S7), swap fee math (M-006).
-secondary : s2w_trust_graph_static - enumerate the out-of-scope contracts that hold power over in-scope funds (AM
-            vaults 0xB8a4/0x087b/0x43Ee/0xAbAb, pools services 0xcd96/0x6966, lens contracts, oracle 0x421c) and
-            verify at a fresh pin that each in-scope treasury/storage getConfiguration() and the router assetServices
-            slots (1000012+) point at the expected contracts and that none is swappable by a non-owner.
+  [done    ] s2w_trust_graph_static  S20/M-051..M-057: the trusted-dependency graph is verified at pin 26,704,677 and
+                                      is intact. Treasury wiring is IMMUTABLE (AmmTreasuryBaseV2 exposes asset/router/
+                                      ammStorage/ammAssetManagement; legacy getConfiguration() = (asset,6,storage,AM,router))
+                                      and every value equals the S1/S12 record; all dependencies carry code (12.6-24.5 kB).
+                                      The router's only mutable target store is AssetServices (slot 1000012): stETH =
+                                      (pools 0xcd96BA89..EbBc, openSwap 0x0ccccdc5..b361, closeSwap 0xa07f30cb..2734),
+                                      weETH = (pools 0x6966DEfb..a318, 0, 0), USDC/USDT zero BY DESIGN (legacy selectors
+                                      return immutables 0x912AE5D9/0x4EF45ECc/0x9A9f6034/0x11a02a63). Every wiring setter
+                                      is owner-only: setAssetServices / setAmmGovernancePoolConfiguration /
+                                      setAssetLensData / setMessageSigner / addAppointedToRebalanceInAmm /
+                                      setAmmPoolsParams / deposit|withdraw|withdrawAllFromAssetManagement -> IPOR_014,
+                                      transferToTreasury -> IPOR_404, transferToCharlieTreasury -> IPOR_406, and
+                                      upgradeTo -> IPOR_014/`Ownable: caller is not the owner` on all 9 proxies.
+                                      => delegatecall-target-injection class CLOSED. NEW: weETH has no swap surface at all
+                                      (openSwap/closeSwap = 0), so the swap-rate-depression lead is unreachable on weETH.
+                                      M-054 CORRECTS the caps: USDC/USDT (500,000,000; 50; 500), stETH (uint32max; 1; 10),
+                                      weETH (uint32max; 0; 0). M-055 HYPOTHESIS: "USDC/USDT at their liquidity cap" is
+                                      NOT reproducible (cap 5e8 units vs LP 92,583.78 / 17,052.77; the deployed
+                                      addLiquidityInternal check is wad-vs-wad and cannot fire) => demote to UNVERIFIED.
+next cmd  : s2x_ipor304_repro - settle M-055 with ONE fork measurement. Fresh key, fund USDC and USDT, approve the
+            router, then provideLiquidityUsdc/Usdt at 1e18 and 1e15 wad on a fork at a fresh pin; capture success (ipToken
+            minted) or the exact revert. Also read AmmPoolsService 0x912AE5D9 `_getPoolConfiguration` +
+            AmmConfigurationManager.getAmmPoolsParams to confirm which storage slot the legacy path reads (the service is
+            delegatecalled, so StorageLib slots resolve in the ROUTER's storage, not the AmmStorage contract's).
+            If deposits succeed -> correct the brief's "at cap" line; if IPOR_304 with cap=5e8 -> document the unit/logic
+            mismatch (deposits-only, non-payable per M-016). Do NOT re-probe: trust graph/wiring (S20), batch msg.value
+            (S19), router lock release (S18), legacy exit (S17), stETH paths (S15/S16/S16b), weETH input paths (S14),
+            router dispatch (S13), ipToken/treasury/freeze (S11/S12), ETH refund (S10), rebalance ordering (S9),
+            oracle + rate donation (S7), swap fee math (M-006).
+secondary : s2y_out_of_scope_power - the AM vaults 0xB8a4/0x087b/0x43Ee/0xAbAb are plain ERC-4626 with NO owner()/
+            paused() selector (measured S20) and no admin surface exposed to an EOA; next step is to read their verified
+            source for share-price/donation sensitivity and for any maxWithdraw under-report that could freeze in-scope
+            exits (root cause out of scope => not payable, but the impact would be in scope: document, do not claim).
             s2d_reconstruct stays blocked on an archive RPC (M-008) - do not burn ticks on free endpoints.
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick, 01:25Z). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
 facts     : pin 26,704,531 (this tick, findings/harness/pin-4pools.sh): ipstETH supply 26.099860015917816652 /
