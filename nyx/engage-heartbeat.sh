@@ -54,8 +54,8 @@ if [ "$drift" = "1" ] || [ $((now - last_push)) -ge 3300 ]; then
     echo "$now" > "$STATE_DIR/.last_push"
   fi
   # root-owned git objects would break the operator's own git commands
-  if [ "$(id -u)" = "0" ] && [ -n "${SUDO_UID:-}" ]; then
-    chown -R "$SUDO_UID:${SUDO_GID:-$SUDO_UID}" "$REPO/.git" 2>/dev/null || true
+  if [ "$(id -u)" = "0" ]; then
+    chown -R "$(stat -c %u:%g "$REPO")" "$REPO/.git" 2>/dev/null || true
   fi
 fi
 echo "$line"
