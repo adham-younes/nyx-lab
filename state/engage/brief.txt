@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T02:30:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
+updated   : tick 2026-12-25T02:35:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
             tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
@@ -122,25 +122,40 @@ stages:
                                       M-016 AM-cap grief. No value loss, NOT payable, class CLOSED. Same tick independently
                                       replicated S16/M-029 (11.0000x donation capture) and S16/M-030 (1-wei payment mints
                                       the full 1-ETH amount) at pin 26,704,271 => pin-independent.
-next cmd  : s2t_legacy_redeem - the legacy USDC/USDT pools have never been EXITED on a fork (S6/S12 measured
-            balances and the deposit cap only). Impersonate an existing ipUSDC holder (find one from a Transfer log or
-            by probing ipToken holders) on a fork at a fresh pin, redeem-all through the router, and measure:
-            (a) ipUSDC burned vs USDC received = the 0.5% redeem fee (fee-correct?), (b) the treasury-float ->
-            AM-withdrawal path (float is only 2,750 USDC vs a 91,357 LP bucket, so the AM leg MUST be withdrawn),
-            (c) whether the redeemer is paid the stored LP (91,357.97) or the accrued LP (+1,231.04 unbooked interest,
-            M-020) and who keeps the difference, (d) router/treasury residue after the exit, (e) the USDT pool the same
-            way, (f) a fresh pin + per-second drift control (M-034). Do NOT re-probe: stETH direct/ETH/WETH provide
-            paths + rebalance threshold (S15/S16), weETH input paths (S14), router dispatch (S13), ipToken mint/burn
-            (S11), treasury writes (S11), freeze (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7),
-            rate donation (S7), legacy params/caps (S6), swap fee math (M-006).
-secondary : s2t_router_lock_release_poc (queued by the 02:25Z tick) - prove/refute lock-clear reachability of the
-            router's shared reentrancy guard (M-022b). _delegate order is functionDelegateCall ->
-            _returnBackRemainingEth -> _nonReentrantAfter, so the lock IS held during the ETH refund; the escape needs a
-            nested VIEW selector (whose _delegate runs the unconditional _nonReentrantAfter) and then a state-changing
-            selector, after the service frame returned => expect no state advantage. Also check batchExecutor for a
-            refund/release between items. Run after s2t_legacy_redeem unless that blocks.
+  [done    ] s2t_legacy_redeem        S17/M-036..M-040: the legacy exit path is now MEASURED, first time ever.
+                                      Redeem pays the ACCRUED rate (router event rate 1.318923456356705923 vs
+                                      accrued/supply 1.318923456755586322, agrees to 9 s.f.), fee 0.5% retained,
+                                      net = convertWadToAssetDecimals(gross-fee) round-half-up, paid out of the
+                                      treasury by allowance pull. An AM-touching redeem BOOKS the unbooked interest
+                                      into the storage bucket (stored==accrued after; float-only redeem does not).
+                                      FULL DRAIN of every holder (77 USDC / 18 USDT, sums == totalSupply) on one fork:
+                                      paid 92,584.655535 USDC / 17,053.080363 USDT = initial LP (92,583.784191 /
+                                      17,052.773819) + out-of-scope AM harvest (+0.8713 / +0.3065); residual assets
+                                      708.639482 / 898.585900 == pubFee+treasuryBucket+surplus (708.639481 /
+                                      898.585891) to the wei => NO stranded LP funds, NO exit DoS, NO shortfall.
+                                      74/77 and 16/18 succeeded; the 5 failures are dust (<0.5 asset units) that
+                                      revert IPOR_405, while a 0.59-unit claim is paid 1 unit (round-half-up, M-021
+                                      corroborated) => total dust exposure < 1 USDC unit, not payable. CLASS CLOSED.
+next cmd  : s2u_router_lock_release_poc - prove/refute lock-clear reachability of the router's shared reentrancy
+            guard (M-022b). _delegate order is functionDelegateCall -> _returnBackRemainingEth ->
+            _nonReentrantAfter, so the lock IS held during the ETH refund; the escape needs a nested VIEW selector
+            (whose _delegate runs the unconditional _nonReentrantAfter) followed by a state-changing selector after
+            the service frame returned => expect no state advantage. Fork PoC: a minimal caller contract whose
+            receive() (during the router ETH refund) calls a routed VIEW selector, then a state-changing selector;
+            log whether the second call executes while the outer _delegate frame is still on the stack. Also inspect
+            batchExecutor for a refund/release between items. Budget: one tick, then close as HYPOTHESIS-if-unproven.
+            Do NOT re-probe: legacy exit path (S17), stETH direct/ETH/WETH provide + rebalance threshold (S15/S16),
+            weETH input paths (S14), router dispatch (S13), ipToken mint/burn (S11), treasury writes (S11), freeze
+            (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7), rate donation (S7), legacy
+            params/caps (S6), swap fee math (M-006).
+secondary : s2v_archive_pin - s2d_reconstruct still blocked on archive RPC (M-008). Only retry if a keyless
+            archive endpoint appears; do not burn ticks on free endpoints.
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick, 01:25Z). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
-facts     : pin 26,704,076 (this tick): USDC identity +5.015318194987439873, USDT +3.025004778440169712 (unchanged);
+facts     : pin 26,704,379 (this tick): ipUSDC supply 70,196.480103912275467038, stored LP 91,357.971575726717683080,
+              accrued 92,583.784190726717683080 (U=1,225.812615), float 2,750.208094, AM.maxWithdraw 90,542.215578,
+              AM.totalAssets 167,451.228113; ipUSDT supply 12,839.637171776289259984, stored 16,872.119761555879086551,
+              accrued 17,052.773818555879086551 (U=180.654057), float 751.222950, AM 17,200.136759. Legacy AM drift
+              -115 USDC units per empty block (carry as control). Prior pin 26,704,076 (previous tick): USDC identity +5.015318194987439873, USDT +3.025004778440169712 (unchanged);
               stETH LP 30.334797917346981809 / treasury 0.025622013893001175 / AM maxWithdraw 31.380946162829894830 /
               supply 26.099860015917816652 / rate 1.162259027170100837 (LP/supply). AM.maxWithdraw drifts
               -2,985,263,832 wei/block (out-of-scope vault fee, M-028) => carry a 2-block drift control on any fork.

@@ -147,9 +147,14 @@
    "status": "done",
    "note": "S16b/M-035 (findings/S16b-REBALANCE-BYPASS.md, fork pin 26,704,271, read-only). Static: AmmPoolsServiceBaseV1._provideLiquidity calls _rebalanceIfNeededAfterProvideLiquidity; AmmPoolsServiceStEth._depositEth (ETH/WETH routes) does not. Fork A/B (fresh key per case, snapshot/revert): provideLiquidityEth(1.1 ETH) -> treasury stETH +1,100,000,000,000,000,000, AM.maxWithdraw +0; direct provideLiquidityStEth(1.1 stETH) -> treasury +6,884,547,014,604,291, AM +1,093,115,450,760,866,915. 0.999 ETH control -> treasury +0.999e18, AM -2,985,263,832 (fee only). Drift control -2,985,263,832.00 wei/s over +60s (M-034). Mint unchanged (K vs L spread 93,139,001 ipToken wei < accumulated fee). LP value unaffected (getLiquidityPoolBalance counts treasury + AM); ratio drifts above the 0.1% target; ETH/WETH routes immune to M-016 AM-cap grief. Not payable, no finding. Also independently replicated S16/M-029 (1 stETH donation -> 946,432,964,740,572,019 = 11.0000x for 0.1 ETH) and S16/M-030 (1 ETH donation + msg.value 1 wei -> full 860,393,604,394,282,746 mint, status 0x1; empty-router under-fund reverts StEthSubmitFailed(1e18,IPOR_338)) at this pin => pin-independent.",
    "at": "2026-12-25T02:30:00Z"
+  },
+  "s2t_legacy_redeem": {
+   "status": "done",
+   "note": "S17/M-036..M-040 (findings/S17-LEGACY-REDEEM.md, live pin 26,704,379 + anvil forks, read-only). First ever measurement of a legacy LP exit. Redeem is paid at the ACCRUED rate: router event 0xdb6c8641 rate=1.318923456356705923 vs accrued/supply 1.318923456755586322 (9 s.f.; last digits = out-of-scope AM fee drift), gross=floor(ip*rate/1e18)=64,772.624233189771580438, fee=0.5%=323.863121165948857902, net=convertWadToAssetDecimals(gross-fee) round-half-up=64,448.761112 paid by allowance pull from the treasury. An AM-touching redeem BOOKS the unbooked interest into the storage bucket (stored==accrued after; float-only redeem leaves the 1,225.812615 gap). FULL DRAIN of every holder on one fork (77 ipUSDC / 18 ipUSDT, holder sums == totalSupply exactly): paid 92,584.655535 / 17,053.080363 = initial accrued LP 92,583.784191 / 17,052.773819 + out-of-scope AM harvest +0.8713 / +0.3065 (vault paid 63,140.736145 for a 63,139.864629 maxWithdraw drop). Residual assets after full exit 708.639482 / 898.585900 == pubFee+treasuryBucket+standing surplus 708.639481 / 898.585891 => no stranded LP funds, no exit DoS, no shortfall. 74/77 and 16/18 exited; the 5 failures are dust whose payout floors to 0 (IPOR_405: 284e9 / 234e9 / 4 wei ipUSDC, 199e9 / 1 wei ipUSDT) while a 0.59-unit claim is paid 1 unit (round-half-up, M-021 corroborated live) => total dust exposure < 1 USDC unit, not payable. Effective rate rises across sequential redeems (USDC 1.3123->1.51, USDT 1.3215->1.58) because the 0.5% fee is retained for later LPs; aggregate closure proves no redeemer is paid above the accrued rate. CLASS CLOSED, no finding.",
+   "at": "2026-12-25T03:15:00Z"
   }
  },
- "next": "s2t_legacy_redeem: the legacy USDC/USDT pools have never been EXITED on a fork. Impersonate an existing ipUSDC holder at a fresh pin, redeem-all through the router, and measure (a) ipUSDC burned vs USDC received (0.5% fee?), (b) the treasury-float -> AM-withdrawal path (float 2,750 USDC vs 91,357 LP bucket, so the AM leg must be withdrawn), (c) whether the redeemer is paid the stored LP (91,357.97) or the accrued LP (+1,231.04 unbooked interest, M-020) and who keeps the difference, (d) router/treasury residue, (e) USDT the same way, (f) fresh pin + per-second drift control (M-034).",
+ "next": "s2u_router_lock_release_poc: prove/refute lock-clear reachability of the router's shared reentrancy guard (M-022b). _delegate order = functionDelegateCall -> _returnBackRemainingEth -> _nonReentrantAfter, so the lock IS held during the ETH refund; the escape needs a nested VIEW selector (its _delegate runs the unconditional _nonReentrantAfter) followed by a state-changing selector after the service frame returned. Fork PoC: minimal caller contract whose receive() (during the router ETH refund) calls a routed VIEW selector then a state-changing selector; log whether the second call executes while the outer _delegate frame is on the stack. Also inspect batchExecutor for a refund/release between items. Budget one tick, then close as HYPOTHESIS if unproven.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -165,7 +170,7 @@
    "weeth_threshold": 0
   },
   "pin_block": 26703779,
-  "window": "grant G-5c3e21e6a836 expires 2026-12-25T04:45Z; work this tick was READ-ONLY (eth_call + local anvil fork), no mainnet tx",
+  "window": "grant G-5c3e21e6a836 expires 2026-12-25T04:45Z; work this tick was READ-ONLY (eth_call + local anvil forks), no mainnet tx",
   "legacy_pools_pin26703779": {
    "USDC": {
     "lp": "91357971575726717683080",
@@ -283,7 +288,46 @@
    "eth_1_1_am_delta": "0",
    "direct_1_1_treasury_delta": "6884547014604291",
    "direct_1_1_am_delta": "1093115450760866915"
+  },
+  "pin_26704379": {
+   "ipUSDC_supply": "70196480103912275467038",
+   "ipUSDC_stored_LP": "91357971575726717683080",
+   "ipUSDC_accrued_LP": "92583784190726717683080",
+   "ipUSDC_unbooked_interest": "1225812615000000000000",
+   "USDC_float": "2750208094",
+   "USDC_am_maxWithdraw": "90542215578",
+   "USDC_am_totalAssets": "167451228113",
+   "ipUSDT_supply": "12839637170776289259984",
+   "ipUSDT_stored_LP": "16872119761555879086551",
+   "ipUSDT_accrued_LP": "17052773818555879086551",
+   "ipUSDT_unbooked_interest": "180654057000000000000",
+   "USDT_float": "751222950",
+   "USDT_am_maxWithdraw": "17200136759",
+   "legacy_am_drift_units_per_empty_block": "-115",
+   "redeem_event_selector": "0xdb6c8641",
+   "redeem_event_shape": "topics[treasury,beneficiary,caller] data[rate(1e18),grossWad,ipTokenAmount,feeWad,netWad]"
+  },
+  "legacy_full_exit_26704379": {
+   "USDC": {
+    "holders": 77,
+    "successes": 74,
+    "paid_units": "92584655535",
+    "initial_accrued_LP_wad": "92583784190726717683080",
+    "residual_assets_units": "708639482",
+    "non_LP_buckets_plus_surplus_units": "708639481",
+    "residual_supply_wei": "518927870229"
+   },
+   "USDT": {
+    "holders": 18,
+    "successes": 16,
+    "paid_units": "17053080363",
+    "initial_accrued_LP_wad": "17052773818555879086551",
+    "residual_assets_units": "898585900",
+    "non_LP_buckets_plus_surplus_units": "898585891",
+    "residual_supply_wei": "199588472440"
+   },
+   "dust_failures": "IPOR_405 when the payout floors to 0 (ipUSDC 284,051,745,572 / 234,876,124,653 / 4 wei; ipUSDT 199,588,472,439 / 1 wei); a 0.59-unit claim is paid 1 unit (round-half-up)"
   }
  },
- "next_secondary": "s2t_router_lock_release_poc: minimal caller contract on a fork whose receive() (during the router ETH refund) calls a routed VIEW selector (runs the unconditional _nonReentrantAfter and clears the shared lock) then a state-changing selector; log whether it executes while the outer _delegate frame is still on the stack (expect YES on settled state => no advantage). Also inspect batchExecutor for a refund/release between items. Queued by the 02:25Z tick; run after s2t_legacy_redeem unless blocked."
+ "next_secondary": "s2v_archive_pin: s2d_reconstruct stays blocked on archive RPC (M-008) - only retry if a keyless archive endpoint appears."
 }
