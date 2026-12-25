@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T03:45:00Z",
+ "updated": "2026-12-25T04:05:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -166,9 +166,14 @@
    "status": "done",
    "note": "M-051..M-057 (findings/S20-TRUST-GRAPH.md, live pin 26,704,677, read-only). Trust graph intact: treasury wiring is immutable and matches S1/S12 to the address; the router AssetServices mapping (slot 1000012) gives stETH (pools 0xcd96BA89, openSwap 0x0ccccdc5, closeSwap 0xa07f30cb) and weETH (pools 0x6966DEfb, 0, 0), with legacy USDC/USDT routed to immutables (0x912AE5D9 / 0x4EF45ECc / 0x9A9f6034 / 0x11a02a63); every wiring setter reverts IPOR_014 for a non-owner (IPOR_404/406 for the two treasury transfers) and upgradeTo reverts on all 9 proxies. Caps corrected: USDC/USDT (5e8, 50, 500), stETH (uint32max, 1, 10), weETH (uint32max, 0, 0). New HYPOTHESIS M-055: \"USDC/USDT at cap\" is not reproducible from configuration (cap 5e8 vs LP 92.6k/17.1k).",
    "at": "2026-12-25T03:45:00Z"
+  },
+  "s2x_ipor304_repro": {
+   "status": "done",
+   "note": "S21/M-058..M-061 (read-only, no fork - foundry absent). M-058: cap formula cfgMax=maxLiquidityPoolBalance*1e18 (AmmPoolsService.sol:232) vs wad-vs-wad check (AmmStorage.sol:249); router slot 1000008 USDC/USDT=(5e8,50,500) => cfgMax 5e26 wad vs stored LP 91,357.97/16,872.12 tokens => M-055 CONFIRMED, IPOR_304 unreachable, 'at cap' line withdrawn. M-059: legacy route reverts EMPTY at 249 gas inside the router->service delegatecall (callTracer) for provide Usdc/Usdt/Dai + redeemUsdc, at 26,703,288 / 26,703,979 / latest; direct calls revert empty after ~21.8k gas, amount-independent. M-060: contradicts S6/M-012 and S17 at those same pins => cause UNKNOWN, no finding claimed. M-061 HYPOTHESIS only (freeze of ~$108k) not claimed.",
+   "at": "2026-12-25T04:05:00Z"
   }
  },
- "next": "every in-scope entry point has now been executed on a fork. Open leads left: (1) M-008 archive-RPC event reconstruction (blocked on a free archive endpoint); (2) static-only review of out-of-scope dependencies that the in-scope contracts trust (IPOR Fusion Plasma vault share pricing, ether.fi eETH claim accounting, Lido share rounding) for a class that becomes payable THROUGH an in-scope call; (3) re-pin drift check of the four pools (cheap, do at the top of any tick with spare budget).",
+ "next": "s2y_legacy_route_reconcile: rebuild foundry, anvil fork at a fresh pin, replay (1) S17's exact redeem drain and (2) M-012's exact cast-call provide probe; decide method-difference vs real regression, else bisect the pin via eth.drpc.org. Also open: M-008 archive event reconstruction, swap-rate depression (needs messageSigner), cross-version storage layout (needs admin upgrade), out-of-scope dependency review.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -390,6 +395,19 @@
     "coverage_gross": "1.052694"
    },
    "note": "surplus(float+AM-LP accrued) identical to the S17 full-drain residual; stETH/weETH rate == LP/supply exactly"
+  },
+  "pin_26704799": {
+   "router_slot1000004_reentrancy": "1",
+   "router_slot1000002_paused": "0",
+   "RouterFunctionPaused_provideUsdc": "0",
+   "RouterFunctionPaused_provideUsdt": "0",
+   "RouterFunctionPaused_redeemUsdc": "0",
+   "legacy_cfgMax_wad": "500000000000000000000000000",
+   "stored_lp_usdc_wad": "91357971575726717683080",
+   "stored_lp_usdt_wad": "16872119761555879086551",
+   "legacy_route_frame_gas_router_ctx": 249,
+   "legacy_route_frame_gas_direct_ctx": "21760-21940 (amount-independent)",
+   "note": "S21: legacy provide/redeem revert empty in the router delegatecall at 249 gas; IPOR_304 unreachable by construction (M-058)"
   }
  }
 }

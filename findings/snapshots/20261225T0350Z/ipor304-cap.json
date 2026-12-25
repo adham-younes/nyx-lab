@@ -1,0 +1,52 @@
+{
+ "pin": 26704775,
+ "rpc": "https://ethereum-rpc.publicnode.com",
+ "USDC": {
+  "pools_service_slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "router_slot": "0x0000000000000000000000000000000000000000000001f4000000321dcd6500",
+  "pools_service_params": {
+   "maxLiquidityPoolBalance": 0,
+   "autoRebalanceThreshold": 0,
+   "ammTreasuryAndAssetManagementRatio": 0
+  },
+  "router_params": {
+   "maxLiquidityPoolBalance": 500000000,
+   "autoRebalanceThreshold": 50,
+   "ammTreasuryAndAssetManagementRatio": 500
+  },
+  "getBalance_words": [
+   0,
+   0,
+   91357971575726717683080,
+   89316402963000000000000
+  ],
+  "stored_liquidityPool_wad": "91357971575726717683080",
+  "cfgMax_from_pools_service": "0",
+  "headroom_cfgMax_minus_lp": "-91357971575726717683080",
+  "ceiling": ">= 1000000000000000000000000 (no IPOR_304 at 1e24)"
+ },
+ "USDT": {
+  "pools_service_slot": "0x0000000000000000000000000000000000000000000000000000000000000000",
+  "router_slot": "0x0000000000000000000000000000000000000000000001f4000000321dcd6500",
+  "pools_service_params": {
+   "maxLiquidityPoolBalance": 0,
+   "autoRebalanceThreshold": 0,
+   "ammTreasuryAndAssetManagementRatio": 0
+  },
+  "router_params": {
+   "maxLiquidityPoolBalance": 500000000,
+   "autoRebalanceThreshold": 50,
+   "ammTreasuryAndAssetManagementRatio": 500
+  },
+  "getBalance_words": [
+   0,
+   0,
+   16872119761555879086551,
+   17019482702000000000000
+  ],
+  "stored_liquidityPool_wad": "16872119761555879086551",
+  "cfgMax_from_pools_service": "0",
+  "headroom_cfgMax_minus_lp": "-16872119761555879086551",
+  "ceiling": ">= 1000000000000000000000000 (no IPOR_304 at 1e24)"
+ }
+}
