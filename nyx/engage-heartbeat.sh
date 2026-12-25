@@ -9,7 +9,7 @@ RPC=${NYX_RPC:-https://ethereum-rpc.publicnode.com}
 CHROOT=/workspace/kali
 STATE_DIR="$REPO/state/engage"
 HB="$STATE_DIR/heartbeat.jsonl"
-LOCK=/tmp/nyx-heartbeat.lock
+LOCK=/lab/var/run/nyx-heartbeat-run.lock
 
 ROUTER=0x16d104009964e694761C0bf09d7Be49B7E3C26fd
 STORAGE_USDC=0xB3d1c1aB4D30800162da40eb18B3024154924ba5
@@ -17,8 +17,7 @@ STORAGE_USDT=0x364f116352EB95033D73822bA81257B8c1f5B1CE
 TREASURY_WEETH=0xcC2fF2D38666723ea56c122097F6215B90d74196
 TREASURY_STETH=0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E
 
-exec 9>"$LOCK" || exit 1
-flock -n 9 || exit 0
+if exec 9>"$LOCK" 2>/dev/null; then flock -n 9 || exit 0; fi
 
 jcall() {  # $1=address $2=sig $3.. = args ; prints compact JSON
   local addr=$1 sig=$2; shift 2

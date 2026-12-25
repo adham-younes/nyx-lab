@@ -211,6 +211,9 @@ fi
 
 dt=$(( $(date +%s) - t0 ))
 printf '[nyx] %s\n' "$report"
+if [ -x /workspace/project/nyx-lab/nyx/engage-heartbeat-daemon.sh ]; then
+  bash /workspace/project/nyx-lab/nyx/engage-heartbeat-daemon.sh >>/lab/var/log/nyx-heartbeat-boot.log 2>&1 || true
+fi
 printf 'SESSION-READY | ok=%d fail=%d skipped=%d | wrappers=%d containers=%d tor=%s | %ss\n' \
   "$ok" "$bad" "$skip" "$n_wrap" "$(docker ps -q 2>/dev/null | wc -l)" \
   "$(port_open 9050 && echo up || echo down)" "$dt"
