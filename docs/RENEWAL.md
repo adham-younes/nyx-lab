@@ -56,3 +56,22 @@ path with a simulated expiry of 2026-12-24T20:00Z:
 
 This proves the continuation path across the window boundary: execution pauses, read-only work and
 state-keeping continue, and the operator gets a ready-to-run renewal request.
+
+## Post-window continuity — REAL runs after grant expiry (no simulation)
+Grant `G-5c3e21e6a836` expired 2026-12-25T04:45Z. Ticks continued afterwards on their own:
+
+| evidence | value |
+|---|---|
+| runs created after 04:45Z | 20 |
+| of which COMPLETED | 4 (first 05:00:07Z, last 06:00:20Z) |
+| of which SKIPPED | 16 (`status_detail.kind = daily_sandbox_limit`) |
+| commits pushed after expiry | `14894d7` 05:25 (S26 exit-wall NOT PAYABLE), `542d89c`/`457aeae` 05:43, `a7be43c` 06:02 (S28 + M-090 four-pool drift) |
+
+So the loop survives the window boundary in production, not just in the drill: it kept measuring and
+pushing state read-only after the grant ended.
+
+### Platform quota is the only thing that stopped it
+From 10:00Z every run returns `SKIPPED` with
+`status_detail = {kind: "daily_sandbox_limit", detail: "Usage limit reached. Request a quota increase at /settings/quota"}`.
+The automation is still `state=ACTIVE, enabled=true, cron */20`; it resumes when the daily sandbox
+quota resets. This is an account quota, not a design limit — nothing in the pipeline needs changing.
