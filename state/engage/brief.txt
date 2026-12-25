@@ -1,7 +1,7 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T00:45:00Z  (read-only; real grant expiry 2026-12-25T04:45Z is still in the future,
-            the earlier 2026-12-24T20:00Z "expiry" was a drill. No mainnet tx, no gate op this tick.)
+updated   : tick 2026-12-25T01:00:00Z  (read-only; real grant expiry 2026-12-25T04:45Z still in the future. No mainnet
+            tx, no gate op this tick.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -54,15 +54,34 @@ stages:
                                       S12/M-021: only arithmetic smell = convertWadToAssetDecimals is round-half-up
                                       while storage reconciles the un-rounded wad => |error| <= 0.5 asset unit
                                       (5e-7 USDC) per router-only rebalance, not attacker-addressable. NOT payable.
-next cmd  : s2p_router_static — the in-scope router impl 0xcc735caf5354415308dbd826e9734a70b69461d6 (0.8.26,
-            Sourcify match) is the ONLY in-scope contract whose logic has not been read end-to-end (S11 censused
-            its selector table only). Read IporProtocolRouter: fallback/dispatch, _onlyOwner branches,
-            delegatecall surface, ETH handling (_depositEth/_returnBackRemainingEth — already closed in S10),
-            provideLiquidityStEth/WeEth + redeem fee plumbing, and whether the router itself validates anything
-            the services rely on (e.g. recipient==msg.sender checks, amount>0). Then AmmPoolsServiceBaseV1 fee
-            math only as context (out of scope). Do NOT re-probe: ipToken mint/burn + routing table (closed, S11), treasury write surface (closed, S11),
-            freeze reachability (closed, S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7),
-            rate donation (S7), legacy pool params (S6), swap fee math (M-006).
+  [done    ] s2p_router_static       S13/M-022..M-024: router impl 0xcc735caf read end-to-end (Sourcify match, 0.8.26).
+                                      Dispatch census (mechanical, 110 selectors): 60 router-locked (_nonReentrantBefore),
+                                      16 _onlyOwner, 34 views, **0 state-changing unguarded**. transferToTreasury/
+                                      transferToCharlieTreasury sit in the LOCK group not the OWNER group -> gate is
+                                      relocated into AmmGovernanceService (IPOR_404/406, already measured M-009).
+                                      Live @26,703,890: impl slot=0xcc735caf, slot0=1 (initialized), owner=0xD92E…,
+                                      appointedOwner=0, reentrancyStatus=1, paused()=0 on all key selectors.
+                                      M-022b: _delegate calls _nonReentrantAfter() UNCONDITIONALLY (releases the shared
+                                      lock even for the 34 view branches) and refunds the whole ETH balance inside the
+                                      same frame; guard-defeat reachable from a contract caller's receive() but the
+                                      outer service frame has already returned => no state advantage, HYPOTHESIS not
+                                      claimed. M-023: the router validates NOTHING (no poolAsset/inputAsset/
+                                      beneficiary/amount checks); AmmPoolsServiceWeEth (0x6966defb, match) does.
+                                      FORK-MEASURED whole-balance credit: _depositEthToEethLiquidityPoolExternal uses
+                                      getTotalEtherClaimOf(router) (whole claim, not delta) => 1 eETH donated to the
+                                      router was captured in full by the next 0.1 ETH provider (0.0812 -> 0.8928
+                                      ipweETH, router eETH back to 1 wei). Not payable: only a donor can create the
+                                      balance, no in-protocol flow strands eETH (dust = 1 wei). ALL 11 in-scope
+                                      deployed contracts are now read.
+next cmd  : s2q_weeth_input_paths — the two weETH provide input paths never measured: provideLiquidity(weETH,WETH)
+            (_unwrapWethToEth -> IWETH.withdraw(amount) -> deposit, msg.value unchecked) and provideLiquidity(weETH,eETH)
+            (_wrapEethToWeEth(amount, msg.sender) -> approve(weETH, amount) -> weETH.wrap). Measure on a fork:
+            exact ipweETH minted per input, wrap/unwrap rounding direction, whether the eETH allowance to weETH is left
+            non-zero after wrap, and whether the WETH path leaves WETH/ETH in the router. Reuse
+            findings/harness/weeth-generic-provide-probe.sh. Then a fresh 4-pool solvency pin for drift.
+            Do NOT re-probe: router dispatch/pause table (S13), ipToken mint/burn (S11), treasury writes (S11),
+            freeze (S11), ETH refund (S10), rebalance ordering (S9), oracle update (S7), rate donation (S7),
+            legacy params (S6), swap fee math (M-006).
 post_win  : DRILL ONLY. Real grant G-5c3e21e6a836 expires 2026-12-25T04:45Z (still future at this tick). findings/RENEWAL-REQUEST.md was written during the 2026-12-24T23:13Z drill and stays as the template; re-issue it only after real expiry. All work this tick was read-only (eth_call + local anvil fork).
 facts     : pin 26,703,779: legacy USDC LP 91,357.971575726717683080 / vault bucket 89,316.402963 / pubFee 380 /
               treasuryBucket 323.624163078294877047 / float 2,750.208094 / AM maxWithdraw 90,542.424750 (value
@@ -98,18 +117,26 @@ facts     : pin 26,703,779: legacy USDC LP 91,357.971575726717683080 / vault buc
               31380958957670678794 = 31406581071563679969; buckets pubFee 3.6e17 + treasury 711770259375914196;
               ipstETH supply 26099860015917816652; lens rate 1.162259523115441834 = LP/supply (soap 0).
             weETH pool @same pin: LP = treasury weETH 486320372188819783, AM maxWithdraw 0, all buckets 0.
-decisions : 35 (see decisions.md; last: Sourcify method unlock + s2o_legacy_treasury_static queued)
+            ROUTER 0x16d104009964e694761C0bf09d7Be49B7E3C26fd (UUPS) @26,703,890: impl 0xcc735caf5354415308dbd826e9
+              734a70b69461d6, slot0=1, owner slot1000000=0xD92E9F03…, appointedOwner slot1000001=0, reentrancyStatus
+              slot1000004=1, paused()=0 for provideLiquidityStEth/provideLiquidity(weETH generic)/provideLiquidityUsdc/
+              redeemFromAmmPoolStEth/openSwapPayFixed28daysStEth/transferToTreasury/closeSwapsStEth; router holds 0 ETH
+              and 1 wei eETH; weETH service 0x6966defb920d4d0aa8886feddc7f84e1b1c5a318 (AmmPoolsServiceWeEth, match).
+decisions : 38 (see decisions.md; last: Sourcify method unlock + s2o_legacy_treasury_static queued)
 evidence  : findings/S2-FINDINGS.md (M-001..M-009), S3-LP-ROUNDTRIP, S4-LP-CAPS, S5-FREEZE-MECHANISM,
             S6-LEGACY-POOLS (M-010..M-013), S7-ORACLE-RATE (M-014, M-015), S9-REBALANCE-ORDERING (M-016),
-            S10-ETH-REFUND (M-017), S11-IPTOKEN-TREASURY-SURFACE (M-018, M-019), S12-LEGACY-STATIC (M-020, M-021),
+            S10-ETH-REFUND (M-017), S11-IPTOKEN-TREASURY-SURFACE (M-018, M-019), S12-LEGACY-STATIC (M-020, M-021), S13-ROUTER-STATIC (M-022..M-024),
             VERIFY-2026-12-24.md
-            harness: findings/harness/iptoken-treasury-probe.sh -> snapshots/20261225T0015Z/{probe.raw,router-selectors.tsv};
+            harness: findings/harness/router-dispatch-census.py -> snapshots/20261225T0100Z/router-dispatch-census.tsv
+            (110 rows), findings/harness/weeth-generic-provide-probe.sh -> snapshots/20261225T0100Z/{weeth-generic-provide.raw,router-state.raw};
+            findings/harness/iptoken-treasury-probe.sh -> snapshots/20261225T0015Z/{probe.raw,router-selectors.tsv};
             findings/harness/legacy-treasury-probe.sh -> snapshots/20261225T0036Z/{probe.raw,gated-surface-census.txt},
             Sourcify sources in snapshots/20261225T0021Z/src/
 note      : No payable finding yet. Cleared classes: accounting identities (4 pools), swap fee math, LP round-trip,
             access control, legacy 6-decimal conversion + redeem ordering, freeze/DoS on legacy pools, oracle update
             permission, exchange-rate donation/inflation, rebalance-ordering exit DoS (deposit-side griefing only).
-            Remaining: router-impl static review (next), swap-driven rate depression (needs EIP-712 signer),
-            cross-version storage layout (needs admin action).
+            Remaining: ALL in-scope deployed code now read (S11,S12,S13). Open leads: swap-driven rate depression (needs an
+            EIP-712 messageSigner signature), cross-version storage layout (needs an admin upgrade), and the weETH
+            eETH/WETH input paths (next tick).
 rebuild   : mkdir -p ~/.foundry/bin && curl -sL github.com/foundry-rs/foundry/releases/download/stable/foundry_stable_linux_amd64.tar.gz | tar -xz -C ~/.foundry/bin
             git clone --depth 1 https://github.com/IPOR-Labs/ipor-protocol.git /tmp/ipor

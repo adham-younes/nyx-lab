@@ -1,0 +1,15 @@
+== router proxy 0x16d104009964e694761C0bf09d7Be49B7E3C26fd state @pin 26703890 ==
+EIP1967 impl slot: 0x000000000000000000000000cc735caf5354415308dbd826e9734a70b69461d6
+slot0 (Initializable _initialized/_initializing): 0x0000000000000000000000000000000000000000000000000000000000000001
+slot1000000 owner: 0x000000000000000000000000d92e9f039e4189c342b4067cc61f5d063960d248
+slot1000001 appointedOwner: 0x0000000000000000000000000000000000000000000000000000000000000000
+slot1000004 reentrancyStatus: 0x0000000000000000000000000000000000000000000000000000000000000001
+owner(): 0xD92E9F039E4189c342b4067CC61f5d063960D248
+getImplementation(): 0xCC735cAf5354415308dBD826e9734A70b69461d6
+paused(0x137a3595) [provideLiquidityStEth(address,uint256)]: 0
+paused(0x0e2b403e) [provideLiquidity(address,address,address,uint256)]: 0
+paused(0xe8bd543f) [provideLiquidityUsdc(address,uint256)]: 0
+paused(0x0d2ef998) [redeemFromAmmPoolStEth(address,uint256)]: 0
+paused(0x35bbd56e) [openSwapPayFixed28daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint8,bytes32,bytes32))]: 0
+paused(0x9dd267e6) [transferToTreasury(address,uint256)]: 0
+paused(0xa78ad96e) [closeSwapsStEth(address,uint256[],uint256[],((uint256,uint256,uint8,bytes32,bytes32),uint256,uint256,uint256,uint256,uint256))]: 0

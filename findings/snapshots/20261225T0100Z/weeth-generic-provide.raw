@@ -1,0 +1,12 @@
+RPC=https://ethereum-rpc.publicnode.com pin=26703888
+baseline provide: OK
+ipweETH(B) after 0.1 ETH provide = 81164939487462887
+eeth deposit: OK
+eETH(A) = 999999999999999998
+eETH donation to router: OK
+router eETH after donation = 999999998999999998
+second provide: OK
+ipweETH(B) after second 0.1 ETH provide = 973979273037905250
+delta minted for the same 0.1 ETH = 892814333550442363 wei ipweETH
+router eETH after second provide = 1
+router ETH = 0

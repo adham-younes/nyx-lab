@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-25T00:45:00Z",
+ "updated": "2026-12-25T01:00:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -122,9 +122,14 @@
    "status": "done",
    "note": "S12/M-020+M-021 (pin 26,703,779, read-only eth_call + Sourcify exact_match sources). Deployed-era sources fetched for 5 impls (legacy AmmTreasury 0x866d6c95 USDC / 0xabcb3ad4 USDT = byte-identical; legacy AmmStorage 0x91c35e8e / 0x622827f7 = identical; AmmStorageBaseV1 0x4f4f1613 weETH). Machine census of every external/public function: legacy treasury 14 fns / 10 writes / 0 unguarded, legacy storage 30/16/0, weETH storage 18/7/0 -> no unguarded write path. Immutable wiring verified: storage.getConfiguration = (in-scope treasury, in-scope router) on both; treasury.getConfiguration = (asset, 6, storage, AM, router); owner 0xD92E9F03, paused=false, soap all-zero. Solvency at new pin: USDC LP 91,357.971575726717683080, assets (float 2,750.208094 + AM maxWithdraw 90,542.424750) 93,292.632844, full-exit need 90,901.181718 => 1.0263x; USDT LP 16,872.119761555879086551, assets 17,951.399447, need 16,787.759163 => 1.0693x. Stored LP UNDER-states accrued LP by 1,231.037105 / 183.718800 = unbooked AM interest (1,226.021788 / 180.693795) + standing surplus (5.015317 / 3.025005) -> redeemer forfeits unbooked interest to stayers; pool-favourable, deposits capped (M-012) so no capture. M-021: convertWadToAssetDecimals is round-half-up while the storage reconciles the un-rounded wad => |delta| <= 0.5 asset unit (5e-7 USDC/USDT) per router-only rebalance, phantom credit in the deposit direction; not attacker-addressable, not payable. Legacy static class CLOSED.",
    "at": "2026-12-25T00:45:00Z"
+  },
+  "s2p_router_static": {
+   "status": "done",
+   "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03\u2026, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
+   "at": "2026-12-25T01:00:00Z"
   }
  },
- "next": "s2p_router_static: read the in-scope router impl 0xcc735caf5354415308dbd826e9734a70b69461d6 (Sourcify match, 0.8.26) end-to-end - the only in-scope contract whose logic is unreviewed (S11 censused selectors only). Focus: fallback dispatch + _onlyOwner branches, delegatecall surface, ETH handling, provideLiquidityStEth/WeEth + redeem fee plumbing, and whether the router validates recipient/amount itself.",
+ "next": "s2q_weeth_input_paths: fork-measure provideLiquidity(weETH,WETH) and provideLiquidity(weETH,eETH) (mint per input, wrap/unwrap rounding, leftover eETH->weETH allowance, WETH/ETH residue), then a fresh 4-pool solvency pin",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
