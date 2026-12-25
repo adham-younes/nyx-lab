@@ -51,3 +51,10 @@ The caller paid 1 wei of ETH and received ipstETH shares for 0.001 stETH.
 Every other in-scope entry point is either capped (USDC/USDT deposits `IPOR_304`), fee-correct
 (weETH −0.5 %, stETH −0.500 %), admin-gated (`IPOR_014`, `IPOR_202`) or signer-gated (swap open:
 `IPOR_015` + ECDSA + expiration, S8).
+
+## Companion observation — stray ETH at the router
+`IporProtocolRouterAbstract._returnBackRemainingEth()` refunds the **entire** router ETH balance to
+`msg.sender` at the end of every state-changing call (`address(this).balance`, not a per-call delta).
+Any ETH left in the router is therefore claimable by the next caller. Live balance measured
+`0` (so no exposure today); same informational class as the stETH sweep, and the same fix
+(track the per-call delta instead of the absolute balance).
