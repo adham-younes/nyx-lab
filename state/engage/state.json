@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-26T01:20:00Z",
+  "updated": "2026-12-26T01:24:47Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -217,7 +217,7 @@
       "at": "2026-12-26T00:50:00Z"
     }
   },
-  "next": "freeze class CLOSED (mechanism proven read-only by state override, reachability refuted; S32). Standing watch: run findings/harness/freeze-margin-mechanism-probe.py (9 impl slots + BaseV1 buckets + freeze margin) each tick; re-open static review only if an impl slot changes, a bucket writer loses onlyRouter, an openSwap selector is unpaused, or maxWithdraw < convertToAssets. No payable candidate; renewal is operator-held (findings/RENEWAL-REQUEST.md).",
+  "next": "weETH service CLOSED, no defect (S33). Standing watch green @26,711,220 (9/9 impl SAME, margins unchanged, mechanism reproduces, writers onlyRouter). All 12 in-scope contracts now fully read; every reachable surface measured/closed; no payable candidate (S28). Standing watch only: run findings/harness/freeze-margin-mechanism-probe.py + weeth-service-closure-pin.py each tick; re-open static review only on an impl-slot change, a bucket writer losing onlyRouter, an openSwap unpaused, maxWithdraw<convertToAssets, or a non-dust router residue. Renewal is operator-held (findings/RENEWAL-REQUEST.md).",
   "facts": {
     "steth_pool_config": {
       "autoRebalanceThreshold": 1,
@@ -748,6 +748,45 @@
       "bucket_writers": "5 writers, all onlyRouter (updateStorageWhenOpenSwap*Internal, updateStorageWhenCloseSwap*Internal, updateStorageWhenTransferToTreasuryInternal, updateStorageWhenTransferToCharlieTreasuryInternal)",
       "eoa_probe": "both transfer writers -> custom error 0x83849d95 + 'IPOR_008' (CallerNotIporProtocolRouter)",
       "reachability": "REFUTED: all 24 openSwap* paused (M-099), swap books empty (M-071), bucket transfers owner-gated (M-009/M-022), AM leg = convertToAssets (gap 0 wei, M-077)"
+    },
+    "weeth_service_closure_26711227": {
+      "service": "0x6966defb920d4d0aa8886feddc7f84e1b1c5a318",
+      "runtime_bytes": 23380,
+      "proxy": false,
+      "external_state_changing": [
+        "provideLiquidity(address,address,address,uint256) payable - no gate, branch by param value",
+        "provideLiquidityWeEthToAmmPoolWeEth(address,uint256) - no gate",
+        "provideLiquidityWeEth(address,uint256) payable (base) - no gate",
+        "redeemFromAmmPoolWeEth(address,uint256) - no gate, burns msg.sender, pays weETH from treasury",
+        "rebalanceBetweenAmmTreasuryAndAssetManagementWeEth() - isAppointedToRebalanceInAmm"
+      ],
+      "redeem_pays": "weETH from treasury via base _redeem; NO unwrap, NO ETH output (source-confirmed)",
+      "redeem_liveness_probe": "router.redeemFromAmmPoolWeEth(deadbeef,1) EOA 0 ipweETH -> IPOR_403 (routed+alive)",
+      "whole_claim_surface": "_depositEthToEethLiquidityPoolExternal returns getTotalEtherClaimOf(router) (whole claim, M-024)",
+      "allowance_after": "eETH.allowance(router->weETH)=0 (wrap consumes approve same tx, S14)",
+      "verdict": "no defect; whole-claim credit donor-gated at 1 wei"
+    },
+    "router_residue_26711227": {
+      "ETH": "0",
+      "stETH_wei": "1",
+      "weETH": "0",
+      "WETH": "0",
+      "eETH_wei": "1",
+      "getTotalEtherClaimOf_router_wei": "1",
+      "note": "donation surfaces (M-024/M-025/M-029) capturable = 1 wei; no in-protocol flow strands value"
+    },
+    "standing_watch_26711220": {
+      "impl_slots": "9/9 SAME vs S32/S30",
+      "stETH_pubFee": "360000000000000000",
+      "stETH_treasuryBucket": "711770259375914196",
+      "stETH_maxWithdraw_eq_convertToAssets": true,
+      "stETH_freeze_margin_wei": "30346538483085668314",
+      "stETH_freeze_margin_pct": "96.5887",
+      "weETH_freeze_margin_wei": "486320372188819783",
+      "weETH_freeze_margin_pct": "100.0000",
+      "mechanism": "collatPF=lhs+1 -> REVERT SafeCast (router-visible); boundary -> LP=0",
+      "writers": "all onlyRouter -> IPOR_008 from EOA",
+      "drift_wei": "2651910230800 over 74 blocks = 2.99e9 wei/s == vault fee S25/M-034"
     }
   },
   "mode": "post_window_readonly",
