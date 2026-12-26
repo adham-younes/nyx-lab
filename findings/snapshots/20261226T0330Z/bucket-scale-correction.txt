@@ -1,0 +1,14 @@
+# USDC treasuryBucket word (getBalance()[3]) after migration at 20884395
+# first block with bucket >= 1e18: 20884781
+b=20884395 words=4 bucket=123200220856 bucket/1e12=0.123200 bucket/1e18=0.000000 rate=1138885116666088313
+b=20884396 words=4 bucket=123200220856 bucket/1e12=0.123200 bucket/1e18=0.000000 rate=1138885119929472646
+b=20884400 words=4 bucket=123200220856 bucket/1e12=0.123200 bucket/1e18=0.000000 rate=1138885132983011184
+b=20900000 words=4 bucket=1159934269234000000000000 bucket/1e12=1,159,934,269,234.000000 bucket/1e18=1,159,934.269234 rate=1139279597483868044
+b=20884780 words=4 bucket=123200220856 bucket/1e12=0.123200 bucket/1e18=0.000000 rate=1138886376340431074
+b=20884781 words=4 bucket=1159934269234000000000000 bucket/1e12=1,159,934,269,234.000000 bucket/1e18=1,159,934.269234 rate=1138886379603861787
+b=20884782 words=4 bucket=1159934269234000000000000 bucket/1e12=1,159,934,269,234.000000 bucket/1e18=1,159,934.269234 rate=1138886378726982855
+b=21000000 words=4 bucket=1061618866505000000000000 bucket/1e12=1,061,618,866,505.000000 bucket/1e18=1,061,618.866505 rate=1142510921367391706
+OLD_AM USDC @20884394: code=680B balanceOf(asset,token) of treasury? -> 56863147455  (asset.balanceOf(oldAM)=0)
+OLD_AM USDC @latest: code=680B balanceOf(asset,token) of treasury? -> 2750208094  (asset.balanceOf(oldAM)=0)
+OLD_AM USDT @20884394: code=680B balanceOf(asset,token) of treasury? -> 29445459067  (asset.balanceOf(oldAM)=0)
+OLD_AM USDT @latest: code=680B balanceOf(asset,token) of treasury? -> 751222950  (asset.balanceOf(oldAM)=0)

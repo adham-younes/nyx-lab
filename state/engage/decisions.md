@@ -295,3 +295,51 @@
   treasuries, 26,700,000 -> latest in 10,000-block publicnode windows, testing "donation-derived, not
   caller-reproducible". Renewal remains operator-held (`findings/RENEWAL-REQUEST.md`); execution stays paused
   (post-window).
+
+- 2026-12-26T03:40Z | NOW (this tick, read-only) — s13_surplus_provenance 1/2 DONE:
+  `findings/S39-SURPLUS-PROVENANCE-AND-LEGACY-MIGRATION.md`; harness `findings/harness/surplus-provenance.py` (NEW) and
+  `findings/harness/legacy-am-migration-probe.py` (NEW) + the standing `upgrade-watch-pin.py`; raw
+  `findings/snapshots/20261226T0330Z/`. `eth_call`/`eth_getStorageAt`/`eth_getCode` on archive state (drpc) only;
+  no fork, no transaction, no gate op, no wrapper.
+- 2026-12-26T03:40Z | M-136 (OBSERVED, **new upgrade event**): the legacy pools were migrated in ONE block,
+  **20,884,395 (2024-10-03T10:28:59Z)**: `AmmStorage` impl USDC `0x229e0b94…11fe` → `0x91c35e8e…6ab1`, USDT
+  `0x98123c13…36da` → `0x622827f7…3f2e`, **and** `treasury.getConfiguration().assetManagement` USDC
+  `0x7aa7b0b7…f260` → `0x43Ee0243…7ca2`, USDT `0x8e679c1d…d6b5` → `0xAbAb980f…8e3e`, same block; storage + router
+  pointers unchanged; the float followed the vault (USDC 56,863.147455 → 1,220,982.441301; USDT 29,445.459067 →
+  1,013,156.242646). Both treasuries stayed 680 B ERC-1967 proxies → the change is a **state write**, not a redeploy.
+  Consequence for the watch: "9/9 impl slots SAME" is a present-state reading and cannot date a change.
+- 2026-12-26T03:40Z | M-137 (OBSERVED, surplus provenance answered for the present pin): surplus
+  (`float + newAM.maxWithdraw − rate·supply/1e18/1e12`) is **flow-dependent, always pool-favorable, bounded**.
+  Ladder in wei (USDC / USDT): 20,884,395 **7,088,755,747 / 2,241,777,830**; 21,000,000 7,047,398,932 / 3,478,505,078;
+  22,000,000 3,234,049,176 / 6,269,691,336; 23,000,000 1,403,598,312 / 2,014,233,650; 24,000,000 1,591,163,202 /
+  1,374,417,610; **25,000,000 → head 708,639,482 / 898,585,891** (bit-identical for 1,711,833 blocks; S28's "708.639481 /
+  898.585890" is the same wei count truncated to 6 dp). Since a redemption pays at the stored rate, the residual stays with
+  the remaining LPs and is **not extractable by the caller who creates it** → the "donation-derived, caller-reproducible"
+  hypothesis is DISPROVED for the present pin. **HYPOTHESIS (unmeasured):** the +7,088.755747 step is realised unbooked
+  vault yield at the migration (same mechanism as M-011/M-045). Pre-migration surplus value is UNKNOWN — see M-139.
+- 2026-12-26T03:40Z | M-138 (OBSERVED, not a finding): `AmmStorage.getBalance()[3]` (treasuryBucket) read
+  `123,200,220,856` for blocks 20,884,395…20,884,780 (1e12 off the neighbouring scale) and was corrected at
+  20,884,781 to `1,159,934,269,234,000,000,000,000`. The **stored exchange rate is continuous at both boundaries**
+  (+944,876,477,122 wei across 394→395 = 0.000083 %; +3,263,430,713 wei across 780→781 = 0.00000029 %), so no
+  rebalance priced the mis-scaled bucket and no consumer could trade against it. Recorded because it is exactly the
+  shape a unit bug would have.
+- 2026-12-26T03:40Z | M-139 (OBSERVED, **capability limit**): the pre-migration vaults — USDC `0x7aa7b0b7…f260` →
+  impl `0xd9f0c6ff3f1fef05f483ee0255640c4f200d2a7b`, USDT `0x8e679c1d…d6b5` → impl
+  `0x6416e385f08421f524e2c7335444e56e897f7ddd` (both Sourcify `runtimeMatch: match`, 11,442 B) — **revert with empty
+  returndata on every economic view** at block 20,884,394 (`getBalance`, `balanceOf`, `maxWithdraw`, `convertToAssets`,
+  `totalAssets`, `totalSupply`, `decimals`, `getConfiguration`); only `asset()` answers. They hold **0 underlying and
+  0 aUSDC/aUSDT at 20,884,394 and at head** → fully unwound, no stranding, not a liveness finding. Binding rule: any claim
+  pinned before 20,884,395 about legacy solvency must be built from token balances + logs, never from the vault's ABI;
+  `eth_call → 0x` from a 680 B proxy is "reverted empty", distinct from M-134's "no code".
+- 2026-12-26T03:40Z | Standing pin 26,711,832 (OBSERVED, `upgrade-watch-pin.txt`): 8/8 EIP-1967 impl slots SAME
+  (router `0xcc735caf…61d6`), 4/4 ipToken keccaks == S30 (4412/4412/5577/4027 B), four-pool pin unchanged — stETH
+  coverage 1.035318× rate 1.162708016858722495, weETH coverage 1.000000× rate 1.108586957762390199 (== M-045), legacy
+  surplus 708,639,482 / 898,585,891 wei; stETH exit wall end-to-end redeem 1.960227489471435546 ipstETH = 7.510 % of LP.
+  Note: `pip install pycryptodome` was required in this sandbox for `upgrade-watch-pin.py` (`from Crypto.Hash import keccak`).
+- 2026-12-26T03:40Z | TRIGGER SCOREBOARD: (i) impl slot — 8/8 SAME at head (but M-136 proves the watch cannot see history);
+  (ii) ipToken keccak — 4/4 SAME; (iii)–(v), (vii) not re-run (S38: `IPOR_008`, 24/24 paused, gap 0, no new `from` frame);
+  (vi) wiring — unchanged at head (migration probe re-read `getConfiguration()` on both treasuries);
+  **NEW (viii): any in-scope proxy whose impl or wired target differs from the S30/S36 baselines WHEN RE-READ.**
+  **No new surface, no payable candidate; S28 stands.** Queued: s13 2/2 — value the OLD vaults at 20,884,394 from
+  underlying `Transfer` logs in a ±10,000-block window (publicnode 10k windows). Renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).

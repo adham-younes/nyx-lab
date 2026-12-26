@@ -1,0 +1,90 @@
+# rpc=https://eth.drpc.org head=26711833
+==============================================================================
+USDC: AM @20000000=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260  @21000000=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+USDC: first block with AM=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 -> 20884395 (prev 0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260)
+
+## USDC @ 20884394
+   treasury.config      = ['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', '0x0000000000000000000000000000000000000006', '0xb3d1c1ab4d30800162da40eb18b3024154924ba5', '0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x229e0b9443b1f31d5cd0df69d50b9171667411fe
+   getBalance() words   = 4 -> [4601431521091256615080, 2999999999588039867349, 1213101702521778492737402, 1163968892569123165486416]
+   float=56,863.147455 supply=1065862278635406168252244 rate=1138884171789611191 LP=1,213,893.678445
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=99972222 maxWithdraw=0.999999 convertToAssets=0.999999 
+   surplus(float+AM_new-LP)          = -1,157,029,530,991 wei (-1,157,029.530991)
+   surplus(float+AM_new+AM_old-LP)   = -1,157,029,530,991 wei (-1,157,029.530991)
+
+## USDC @ 20884395
+   treasury.config      = ['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', '0x0000000000000000000000000000000000000006', '0xb3d1c1ab4d30800162da40eb18b3024154924ba5', '0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x91c35e8edc103468692d2394b48b0b3d228f6ab1
+   getBalance() words   = 4 -> [4601431521091256615080, 2999999999588039867349, 1213252103798778527471842, 123200220856]
+   float=1,220,982.441301 supply=1065862278635406168252244 rate=1138885116666088313 LP=1,213,894.685553
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=99972222 maxWithdraw=0.999999 convertToAssets=0.999999 
+   surplus(float+AM_new-LP)          = 7,088,755,747 wei (7,088.755747)
+   surplus(float+AM_new+AM_old-LP)   = 7,088,755,747 wei (7,088.755747)
+
+## USDC @ 20884396
+   treasury.config      = ['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', '0x0000000000000000000000000000000000000006', '0xb3d1c1ab4d30800162da40eb18b3024154924ba5', '0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x91c35e8edc103468692d2394b48b0b3d228f6ab1
+   getBalance() words   = 4 -> [4601431521091256615080, 2999999999588039867349, 1213252103798778527471842, 123200220856]
+   float=1,220,982.441301 supply=1065862278635406168252244 rate=1138885119929472646 LP=1,213,894.689031
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=99972222 maxWithdraw=0.999999 convertToAssets=0.999999 
+   surplus(float+AM_new-LP)          = 7,088,752,269 wei (7,088.752269)
+   surplus(float+AM_new+AM_old-LP)   = 7,088,752,269 wei (7,088.752269)
+
+## USDC @ 26711833
+   treasury.config      = ['0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', '0x0000000000000000000000000000000000000006', '0xb3d1c1ab4d30800162da40eb18b3024154924ba5', '0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x91c35e8edc103468692d2394b48b0b3d228f6ab1
+   getBalance() words   = 4 -> [0, 0, 91357971575726717683080, 89316402963000000000000]
+   float=2,750.208094 supply=70196480103912275467038 rate=1319107722134432278 LP=92,596.718971
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=8038834755073 maxWithdraw=90,555.150359 convertToAssets=90,555.150359 
+   surplus(float+AM_new-LP)          = 708,639,482 wei (708.639482)
+   surplus(float+AM_new+AM_old-LP)   = 708,639,482 wei (708.639482)
+==============================================================================
+USDT: AM @20000000=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5  @21000000=0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e
+USDT: first block with AM=0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e -> 20884395 (prev 0x8e679c1d67af0cd4b314896856f09ece9e64d6b5)
+
+## USDT @ 20884394
+   treasury.config      = ['0xdac17f958d2ee523a2206206994597c13d831ec7', '0x0000000000000000000000000000000000000006', '0x364f116352eb95033d73822ba81257b8c1f5b1ce', '0x8e679c1d67af0cd4b314896856f09ece9e64d6b5', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x98123c13af94bf49b5338d780551c45295de36da
+   getBalance() words   = 4 -> [2059481764351262861381, 262999999399812216127, 1008379423133517728280244, 981424075811380759726464]
+   float=29,445.459067 supply=876819514791428685320333 rate=1152932739658818811 LP=1,010,913.925374
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=99970588 maxWithdraw=0.999999 convertToAssets=0.999999 
+   surplus(float+AM_new-LP)          = -981,467,466,308 wei (-981,467.466308)
+   surplus(float+AM_new+AM_old-LP)   = -981,467,466,308 wei (-981,467.466308)
+
+## USDT @ 20884395
+   treasury.config      = ['0xdac17f958d2ee523a2206206994597c13d831ec7', '0x0000000000000000000000000000000000000006', '0x364f116352eb95033d73822ba81257b8c1f5b1ce', '0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e
+   getBalance() words   = 4 -> [2059481764351262861381, 262999999399812216127, 1010666130901136968553780, 0]
+   float=1,013,156.242646 supply=876819514791428685320333 rate=1152934495369283881 LP=1,010,915.464815
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=99970588 maxWithdraw=0.999999 convertToAssets=0.999999 
+   surplus(float+AM_new-LP)          = 2,241,777,830 wei (2,241.777830)
+   surplus(float+AM_new+AM_old-LP)   = 2,241,777,830 wei (2,241.777830)
+
+## USDT @ 20884396
+   treasury.config      = ['0xdac17f958d2ee523a2206206994597c13d831ec7', '0x0000000000000000000000000000000000000006', '0x364f116352eb95033d73822ba81257b8c1f5b1ce', '0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e
+   getBalance() words   = 4 -> [2059481764351262861381, 262999999399812216127, 1010666130901136968553780, 0]
+   float=1,013,156.242646 supply=876819514791428685320333 rate=1152934497258236007 LP=1,010,915.466472
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=99970588 maxWithdraw=0.999999 convertToAssets=0.999999 
+   surplus(float+AM_new-LP)          = 2,241,776,173 wei (2,241.776173)
+   surplus(float+AM_new+AM_old-LP)   = 2,241,776,173 wei (2,241.776173)
+
+## USDT @ 26711833
+   treasury.config      = ['0xdac17f958d2ee523a2206206994597c13d831ec7', '0x0000000000000000000000000000000000000006', '0x364f116352eb95033d73822ba81257b8c1f5b1ce', '0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e', '0x16d104009964e694761c0bf09d7be49b7e3c26fd']
+   storage impl slot    = 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e
+   getBalance() words   = 4 -> [0, 0, 16872119761555879086551, 17019482702000000000000]
+   float=751.222950 supply=12839637170776289259984 rate=1328182657168093883 LP=17,053.383414
+   old_am: code=680B shares=None maxWithdraw=REVERT convertToAssets=0.000000 eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   new_am: code=21600B shares=1547652293674 maxWithdraw=17,200.746355 convertToAssets=17,200.746355 
+   surplus(float+AM_new-LP)          = 898,585,891 wei (898.585891)
+   surplus(float+AM_new+AM_old-LP)   = 898,585,891 wei (898.585891)
+
+# JSON-BEGIN
+{"rpc": "https://eth.drpc.org", "head": 26711833, "pools": {"USDC": {"migrated_at": 20884395, "rows": [{"block": 20884394, "treasury_config": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x0000000000000000000000000000000000000006", "0xb3d1c1ab4d30800162da40eb18b3024154924ba5", "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x229e0b9443b1f31d5cd0df69d50b9171667411fe", "float": 56863147455, "supply": 1065862278635406168252244, "rate": 1138884171789611191, "buckets": [4601431521091256615080, 2999999999588039867349, 1213101702521778492737402, 1163968892569123165486416], "lp": 1213893678445, "new_am": {"code_bytes": 21600, "maxWithdraw": 999999, "shares": 99972222, "convertToAssets": 999999}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": -1157029530991, "surplus_incl_old_am": -1157029530991}, {"block": 20884395, "treasury_config": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x0000000000000000000000000000000000000006", "0xb3d1c1ab4d30800162da40eb18b3024154924ba5", "0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x91c35e8edc103468692d2394b48b0b3d228f6ab1", "float": 1220982441301, "supply": 1065862278635406168252244, "rate": 1138885116666088313, "buckets": [4601431521091256615080, 2999999999588039867349, 1213252103798778527471842, 123200220856], "lp": 1213894685553, "new_am": {"code_bytes": 21600, "maxWithdraw": 999999, "shares": 99972222, "convertToAssets": 999999}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": 7088755747, "surplus_incl_old_am": 7088755747}, {"block": 20884396, "treasury_config": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x0000000000000000000000000000000000000006", "0xb3d1c1ab4d30800162da40eb18b3024154924ba5", "0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x91c35e8edc103468692d2394b48b0b3d228f6ab1", "float": 1220982441301, "supply": 1065862278635406168252244, "rate": 1138885119929472646, "buckets": [4601431521091256615080, 2999999999588039867349, 1213252103798778527471842, 123200220856], "lp": 1213894689031, "new_am": {"code_bytes": 21600, "maxWithdraw": 999999, "shares": 99972222, "convertToAssets": 999999}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": 7088752269, "surplus_incl_old_am": 7088752269}, {"block": 26711833, "treasury_config": ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0x0000000000000000000000000000000000000006", "0xb3d1c1ab4d30800162da40eb18b3024154924ba5", "0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x91c35e8edc103468692d2394b48b0b3d228f6ab1", "float": 2750208094, "supply": 70196480103912275467038, "rate": 1319107722134432278, "buckets": [0, 0, 91357971575726717683080, 89316402963000000000000], "lp": 92596718971, "new_am": {"code_bytes": 21600, "maxWithdraw": 90555150359, "shares": 8038834755073, "convertToAssets": 90555150359}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": 708639482, "surplus_incl_old_am": 708639482}]}, "USDT": {"migrated_at": 20884395, "rows": [{"block": 20884394, "treasury_config": ["0xdac17f958d2ee523a2206206994597c13d831ec7", "0x0000000000000000000000000000000000000006", "0x364f116352eb95033d73822ba81257b8c1f5b1ce", "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x98123c13af94bf49b5338d780551c45295de36da", "float": 29445459067, "supply": 876819514791428685320333, "rate": 1152932739658818811, "buckets": [2059481764351262861381, 262999999399812216127, 1008379423133517728280244, 981424075811380759726464], "lp": 1010913925374, "new_am": {"code_bytes": 21600, "maxWithdraw": 999999, "shares": 99970588, "convertToAssets": 999999}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": -981467466308, "surplus_incl_old_am": -981467466308}, {"block": 20884395, "treasury_config": ["0xdac17f958d2ee523a2206206994597c13d831ec7", "0x0000000000000000000000000000000000000006", "0x364f116352eb95033d73822ba81257b8c1f5b1ce", "0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x622827f76a106aa9f4399d8e2f5ff9822a593f2e", "float": 1013156242646, "supply": 876819514791428685320333, "rate": 1152934495369283881, "buckets": [2059481764351262861381, 262999999399812216127, 1010666130901136968553780, 0], "lp": 1010915464815, "new_am": {"code_bytes": 21600, "maxWithdraw": 999999, "shares": 99970588, "convertToAssets": 999999}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": 2241777830, "surplus_incl_old_am": 2241777830}, {"block": 20884396, "treasury_config": ["0xdac17f958d2ee523a2206206994597c13d831ec7", "0x0000000000000000000000000000000000000006", "0x364f116352eb95033d73822ba81257b8c1f5b1ce", "0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x622827f76a106aa9f4399d8e2f5ff9822a593f2e", "float": 1013156242646, "supply": 876819514791428685320333, "rate": 1152934497258236007, "buckets": [2059481764351262861381, 262999999399812216127, 1010666130901136968553780, 0], "lp": 1010915466472, "new_am": {"code_bytes": 21600, "maxWithdraw": 999999, "shares": 99970588, "convertToAssets": 999999}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": 2241776173, "surplus_incl_old_am": 2241776173}, {"block": 26711833, "treasury_config": ["0xdac17f958d2ee523a2206206994597c13d831ec7", "0x0000000000000000000000000000000000000006", "0x364f116352eb95033d73822ba81257b8c1f5b1ce", "0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e", "0x16d104009964e694761c0bf09d7be49b7e3c26fd"], "storage_impl": "0x622827f76a106aa9f4399d8e2f5ff9822a593f2e", "float": 751222950, "supply": 12839637170776289259984, "rate": 1328182657168093883, "buckets": [0, 0, 16872119761555879086551, 17019482702000000000000], "lp": 17053383414, "new_am": {"code_bytes": 21600, "maxWithdraw": 17200746355, "shares": 1547652293674, "convertToAssets": 17200746355}, "old_am": {"code_bytes": 680, "maxWithdraw": null, "maxWithdraw_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "shares": null, "shares_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "convertToAssets": 0}, "surplus_current_am": 898585891, "surplus_incl_old_am": 898585891}]}}}
