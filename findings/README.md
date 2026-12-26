@@ -24,6 +24,8 @@
 - `S26-EXIT-WALL.md` — S26 — stETH AM vault: exit wall is real, root cause is the third-party vault ⇒ NOT PAYABLE
 - `S27-SCOPE-REAUDIT.md` — S27 — scope re-audit: the 13th entry is a meta designation; the 12th contract (ipUSDT) was unmeasured and is now measured
 - `S28-ENGAGEMENT-SUMMARY.md` — S28 — ENGAGEMENT SUMMARY (IPOR, Immunefi) — verdict: NO PAYABLE CANDIDATE
+- `S29-IMPL-SLOTS-AND-PIN.md` — S29 — upgrade watch (8/8 impl slots SAME) + four-pool pin @26,708,272 — no candidate
+- `S30-TICK-UPGRADE-WATCH-AND-WALL-REPIN.md` — S30 — upgrade watch + ipToken code-hash baseline + four-pool pin (5th) + stETH wall re-measured; NEW: the vault window is a fixed 0.114% of NAV (refills, not draining) — no candidate
 - `S3-LP-ROUNDTRIP.md` — S3 — LP provide/redeem round-trip on the weETH pool (fork, local anvil, no mainnet tx)
 - `S4-LP-CAPS.md` — S4 — LP deposit reachability across pools (fork, local anvil, read+local tx only)
 - `S5-FREEZE-MECHANISM.md` — S5 — `getLiquidityPoolBalance()` freeze condition: mechanism confirmed in source, reachability NOT established

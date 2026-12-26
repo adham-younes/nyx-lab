@@ -1,6 +1,6 @@
 === ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-25T06:02:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick closed s4_summary: wrote findings/S28-ENGAGEMENT-SUMMARY.md (12-contract census, S3..S27 closed classes, stETH exit wall NOT PAYABLE, explicit NO PAYABLE CANDIDATE) and ran a fresh read-only four-pool drift pin @block 26,705,462 (M-090): USDC surplus 708.639481 / USDT 898.585890 identical to M-045 to the wei, weETH rate 1.108586957762390199 exact, stETH AM declined 6.73e-6 stETH ~= vault fee; all pools solvent. No new surface, no candidate.)
+updated   : tick 2026-12-26T00:12:00Z  (POST-WINDOW read-only. Grant G-5c3e21e6a836 expired 2026-12-25T04:45Z -> stage post_window_readonly. This tick ran s5_watch: findings/S30-TICK-UPGRADE-WATCH-AND-WALL-REPIN.md @block 26,710,861. M-093: 8/8 proxy impl slots SAME as S29 + new keccak baseline for the 4 immutable ipTokens. M-094: four-pool pin, USDC surplus 708.639481 / USDT 898.585890 identical to the wei to M-045 and weETH rate 1.108586957762390199 exact (5th independent pin); all pools solvent. M-095: stETH exit wall reproduced end-to-end (max redeem 1.959627270698547363 ipstETH = 7.508% of LP; withdraw max 2.270612264769697729, bound-idle 0.020150499727963628). M-096 NEW: the vault's idle buffer is a FIXED FRACTION of NAV (idle/NAV 0.00114017 -> 0.00114007 over 5,595 blocks), so the window refills proportionally and is not draining (refines M-086). M-097: weETH AM leg fusnweETH is empty (0 assets/0 supply/0 shares); whole 0.48632 weETH pool is treasury float => no wall on weETH. No new surface, no candidate.)
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -298,8 +298,23 @@ stages:
                                       708.639481 + USDT 898.585890 exact vs M-045; weETH rate + coverage(1.0)
                                       exact; stETH AM -3.00e9 wei/s == M-034 vault fee. All pools solvent.
                                       In-scope set = 12 contracts, ALL read. No payable candidate. Class CLOSED.
-next cmd  : s4_summary DONE (S28 written). Idle read-only. On subsequent ticks: one cheap four-pool drift pin
-            (pin-4pools equivalent via eth_call) only if a new pool event appears, and re-open static review only
-            if the router or a treasury implementation slot changes on-chain (upgrade). Renewal is operator-held
-            (findings/RENEWAL-REQUEST.md); execution stays paused (post-window). No further spend on unchanged
-            surfaces is justified.
+  [done    ] s5_watch                 S30/M-093..M-097 (pin 26,710,861, read-only eth_call): upgrade watch 8/8 impl slots
+                                      SAME as S29 (26,708,272) + keccak256 baseline for ipUSDC/ipUSDT/ipweETH/ipstETH
+                                      runtime code; router lock slot 1 = NOT_ENTERED; paused() is NOT routed
+                                      (IPOR_012) so it is not a liveness signal. Four-pool pin: USDC surplus
+                                      708.639481 / USDT 898.585890 identical to the wei to M-045 (5th pin), weETH
+                                      rate exact, stETH supply identical to S29; coverage 1.0077/1.0527/1.0353/1.0000.
+                                      stETH exit wall re-measured end-to-end via eth_call state-override holder:
+                                      max redeem 1.959627270698547363 ipstETH = 2.278477 stETH = 7.508% of LP;
+                                      withdraw() max 2.270612264769697729, first revert +283 wei, bound-idle
+                                      0.020150499727963628 (= fuse capacity, S26 0.019569379632315668). NEW M-096:
+                                      idle/NAV = 0.11400% at BOTH pins 5,595 blocks apart (idle +0.000676324422585232,
+                                      +1.209e-7 stETH/block) => the window is a fixed-fraction refilling buffer,
+                                      not draining/frozen; M-086 refined, no escalation. M-097: weETH AM leg
+                                      fusnweETH immutable, 0 assets / 0 supply / 0 shares, whole 0.48632 weETH pool
+                                      is treasury float => no wall on weETH. NO new surface, NO payable candidate.
+next cmd  : s5_watch DONE (S30 written). Idle read-only. Each later tick: run
+            `python3 findings/harness/upgrade-watch-pin.py` (impl slots + ipToken code hashes + four-pool pin;
+            no cast/anvil needed) and compare to S30's baselines. Re-open static review ONLY if an impl slot or an
+            ipToken keccak changes. Renewal is operator-held (findings/RENEWAL-REQUEST.md); execution stays paused
+            (post-window). No payable candidate exists in the current state.

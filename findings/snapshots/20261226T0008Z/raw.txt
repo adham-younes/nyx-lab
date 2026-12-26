@@ -1,0 +1,46 @@
+# curated run output - tick 2026-12-26T00:0xZ (two discarded attempts: a mislabeled
+# balanceOf target in the first [D] block and a KeyError on an error-shaped RPC reply in the
+# first [E] block; both were script bugs, corrected below.  Values below are the final run.)
+block=26710861
+
+[A] implementation slots (EIP-1967)
+router      0xcc735caf5354415308dbd826e9734a70b69461d6  SAME
+treasEth    0x30ae182cc30d312dd4f2824c635b8dc5f805153c  SAME
+treasWeEth  0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0  SAME
+treasUsdc   0x866d6c951c4b29120e5a545440280ad8d4a0eb49  SAME
+treasUsdt   0xabcb3ad4f5ec4f662c4e253916d952244049a82b  SAME
+storUsdc    0x91c35e8edc103468692d2394b48b0b3d228f6ab1  SAME
+storUsdt    0x622827f76a106aa9f4399d8e2f5ff9822a593f2e  SAME
+storWeEth   0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c  SAME
+
+[A] immutable ipToken runtime code (keccak256 of eth_getCode)
+ipUSDC   bytes= 4412 keccak=0xd0b52fed1a3487993a298e256ef21a3823c53a7fb93b88861bc2c506795d6cfb
+ipUSDT   bytes= 4412 keccak=0x3d745ef0bc5d2fd27c12f2249984eaf9f927c301a553be2b90ed9d188beaa3db
+ipweETH  bytes= 5577 keccak=0x4c10088bad3db1c1b18fe1e6b84c8af6fa9ef802d4977f10a8fdfb4767bd9098
+ipstETH  bytes= 4027 keccak=0x882e759cdbf454be6b4873e5473b663204d9c1a7b29e5400c9dc9eff794b0f9a
+
+router.paused()          = REVERT (execution reverted: IPOR_012) [selector not routed]
+router reentrancy slot   = 0x0000000000000000000000000000000000000000000000000000000000000001
+
+[B] four-pool drift pin
+stETH supply=26.099860015917816652 float=0.025623599487944907 AM=31.392698079995173454 LP=30.346551420107204155 coverage=1.035318x rate=1.162709355590390516
+weETH supply=0.438684912160995870 float=0.486320372188819783 AM=0.000000000000000000 LP=0.486320372188819783 coverage=1.000000x rate=1.108586957762390199
+USDC  supply=70196.480104 float=2750.208094 AM=90554.225621 LP=92595.794234 surplus=708.639481 coverage=1.007653x
+USDT  supply=12839.637171 float=751.222950 AM=17200.810237 LP=17053.447297 surplus=898.585890 coverage=1.052692x
+
+[C] stETH AM vault 0xb8a45110
+totalAssets=1973.973661025320153817 totalSupply=178869.24014541
+treasury shares=2844.61143659 NAV(convertToAssets)=31.392698079995173454
+maxWithdraw(T)=31.392698079995173454  idle(stETH held by vault)=2.250461765041734101
+over-report(maxWithdraw/idle) = 13.95x
+withdraw() max OK=2270612264769697729 (2.270612264769697729)  first revert=2270612264798249221 (2.270612264798249221)  bound-idle=20150499727963628.000000000000000000
+end-to-end redeem max ipstETH=1959627270698547363 (1.959627270698547363) gross stETH=2.278477 = 7.508% of LP(30.346551)
+
+[D] weETH AM leg 0x087b40429637F5366175b1c9379613b01d00a860 (immutable, impl slot 0, code 22332B)
+name()  = Fusion weETH looping Ethereum   symbol() = fusnweETH   decimals() = 20
+totalAssets = 0   totalSupply = 0   asset() = 0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee (weETH)
+V.balanceOf(treasury) = 0            # NOTE: earlier draft mislabeled weETH.balanceOf(T) as "treasury shares"
+V.maxWithdraw(treasury) = 0
+V.convertToAssets(486320372188819783) = 4863203721888197   # share price 0.01 with an empty vault
+weETH.balanceOf(V) = 0
+weETH.balanceOf(treasury) = 486320372188819783             # the whole pool is treasury float

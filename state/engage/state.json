@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-25T06:02:00Z",
+  "updated": "2026-12-26T00:12:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -205,6 +205,11 @@
       "status": "done",
       "finding": "S28-ENGAGEMENT-SUMMARY.md",
       "note": "12-contract census + S3..S27 closed classes + stETH exit wall NOT PAYABLE + explicit NO PAYABLE CANDIDATE; plus fresh four-pool drift pin @26,705,462 (M-090)."
+    },
+    "s5_watch": {
+      "status": "done",
+      "note": "S30/M-093..M-097 @block 26,710,861 (read-only eth_call; pycryptodome keccak; no cast/anvil). M-093: 8/8 proxy EIP-1967 impl slots SAME as S29 (26,708,272) => the audited code is still running; new baseline keccak256 of runtime code for the 4 immutable ipTokens (ipUSDC 4412B d0b52fed..., ipUSDT 4412B 3d745ef0..., ipweETH 5577B 4c10088b..., ipstETH 4027B 882e759c...); router lock slot 1000004 = 1 (NOT_ENTERED); paused() reverts IPOR_012 (selector not routed) => not a liveness signal. M-094: four-pool pin; USDC surplus 708.639481 / USDT 898.585890 identical to the wei to M-045 (5th independent pin); weETH rate 1.108586957762390199 exact; stETH ipToken supply identical to S29 (26.099860015917816652); coverage USDC 1.007653x USDT 1.052692x stETH 1.035318x weETH 1.000000x. M-095: stETH exit wall re-measured end-to-end (state-override holder, ipstETH balance slot 2): max redeem 1.959627270698547363 ipstETH = 2.278477 stETH = 7.508% of LP; vault withdraw max 2.270612264769697729, first revert 2.270612264798249221, bound-idle 0.020150499727963628. Reproduces S26. M-096 NEW: vault idle/NAV = 0.00114017 (S26 @26,705,266) -> 0.00114007 (now) i.e. fixed 0.11400%; idle +0.000676324422585232 over 5,595 blocks = 1.209e-7 stETH/block => the instant-liquidity window is a fixed-fraction refilling buffer, not draining or frozen; refines M-086, no escalation. M-097: weETH AM leg 0x087b4042 = 'Fusion weETH looping Ethereum' (fusnweETH, 20 dec, immutable): totalAssets 0, totalSupply 0, treasury shares 0, vault weETH 0; the whole 0.486320372188819783 weETH pool is treasury float => no wall on weETH. VERDICT: no new surface, no payable candidate.",
+      "at": "2026-12-26T00:12:00Z"
     }
   },
   "next": "s4_summary DONE (S28 written). Idle read-only; next productive action only on a new pool event (drift pin) or an on-chain impl-slot change (re-open static).",
