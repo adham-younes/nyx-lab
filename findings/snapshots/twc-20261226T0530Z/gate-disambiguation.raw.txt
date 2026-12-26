@@ -1,0 +1,19 @@
+# pin: 0x197996a
+
+== A. dynamic-arg cells re-probed with CORRECT ABI encoding (unprivileged EOA)
+ treasEth  addPauseGuardians([])       REVERT {"code": 3, "message": "execution reverted: Ownable: caller is not the owner", "data": "0x08c379a0000000000000000
+ storUsdc  addPauseGuardians([])       REVERT {"code": 3, "message": "execution reverted: Ownable: caller is not the owner", "data": "0x08c379a0000000000000000
+ router-less treasEth upgradeToAndCall(0,'') REVERT {"code": 3, "message": "execution reverted: Ownable: caller is not the owner", "data": "0x08c379a0000000000000000
+
+== B. who can reach updateStorageWhenDepositToAssetManagement (IPOR_013 vs IPOR_008)
+ from=EOA              REVERT {"code": 3, "message": "execution reverted: IPOR_013", "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000
+ from=router           REVERT {"code": 3, "message": "execution reverted: IPOR_013", "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000
+ from=treasury(usdc)   0x
+ from=josephDeprecated REVERT {"code": 3, "message": "execution reverted: IPOR_013", "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000
+
+== C. same cell with zero args (was IPOR_013) for reference
+ from=EOA args(0,0)    REVERT {"code": 3, "message": "execution reverted: IPOR_013", "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000
+
+== D. legacy treasury depositToAssetManagementInternal(uint256) from router vs EOA
+ from=EOA              REVERT {"code": 3, "message": "execution reverted: IPOR_008", "data": "0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000
+ from=router           REVERT {"code": 3, "message": "execution reverted: \u0018+%\u000f", "data": "0x182b250f"}

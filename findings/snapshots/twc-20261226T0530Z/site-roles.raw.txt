@@ -1,0 +1,37 @@
+
+## treasEth impl=0x30ae182cc30d312dd4f2824c635b8dc5f805153c bytes=12812 abi_functions=25
+   sites=37 dispatch_like=22 calldata_build=10 other=5
+   other_constants=['0x4f1ef286', '0x5b5661d1', '0x715018a6', '0xba087652', '0xc2d41601']
+   NOTE dispatch_like(22) != abi_functions(25)
+
+## treasWeEth impl=0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0 bytes=12812 abi_functions=25
+   sites=37 dispatch_like=22 calldata_build=10 other=5
+   other_constants=['0x4f1ef286', '0x5b5661d1', '0x715018a6', '0xba087652', '0xc2d41601']
+   NOTE dispatch_like(22) != abi_functions(25)
+
+## treasUsdc impl=0x866d6c951c4b29120e5a545440280ad8d4a0eb49 bytes=13027 abi_functions=22
+   sites=32 dispatch_like=19 calldata_build=8 other=5
+   other_constants=['0x4b9d36d2', '0x6bd50cef', '0x72d486db', '0xaaf10f42', '0xdb4216bf']
+   NOTE dispatch_like(19) != abi_functions(22)
+
+## treasUsdt impl=0xabcb3ad4f5ec4f662c4e253916d952244049a82b bytes=13027 abi_functions=22
+   sites=32 dispatch_like=19 calldata_build=8 other=5
+   other_constants=['0x4b9d36d2', '0x6bd50cef', '0x72d486db', '0xaaf10f42', '0xdb4216bf']
+   NOTE dispatch_like(19) != abi_functions(22)
+
+## storUsdc impl=0x91c35e8edc103468692d2394b48b0b3d228f6ab1 bytes=24312 abi_functions=40
+   sites=47 dispatch_like=33 calldata_build=4 other=10
+   other_constants=['0x01e13380', '0x3659cfe6', '0x4f67bbf8', '0x4fe7d9fd', '0x6c2c986e', '0x7f7fa13e', '0x88cd0fc0', '0x93127f21', '0xb987c209', '0xe9c12eb1']
+   NOTE dispatch_like(33) != abi_functions(40)
+
+## storUsdt impl=0x622827f76a106aa9f4399d8e2f5ff9822a593f2e bytes=24312 abi_functions=40
+   sites=47 dispatch_like=33 calldata_build=4 other=10
+   other_constants=['0x01e13380', '0x3659cfe6', '0x4f67bbf8', '0x4fe7d9fd', '0x6c2c986e', '0x7f7fa13e', '0x88cd0fc0', '0x93127f21', '0xb987c209', '0xe9c12eb1']
+   NOTE dispatch_like(33) != abi_functions(40)
+
+## storWeEth impl=0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c bytes=24117 abi_functions=26
+   sites=31 dispatch_like=23 calldata_build=5 other=3
+   other_constants=['0x4fe7d9fd', '0x8129fc1c', '0xcc29516a']
+   NOTE dispatch_like(23) != abi_functions(26)
+
+# storUsdc: EQ-followed constant count vs ABI 40 -> 33

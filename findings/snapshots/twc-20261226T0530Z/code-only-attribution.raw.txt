@@ -1,0 +1,93 @@
+# treasEth 0x30ae182cc30d312dd4f2824c635b8dc5f805153c: functions=25 errors=2
+# treasWeEth 0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0: functions=25 errors=2
+# treasUsdc 0x866d6c951c4b29120e5a545440280ad8d4a0eb49: functions=22 errors=1
+# treasUsdt 0xabcb3ad4f5ec4f662c4e253916d952244049a82b: functions=22 errors=1
+# storUsdc 0x91c35e8edc103468692d2394b48b0b3d228f6ab1: functions=40 errors=0
+# storUsdt 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e: functions=40 errors=0
+# storWeEth 0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c: functions=26 errors=1
+# dep 0xb8a451107a9f87fde481d4d686247d6e43ed715e: functions=43 errors=41
+# dep 0x087b40429637f5366175b1c9379613b01d00a860: functions=43 errors=41
+# dep 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9: functions=0 errors=0
+# dep 0x28BC58e600eF718B9E97d294098abecb8c96b687: functions=0 errors=0
+# dep 0xB3d1c1aB4D30800162da40eb18B3024154924ba5: functions=0 errors=0
+# dep 0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5: functions=0 errors=0
+# dep 0xc52569b5a349a7055e9192dbdd271f1bd8133277: functions=0 errors=0
+
+# attribution of every code-only constant
+
+## treasEth
+  0x08c379a0  solc Error(string) selector
+  0x095ea7b3  AM-vault-stETH.function: approve(address,uint256) | AM-vault-weETH.function: approve(address,uint256)
+  0x12065fe0  UNATTRIBUTED
+  0x4e487b71  solc Panic(uint256) selector
+  0x52b449f3  OWN_ERROR: error CallerNotPauseGuardian(string,address)
+  0x5b5661d1  UNATTRIBUTED
+  0x6e553f65  AM-vault-stETH.function: deposit(uint256,address) | AM-vault-weETH.function: deposit(uint256,address)
+  0x70a08231  AM-vault-stETH.function: balanceOf(address) | AM-vault-weETH.function: balanceOf(address)
+  0xb460af94  AM-vault-stETH.function: withdraw(uint256,address,address) | AM-vault-weETH.function: withdraw(uint256,address,address)
+  0xba087652  AM-vault-stETH.function: redeem(uint256,address,address) | AM-vault-weETH.function: redeem(uint256,address,address)
+  0xce96cb77  AM-vault-stETH.function: maxWithdraw(address) | AM-vault-weETH.function: maxWithdraw(address)
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)
+
+## treasWeEth
+  0x08c379a0  solc Error(string) selector
+  0x095ea7b3  AM-vault-stETH.function: approve(address,uint256) | AM-vault-weETH.function: approve(address,uint256)
+  0x12065fe0  UNATTRIBUTED
+  0x4e487b71  solc Panic(uint256) selector
+  0x52b449f3  OWN_ERROR: error CallerNotPauseGuardian(string,address)
+  0x5b5661d1  UNATTRIBUTED
+  0x6e553f65  AM-vault-stETH.function: deposit(uint256,address) | AM-vault-weETH.function: deposit(uint256,address)
+  0x70a08231  AM-vault-stETH.function: balanceOf(address) | AM-vault-weETH.function: balanceOf(address)
+  0xb460af94  AM-vault-stETH.function: withdraw(uint256,address,address) | AM-vault-weETH.function: withdraw(uint256,address,address)
+  0xba087652  AM-vault-stETH.function: redeem(uint256,address,address) | AM-vault-weETH.function: redeem(uint256,address,address)
+  0xce96cb77  AM-vault-stETH.function: maxWithdraw(address) | AM-vault-weETH.function: maxWithdraw(address)
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)
+
+## treasUsdc
+  0x08c379a0  solc Error(string) selector
+  0x095ea7b3  AM-vault-stETH.function: approve(address,uint256) | AM-vault-weETH.function: approve(address,uint256)
+  0x4e487b71  solc Panic(uint256) selector
+  0x6e553f65  AM-vault-stETH.function: deposit(uint256,address) | AM-vault-weETH.function: deposit(uint256,address)
+  0x72d486db  UNATTRIBUTED
+  0xb460af94  AM-vault-stETH.function: withdraw(uint256,address,address) | AM-vault-weETH.function: withdraw(uint256,address,address)
+  0xce96cb77  AM-vault-stETH.function: maxWithdraw(address) | AM-vault-weETH.function: maxWithdraw(address)
+  0xdb4216bf  UNATTRIBUTED
+  0xdd62ed3e  AM-vault-stETH.function: allowance(address,address) | AM-vault-weETH.function: allowance(address,address)
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)
+
+## treasUsdt
+  0x08c379a0  solc Error(string) selector
+  0x095ea7b3  AM-vault-stETH.function: approve(address,uint256) | AM-vault-weETH.function: approve(address,uint256)
+  0x4e487b71  solc Panic(uint256) selector
+  0x6e553f65  AM-vault-stETH.function: deposit(uint256,address) | AM-vault-weETH.function: deposit(uint256,address)
+  0x72d486db  UNATTRIBUTED
+  0xb460af94  AM-vault-stETH.function: withdraw(uint256,address,address) | AM-vault-weETH.function: withdraw(uint256,address,address)
+  0xce96cb77  AM-vault-stETH.function: maxWithdraw(address) | AM-vault-weETH.function: maxWithdraw(address)
+  0xdb4216bf  UNATTRIBUTED
+  0xdd62ed3e  AM-vault-stETH.function: allowance(address,address) | AM-vault-weETH.function: allowance(address,address)
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)
+
+## storUsdc
+  0x01e13380  UNATTRIBUTED
+  0x0223343f  UNATTRIBUTED
+  0x09ecf77f  UNATTRIBUTED
+  0x4e487b71  solc Panic(uint256) selector
+  0x4f67bbf8  UNATTRIBUTED
+  0x88cd0fc0  UNATTRIBUTED
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)
+
+## storUsdt
+  0x01e13380  UNATTRIBUTED
+  0x0223343f  UNATTRIBUTED
+  0x09ecf77f  UNATTRIBUTED
+  0x4e487b71  solc Panic(uint256) selector
+  0x4f67bbf8  UNATTRIBUTED
+  0x88cd0fc0  UNATTRIBUTED
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)
+
+## storWeEth
+  0x4e487b71  solc Panic(uint256) selector
+  0x4f67bbf8  UNATTRIBUTED
+  0x83849d95  OWN_ERROR: error CallerNotIporProtocolRouter(string,address)
+  0x88cd0fc0  UNATTRIBUTED
+  0xffffffff  selector-mask / sentinel constant (not a dispatch key)

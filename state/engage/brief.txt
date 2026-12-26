@@ -1,85 +1,50 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T05:20Z  (POST-WINDOW read-only. s18_fee_book_attribution DONE:
-            findings/S44-FEE-BOOK-ATTRIBUTION.md; harness `--fee-attrib`; read-only eth_call/eth_getCode on
-            archive state (drpc); no fork, no transaction, no gate op, no wrapper.
-            (1) M-158 OBSERVED - the settled books carry TWO protocol buckets beyond the four balance words:
-            storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury] (6 words, every
-            generation read). v1 identity R == pubFee + treasury + resid holds 16/16 with no free parameter;
-            the fee books explain 45.05%-100.00% of R (57.8/57.0/66.9/72.9/77.8/83.8/82.4/92.5/73.8/93.6/
-            45.1/95.4/96.1/100.0/97.2/99.4 %).
-            (2) M-159 OBSERVED - iporPublicationFee is always an exact multiple of 10 tokens (10..7230);
-            independent on-chain confirmation of the M-006 10-unit publication fee, from the accumulator.
-            (3) M-160 OBSERVED - resid = R - pubFee - treasury lands on a 25.000000-token lattice at 16/16,
-            max deviation 7.22 asset wei (< 3e-7 relative), invariant across pools/impls/4 orders of R.
-            Composition still UNKNOWN; HYPOTHESIS (a) live bucket > settled copy settling in 25-token steps,
-            (b) strategy valuation rounding re-quantised by the 8-dec AM share price. Decisive test needs a
-            LIVE bucket getter (v1 Milton exposes only getIporPublicationFee/getBalance/getAccruedBalance/
-            getVersion) or logs (unusable) -> parked, not a finding.
-            (4) M-161 OBSERVED - at head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440
-            USDT == S2/M-011's delta to within the v2 I5 term (-4,750/-379 wad). The standing surplus is
-            99.293%/99.663% the pool's OWN fee books (703.624163 of 708.639481; 895.560886 of 898.585890);
-            the "unowned surplus" shrinks to 5.02/3.03 tokens. S43 §7 and the S28 summary must be read that way.
-            (5) M-162 CORRECTION of S43 §6: "R is unbooked swap fee / unsettled interest / donations" is
-            REFUTED for the dominant part - those fees DO have book entries; only the 25-token resid survives.
-            (6) METHOD: getIporPublicationFee() is ABSENT on every v2-era treasury impl (PUSH4 checked against
-            the impl, not the 680 B proxy) -> recorded UNKNOWN, never 0.
+updated   : tick 2026-12-26T05:27Z  (POST-WINDOW read-only. s19_dispatch_census DONE:
+            findings/S45-DISPATCH-CENSUS-AND-GATE-MAP.md; new harness `treasury-write-census.py`;
+            read-only eth_getCode/eth_getStorageAt/eth_call, pins 26,712,423 + 26,712,426;
+            no fork, no transaction, no gate op, no wrapper.)
+            (1) M-163 OBSERVED - deployed dispatch table == Sourcify ABI on ALL 7 in-scope treasury/storage
+            impls (25/25, 25/25, 22/22, 22/22, 40/40, 40/40, 26/26; 0 ABI-only). An ABI entry can still be
+            DEAD (AssetMismatch 0x4e83a9b9 is in the BaseV2 ABI and in no impl constant set) -> ABI
+            presence proves nothing either way; bytecode + dynamic probe are the two witnesses.
+            (2) M-164 OBSERVED - ZERO non-view function executes for an unprivileged EOA on any of the 7
+            impls; every one reverts with an explicit gate (Ownable / IPOR_007 / IPOR_008 / IPOR_011 /
+            IPOR_013 / CallerNotPauseGuardian 0x52b449f3 / CallerNotIporProtocolRouter 0x83849d95 /
+            already-initialized). The two dynamic-arg cells (addPauseGuardians, upgradeToAndCall) that were
+            inconclusive under zero-priming are closed with correct encodings -> Ownable.
+            (3) M-165 OBSERVED - GATE MAP: IPOR_008 = router-only (all *Internal mutators on treasuries and
+            storages); IPOR_013 = TREASURY-only on the two legacy AM bookkeeping updaters
+            (updateStorageWhenDepositToAssetManagement / ...WithdrawFromAssetManagement): EOA, router and
+            Joseph all revert IPOR_013, only the treasury proxy 0x1370... returns 0x. Distinct second gate;
+            measured non-reachable from any in-scope caller, recorded so it is not re-"discovered".
+            (4) M-166 OBSERVED - constant harvest complete: every non-ABI 4-byte constant is a solc runtime
+            selector (0x08c379a0/0x4e487b71/0xffffffff), an own custom error, an OUTGOING calldata selector
+            of the out-of-scope ERC-4626 Fusion vault (approve/deposit/balanceOf/allowance/withdraw/redeem/
+            maxWithdraw/getBalance), a real dispatch key (upgradeTo/upgradeToAndCall/renounceOwnership/
+            initialize/...) or a numeric literal (0x01e13380 = 31,536,000 s). 13 constants stay unnamed but
+            are INERT: each reverts EMPTY on its proxy, identical to the 0xdeadbeef control, and 0xdeadbeef
+            reverts EMPTY on all 7 -> the family has NO fallback.
+            (5) FREEZE-INPUT REACHABILITY answered in the negative direction: getLiquidityPoolBalance() is a
+            public view (30.337081729087018174 stETH / 0.486320372188819783 weETH at the pin, == the pool
+            float+LP bucket); the only AM movers are router-gated (IPOR_008) or treasury-gated (IPOR_013).
+            No unprivileged write into the freeze computation. Matches S11/M-019, now from bytecode.
+            (6) METHOD TRAPS -> decisions.md: PUSH4 harvest is over-inclusive (uint32 literals); an EQ-only
+            role heuristic UNDERCOUNTS dispatch keys (solc uses GT binary search: 22/25, 19/22, 33/40,
+            23/26); eth_call zero-arg success/revert is a statement about that call shape only.
             (7) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
 Next: five standing read-only probes at a fresh pin (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py,
       full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on
       a scoreboard trigger (i)-(ix). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking
       read-only, never issue/extend a grant.
-  [done    ] s18_fee_book_attribution S44: R = pubFee + treasury + 25-token resid (16/16); head surplus is
-                                    99.3%/99.7% protocol fee books; tail 5.015318/3.025005 == M-011; M-162
-                                    corrects S43 §6.
+  [done    ] s19_dispatch_census        S45: dispatch == ABI 7/7 (0 hidden keys, no fallback); 0 non-view
+                                        reachable from EOA; IPOR_008 router vs IPOR_013 treasury gates;
+                                        freeze inputs unprivileged-unreachable. No payable candidate.
 
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
   [done    ] plan                     PLAN-8H.md committed
   [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin; IPOR shallow clone /tmp/ipor
-  [done    ] s1_map                   11 assets mapped (S1-SCOPE-MAP.md)
-  [done    ] s1b_source               read surface mapped from interfaces
-  [done    ] s2_invariant             USDC +5.016, USDT +3.025 surplus; standing invariant adopted
-  [done    ] s2b_surface              router 18-field BaseV1; weETH liquidity-only; M-002 corrected
-  [done    ] s2c_swapmath             M-006: swap fee/rounding = NO finding (params verified live)
-  [done    ] s2d_steth_identity       M-007: stETH balanced (AM valued by SHARES); all four pools measured
-  [done    ] s2f_lp_roundtrip         S3: weETH provide/redeem with independent holder = -0.5% (fee), no leak
-  [done    ] s2e_governance           M-009: access-control sweep of ALL in-scope value paths => no unguarded path
-  [done    ] s2g_lp_caps              S4: 'at cap' CLAIM WITHDRAWN (S21/M-058 + S22/M-063): deposits OPEN, real
-                                      ceiling 499,908,642.03 USDC / ~499.98M USDT; a 1 USDC deposit passes the cap.
-  [done    ] s2g_legacy_pools         S6: legacy USDC/USDT carry ZERO collateral; freeze getter absent => M-005 closed
-  [done    ] s2i_oracle_permission    S7: M-014 oracle update is IPOR_202 for any EOA; no updateIndex(address) on the
-                                      deployed build; oracle live. CLASS CLOSED.
-  [done    ] s2j_rate_provenance      S7: M-015 exchange rate is balanceOf-derived => donation-sensitive (fork PoC);
-                                      not payable (flooring loss bounded, inflation attack infeasible, caps 4.29e9).
-  [done    ] s2k_rebalance_ordering   S9/M-016: AM maxDeposit finite (2177.29) and global; filling the vault cap makes
-                                      provide >=1 stETH revert while redeem works => deposit griefing, NOT payable.
-  [done    ] s2d_reconstruct          M-008 UNBLOCKED (S38/M-132..M-135): drpc archive STATE (exact-match verified,
-                                      >=10M blocks); log path now UNUSABLE (S40/M-144) -> state valuation instead.
-  [done    ] s2l_eth_refund           M-017: excess msg.value IS refunded; underfunded submit reverts atomically; router
-                                      does NOT isolate deltas (whole-balance refund/credit). Class CLOSED, informational.
-  [done    ] s2m_iptoken_static       S11/M-018: ipTokens = stock OZ ERC20, no permit/hooks, manager = ROUTER; direct
-                                      mint/burn blocked. CLASS CLOSED.
-  [done    ] s2n_treasury_surface     S11/M-019: 12/12 state-changing treasury fns revert for an EOA on BOTH in-scope
-                                      treasuries; subtracted terms need signer/owner => NOT attacker-reachable.
-  [done    ] s3a_sourcify_pin         ALL 11 in-scope addresses have Sourcify runtime-matched source => S1 blocker VOID.
-  [done    ] s2o_legacy_static        S12/M-020/M-021: legacy treasury+storage expose ZERO unguarded writes; full-exit
-                                      coverage USDC 1.0263x / USDT 1.0693x; only arithmetic smell bounded at 0.5 unit.
-  [done    ] s2p_router_static        S13/M-022..M-024: router impl read end-to-end; 110-selector census: 0 state-changing
-                                      unguarded; router validates nothing (services do).
-  [done    ] s2q_weeth_input_paths    S14/M-025..M-027: four weETH routes mint identical ipweETH per unit value; value
-                                      conservative. M-027 METHOD RULE: never use anvil default accounts for ETH-delta
-                                      tests (EIP-7702 delegation sweeps ETH).
-  [done    ] s2r_steth_roundtrip      S15/M-028: stETH provide/redeem round-trip = -0.5% fee (fee-correct). CLOSED.
-  [done    ] s2s_steth_eth_weth_paths S16/M-029..M-034: stETH ETH+WETH paths; same-block control mints identical ipstETH
-                                      to 0 wei; whole-balance credit/refund confirmed; vault fee measured.
-  [done    ] s5..s12                  watch ticks: S32 freeze mechanism proof, S33/S34 weETH closure+dispatch grid, S35
-                                      reentrancy window, S36 wiring watch (+M-125 mutable wiring), S37 stake/flow
-                                      delegatecall privilege (+M-128 allowance blast radius), S38 scoreboard + RPC
-                                      historical capability (drpc archive state).
-  [done    ] s13_surplus_provenance   S39: migration record 20,884,395. S40: surplus PRE-dates it (hypothesis refuted);
-                                      M-139 corrected (legacy AM uses totalBalance()).
-  [done    ] s14_legacy_am_valuation  S40: ladder 18.5M..head, 2024-era 1.0-1.5% over-collateralisation, decaying to
-                                      dust; no under-collateralised pin >=18.5M; pre-18.5M UNKNOWN -> CLOSED by S41.
-  [done    ] s15_legacy_early_solvency S41: 17.1M..18.5M ladder, each pin via its own generation's ABI; v1->v2
-                                      boundary dated at 18,333,744; no under-collateralised pin; method fix M-147.
+  [done    ] s1_map                   11 assets mapped (S1-SCOPE-MAP.md); S27 reconciled to 12 contracts
+  [done    ] s2..s18                  all closed classes (see findings/S28-ENGAGEMENT-SUMMARY.md and S44)
+  [done    ] s19_dispatch_census      S45 (this tick)

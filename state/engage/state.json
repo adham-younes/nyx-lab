@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T05:20:00Z",
+ "updated": "2026-12-26T05:27:30Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -273,6 +273,11 @@
    "status": "done",
    "note": "S44 (read-only drpc archive eth_call). M-158: storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury]; v1 R == pubFee+treasury+resid 16/16; fee books 45.05-100.00% of R. M-159: pubFee always a multiple of 10 tokens (M-006 confirmed from the accumulator). M-160: resid on a 25.000000-token lattice 16/16, max dev 7.22 asset wei; composition UNKNOWN (live bucket getter absent; logs unusable). M-161: head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT == S2/M-011 within I5; surplus is 99.293%/99.663% protocol fee books. M-162 corrects S43 \u00a76 (unbooked-fee hypothesis refuted for the dominant part). No payable candidate.",
    "at": "2026-12-26T05:20:00Z"
+  },
+  "s19_dispatch_census": {
+   "status": "done",
+   "note": "S45/M-163..M-166 at pin 26,712,423 (re-probe 26,712,426): deployed dispatch == Sourcify ABI on all 7 treasury/storage impls (0 abi-only, dead ABI entry AssetMismatch never emitted); 0 non-view function executes for an unprivileged EOA (explicit gates everywhere); gate map IPOR_008=router, IPOR_013=treasury (legacy AM bookkeeping updaters, treasury caller returns 0x, EOA/router/Joseph revert); every non-ABI constant attributed (solc/own-error/outgoing-ERC4626/numeric) and inert; no fallback (0xdeadbeef empty on all 7). getLiquidityPoolBalance is a view (30.337081729087018174 stETH / 0.486320372188819783 weETH). Raw: findings/snapshots/twc-20261226T0530Z/. No payable candidate; S28 stands.",
+   "at": "2026-12-26T05:27:30Z"
   }
  },
  "next": "s17_stored_rate_vs_realised_yield: decompose the surplus trend into fee-accrued-into-rate vs yield-realised-into-assets using the rows already produced by findings/harness/legacy-am-valuation.py (pins 15,346,642..17,100,000) so S40/M-142's mechanism is a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, observed 18x (16 pre-v2 impl changes 2022-08-15..17.1M, 18,333,744 v1->v2, 20,884,395 ->AmmPoolsAssetManagement). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",

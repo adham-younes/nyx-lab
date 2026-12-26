@@ -1,0 +1,24 @@
+0x5b5661d1 NO_ENTRY
+0xc2d41601 ['assetDecimals()']
+0x4f1ef286 ['upgradeToAndCall(address,bytes)', 'upgradeToAndCall_23573451()']
+0x715018a6 ['renounceOwnership()']
+0x4b9d36d2 NO_ENTRY
+0x6bd50cef ['getConfiguration()']
+0xaaf10f42 ['getImplementation()']
+0x72d486db NO_ENTRY
+0xdb4216bf NO_ENTRY
+0x3659cfe6 ['upgradeTo(address)', 'upgradeTo_790AA3D()']
+0x4fe7d9fd NO_ENTRY
+0x6c2c986e NO_ENTRY
+0x7f7fa13e ['getSwapIds(address,uint256,uint256)']
+0x93127f21 NO_ENTRY
+0xb987c209 NO_ENTRY
+0xe9c12eb1 ['getSwapsReceiveFixed(address,uint256,uint256)']
+0x8129fc1c ['initialize()']
+0xcc29516a ['confirmTransferOwnership()']
+0x01e13380 NO_ENTRY
+0x0223343f NO_ENTRY
+0x09ecf77f NO_ENTRY
+0x4f67bbf8 NO_ENTRY
+0x88cd0fc0 NO_ENTRY
+0x4e83a9b9 NO_ENTRY
