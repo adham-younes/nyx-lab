@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-26T02:30:00Z",
+  "updated": "2026-12-26T02:40:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -225,9 +225,13 @@
       "status": "done",
       "note": "S35/M-115..M-117 @pin 26,711,431, READ-ONLY anvil fork (foundry v1.11.0, sha256-verified tarball) + probe contract; no mainnet tx. Closes S13/M-022b's UNKNOWN. 5-mode matrix from the ETH-refund callback (lock ENTERED, exactly 1 callback/case): nested state-changing call under the held lock -> Error(IPOR_016); after ONE routed view (getIpTokenExchangeRate) -> same nested call SUCCEEDS; after a NATIVE view (paused) -> still IPOR_016; after an UNROUTED selector -> still IPOR_016 (reverts in _getRouterImplementation before _delegate). So the unconditional _nonReentrantAfter() is reachable and defeats the guard, but the window is post-service: nested provide priced identically (86,006,074,6xx wei ipstETH per 0.1 ETH; mode-3 total 2x), probe paid 0.1 ETH per provide, router ETH residue 0. Verdict: mechanism OBSERVED, reachable, impact NIL -> informational/hardening (fix = take/flag lock release). Harness findings/harness/router-reentrancy-window-probe.sh + ReentrancyProbe.sol; raw findings/snapshots/20261226T0210Z/.",
       "at": "2026-12-26T02:30:00Z"
+    },
+    "s11_wiring_watch": {
+      "status": "done",
+      "note": "S36/M-118..M-125 @blocks 26,711,514..26,711,525, read-only eth_call/eth_getStorageAt/eth_getCode. Standing watch GREEN: 9/9 impl slots SAME; 4 ipToken keccaks == S30; four-pool pin no drift beyond the 3.565e10 wei/block vault fee (USDC/USDT surplus 708.639481/898.585890 identical to M-045); pause census 24 paused/52 not, 0/76 mismatches; freeze mechanism reproduces (writers IPOR_008, boundary LP=0); stETH exit wall 7.510% of LP (liveness only, out-of-scope vault); router residue ETH 0/stETH 1 wei/weETH 0/WETH 0/eETH 1 wei. NEW WATCH DIMENSION (M-125): router mutable wiring (getConfiguration 18 pointers, AssetServices 12 words, governance config 4x9) all SAME vs S2/S20 + 19 wired targets' code keccaks recorded; closes the gap where an owner setAssetServices/setAmmGovernancePoolConfiguration re-point moves no proxy impl slot. Zero re-open triggers fired. No payable candidate; S28 stands."
     }
   },
-  "next": "M-022b CLOSED as informational (S35/M-115..M-117: guard defeat reachable from the ETH-refund callback via any ROUTED selector, unreachable via native views or unrouted selectors; nested call is normally priced, router residue 0 -> no value/privilege). All 12 in-scope contracts read, every reachable surface measured. Standing watch only: run findings/harness/freeze-margin-mechanism-probe.py + weeth-provide-dispatch-grid.py + weeth-service-closure-pin.py; re-open static review only on an impl-slot change, a bucket writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, or non-dust router residue. Post-window: read-only, renewal is operator-held (findings/RENEWAL-REQUEST.md).",
+  "next": "Standing watch only (4 probes): freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py. Re-open static review only on: impl-slot change, ipToken keccak change, a bucket writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router residue, or a router wiring pointer changing. Post-window: read-only; renewal is operator-held (findings/RENEWAL-REQUEST.md).",
   "facts": {
     "steth_pool_config": {
       "autoRebalanceThreshold": 1,
@@ -797,6 +801,35 @@
       "mechanism": "collatPF=lhs+1 -> REVERT SafeCast (router-visible); boundary -> LP=0",
       "writers": "all onlyRouter -> IPOR_008 from EOA",
       "drift_wei": "2651910230800 over 74 blocks = 2.99e9 wei/s == vault fee S25/M-034"
+    },
+    "standing_watch_26711519": {
+      "impl_slots": "9/9 SAME vs S30/S32/S33/S34",
+      "stETH_freeze_margin_wei": "30346527947117990918",
+      "stETH_freeze_margin_pct": "96.5887",
+      "weETH_freeze_margin_wei": "486320372188819783",
+      "stETH_supply": "26099860015917816652",
+      "stETH_LP_wei": "30346527767934867145",
+      "stETH_rate": "1162708449372030625",
+      "coverage": "stETH 1.035318 / weETH 1.000000 / USDC 1.007653 / USDT 1.052692",
+      "legacy_surplus": "USDC 708.639481 / USDT 898.585890 (identical to M-045)",
+      "pause_census": "24 paused / 52 not of 76, 0 mismatches (all 24 = openSwap x 4 assets x pay/receive x 28/60/90)",
+      "stETH_wall": "withdraw max 2271303417569217447 wei; end-to-end redeem max 1.960226297378540038 ipstETH = 7.510% of LP",
+      "router_residue": "ETH 0 / stETH 1 / weETH 0 / WETH 0 / eETH 1 / claim 1 wei",
+      "drift": "margin -6988141826980 wei / 196 blocks = 3.565e10 wei/block == vault fee"
+    },
+    "wiring_26711524": {
+      "getConfiguration": "18/18 SAME vs S2/M-003 (sel 0x6bd50cef, 18 static words)",
+      "AssetServices": "12/12 SAME vs S20/M-052 (slot 1000012; stETH/weETH set, USDC/USDT zero by design)",
+      "governance_config": "36/36 SAME vs S20/M-052 (sel 0x6e8b13c4, 9 words x 4 assets)",
+      "executed_code": "19 wired targets bytes+keccak recorded (e.g. ammPoolsService 21056 B 0x113a480e..., weETH.pools 23380 B 0x2eaf026c...)",
+      "why": "owner can re-point services/treasury/AM without moving any proxy impl slot; this dimension closes that blind spot"
+    },
+    "router_code_26711525": {
+      "proxy_bytes": 177,
+      "proxy_keccak": "0x14855f9ac06e56a8f3b7d7a8d3bd06867179107581206359c69b0855ff341906",
+      "impl_bytes": 20089,
+      "impl_keccak": "0x8e260cd5a0cc0663f69f512c7c077d4f11054bb6bf9fec38334bd7eb7a4c85ce",
+      "note": "S1's size column is 2*bytes+3 for ipTokens (cast code|wc -c); its 20036 router figure is not comparable - do not read a code change out of it"
     }
   },
   "mode": "post_window_readonly",
