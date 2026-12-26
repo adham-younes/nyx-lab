@@ -605,3 +605,39 @@
 - 2026-12-26T05:27:00Z | FREEZE-INPUT REACHABILITY answered (negative direction): `getLiquidityPoolBalance()` is a public VIEW on both BaseV2 treasuries (30.337081729087018174 stETH / 0.486320372188819783 weETH at pin 26,712,423; the weETH value equals the pool float and the LP bucket to the wei per S28/M-090), and the only functions that move the asset-management leg are IPOR_008 (router) or IPOR_013 (treasury) gated. No unprivileged write into the freeze computation; consistent with S11/M-019 but now measured at bytecode level.
 - 2026-12-26T05:27:00Z | HARNESS TRAPS (binding): (a) a PUSH4 harvest is OVER-INCLUSIVE - PUSH4 carries any uint32 literal, so 0x01e13380 (31,536,000 = 1 year) shows up as a pseudo-selector; (b) an EQ-only role heuristic UNDERCOUNTS dispatch keys because solc orders many dispatchers with GT binary search (measured 22/25, 19/22, 33/40, 23/26 in snapshots/twc-20261226T0530Z/site-roles.raw.txt); never present those counts as a completeness proof - use the ABI-set intersection plus the no-fallback control; (c) eth_call from an EOA with zero args is a statement about THAT call shape, so gate claims must be re-run with non-zero args (done here for the IPOR_013 matrix); (d) publicnode serves eth_call/eth_getCode at head fine, eth.drpc.org returned HTTP 403 this tick (was working in S44).
 - 2026-12-26T05:27:00Z | No new surface, no payable candidate; S28 verdict unchanged. Execution remains paused (post-window). Next: the five standing read-only probes at a fresh pin; static review only on a scoreboard trigger (i)-(ix).
+
+- 2026-12-26T05:52Z | s20_watch_tick DONE as no-finding: `findings/S46-WATCH-TICK-26712500.md`; the five standing
+  probes unmodified in `findings/harness/`, raw in `findings/snapshots/watch-20261226T0545Z/`. Read-only
+  `eth_call`/`eth_getStorageAt`/`eth_getCode` on publicnode, pins **26,712,500** (upgrade/wiring/pause) and
+  **26,712,490** (freeze, stake/flow). **No fork, no transaction, no gate op, no wrapper.**
+- 2026-12-26T05:52Z | SCOREBOARD (all re-measured this tick, first full pass since S38): impl slots **8/8 SAME**;
+  ipToken keccak **4/4 SAME**; router wiring **18/18 + 12/12 + 36/36 SAME**; **19/19** wired target runtimes
+  identical (`WIRING GREEN`); pause **24/76** with the storage read and the routed `paused(bytes4)` **AGREEing on
+  76/76**; freeze margin **96.5877 %** stETH / **100.0000 %** weETH with `recomputed LP == getter` at 0 wei;
+  stake/flow **12/12** selectors live, `PT_706` / `PT_721` / `PT_722` gates intact, router still holds `MAX`
+  allowances from LiquidityMining over ipUSDC/ipUSDT/ipstETH/ipweETH/IPOR. **No new surface.**
+- 2026-12-26T05:52Z | M-167 (OBSERVED, new quantity): the stETH pool's *nominal* coverage (1.0345x) is not a
+  liquidity statement. Vault `maxWithdraw(treasury)` = 31.383226 stETH against vault **idle 2.251309** — a
+  **13.94x over-report** (S30/M-096 mechanism, re-measured) — so **liquid coverage = (float + idle)/LP = 7.505 %**
+  and the end-to-end redeem wall is **1.961585879325866698 ipstETH = 6.466 % of LP** (gross 2.280042 stETH =
+  7.516 %). Exit is FIFO against vault idle. Property of the OUT-OF-SCOPE ERC-4626 vault; attacker gains
+  nothing and controls no state -> **HYPOTHESIS only, not a finding.** Do not re-derive "pool is 103 % backed,
+  exit is fine" from the coverage ratio alone.
+- 2026-12-26T05:52Z | M-167b (OBSERVED): stETH stored rate fell `1.162708172014290174 -> 1.162346439639687650`
+  (**-0.0311 %**) while `ipToken.supply` (26.099860015917816652) and the treasury float (0.025623599487944907)
+  are **unchanged to the wei**. So the move is the out-of-scope vault's share price (totalAssets
+  1973.497515710715307069 / 178880.06997689 shares), i.e. another holder's flow or a strategy loss inside the
+  vault — **not** a pool deposit/redeem/swap. Confirms S43/M-156 from the drift side: the stored rate carries AM
+  value change. USDC/USDT surpluses unchanged to the wad vs S38 (708.639481 / 898.585890; S44/M-161 split).
+- 2026-12-26T05:52Z | METHOD (binding): (a) pin at `head - 5..20` — this load-balanced endpoint answers
+  `block not found: 0x1979aba` for a tip it reported one second earlier, and retrying does not help (next request
+  lands on a different node); (b) `eth.drpc.org` returned **HTTP 403** again this tick (S45 trap d), never read a
+  drpc 403 as a chain fact; (c) `stake-flow-privilege-probe.py` ignores its `[block]` argv and reads `BLOCK` from
+  the environment — the argv form silently pins to the racy head; (d) `upgrade-watch-pin.py` prints ipToken
+  keccaks without a SAME/NEW verdict, so diff them against S38 §(ii) by hand (done: 4/4).
+- 2026-12-26T05:52Z | TRIGGER SCOREBOARD: (i)-(ix) all measured this tick and all negative — impl slot 8/8 SAME;
+  ipToken 4/4 SAME; wiring 18/18+12/12+36/36 SAME; pause 24/76 unchanged; freeze margin unchanged; no new routed
+  frame; no wired target differs; no new generation. **No new surface, no payable candidate; S28 stands.**
+  Queued next (in brief): re-read the S28 open list as a whole and close/re-scope in one pass (preferred), then
+  record the 25-token `resid` lattice (S44/M-160) as a documented read-only-negative. Renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).

@@ -1,0 +1,60 @@
+# block=26712500 rpc=https://ethereum-rpc.publicnode.com
+
+[A] router.getConfiguration() vs S2/M-003
+   ammSwapsLens               0x476c44e60a377c1d23877e9dd2955c384b2dcd8c SAME
+   ammPoolsLens               0x1f44c5ada019cbb0729e277775877ccdb940e04a SAME
+   ammPoolsLensBaseV1         0xce96800a16791d68ee96706915ead714d67db70d SAME
+   assetManagementLens        0x1d4c4c07e34a6b43f104204d243aae084d5f6e09 SAME
+   ammOpenSwapService         0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1 SAME
+   ammCloseSwapServiceUsdt    0x11a02a63e9142ed929b9fd95357762fc7bab56f9 SAME
+   ammCloseSwapServiceUsdc    0x9a9f60349e2da59250433276b3ef474f1f69f8e8 SAME
+   ammCloseSwapServiceDai     0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9 SAME
+   ammCloseSwapLens           0x066cbd24d8285e25cb38222ea669735bdebbaac2 SAME
+   ammPoolsService            0x912ae5d95bd86f4ae6e580a0fa14a124c998f337 SAME
+   ammGovernanceService       0xb64f71300626499d3d9f8e87bfa34f50c75f0470 SAME
+   liquidityMiningLens        0x769d54d25dd9da2159fa690e67b27484eeb39e98 SAME
+   powerTokenLens             0x5a4fc8f98ca356b7e957d18c155bc62e32d21ec3 SAME
+   flowService                0xd3486d81d52b52125b9fb1ae9d674645ece665ac SAME
+   stakeService               0x3790383f8685b439391dc1bc56f7b3f82236f6c7 SAME
+   stEth                      0xae7ab96520de3a18e5e111b5eaab095312d7fe84 SAME
+   weEth                      0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee SAME
+   usdm                       0x59d9356e565ab3a36dd77763fc0d87feaf85508c SAME
+
+[B] AssetServices[asset] (router slot 1000012) vs S20/M-052
+   stETH  pools=0xcd96ba8995e6e0146df363b80e6f1f2b93fbebbc openSwap=0x0ccccdc5b809c71ce5cd298907aad117513ab361 closeSwap=0xa07f30cb9797b537f7bc4739477ab3a650292734 SAME
+   weETH  pools=0x6966defb920d4d0aa8886feddc7f84e1b1c5a318 openSwap=0x0000000000000000000000000000000000000000 closeSwap=0x0000000000000000000000000000000000000000 SAME
+   USDC   pools=0x0000000000000000000000000000000000000000 openSwap=0x0000000000000000000000000000000000000000 closeSwap=0x0000000000000000000000000000000000000000 SAME
+   USDT   pools=0x0000000000000000000000000000000000000000 openSwap=0x0000000000000000000000000000000000000000 closeSwap=0x0000000000000000000000000000000000000000 SAME
+
+[C] getAmmGovernancePoolConfiguration(asset) vs S20/M-052
+   stETH  {'asset': '0xae7ab96520de3a18e5e111b5eaab095312d7fe84', 'decimals': 18, 'ammStorage': '0x08a8ec037df2e54194b397cd7c761631440197c6', 'ammTreasury': '0x63395edaf74a80aa1155db7cd9bba976a88dee4e', 'ammAssetManagement': '0xb8a451107a9f87fde481d4d686247d6e43ed715e'}
+          poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 charlie=0x75dc10597861b687ea1c6f955cdda0c913e2299f mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 SAME
+   weETH  {'asset': '0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee', 'decimals': 18, 'ammStorage': '0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5', 'ammTreasury': '0xcc2ff2d38666723ea56c122097f6215b90d74196', 'ammAssetManagement': '0x087b40429637f5366175b1c9379613b01d00a860'}
+          poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 charlie=0x75dc10597861b687ea1c6f955cdda0c913e2299f mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 SAME
+   USDC   {'asset': '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48', 'decimals': 6, 'ammStorage': '0xb3d1c1ab4d30800162da40eb18b3024154924ba5', 'ammTreasury': '0x137000352b4ed784e8fa8815d225c713ab2e7dc9', 'ammAssetManagement': '0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2'}
+          poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 charlie=0x75dc10597861b687ea1c6f955cdda0c913e2299f mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 SAME
+   USDT   {'asset': '0xdac17f958d2ee523a2206206994597c13d831ec7', 'decimals': 6, 'ammStorage': '0x364f116352eb95033d73822ba81257b8c1f5b1ce', 'ammTreasury': '0x28bc58e600ef718b9e97d294098abecb8c96b687', 'ammAssetManagement': '0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e'}
+          poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 charlie=0x75dc10597861b687ea1c6f955cdda0c913e2299f mgr=0xb7be82790d40258fd028beef2f2007dc044f3459 SAME
+
+[D] executed-code identity: bytes + keccak256(eth_getCode) of every wired target
+   ammCloseSwapLens           0x066cbd24d8285e25cb38222ea669735bdebbaac2 bytes=23144 keccak=0x37d3b4d50a7c066ec9e0ec735f2238e9abf78d06b0646347f17ed57665d33162
+   ammCloseSwapServiceDai     0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9 bytes=24525 keccak=0x37811eedec4f0a83a0a5ea9eaa1b5335e552081b69a9d22f0d00be37c84a1e6d
+   ammCloseSwapServiceUsdc    0x9a9f60349e2da59250433276b3ef474f1f69f8e8 bytes=24525 keccak=0x639b6dc38a651e315741cccf79b054a89578246b6d0dacca2d102c807e973003
+   ammCloseSwapServiceUsdt    0x11a02a63e9142ed929b9fd95357762fc7bab56f9 bytes=24525 keccak=0x4ed0a8650f00625415c30962f0c21db21530759d0be5a57c740ada15f0c4e41b
+   ammGovernanceService       0xb64f71300626499d3d9f8e87bfa34f50c75f0470 bytes=12531 keccak=0x2570431615965cf0e55a9a7191062a286f178eda4528ddf38c46298ef7132a74
+   ammOpenSwapService         0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1 bytes=12655 keccak=0x5cd537be871c4a54fc4fda62b25903ef22760299dfc9539b5edcffc7c8984554
+   ammPoolsLens               0x1f44c5ada019cbb0729e277775877ccdb940e04a bytes=14283 keccak=0xca7d4378ba78cff1848a9111df812fa9ac0e1b600e66d55d01a800567e6b01bd
+   ammPoolsLensBaseV1         0xce96800a16791d68ee96706915ead714d67db70d bytes=11780 keccak=0x536057509ed310da6125d3cc20893922bf8f9600e2fdcc6cc69486191c524dfd
+   ammPoolsService            0x912ae5d95bd86f4ae6e580a0fa14a124c998f337 bytes=21056 keccak=0x113a480e24e7991d796c85c0eba54911847b742680ae460babc3ca1ee39f80c8
+   ammSwapsLens               0x476c44e60a377c1d23877e9dd2955c384b2dcd8c bytes=21293 keccak=0x8d9e5c43b6458a7ae5a4838ec5feb1f57397ed41ba2e9a0ce46db365edd42a2d
+   assetManagementLens        0x1d4c4c07e34a6b43f104204d243aae084d5f6e09 bytes= 2381 keccak=0xf919e0bb4169b0c1544a7a01e79e50ad80f24702a60238added90b5f79ae275b
+   flowService                0xd3486d81d52b52125b9fb1ae9d674645ece665ac bytes= 4252 keccak=0x205754abd74f18e15e6b8883712b529b3738ece47d4b0ca3aea63d3ac405d0f0
+   liquidityMiningLens        0x769d54d25dd9da2159fa690e67b27484eeb39e98 bytes= 4025 keccak=0x27d7fee985dc32c586d39dc7ea4b70514b5875e1d722c861554ac94688f2e4a0
+   powerTokenLens             0x5a4fc8f98ca356b7e957d18c155bc62e32d21ec3 bytes= 1485 keccak=0x89f129e4ab1b21edea2715ec626986daf58b8faf606ef3f8ced0ec6a0a99b0c1
+   stETH.closeSwap            0xa07f30cb9797b537f7bc4739477ab3a650292734 bytes=24521 keccak=0x341ad2d583cff2ed32d319d5f5d48e3af3a6f4fa6910b5c38c750b4f75869399
+   stETH.openSwap             0x0ccccdc5b809c71ce5cd298907aad117513ab361 bytes=16766 keccak=0x1b421f41016076dfcea1df457d1489267cb89e21448d0eb3bbc5077b223a3c35
+   stETH.pools                0xcd96ba8995e6e0146df363b80e6f1f2b93fbebbc bytes=21339 keccak=0x0a7486027f5322ec14e2238df14189406157e706a5428bb9655b576239dfec25
+   stakeService               0x3790383f8685b439391dc1bc56f7b3f82236f6c7 bytes= 6471 keccak=0x874527db7b1ff3d2ca4801d9370630a6f9e09d2a817fa7a57d1c56810f8d2b41
+   weETH.pools                0x6966defb920d4d0aa8886feddc7f84e1b1c5a318 bytes=23380 keccak=0x2eaf026c88ada8f2a760b057d99993436999bff8ef15de81c7b54ae26c6bda66
+
+WIRING GREEN - every pointer matches the S2/S20 baseline

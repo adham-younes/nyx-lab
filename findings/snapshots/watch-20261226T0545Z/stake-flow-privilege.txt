@@ -1,0 +1,40 @@
+# block=26712490 (0x19799aa) router=0x16d104009964e694761C0bf09d7Be49B7E3C26fd
+# router.getConfiguration()
+  flowService  0xd3486d81d52b52125b9fb1ae9d674645ece665ac
+  stakeService 0x3790383f8685b439391dc1bc56f7b3f82236f6c7
+# stakeService.getConfiguration()  liquidityMining=0xcc3fc4c9ba7f8b8aa433bc586d390a70560ff366 powerToken=0xd72915b95c37ae1b16b926f85ad61cca6395409f governanceToken=0x1e4746dc744503b53b4a082cb3607b169a289090
+# flowService.getConfiguration()  liquidityMining=0xcc3fc4c9ba7f8b8aa433bc586d390a70560ff366 powerToken=0xd72915b95c37ae1b16b926f85ad61cca6395409f governanceToken=0x1e4746dc744503b53b4a082cb3607b169a289090
+# governanceToken.allowance(owner -> router)
+  allowance(liquidityMining -> router) = 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff   balanceOf(liquidityMining) = 6697328052802221217969299
+  allowance(powerToken -> router) = 0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff   balanceOf(powerToken) = 12521485624402463118847737
+# in-scope ipToken allowances the router holds (blast radius of a pull)
+  ipUSDC  allowance(liquidityMining -> router) = 115792089237316195423570985008687907853269984665640564039457584007913129639935   balanceOf(liquidityMining) = 19166415656429285409245   allowance(govToken -> router) = 0
+  ipUSDT  allowance(liquidityMining -> router) = 115792089237316195423570985008687907853269984665640564039457584007913129639935   balanceOf(liquidityMining) = 10508648389871750421495   allowance(govToken -> router) = 0
+  ipstETH allowance(liquidityMining -> router) = 115792089237316195423570985008687907853269984665640564039457584007913129639935   balanceOf(liquidityMining) = 3127212933596017287   allowance(govToken -> router) = 0
+  ipweETH allowance(liquidityMining -> router) = 115792089237316195423570985008687907853269984665640564039457584007913129639935   balanceOf(liquidityMining) = 428487025493547586   allowance(govToken -> router) = 0
+# routing liveness, pass 1: 4-byte selector only (inner revert is wrapped by OZ Address)
+  ROUTED-INNER-REVERT stake stakeLpTokensToLiquidityMining(address,address[],uint256[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT stake unstakeLpTokensFromLiquidityMining(address,address[],uint256[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT stake stakeGovernanceTokenToPowerToken(address,uint256) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT stake stakeGovernanceTokenToPowerTokenAndDelegate(address,uint256,address[],uint256[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT stake unstakeGovernanceTokenFromPowerToken(address,uint256) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT stake pwTokenCooldown(uint256) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  OK        stake pwTokenCancelCooldown() -> 0x
+  ROUTED-INNER-REVERT stake redeemPwToken(address) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT flow delegatePwTokensToLiquidityMining(address[],uint256[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT flow updateIndicatorsInLiquidityMining(address,address[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT flow undelegatePwTokensFromLiquidityMining(address[],uint256[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+  ROUTED-INNER-REVERT flow claimRewardsFromLiquidityMining(address[]) -> eth_call: {'code': 3, 'message': 'execution reverted: Address: low-level delegate call failed', 'data': '0x08c
+# routing liveness, pass 2: full calldata, service-level error proves the branch is alive
+  REVERT    stakeLpTokensToLiquidityMining(addr,[],[]) -> eth_call: {'code': 3, 'message': 'execution reverted: PT_721', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000
+  REVERT    claimRewardsFromLiquidityMining([]) -> eth_call: {'code': 3, 'message': 'execution reverted: PT_721', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000
+  REVERT    unstakeLpTokensFromLiquidityMining(to,[ipUSDC],[1]) -> eth_call: {'code': 3, 'message': 'execution reverted: PT_706', 'data': '0x08c379a000000000000000000000000000000000000000000000000000000000000000200000
+# accounting gate: LiquidityMining.addLpTokensInternal direct from an EOA
+  reverted eth_call: {'code': 3, 'message': 'execution reverted: PT_722', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000000000000000
+# identity of the accounting counterparties
+  LiquidityMining.routerAddress() = 0x16d104009964e694761c0bf09d7be49b7e3c26fd   (router is 0x16d104009964e694761C0bf09d7Be49B7E3C26fd)
+  governanceToken 0x1e4746dc744503b53b4a082cb3607b169a289090 symbol=IPOR decimals=18
+  liquidityMining 0xcc3fc4c9ba7f8b8aa433bc586d390a70560ff366 symbol/decimals -> eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+  powerToken 0xd72915b95c37ae1b16b926f85ad61cca6395409f symbol=pwIPOR decimals=18
+  liquidityMining.paused() = 0
+  powerToken.paused() = 0

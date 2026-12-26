@@ -1,5 +1,24 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T05:27Z  (POST-WINDOW read-only. s19_dispatch_census DONE:
+updated   : tick 2026-12-26T05:52Z  (POST-WINDOW read-only. s20_watch_tick DONE:
+            findings/S46-WATCH-TICK-26712500.md; five standing probes at pins 26,712,500 / 26,712,490;
+            read-only eth_call/eth_getStorageAt/eth_getCode, publicnode; no fork, no tx, no gate op.)
+            (1) SCOREBOARD GREEN: impl slots 8/8 SAME; ipToken keccak 4/4 SAME; router wiring 18/18 + 12/12
+            + 36/36 SAME; 19/19 wired target code identical (WIRING GREEN); pause 24/76 with storage==call
+            AGREE 76/76; freeze margin 96.5877% stETH / 100.0000% weETH and recomputed LP == getter (0 wei);
+            stake/flow 12/12 live with PT_706 / PT_721 / PT_722 gates intact and router holding MAX ipToken
+            allowances. No new surface.
+            (2) M-167 NEW (OBSERVED): stETH nominal coverage 1.0345x is 88% illiquid - vault maxWithdraw
+            31.383226 vs vault idle 2.251309 = 13.94x over-report; liquid coverage (float+idle)/LP = 7.505%;
+            end-to-end redeem wall 1.961585879325866698 ipstETH = 6.466% of LP. Property of the out-of-scope
+            ERC-4626 vault (S30/M-096), FIFO exit, attacker gains nothing -> HYPOTHESIS only, not a finding.
+            (3) M-167b (OBSERVED): stETH rate fell 1.162708172014290174 -> 1.162346439639687650 (-0.0311%)
+            while ipToken supply (26.099860015917816652) and treasury float (0.025623599487944907) are
+            unchanged to the wei => the move is the out-of-scope vault's share price, not a pool event
+            (confirms S43/M-156 "the stored rate carries AM value change").
+            (4) METHOD: pin at head-5..20 (the LB endpoint answers `block not found` for a tip it just
+            reported); eth.drpc.org 403 again (S45 trap d); stake-flow-privilege-probe.py takes BLOCK= env,
+            ignores argv.
+            Previous tick (s19_dispatch_census, S45):
             findings/S45-DISPATCH-CENSUS-AND-GATE-MAP.md; new harness `treasury-write-census.py`;
             read-only eth_getCode/eth_getStorageAt/eth_call, pins 26,712,423 + 26,712,426;
             no fork, no transaction, no gate op, no wrapper.)
@@ -32,10 +51,20 @@ updated   : tick 2026-12-26T05:27Z  (POST-WINDOW read-only. s19_dispatch_census 
             role heuristic UNDERCOUNTS dispatch keys (solc uses GT binary search: 22/25, 19/22, 33/40,
             23/26); eth_call zero-arg success/revert is a statement about that call shape only.
             (7) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
-Next: five standing read-only probes at a fresh pin (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py,
-      full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on
-      a scoreboard trigger (i)-(ix). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking
-      read-only, never issue/extend a grant.
+Next: (a) rank the remaining open HYPOTHESES and pick the one a read-only call can falsify:
+      (i) the 25-token `resid` lattice composition (S44/M-160) - decisive test needs a live bucket getter the
+      v1 generation does not expose or eth_getLogs (unusable, S42 §5) => currently UNFALSIFIABLE read-only;
+      (ii) whether ANY not-paused user selector can raise a freeze input - static: bucketing writers are
+      IPOR_008/IPOR_013 (S45/M-165), and transferToTreasury/transferToCharlieTreasury revert IPOR_404/IPOR_406
+      for an EOA (S13/M-022) => already closed, do not re-run;
+      (iii) weETH freeze input: bucket slots are all zero and no openSwap selector is live (S31/M-099);
+      (iv) the S28 summary's open list, re-read as a whole and either closed or re-scoped in one pass.
+      Prefer (iv) then (i)-as-documented-negative. Static review otherwise opens only on a scoreboard
+      trigger (i)-(ix). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only,
+      never issue/extend a grant.
+  [done    ] s20_watch_tick_26712500   S46: five probes green at 26,712,500/26,712,490; M-167 liquid coverage
+                                        7.505% (vault over-report 13.94x); rate drift = out-of-scope vault NAV.
+                                        No payable candidate.
   [done    ] s19_dispatch_census        S45: dispatch == ABI 7/7 (0 hidden keys, no fallback); 0 non-view
                                         reachable from EOA; IPOR_008 router vs IPOR_013 treasury gates;
                                         freeze inputs unprivileged-unreachable. No payable candidate.
@@ -47,4 +76,5 @@ stages:
   [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin; IPOR shallow clone /tmp/ipor
   [done    ] s1_map                   11 assets mapped (S1-SCOPE-MAP.md); S27 reconciled to 12 contracts
   [done    ] s2..s18                  all closed classes (see findings/S28-ENGAGEMENT-SUMMARY.md and S44)
-  [done    ] s19_dispatch_census      S45 (this tick)
+  [done    ] s19_dispatch_census      S45
+  [done    ] s20_watch_tick_26712500  S46 (this tick): five standing probes green; M-167 liquid coverage 7.505%

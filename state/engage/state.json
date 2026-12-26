@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T05:27:30Z",
+ "updated": "2026-12-26T05:52:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -278,6 +278,11 @@
    "status": "done",
    "note": "S45/M-163..M-166 at pin 26,712,423 (re-probe 26,712,426): deployed dispatch == Sourcify ABI on all 7 treasury/storage impls (0 abi-only, dead ABI entry AssetMismatch never emitted); 0 non-view function executes for an unprivileged EOA (explicit gates everywhere); gate map IPOR_008=router, IPOR_013=treasury (legacy AM bookkeeping updaters, treasury caller returns 0x, EOA/router/Joseph revert); every non-ABI constant attributed (solc/own-error/outgoing-ERC4626/numeric) and inert; no fallback (0xdeadbeef empty on all 7). getLiquidityPoolBalance is a view (30.337081729087018174 stETH / 0.486320372188819783 weETH). Raw: findings/snapshots/twc-20261226T0530Z/. No payable candidate; S28 stands.",
    "at": "2026-12-26T05:27:30Z"
+  },
+  "s20_watch_tick_26712500": {
+   "status": "done",
+   "note": "S46: five standing read-only probes at pin 26,712,500/26,712,490 - impl slots 8/8 SAME, router wiring 18/18+12/12+36/36 SAME, 19/19 wired targets identical (WIRING GREEN), pause 24/76 with storage==call on 76/76, freeze margin 96.5877% stETH / 100% weETH with recomputed LP == getter (0 wei), stake/flow 12/12 live and PT_706/PT_721/PT_722 gates hold. New: M-167 liquid coverage = (float+vault idle)/LP = 7.505% (nominal 1.0345x; vault maxWithdraw over-reports 13.94x idle). stETH rate fell 1.162708172->1.162346440 (-0.0311%) with supply+float unchanged to the wei => out-of-scope vault NAV. No finding.",
+   "at": "2026-12-26T05:52:00Z"
   }
  },
  "next": "s17_stored_rate_vs_realised_yield: decompose the surplus trend into fee-accrued-into-rate vs yield-realised-into-assets using the rows already produced by findings/harness/legacy-am-valuation.py (pins 15,346,642..17,100,000) so S40/M-142's mechanism is a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, observed 18x (16 pre-v2 impl changes 2022-08-15..17.1M, 18,333,744 v1->v2, 20,884,395 ->AmmPoolsAssetManagement). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
@@ -1294,5 +1299,21 @@
    "USDC": "703.624163078294877047 of 708.639481273282321670",
    "USDT": "895.560885665680743737 of 898.585890444120913828"
   }
+ },
+ "watch_tick_26712500": {
+  "block_upgrade_wiring_pause": 26712500,
+  "block_freeze_stakeflow": 26712490,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "raw_dir": "findings/snapshots/watch-20261226T0545Z",
+  "impl_slots": "8/8 SAME",
+  "ipToken_keccaks": "4/4 SAME vs S38(ii)",
+  "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical",
+  "pause": "24 paused / 52 not-paused of 76; storage==call AGREE 76/76",
+  "freeze_margin": "stETH 96.5877% (30337079364596315613 wei), weETH 100.0000% (486320372188819783 wei)",
+  "stETH_liquid_coverage_pct": 7.505446,
+  "stETH_idle_in_vault": "2.251309429679779661",
+  "stETH_maxWithdraw_over_idle": 13.939988,
+  "stETH_exit_wall_ipToken": "1.961585879325866698 = 6.4665% of LP (gross 2.280042 stETH = 7.516%)",
+  "stETH_rate_drift": "1.162708172014290174 -> 1.162346439639687650 (-0.0311%) at unchanged supply+float"
  }
 }
