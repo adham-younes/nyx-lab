@@ -1,39 +1,33 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T04:40Z  (POST-WINDOW read-only. s16_legacy_deploy_solvency DONE:
-            findings/S42-DEPLOY-DATED-AND-FULL-LEGACY-HISTORY.md; read-only eth_call/eth_getCode/
-            eth_getStorageAt/eth_getBlockByNumber on archive state (drpc); no fork, no transaction, no gate op.
-            (1) M-149 OBSERVED - DEPLOYMENT IS 2022-08-15, blocks 15,346,522..15,346,642 (14:26:36Z..14:51:07Z),
-            bisected with eth_getCode (0 B at 15.0M for all 8 legacy addresses). S1's "2023-04-05" was ~7.7
-            months late and is superseded.
-            (2) M-150 OBSERVED - 16 EIP-1967 impl changes in the PRE-v2 era alone (window 15,346,642..17.1M):
-            USDC treasury 6 impls (final v1 0x371f6eb5), USDT treasury 8 impls (final v1 0xb92635dd), storage 2,
-            AM 2 (0xb6923eaa getVersion=1 -> 0xb512e32e). Coordinated upgrade 2022-11-04 (4 slots in 12 min) and
-            a cluster on 2023-02-02. The two stable pools did NOT share a treasury impl for most of the v1 era.
-            AM generations are FOUR: 0xb6923eaa -> 0xb512e32e -> 0xd9f0c6ff -> 0x43Ee0243. Trigger (ix) has now
-            fired 18x in the fleet's life.
-            (3) M-151 OBSERVED - solvency ladder 15,346,642..17,100,000 (15 pins, both pools): 0 while empty,
-            positive at every measurable pin. New biome: USDT minimum 9,382.834626 @15.4M (earliest pin);
-            USDC minimum stays 9,129.785654 @18.0M. Early surplus 1.0-7.4% of claim, decaying to ~0.5% by 17.1M
-            (same pool-favourable mechanism as M-142). 17.1M row reproduces S41/M-146 to the wei.
-            (4) M-152 OBSERVED - the AM proxy existed from deployment but was unused: first non-zero
-            totalBalance(treasury) at 15,918,516 USDC (2022-11-07T13:42:35Z, 34,383.327202) and 15,918,492 USDT;
-            before that vault bucket = 0 and the whole pool sat in the float.
-            (5) M-153 OBSERVED - M-147 is now enforced IN CODE: harness call() raises on empty returndata;
-            re-running the ladder under the strict harness changed no value and the deploy-block rate is now
-            null instead of 0.
+updated   : tick 2026-12-26T04:45Z  (POST-WINDOW read-only. s17_stored_rate_vs_realised_yield DONE:
+            findings/S43-STORED-RATE-VS-REALISED-YIELD.md; read-only eth_call/eth_getCode/eth_getStorageAt on
+            archive state (drpc); no fork, no transaction, no gate op, no wrapper.
+            (1) M-154 OBSERVED - v1 `treasury.getAccruedBalance().vault` == AM.totalBalance(treasury) to the
+            wei at 16/16 pin-pool pairs, and G1 (accrued_LP - settled_LP) == G2 (accrued_vault - settled_vault)
+            at 16/16 => every wei of AM change since settlement is booked into the LP word, hence into rate and
+            the claim. Realised strategy yield is INSIDE the claim.
+            (2) M-155 OBSERVED - v1 closed form `surplus = cPF + cRF + soap + R`, exact 16/16 (asserted in the
+            harness). R = float + accrued.vault - (accrued.cPF+accrued.cRF+accrued.LP) = treasury tokens minus
+            the pool's settled books; positive 16/16, 232.281098 (15.4M USDT) .. 23,930.557650 (16.75M USDC),
+            0.12-2.62% of claim. At 17.0M USDT cPF=cRF=soap=0, so the whole 19,806.803864 surplus IS R.
+            (3) M-156 OBSERVED - v2 `surplus = float + vault - LP - I5`, I5=(claim-LP)-(AM-vault): -4,750 wad
+            (USDC) / -379 wad (USDT) at 26M (below one 8-dec AM unit); lag -2,267.23..+1,563.93 earlier (<=9.7%
+            of surplus, changes sign, decays). The v2 stored rate also carries AM yield.
+            (4) M-157 CORRECTION of S40/M-142: "the stored rate does not step up when the AM earns yield; yield
+            lands ahead of the claim" is REFUTED in both eras. What is left over is a bookkeeping residual, not
+            yield, and it cannot be the vault fee (2.99e9 wei/s = 0.094 tok/yr, five orders too small). R's
+            composition is UNKNOWN (no getLogs on any free endpoint) -> HYPOTHESIS only, not a finding.
+            (5) METHOD: getSoapIndicators() is ABSENT on both v1 impls (PUSH4 checked against the impl, not the
+            680 B proxy) => soap is implied only (soap = accrued.LP - claim), labelled INFERRED; reproduces
+            S42's -1,120.483011 at 17.1M USDC to the wei. Two identities of the first smoke run were wrong
+            (settled books as claim basis; vault == AM) and are recorded in S43 section 2.
             (6) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
-Next: s17_stored_rate_vs_realised_yield (falsifiable, harness rows already in hand): decompose the surplus
-      trend into "fee accrued into the stored rate" vs "yield realised into assets" so S40/M-142's mechanism is
-      a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py,
-      upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static
-      review re-opens only on a scoreboard trigger (i)-(ix). Renewal is operator-held
-      (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.
-  [done    ] s16_legacy_deploy_solvency S42: deployment dated 2022-08-15; 16 pre-v2 impl changes; ladder from
-                                    block one; every pin >= 0; AM first funded 2022-11-07; M-147 in code.
-  [done    ] s13_surplus_provenance  S39+S40: migration record + surplus is a pre-migration 2024-era over-collateralisation,
-                                    not a migration artefact; S39 hypothesis refuted; M-139 corrected.
-  [done    ] s14_legacy_am_valuation S40: per-type AM valuation harness; ladder 18.5M..head; no under-collateralised pin.
-  [done    ] s15_legacy_early_solvency S41: pre-18.5M closed (12 pins); 3rd generation dated; every pin over-collateralised.
+Next: five standing read-only probes at a fresh pin (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py,
+      full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on
+      a scoreboard trigger (i)-(ix). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking
+      read-only, never issue/extend a grant.
+  [done    ] s17_stored_rate_vs_realised_yield S43: surplus = cPF+cRF+soap+R (v1) / float+vault-LP-I5 (v2);
+                                    AM yield is inside the claim; M-142 mechanism refuted; R composition UNKNOWN.
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)

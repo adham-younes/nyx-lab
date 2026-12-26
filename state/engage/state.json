@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T04:40:00Z",
+ "updated": "2026-12-26T04:45:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -263,6 +263,11 @@
    "status": "done",
    "note": "S42 (tick 2026-12-26T04:40Z, read-only eth_call/eth_getCode/eth_getStorageAt on drpc archive): M-149 deployment is 2022-08-15 blocks 15,346,522..15,346,642 (S1's 2023-04-05 wrong by ~7.7 months). M-150 16 EIP-1967 impl changes pre-v2 (USDC treasury 6 impls, USDT treasury 8, storages 2 each, AM 2; coordinated 2022-11-04, cluster 2023-02-02); AM generations are four (0xb6923eaa v1 -> 0xb512e32e -> 0xd9f0c6ff -> 0x43Ee0243). M-151 ladder 15,346,642..17,100,000: 0 while empty, positive at every measurable pin, USDT min 9,382.834626 @15.4M, USDC min 9,129.785654 @18.0M, 17.1M reproduces S41 to the wei. M-152 AM first funded 15,918,516 USDC / 15,918,492 USDT (2022-11-07). M-153 harness call() now raises on empty returndata (M-147 enforced in code, no value changed on re-run). No payable candidate, S28 stands.",
    "at": "2026-12-26T04:40:00Z"
+  },
+  "s17_stored_rate_vs_realised_yield": {
+   "status": "done",
+   "note": "S43: v1 accrued.vault==AM (16/16) and G1==G2 (16/16) => AM yield inside the claim; v1 surplus = cPF+cRF+soap+R exact 16/16, R positive 16/16 (232.281098..23,930.557650, 0.12-2.62% of claim; 100% of surplus at 17.0M USDT); v2 surplus = float+vault-LP-I5 with I5=-4750/-379 wad at 26M (sub-AM-unit) and <=9.7% earlier; M-142 mechanism refuted; R composition UNKNOWN (no getLogs).",
+   "at": "2026-12-26T04:45:00Z"
   }
  },
  "next": "s17_stored_rate_vs_realised_yield: decompose the surplus trend into fee-accrued-into-rate vs yield-realised-into-assets using the rows already produced by findings/harness/legacy-am-valuation.py (pins 15,346,642..17,100,000) so S40/M-142's mechanism is a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, observed 18x (16 pre-v2 impl changes 2022-08-15..17.1M, 18,333,744 v1->v2, 20,884,395 ->AmmPoolsAssetManagement). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
@@ -1186,5 +1191,77 @@
   },
   "v1_rate_source": "Joseph.calculateExchangeRate() = (liquidityPool - soap)*1e18/ipTokenSupply",
   "v1_identity": "surplus = float + vault + soap - storage.liquidityPool (verified to 0 wei @17.1M USDC)"
+ },
+ "surplus_decomposition_2673": {
+  "harness": "findings/harness/legacy-am-valuation.py --decompose",
+  "raw": "findings/snapshots/20261226T0445Z/decompose-v1.txt + decompose-v2.txt",
+  "v1_identity": "surplus = accrued.cPF + accrued.cRF + soap + R, soap = accrued.LP - claim (implied), R = float + accrued.vault - (cPF+cRF+LP)",
+  "v1_am_equals_accrued_vault": "16/16 pairs, delta 0 wad",
+  "v1_G1_equals_G2": "16/16 pairs",
+  "v1_R_by_pin_wei": {
+   "15400000": {
+    "USDC": 296512154841074098457,
+    "USDT": 232281097573631449258
+   },
+   "15600000": {
+    "USDC": 981892184140123199210,
+    "USDT": 831590347474918598954
+   },
+   "15900000": {
+    "USDC": 2364428925608403866475,
+    "USDT": 1847570440249819785224
+   },
+   "16000000": {
+    "USDC": 2697706965500910903923,
+    "USDT": 5668948509358965906709
+   },
+   "16250000": {
+    "USDC": 7333176567799865970476,
+    "USDT": 12045484141060620428001
+   },
+   "16750000": {
+    "USDC": 23930557650363551316428,
+    "USDT": 19910500833396286005767
+   },
+   "17000000": {
+    "USDC": 13350867167115313232171,
+    "USDT": 19806803863797817111491
+   },
+   "17100000": {
+    "USDC": 13586106541595536915120,
+    "USDT": 19991864653690255468094
+   }
+  },
+  "v2_I5_by_pin_wei": {
+   "18500000": {
+    "USDC": 1563932987658500296226,
+    "USDT": 49878239971460598360
+   },
+   "19000000": {
+    "USDC": -187512828180436725256,
+    "USDT": -2267232057913984713666
+   },
+   "20000000": {
+    "USDC": 923089174508616431560,
+    "USDT": 29104425472271910912
+   },
+   "20884394": {
+    "USDC": 641578277693820981678,
+    "USDT": 248332259589177382003
+   },
+   "21000000": {
+    "USDC": 682938571005214790319,
+    "USDT": 342389666903444221675
+   },
+   "23000000": {
+    "USDC": 20249283299928011547,
+    "USDT": 1821652575527562413
+   },
+   "26000000": {
+    "USDC": -4750,
+    "USDT": -379
+   }
+  },
+  "corrects": "S40/M-142 INFERRED mechanism"
  }
 }

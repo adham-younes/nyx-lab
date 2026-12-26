@@ -507,3 +507,46 @@
   present-state pin can never see them. **No new surface, no payable candidate; S28 stands.** Queued:
   s17_stored_rate_vs_realised_yield then the five standing probes. Renewal is operator-held
   (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).
+
+- 2026-12-26T04:45Z | NOW (this tick, read-only) — **s17_stored_rate_vs_realised_yield DONE**:
+  `findings/S43-STORED-RATE-VS-REALISED-YIELD.md`; harness `findings/harness/legacy-am-valuation.py` extended in
+  place (`--decompose PIN...`, soap getter probe, per-pin identity table) + raw
+  `findings/snapshots/20261226T0445Z/{decompose-v1,decompose-v2,decompose-smoke}.txt`. Read-only
+  `eth_call`/`eth_getCode`/`eth_getStorageAt` on archive state (drpc); **no fork, no transaction, no gate op.**
+- 2026-12-26T04:45Z | METHOD (binding, new): (a) the v1 claim's basis is `treasury.getAccruedBalance()` (Milton's
+  live view, whose `vault` word is recomputed from `Stanley.totalBalance(treasury)`), **not**
+  `storage.getBalance()` (last settled copy) — using the settled copy understates the claim by
+  `G1 = accrued.LP − settled.LP` (measured `9,277,354,999,999,928,473` … `2,636,424,705,999,996,450,842` wad).
+  (b) `getSoapIndicators()` is **ABSENT from both v1 impls** (`storage 0x5f4829b1…c1d2`, `treasury 0x371f6eb5…9d29`)
+  — checked with `PUSH4` against the impl, never the 680 B proxy (S43 §1). SOAP is therefore only implied
+  (`soap = accrued.LP − claim`) and every soap number must carry INFERRED. (c) two identities from the first
+  smoke run were wrong — settled books as the claim basis, and `vault == AM` in `storage.getBalance()`; they
+  produced residuals of 350,661.99 and 88,607,763.48 (i.e. the "identity" swallowed the whole AM). The wrong
+  version is kept in `decompose-smoke.txt`; no number from it is quoted.
+- 2026-12-26T04:45Z | M-154 (OBSERVED): v1 `accrued.vault == AM.totalBalance(treasury)` at **16/16** pin-pool
+  pairs (delta 0 wad) and `G1 == G2` at **16/16** (e.g. 17.1M USDC `350,661,986,460,132,915,038`; 16.75M USDC
+  `2,636,424,705,999,996,450,842`). **INFERRED:** every wei of AM value change since settlement enters the LP
+  word, hence `rate` and the claim — realised strategy yield is *inside* the claim, not ahead of it.
+- 2026-12-26T04:45Z | M-155 (OBSERVED, **the surplus is now a closed form**): v1
+  `surplus = accrued.cPF + accrued.cRF + soap + R`, asserted in the harness, exact at **16/16**. `R` (token vs
+  settled-book residual) is **positive 16/16**, `232.281098` (15.4M USDT) … `23,930.557650` (16.75M USDC),
+  **0.12 %–2.62 %** of the claim; it moves with the pool, not a one-off donation. At **17.0M USDT**
+  `cPF=cRF=soap=0` and the entire `19,806.803864` surplus **is** `R` — the cleanest demonstration that the
+  surplus is a bookkeeping residual. `R` dominates late (54 % at 16.75M USDC) while `cPF+cRF` dominates early
+  (97–99 % at 15.4M–16.25M).
+- 2026-12-26T04:45Z | M-156 (OBSERVED): v2 `surplus = float + vault − LP − I5`, `I5 = (claim − LP) − (AM − vault)`.
+  `I5` = `−4,750` wad (USDC) / `−379` wad (USDT) at 26M — below one 8-dec AM unit (`1e10` wad), i.e. the rate
+  absorbs the AM value change exactly up to decimals conversion; earlier it is a lag term `−2,267.23 … +1,563.93`
+  (≤ 9.7 % of the surplus at 21M USDC), changing sign and decaying. The v2 stored rate also carries AM yield.
+- 2026-12-26T04:45Z | M-157 (CORRECTION of S40/M-142): the INFERRED mechanism *"the stored rate does not step up
+  when the AM earns yield; realised yield lands in assets ahead of the claim and accumulates as an unowned
+  surplus"* is **REFUTED in both eras** (M-154 v1, M-156 v2). What remains is `R` — a book-vs-token gap, not
+  yield — and it cannot be the vault fee (M-034 `2.99e9` wei/s ≈ `0.094` tok/yr, five orders too small).
+  `R`'s composition stays **UNKNOWN** (`eth_getLogs` unusable on every free endpoint, S40/M-144 + S42 §5) and is
+  recorded as HYPOTHESIS only. S40's *numbers* are untouched; only its stated mechanism is corrected.
+- 2026-12-26T04:45Z | TRIGGER SCOREBOARD: (i) impl slot — not re-run this tick (S42 head: 8/8 SAME);
+  (ii) ipToken keccak — not re-run (4/4 SAME); (iii)–(vi) not re-run (S38 `IPOR_008`, 24/24 paused, gap 0,
+  18/18+12/12+36/36 wiring); (vii) new routed frame choosing `from` — none; (viii) impl/wired target differs on
+  re-read — NO; (ix) generation differs on re-read — **18 observed** historically. **No new surface, no payable
+  candidate; S28 stands.** Queued: the five standing read-only probes at a fresh pin. Renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).

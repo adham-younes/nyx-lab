@@ -59,7 +59,7 @@ S = {s: sel(s).removeprefix("0x") for s in
       "getStrategyCompound()", "getAsset()", "paused()", "getVersion()",
       "getJoseph()", "getIpToken()", "getStanley()", "getAccruedBalance()",
       "totalSupply()", "getBalance()", "getIpTokenExchangeRate(address)",
-      "strategyAave()", "strategyCompound()", "decimals()")}
+      "strategyAave()", "strategyCompound()", "decimals()", "getSoapIndicators()")}
 
 
 def w(n):
@@ -243,6 +243,18 @@ def probe(name, block):
         out["buckets"] = [int(x, 16) for x in words(call(p["storage"], S["getBalance()"], block))]
     except RuntimeError:
         out["buckets"] = []
+    # v1 Joseph.calculateExchangeRate() = (liquidityPool - soap)*1e18/supply, so the claim is
+    # LP - soap by construction. soap is a signed wad word.
+    try:
+        sw = words(call(p["storage"], S["getSoapIndicators()"], block))
+        out["soap_words"] = len(sw)
+        out["soap_wad"] = int(sw[0], 16)
+        if out["soap_wad"] >= 2 ** 255:
+            out["soap_wad"] -= 2 ** 256
+    except RuntimeError as e:
+        out["soap_wad"] = None
+        out["soap_words"] = 0
+        out["soap_err"] = str(e)[:80]
     out["am_code"] = code_len(am, block)
     out["am_impl"] = "0x" + format(i(rpc("eth_getStorageAt", [am, hex(EIP1967_IMPL), hex(block)])), "040x")
 
@@ -350,6 +362,71 @@ def show(r):
     print(f"   selector presence    = {r['probe_selectors_old']}")
 
 
+def decompose(pins):
+    """S43: split surplus into measured books, per generation.
+
+    v1 (<18,333,744): `treasury.getAccruedBalance()` = Milton's [cPF,cRF,LP,vault] with the
+      vault word recomputed from Stanley.totalBalance(treasury); `storage.getBalance()` is the
+      last settled copy. Testable: accrued.vault == AM value; and the token-vs-book gap
+      float + accrued.vault - (accrued.cPF + accrued.cRF + accrued.LP).
+    v2 (>=18,333,744): the claim carries the AM yield, so test
+      surplus == float + storage.vault - storage.LP   and
+      claim - storage.LP == AM - storage.vault.
+    No SOAP getter exists on either v1 impl (selector absent), so soap is only implied
+    (soap = accrued.LP - claim) and is labelled INFERRED.
+    """
+    print(f"# rpc={RPC} decompose pins={pins}")
+    rows = []
+    for block in pins:
+        for name in POOLS:
+            r = probe(name, block)
+            rows.append(r)
+            dec = 10 ** (18 - POOLS[name]["dec"])
+            b, a = r["buckets"], r.get("milton_accrued") or []
+            era = "v1" if r.get("rate_source") == "joseph_v1" else "v2"
+            print(f"\n## {name} @ {r['block']} {era} ts={r.get('ts')} am_type={r['am_type']} am={r['am']}")
+            if len(b) >= 4:
+                print(f"   settled  cPF={b[0]:,} cRF={b[1]:,} LP={b[2]:,} vault={b[3]:,}")
+            if len(a) >= 4:
+                print(f"   accrued  cPF={a[0]:,} cRF={a[1]:,} LP={a[2]:,} vault={a[3]:,}")
+                print(f"   G1 accrued_LP - settled_LP       = {a[2]-b[2]:,}")
+                print(f"   G2 accrued_vault - settled_vault = {a[3]-b[3]:,}")
+            if r["am_value_wad"] is not None and len(a) >= 4:
+                print(f"   I1 AM value - accrued.vault      = {r['am_value_wad']-a[3]:,}")
+            if r["float"] is not None and len(a) >= 4:
+                R = r["float"] * dec + a[3] - (a[0] + a[1] + a[2])
+                print(f"   R  float+accrued.vault-(cPF+cRF+LP)= {R:,}  (unbooked float)")
+            if r["float"] is not None and len(b) >= 4 and r["am_value_wad"] is not None:
+                print(f"   I4 surplus - (float+vault-LP)    = "
+                      f"{(r['float']*dec + b[3] - b[2]) - (r['surplus_wad'] or 0):,}")
+            if r["lp_claim"] is not None and r["am_value_wad"] is not None and len(b) >= 4:
+                print(f"   I5 (claim-LP) - (AM-vault)       = "
+                      f"{(r['lp_claim']-b[2]) - (r['am_value_wad']-b[3]):,}")
+            if r["lp_claim"] is not None and len(a) >= 4:
+                print(f"   implied soap = accrued.LP - claim= {a[2]-r['lp_claim']:,}")
+            time.sleep(0.25)
+    print("\n# DECOMPOSITION SUMMARY (wad; 0 = identity holds to the wei)")
+    hdr = ("pin", "pool", "era", "I1 AM-accVault", "R unbooked", "I4 surplus-(f+v-LP)",
+           "I5 (claim-LP)-(AM-v)", "implied soap")
+    print("  " + " ".join(f"{h:>22}" for h in hdr))
+    for r in rows:
+        b, a = r["buckets"], r.get("milton_accrued") or []
+        dec = 10 ** (18 - POOLS[r["pool"]]["dec"])
+        era = "v1" if r.get("rate_source") == "joseph_v1" else "v2"
+        v = lambda x: "n/a" if x is None else f"{x:,}"
+        i1 = (r["am_value_wad"] - a[3]) if (r["am_value_wad"] is not None and len(a) >= 4) else None
+        R = (r["float"] * dec + a[3] - (a[0] + a[1] + a[2])) if (r["float"] is not None and len(a) >= 4) else None
+        i4 = ((r["float"] * dec + b[3] - b[2]) - r["surplus_wad"]) \
+            if (r["float"] is not None and len(b) >= 4 and r["surplus_wad"] is not None) else None
+        i5 = ((r["lp_claim"] - b[2]) - (r["am_value_wad"] - b[3])) \
+            if (r["lp_claim"] is not None and r["am_value_wad"] is not None and len(b) >= 4) else None
+        soap = (a[2] - r["lp_claim"]) if (r["lp_claim"] is not None and len(a) >= 4) else None
+        print(f"  {r['block']:>10} {r['pool']:4s} {era} " + " ".join(
+            f"{v(x):>22}" for x in (i1, R, i4, i5, soap)))
+    print("\n# JSON-BEGIN")
+    print(json.dumps({"rpc": RPC, "decompose": rows}))
+
+
 def main():
     if "--deploy-scan" in sys.argv:
         k = sys.argv.index("--deploy-scan")
@@ -360,6 +437,10 @@ def main():
         k = sys.argv.index("--generation-scan")
         mx = int(sys.argv[k + 3]) if len(sys.argv) > k + 3 else 6
         generation_scan(int(sys.argv[k + 1]), int(sys.argv[k + 2]), mx)
+        return
+    if "--decompose" in sys.argv:
+        k = sys.argv.index("--decompose")
+        decompose([int(x) for x in sys.argv[k + 1:]])
         return
     pins = PINS
     if len(sys.argv) > 1 and sys.argv[1] != "--rpc":
