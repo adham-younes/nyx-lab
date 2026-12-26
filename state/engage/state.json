@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-26T02:40:00Z",
+  "updated": "2026-12-26T03:10:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -231,7 +231,7 @@
       "note": "S36/M-118..M-125 @blocks 26,711,514..26,711,525, read-only eth_call/eth_getStorageAt/eth_getCode. Standing watch GREEN: 9/9 impl slots SAME; 4 ipToken keccaks == S30; four-pool pin no drift beyond the 3.565e10 wei/block vault fee (USDC/USDT surplus 708.639481/898.585890 identical to M-045); pause census 24 paused/52 not, 0/76 mismatches; freeze mechanism reproduces (writers IPOR_008, boundary LP=0); stETH exit wall 7.510% of LP (liveness only, out-of-scope vault); router residue ETH 0/stETH 1 wei/weETH 0/WETH 0/eETH 1 wei. NEW WATCH DIMENSION (M-125): router mutable wiring (getConfiguration 18 pointers, AssetServices 12 words, governance config 4x9) all SAME vs S2/S20 + 19 wired targets' code keccaks recorded; closes the gap where an owner setAssetServices/setAmmGovernancePoolConfiguration re-point moves no proxy impl slot. Zero re-open triggers fired. No payable candidate; S28 stands."
     }
   },
-  "next": "Standing watch only (4 probes): freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py. Re-open static review only on: impl-slot change, ipToken keccak change, a bucket writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router residue, or a router wiring pointer changing. Post-window: read-only; renewal is operator-held (findings/RENEWAL-REQUEST.md).",
+  "next": "standing watch only (4 probes) + the new stake-flow-privilege probe; re-open static review only on an impl-slot change, an ipToken keccak change, a writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router residue, a router wiring pointer changing, or a NEW routed service (any selector mapping to an address not in the current 18-pointer + AssetServices + governance set)",
   "facts": {
     "steth_pool_config": {
       "autoRebalanceThreshold": 1,
@@ -830,6 +830,65 @@
       "impl_bytes": 20089,
       "impl_keccak": "0x8e260cd5a0cc0663f69f512c7c077d4f11054bb6bf9fec38334bd7eb7a4c85ce",
       "note": "S1's size column is 2*bytes+3 for ipTokens (cast code|wc -c); its 20036 router figure is not comparable - do not read a code change out of it"
+    },
+    "s37_stake_flow_privilege_26711624": {
+      "block": 26711624,
+      "stage": "post_window_readonly",
+      "router_getConfiguration": "18/18 SAME vs S36/M-125 baseline (stakeService 0x3790383f..6c7, flowService 0xd3486d81..5ac)",
+      "services": {
+        "stakeService": {
+          "address": "0x3790383f8685b439391dc1bc56f7b3f82236f6c7",
+          "runtime_bytes": 6471,
+          "sourcify": "runtimeMatch:match",
+          "selectors": 8,
+          "router_gate": "none (only _nonReentrantBefore)"
+        },
+        "flowService": {
+          "address": "0xd3486d81d52b52125b9fb1ae9d674645ece665ac",
+          "sourcify": "runtimeMatch:match",
+          "selectors": 4,
+          "router_gate": "none (only _nonReentrantBefore)"
+        }
+      },
+      "counterparties": {
+        "liquidityMining": "0xcc3fc4c9ba7f8b8aa433bc586d390a70560ff366 (ERC-1967 proxy 680B -> impl 0x0a06ec4004c02fd514ee02c455d20062f7c45edc, sourcify match)",
+        "powerToken": "0xd72915b95c37ae1b16b926f85ad61cca6395409f (pwIPOR, 18 dec)",
+        "governanceToken": "0x1e4746dc744503b53b4a082cb3607b169a289090 (IPOR, 18 dec)",
+        "liquidityMining_routerAddress": "0x16d104009964e694761c0bf09d7be49b7e3c26fd == in-scope router",
+        "paused": "liquidityMining 0 / powerToken 0"
+      },
+      "router_allowances_MAX_granted_by": {
+        "ipUSDC": {
+          "allowance": "MAX",
+          "liquidityMining_balance_wei": "19166415656429285409245"
+        },
+        "ipUSDT": {
+          "allowance": "MAX",
+          "liquidityMining_balance_wei": "10508648389871750421495"
+        },
+        "ipstETH": {
+          "allowance": "MAX",
+          "liquidityMining_balance_wei": "3127212933596017287"
+        },
+        "ipweETH": {
+          "allowance": "MAX",
+          "liquidityMining_balance_wei": "428487025493547586"
+        },
+        "IPOR": {
+          "from_liquidityMining": "MAX",
+          "from_powerToken": "MAX",
+          "lm_balance_wei": "6697328052802221217969299",
+          "pt_balance_wei": "12521485624402463118847737"
+        }
+      },
+      "transfer_sites": "9 in both services; from==msg.sender or callee-computed amount; no attacker-chosen (from,amount)",
+      "live_gate_probe": {
+        "router.unstakeLpTokensFromLiquidityMining(dead,[ipUSDC],[1])": "PT_706 (account balance) -> accounting is the guard, not the allowance",
+        "router.stakeLpTokensToLiquidityMining(dead,[],[])": "PT_721",
+        "router.claimRewardsFromLiquidityMining([])": "PT_721",
+        "liquidityMining.addLpTokensInternal([]) direct EOA": "PT_722 CALLER_NOT_ROUTER"
+      },
+      "verdict": "no finding; last unread dispatch branch closed; new watch dimension = router token allowances; S28 stands"
     }
   },
   "mode": "post_window_readonly",

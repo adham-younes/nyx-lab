@@ -1,7 +1,22 @@
-=== ENGAGEMENT BRIEF ===
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T02:40Z  (POST-WINDOW read-only. s11_wiring_watch: findings/S36-WATCH-TICK.md @blocks 26,711,514..26,711,525, read-only eth_call only, no fork/tx/gate op. Standing watch GREEN on all 6 triggers: 9/9 impl slots SAME, 4 ipToken keccaks == S30, four-pool pin no drift beyond the 3.565e10 wei/block vault fee (USDC/USDT surplus 708.639481/898.585890 == M-045), pause census 24/76 with 0 mismatches, freeze mechanism reproduces (writers IPOR_008), stETH wall 7.510% of LP (liveness only, out-of-scope vault), residue ETH 0/stETH 1 wei/eETH 1 wei. NEW M-125 WATCH DIMENSION: the router delegatecalls services read from ITS OWN storage (getConfiguration 18 pointers + AssetServices slot 1,000,012 + getAmmGovernancePoolConfiguration), all 18+12+36 SAME vs S2/S20 and 19 wired targets' code keccaks now recorded -> an owner re-point moving no proxy impl slot is now detectable. M-118 correction: S1's size column is 2*bytes+3 (cast code|wc -c), not bytes; router impl is 20,089 B keccak 0x8e260cd5..85ce. No payable candidate; S28 stands.
-Next: standing watch only (4 probes): findings/harness/freeze-margin-mechanism-probe.py + upgrade-watch-pin.py + full-pause-census.py + wiring-watch-pin.py; re-open static review only on an impl-slot change, an ipToken keccak change, a writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router residue, or a router wiring pointer changing. Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.
+updated   : tick 2026-12-26T03:10Z  (POST-WINDOW read-only. s12_stake_flow_privilege: findings/S37-STAKE-FLOW-DELEGATECALL-PRIVILEGE.md
+            @blocks 26,711,619/26,711,624, read-only eth_call + Sourcify source reads only, no fork/tx/gate op.
+            Closes the LAST unread router dispatch branch: stakeService 0x3790383f..6c7 (8 selectors) and
+            flowService 0xd3486d81..5ac (4 selectors) are delegatecalled with NO router-level gate (only the shared
+            reentrancy lock). M-127: all 9 transfer sites pull from msg.sender or an amount the callee computes ->
+            no attacker-chosen (from,amount). M-128 NEW WATCH DIMENSION: the router holds MAX allowances over all
+            4 in-scope ipTokens from LiquidityMining (balances 19,166.42 ipUSDC / 10,508.65 ipUSDT / 3.1272
+            ipstETH / 0.42849 ipweETH) plus MAX over IPOR from LM and pwIPOR -> blast radius recorded. M-129 the
+            guard is accounting, measured live: router.unstakeLpTokensFromLiquidityMining(dead,[ipUSDC],[1]) ->
+            PT_706; LM.addLpTokensInternal direct -> PT_722; LM.routerAddress() == the in-scope router; LM/PT
+            unpaused. Router getConfiguration 18/18 SAME vs S36. No payable candidate; S28 stands. S36's four
+            standing probes were NOT re-run this tick (block delta ~100) - next tick's job.
+Next: standing watch (4 probes: freeze-margin-mechanism-probe.py + upgrade-watch-pin.py + full-pause-census.py
+      + wiring-watch-pin.py) plus the new stake-flow-privilege-probe.py; re-open static review only on an
+      impl-slot change, an ipToken keccak change, a writer losing onlyRouter, an unpaused openSwap*,
+      maxWithdraw < convertToAssets, non-dust router residue, a router wiring pointer changing, or a NEW
+      routed service appearing in the dispatch. Renewal is operator-held (findings/RENEWAL-REQUEST.md);
+      keep ticking read-only, never issue/extend a grant.
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
