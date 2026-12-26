@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T05:52:00Z",
+ "updated": "2026-12-26T06:05:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -283,6 +283,11 @@
    "status": "done",
    "note": "S46: five standing read-only probes at pin 26,712,500/26,712,490 - impl slots 8/8 SAME, router wiring 18/18+12/12+36/36 SAME, 19/19 wired targets identical (WIRING GREEN), pause 24/76 with storage==call on 76/76, freeze margin 96.5877% stETH / 100% weETH with recomputed LP == getter (0 wei), stake/flow 12/12 live and PT_706/PT_721/PT_722 gates hold. New: M-167 liquid coverage = (float+vault idle)/LP = 7.505% (nominal 1.0345x; vault maxWithdraw over-reports 13.94x idle). stETH rate fell 1.162708172->1.162346440 (-0.0311%) with supply+float unchanged to the wei => out-of-scope vault NAV. No finding.",
    "at": "2026-12-26T05:52:00Z"
+  },
+  "s21_residual_closeout": {
+   "status": "done",
+   "note": "S47: M-171 DECISIVE - resid (25-token lattice, S44/M-160) == 25 x #ACTIVE swaps == liquidation deposits (USDC 526->13,150.000000 vs 13,149.999999556949612663; USDT 37->925.000000 vs 924.999992783112471781; out-of-sample 17.0M 21->525.000000/0->0). M-168 source-verified _balances word naming (slot 254/255/256). M-169 deployed constants (publication fee 10e18 is a constant; opening-fee treasury portion 0 in both builds; liquidation deposit 25). M-170 resid>0 iff outstanding notional>0 (8/8). v1 balance sheet fully decomposed: R = pubFee + treasury + 25*ACTIVE + M-011 delta. No payable candidate; S28 stands.",
+   "at": "2026-12-26T06:05:00Z"
   }
  },
  "next": "s17_stored_rate_vs_realised_yield: decompose the surplus trend into fee-accrued-into-rate vs yield-realised-into-assets using the rows already produced by findings/harness/legacy-am-valuation.py (pins 15,346,642..17,100,000) so S40/M-142's mechanism is a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, observed 18x (16 pre-v2 impl changes 2022-08-15..17.1M, 18,333,744 v1->v2, 20,884,395 ->AmmPoolsAssetManagement). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",

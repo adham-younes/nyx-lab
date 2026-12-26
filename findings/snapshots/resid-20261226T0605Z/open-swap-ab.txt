@@ -1,0 +1,9 @@
+# getBalancesForOpenSwap() 0x6c2c986e  vs resid (wad->tokens), rpc=https://eth.drpc.org
+15900000 USDC: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+15900000 USDT: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+16250000 USDC: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+16250000 USDT: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+16750000 USDC: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+16750000 USDT: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+17000000 USDC: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+17000000 USDT: ERR {'code': 3, 'message': 'execution reverted', 'data': '0x'}

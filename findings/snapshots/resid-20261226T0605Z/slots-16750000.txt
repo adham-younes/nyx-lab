@@ -1,0 +1,13 @@
+# rpc=https://eth.drpc.org pin=16750000 slots=0..47 known=['residUsdc', 'pubFeeUsdc', 'treasuryUsdc', 'LPsettledUsdc', 'vaultSettledUsdc', 'cPFusdc', 'cRFusdc', 'residUsdt', 'pubFeeUsdt', 'treasuryUsdt', 'LPsettledUsdt', 'vaultSettledUsdt'] tol=1000000000000
+
+## storageUsdc 0xB3d1c1aB4D30800162da40eb18B3024154924ba5
+  slot   0: 1
+
+## treasuryUsdc 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9
+  slot   0: 1
+
+## storageUsdt 0x364f116352EB95033D73822bA81257B8c1f5B1CE
+  slot   0: 1
+
+## treasuryUsdt 0x28BC58e600eF718B9E97d294098abecb8c96b687
+  slot   0: 1

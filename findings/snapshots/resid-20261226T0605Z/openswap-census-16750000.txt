@@ -1,0 +1,8 @@
+nohup: ignoring input
+# rpc=https://eth.drpc.org pins=[16750000]
+  ...300/1187
+  ...600/1187
+  ...900/1187
+16750000 USDC: lastSwapId=1187 ACTIVE=345 sum_deposit_wad=8625000000000000000000 tokens=8625.000000000000
+  ...300/350
+16750000 USDT: lastSwapId=350 ACTIVE=24 sum_deposit_wad=600000000000000000000 tokens=600.000000000000

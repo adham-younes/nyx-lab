@@ -1,0 +1,9 @@
+# getTotalOutstandingNotional() 0x5842f994
+15900000 USDC: notionalPF=36,758,596.257426 notionalRF=29,957,688.118812 | resid/25=21.0 | avg_notional=3,176,965.92
+15900000 USDT: notionalPF=17,960,544.554455 notionalRF=10,589,732.673267 | resid/25=12.0 | avg_notional=2,379,189.77
+16250000 USDC: notionalPF=44,035,420.158416 notionalRF=36,763,739.712871 | resid/25=77.0 | avg_notional=1,049,339.74
+16250000 USDT: notionalPF=49,569,567.762376 notionalRF=22,206,144.554455 | resid/25=31.0 | avg_notional=2,315,345.56
+16750000 USDC: notionalPF=88,887,348.910891 notionalRF=35,450,165.801980 | resid/25=526.0 | avg_notional=236,383.11
+16750000 USDT: notionalPF=1,471,121.287129 notionalRF=1,636,623.762376 | resid/25=37.0 | avg_notional=83,993.11
+17000000 USDC: notionalPF=15,013,650.475248 notionalRF=10,122,465.346535 | resid/25=21.0 | avg_notional=1,196,957.90
+17000000 USDT: notionalPF=0.000000 notionalRF=0.000000 | resid/25=-0.0 | avg_notional=n/a

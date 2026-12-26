@@ -1,80 +1,45 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T05:52Z  (POST-WINDOW read-only. s20_watch_tick DONE:
-            findings/S46-WATCH-TICK-26712500.md; five standing probes at pins 26,712,500 / 26,712,490;
-            read-only eth_call/eth_getStorageAt/eth_getCode, publicnode; no fork, no tx, no gate op.)
-            (1) SCOREBOARD GREEN: impl slots 8/8 SAME; ipToken keccak 4/4 SAME; router wiring 18/18 + 12/12
-            + 36/36 SAME; 19/19 wired target code identical (WIRING GREEN); pause 24/76 with storage==call
-            AGREE 76/76; freeze margin 96.5877% stETH / 100.0000% weETH and recomputed LP == getter (0 wei);
-            stake/flow 12/12 live with PT_706 / PT_721 / PT_722 gates intact and router holding MAX ipToken
-            allowances. No new surface.
-            (2) M-167 NEW (OBSERVED): stETH nominal coverage 1.0345x is 88% illiquid - vault maxWithdraw
-            31.383226 vs vault idle 2.251309 = 13.94x over-report; liquid coverage (float+idle)/LP = 7.505%;
-            end-to-end redeem wall 1.961585879325866698 ipstETH = 6.466% of LP. Property of the out-of-scope
-            ERC-4626 vault (S30/M-096), FIFO exit, attacker gains nothing -> HYPOTHESIS only, not a finding.
-            (3) M-167b (OBSERVED): stETH rate fell 1.162708172014290174 -> 1.162346439639687650 (-0.0311%)
-            while ipToken supply (26.099860015917816652) and treasury float (0.025623599487944907) are
-            unchanged to the wei => the move is the out-of-scope vault's share price, not a pool event
-            (confirms S43/M-156 "the stored rate carries AM value change").
-            (4) METHOD: pin at head-5..20 (the LB endpoint answers `block not found` for a tip it just
-            reported); eth.drpc.org 403 again (S45 trap d); stake-flow-privilege-probe.py takes BLOCK= env,
-            ignores argv.
-            Previous tick (s19_dispatch_census, S45):
-            findings/S45-DISPATCH-CENSUS-AND-GATE-MAP.md; new harness `treasury-write-census.py`;
-            read-only eth_getCode/eth_getStorageAt/eth_call, pins 26,712,423 + 26,712,426;
-            no fork, no transaction, no gate op, no wrapper.)
-            (1) M-163 OBSERVED - deployed dispatch table == Sourcify ABI on ALL 7 in-scope treasury/storage
-            impls (25/25, 25/25, 22/22, 22/22, 40/40, 40/40, 26/26; 0 ABI-only). An ABI entry can still be
-            DEAD (AssetMismatch 0x4e83a9b9 is in the BaseV2 ABI and in no impl constant set) -> ABI
-            presence proves nothing either way; bytecode + dynamic probe are the two witnesses.
-            (2) M-164 OBSERVED - ZERO non-view function executes for an unprivileged EOA on any of the 7
-            impls; every one reverts with an explicit gate (Ownable / IPOR_007 / IPOR_008 / IPOR_011 /
-            IPOR_013 / CallerNotPauseGuardian 0x52b449f3 / CallerNotIporProtocolRouter 0x83849d95 /
-            already-initialized). The two dynamic-arg cells (addPauseGuardians, upgradeToAndCall) that were
-            inconclusive under zero-priming are closed with correct encodings -> Ownable.
-            (3) M-165 OBSERVED - GATE MAP: IPOR_008 = router-only (all *Internal mutators on treasuries and
-            storages); IPOR_013 = TREASURY-only on the two legacy AM bookkeeping updaters
-            (updateStorageWhenDepositToAssetManagement / ...WithdrawFromAssetManagement): EOA, router and
-            Joseph all revert IPOR_013, only the treasury proxy 0x1370... returns 0x. Distinct second gate;
-            measured non-reachable from any in-scope caller, recorded so it is not re-"discovered".
-            (4) M-166 OBSERVED - constant harvest complete: every non-ABI 4-byte constant is a solc runtime
-            selector (0x08c379a0/0x4e487b71/0xffffffff), an own custom error, an OUTGOING calldata selector
-            of the out-of-scope ERC-4626 Fusion vault (approve/deposit/balanceOf/allowance/withdraw/redeem/
-            maxWithdraw/getBalance), a real dispatch key (upgradeTo/upgradeToAndCall/renounceOwnership/
-            initialize/...) or a numeric literal (0x01e13380 = 31,536,000 s). 13 constants stay unnamed but
-            are INERT: each reverts EMPTY on its proxy, identical to the 0xdeadbeef control, and 0xdeadbeef
-            reverts EMPTY on all 7 -> the family has NO fallback.
-            (5) FREEZE-INPUT REACHABILITY answered in the negative direction: getLiquidityPoolBalance() is a
-            public view (30.337081729087018174 stETH / 0.486320372188819783 weETH at the pin, == the pool
-            float+LP bucket); the only AM movers are router-gated (IPOR_008) or treasury-gated (IPOR_013).
-            No unprivileged write into the freeze computation. Matches S11/M-019, now from bytecode.
-            (6) METHOD TRAPS -> decisions.md: PUSH4 harvest is over-inclusive (uint32 literals); an EQ-only
-            role heuristic UNDERCOUNTS dispatch keys (solc uses GT binary search: 22/25, 19/22, 33/40,
-            23/26); eth_call zero-arg success/revert is a statement about that call shape only.
-            (7) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
-Next: (a) rank the remaining open HYPOTHESES and pick the one a read-only call can falsify:
-      (i) the 25-token `resid` lattice composition (S44/M-160) - decisive test needs a live bucket getter the
-      v1 generation does not expose or eth_getLogs (unusable, S42 §5) => currently UNFALSIFIABLE read-only;
-      (ii) whether ANY not-paused user selector can raise a freeze input - static: bucketing writers are
-      IPOR_008/IPOR_013 (S45/M-165), and transferToTreasury/transferToCharlieTreasury revert IPOR_404/IPOR_406
-      for an EOA (S13/M-022) => already closed, do not re-run;
-      (iii) weETH freeze input: bucket slots are all zero and no openSwap selector is live (S31/M-099);
-      (iv) the S28 summary's open list, re-read as a whole and either closed or re-scoped in one pass.
-      Prefer (iv) then (i)-as-documented-negative. Static review otherwise opens only on a scoreboard
-      trigger (i)-(ix). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only,
-      never issue/extend a grant.
-  [done    ] s20_watch_tick_26712500   S46: five probes green at 26,712,500/26,712,490; M-167 liquid coverage
-                                        7.505% (vault over-report 13.94x); rate drift = out-of-scope vault NAV.
-                                        No payable candidate.
-  [done    ] s19_dispatch_census        S45: dispatch == ABI 7/7 (0 hidden keys, no fallback); 0 non-view
-                                        reachable from EOA; IPOR_008 router vs IPOR_013 treasury gates;
-                                        freeze inputs unprivileged-unreachable. No payable candidate.
-
-stages:
-  [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
-  [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
-  [done    ] plan                     PLAN-8H.md committed
-  [done    ] s0_prep                  foundry 1.5.1 -> ~/.foundry/bin; IPOR shallow clone /tmp/ipor
-  [done    ] s1_map                   11 assets mapped (S1-SCOPE-MAP.md); S27 reconciled to 12 contracts
-  [done    ] s2..s18                  all closed classes (see findings/S28-ENGAGEMENT-SUMMARY.md and S44)
-  [done    ] s19_dispatch_census      S45
-  [done    ] s20_watch_tick_26712500  S46 (this tick): five standing probes green; M-167 liquid coverage 7.505%
+updated   : tick 2026-12-26T06:05Z  (POST-WINDOW read-only. s21_residual_closeout DONE:
+            findings/S47-RESIDUAL-CLOSE-OUT.md; archive eth_call/eth_getStorageAt on drpc +
+            Sourcify v2 layout/source of the runtime-matched impls; pins 15.9M / 16.25M / 16.75M / 17.0M.
+            no fork, no tx, no gate op, no wrapper.)
+            (1) M-171 DECISIVE (OBSERVED): the 25-token `resid` of S44/M-160 is FULLY COMPOSED:
+            `resid == 25 * (# ACTIVE swaps)` = the unrefunded liquidation deposits
+            (`_LIQUIDATION_DEPOSIT_AMOUNT = 25` units per swap, source-matched). Measured by a new
+            harness that walks every swap id and keys each row on its own `id` field:
+              USDC @16.75M: 526 ACTIVE -> 13,150.000000 vs resid 13,149.999999556949612663
+              USDT @16.75M:  37 ACTIVE ->    925.000000 vs resid    924.999992783112471781
+            OUT OF SAMPLE @17.0M (prediction registered first, 21 / 0): USDC 21 -> 525.000000 vs
+            524.999993293107775864; USDT 0 -> 0 vs -0.000004854886862023. 4/4 pool-pins exact.
+            => the head residual (5.015318 USDC / 3.025005 USDT) is NOT on the lattice because the
+            swap books are empty at head (S23/M-071). The v1 balance sheet is now fully decomposed:
+            R = iporPublicationFee + treasury + 25*ACTIVE + (S2/M-011 delta). Nothing extractable.
+            (2) M-168 (OBSERVED): the six `_balances` words are now SOURCE-verified (Sourcify
+            storageLayout, impl 0x5f4829b1 `MiltonStorage.sol`, full match): slot 254 = cPF|cRF,
+            255 = LP|vault, 256 = iporPublicationFee|treasury; raw slots at 16.75M reproduce
+            getExtendedBalance() to the wei in both pools. Closes S44 §7's "named by position" caveat.
+            (3) M-169 (OBSERVED): `_IPOR_PUBLICATION_FEE = 10 * 1e18` is a CONSTANT, so S44's "live
+            10-token publication fee" read on the treasury proxy is not an accumulator;
+            `_OPENING_FEE_RATE = 1e16`; `_OPENING_FEE_FOR_TREASURY_PORTION_RATE = 0` in BOTH builds
+            (the treasury bucket accrues only `incomeFeeValue` on close). TRAP: `25 * 1e15` (max LP
+            utilization per leg) and `25e18` (the deposit) are two scales of the same number in one file.
+            (4) M-170 (OBSERVED, 8/8): `resid > 0` at every pin with outstanding notional
+            (`getTotalOutstandingNotional() = 0x5842f994`); `resid = 0` at the only empty-books pin.
+            (5) S28 residual list re-read as a whole: resid COMPOSITION CLOSED; word naming CLOSED;
+            "live fee" CLOSED; archive-RPC blocker PARTIALLY LIFTED (drpc serves 2022-2023 archive at
+            head; batch <= 3; 429s under load); S2/M-011 delta stays OPEN-bounded (5.02/3.03 tokens,
+            protocol-favourable, not extractable). S28 verdict unchanged.
+            (6) METHOD TRAPS -> decisions.md: the swap getters return a ZERO STRUCT (id=0) for an id
+            that lives in the other container - key each row on its `id` field, never on "the call
+            returned data" (a first pass that skipped this gave 345/24 ACTIVE and 8,625/600 tokens: a
+            plausible-looking 25-multiple that was wrong); drpc free plan rejects batches > 3
+            (`error.code 31`); publicnode 403s on archive-era pins (not a chain fact).
+            Previous tick (s20_watch_tick, S46): five standing probes green at 26,712,500 / 26,712,490;
+            M-167 liquid coverage 7.505 % (vault over-report 13.94x); rate drift = out-of-scope vault NAV.
+Next: (a) run the five standing read-only probes at a fresh pin (S46 baseline: impl slot, ipToken
+      keccak, wiring, pause map, freeze margin, stake/flow) - the only dimensions with a chance of a
+      NEW signal;
+      (b) do NOT re-derive the v1 balance sheet - fully decomposed (M-158 + M-171), nothing left in it;
+      (c) static review only on a scoreboard trigger (i)-(ix): new impl slot, new ipToken code, changed
+      wiring, changed pause map, new routed frame, or a new generation;
+      (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

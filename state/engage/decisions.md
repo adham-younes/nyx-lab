@@ -641,3 +641,60 @@
   Queued next (in brief): re-read the S28 open list as a whole and close/re-scope in one pass (preferred), then
   record the 25-token `resid` lattice (S44/M-160) as a documented read-only-negative. Renewal is operator-held
   (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).
+
+- 2026-12-26T06:05Z | s21_residual_closeout DONE as **no-finding but a decisive closure**:
+  `findings/S47-RESIDUAL-CLOSE-OUT.md`; archive read-only `eth_call`/`eth_getStorageAt` on drpc +
+  Sourcify v2 layout/source of the runtime-matched impls; pins 15.9M / 16.25M / 16.75M / 17.0M; new
+  harness `findings/harness/openswap-deposit-census.py` (and `resid-bucket-scan.py`, unused beyond the
+  slot dump). No fork, no transaction, no gate op, no wrapper.
+- 2026-12-26T06:05Z | M-171 (OBSERVED, **decisive**): the 25-token `resid` of S44/M-160 is the sum of
+  the **liquidation deposits of the currently ACTIVE swaps** — `_LIQUIDATION_DEPOSIT_AMOUNT = 25` units,
+  `getWadLiquidationDepositAmount() = 25 * 1e18`. Census over every swap id (row accepted only when its
+  own `id` field equals the id asked for): USDC @16.75M **526 ACTIVE -> 13,150.000000** vs resid
+  **13,149.999999556949612663**; USDT @16.75M **37 ACTIVE -> 925.000000** vs **924.999992783112471781**.
+  Out of sample @17.0M with the prediction registered first: USDC **21 -> 525.000000** vs
+  **524.999993293107775864**, USDT **0 -> 0** vs **-0.000004854886862023**. 4/4 pool-pins exact to the
+  same tolerance S44 measured (<= 7.3 asset wei). Mechanism (source-read): the deposit is transferred at
+  open, stored per swap (`uint32`), is NOT folded into cPF/cRF/LP and is refunded on close, so it is
+  exactly the cash the pool holds with no book entry. **The v1 balance sheet is now fully decomposed:**
+  `R = iporPublicationFee + treasury (S44/M-158) + 25 x #ACTIVE (M-171) + S2/M-011 delta (S44/M-161)`.
+  Head residual 5.015318 / 3.025005 tokens is NOT on the 25-lattice **because no swap is open at head**
+  (S23/M-071) — the lattice was a property of the era's open-swap population, not a fee schedule.
+- 2026-12-26T06:05Z | M-168 (OBSERVED): the six `_balances` words are now **source-verified**, closing
+  S44 §7's "named by position" caveat. Sourcify full match for impl `0x5f4829b1…c1d2` (`MiltonStorage.sol`)
+  gives `storageLayout` slot 254 = `totalCollateralPayFixed | totalCollateralReceiveFixed`, 255 =
+  `liquidityPool | vault`, 256 = `iporPublicationFee | treasury`; raw `eth_getStorageAt` at 16.75M
+  reproduces `getExtendedBalance()` to the wei in both pools. Wiring from the same layout:
+  `MiltonStorage._milton` = `0x1370…7Dc9`, `_joseph` = `0xc52569b5…3277`; `Milton._miltonStorage` =
+  `0xB3d1…4ba5`, `_asset` = USDC, `_stanley` = `0x7aa7b0b7…f260` — the two in-scope legacy proxies are
+  a cross-linked **Milton (v8) / MiltonStorage** pair.
+- 2026-12-26T06:05Z | M-169 (OBSERVED): deployed constants (source-matched, BOTH builds):
+  `_IPOR_PUBLICATION_FEE = 10 * 1e18` — a **constant**, so S44's "live 10-token publication fee" read on
+  the treasury proxy is not an accumulator and carries no bucket state (independent confirmation of
+  M-159); `_OPENING_FEE_RATE = 1e16` (1 %); `_OPENING_FEE_FOR_TREASURY_PORTION_RATE = 0` in USDC *and*
+  USDT, so the treasury bucket accrues only `incomeFeeValue` on close. **TRAP:** `25 * 1e15`
+  (`_getMaxLpUtilizationPerLegRate`, 2.5 %) and `25e18` (the deposit) are two scales of the number 25 in
+  the same file — never read the first as the resid quantum.
+- 2026-12-26T06:05Z | M-170 (OBSERVED, 8/8): `getTotalOutstandingNotional()` (`0x5842f994`, present on
+  the v1 storage impl) vs resid — resid > 0 at all seven pins with open notional, resid = 0 (to 4.9e-6
+  tokens) at the only pin with empty books (17.0M USDT). Implied average notional per deposit 84 k – 3.2 M,
+  no free parameter.
+- 2026-12-26T06:05Z | METHOD TRAPS (binding): (a) `getSwapPayFixed(id)` / `getSwapReceiveFixed(id)` return
+  a **zero struct (`id = 0`)** for an id that lives in the other container, they do not revert — a first
+  census pass that treated "call returned data" as "swap present" reported 345/24 ACTIVE and 8,625/600
+  tokens, a plausible-looking 25-multiple that was WRONG. Key every row on its own `id` field. (b) drpc
+  free plan rejects batches > 3 with `error.code 31` (HTTP 400); sustained traffic returns HTTP 429 — the
+  harness now backs off 2^n (6 tries) at 0.25 s/request and checkpoints every 300 ids. (c) publicnode
+  returns HTTP 403 for archive-era pins (it serves ~head only) — never a chain fact. (d) archive state on
+  drpc **works** for 2022–2023 `eth_call`/`eth_getStorageAt`, so S28 §5's "archive RPC needed" blocker is
+  only partially in force (`eth_getLogs` still unusable).
+- 2026-12-26T06:05Z | S28 RESIDUAL LIST re-read as a whole: resid composition CLOSED (M-171); word naming
+  CLOSED (M-168); "live fee" CLOSED (M-169); archive-RPC blocker PARTIALLY LIFTED; freeze-input
+  reachability CLOSED negative (S32/S45/M-165); weETH freeze input CLOSED negative (S31/M-099); stETH exit
+  wall REAL but NOT PAYABLE (out-of-scope vault, liveness only, attacker gains 0); S2/M-011 delta
+  (5.015318 USDC / 3.025005 USDT) remains OPEN-bounded, protocol-favourable, not extractable (M-137).
+  **No new surface, no payable candidate; S28 stands.** Execution stays paused (post-window); renewal is
+  operator-held (`findings/RENEWAL-REQUEST.md`).
+- 2026-12-26T06:05Z | Do NOT re-derive the v1 balance sheet in later ticks: it is fully decomposed and
+  there is nothing left in it to measure. Next productive unit is the five standing probes at a fresh pin,
+  then static review only on a scoreboard trigger (i)-(ix).

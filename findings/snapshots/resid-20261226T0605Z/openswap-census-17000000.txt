@@ -1,0 +1,10 @@
+nohup: ignoring input
+# rpc=https://eth.drpc.org pins=[17000000]
+  ...300/1224
+  ...600/1224
+  ...900/1224
+  ...1200/1224
+  ...300/535
+17000000 USDC: lastSwapId=1224 swaps_with_row=1224 | state=0 n=1203 deposit=30075.000000 | state=1 n=21 deposit=525.000000
+  ...300/351
+17000000 USDT: lastSwapId=351 swaps_with_row=351 | state=0 n=351 deposit=8775.000000
