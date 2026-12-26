@@ -53,6 +53,9 @@ PINS = [18_000_000, 19_000_000, 20_000_000, 20_500_000, 20_800_000,
 RPC = os.environ.get("RPC", "https://eth.drpc.org")
 S = {s: sel(s).removeprefix("0x") for s in
      ("getConfiguration()", "balanceOf(address)", "balanceOf()", "maxWithdraw(address)", "totalBalance()",
+      "totalBalance(address)", "calculateExchangeRate()", "getMilton()", "getStrategyAave()",
+      "getStrategyCompound()", "getAsset()", "paused()", "getVersion()",
+      "getJoseph()", "getIpToken()", "getStanley()", "getAccruedBalance()",
       "totalSupply()", "getBalance()", "getIpTokenExchangeRate(address)",
       "strategyAave()", "strategyCompound()", "decimals()")}
 
@@ -130,8 +133,34 @@ def probe(name, block):
     out["am"] = am
     out["float"] = i(call(p["asset"], S["balanceOf(address)"] + aw(p["treasury"]), block))
     out["supply"] = i(call(p["ip"], S["totalSupply()"], block))
-    out["rate"] = i(call(ROUTER, S["getIpTokenExchangeRate(address)"] + aw(p["asset"]), block))
-    out["lp_claim"] = out["rate"] * out["supply"] // 10 ** 18
+    # ipToken exchange rate. The v2 router lens only exists from ~18.35M (before that the in-scope
+    # router proxy has no code and eth_call returns empty, which must not be read as rate 0);
+    # the v1 generation is measured through Joseph.calculateExchangeRate().
+    try:
+        rate_raw = call(ROUTER, S["getIpTokenExchangeRate(address)"] + aw(p["asset"]), block)
+    except RuntimeError:
+        rate_raw = None
+    out["rate_source"] = "router"
+    out["joseph_ident"] = None
+    if not rate_raw or rate_raw == "0x":
+        out["rate_source"] = "joseph_v1"
+        jos, _ = try_call(p["treasury"], S["getJoseph()"], block)
+        if jos is not None:
+            jos = "0x" + format(jos, "040x")[-40:]
+            out["joseph"] = jos
+            out["joseph_ident"] = {}
+            for key, s in (("ipToken", "getIpToken()"), ("milton", "getMilton()"), ("stanley", "getStanley()")):
+                v, _ = try_call(jos, S[s], block)
+                out["joseph_ident"][key] = "0x" + format(v, "040x")[-40:] if v is not None else None
+            rate_raw, _ = try_call(jos, S["calculateExchangeRate()"], block)
+            out["rate_raw_v1"] = rate_raw
+            rate_raw = None if rate_raw is None else hex(rate_raw)
+    out["rate"] = i(rate_raw) if rate_raw else None
+    out["lp_claim"] = out["rate"] * out["supply"] // 10 ** 18 if out["rate"] is not None else None
+    try:
+        out["milton_accrued"] = [int(x, 16) for x in words(call(p["treasury"], S["getAccruedBalance()"], block))]
+    except RuntimeError:
+        out["milton_accrued"] = []
     try:
         out["buckets"] = [int(x, 16) for x in words(call(p["storage"], S["getBalance()"], block))]
     except RuntimeError:
@@ -143,12 +172,36 @@ def probe(name, block):
     mw, mw_err = try_call(am, S["maxWithdraw(address)"] + aw(p["treasury"]), block)
     tb, tb_err = try_call(am, S["totalBalance()"], block)
     dec, _ = try_call(am, S["decimals()"], block)
-    out["am_type"] = ("new" if mw is not None else ("old" if tb is not None else "unknown"))
+    # Stanley generation (impl 0xb512e32e..): value = totalBalance(who) = ivToken.balanceOf(who)*rate/1e18
+    sb, sb_err = try_call(am, S["totalBalance(address)"] + aw(p["treasury"]), block)
+    out["am_type"] = ("new" if mw is not None else
+                      "old" if tb is not None else
+                      "stanley" if sb is not None else "unknown")
     out["am_maxWithdraw"] = mw
     out["am_totalBalance"] = tb
     out["am_totalBalance_err"] = tb_err
+    out["am_totalBalance_who"] = sb
+    out["am_totalBalance_who_err"] = sb_err
     out["am_decimals"] = dec
-    if out["am_type"] == "old":
+    if out["am_type"] == "stanley":
+        out["am_value_wad"] = sb
+        cer, _ = try_call(am, S["calculateExchangeRate()"], block)
+        milton, _ = try_call(am, S["getMilton()"], block)
+        out["am_exchange_rate"] = cer
+        out["am_milton"] = "0x" + format(milton, "040x")[-40:] if milton is not None else None
+        out["strategies"] = {}
+        for key in ("getStrategyAave()", "getStrategyCompound()"):
+            sa, _ = try_call(am, S[key], block)
+            if sa is None:
+                continue
+            sa = "0x" + format(sa, "040x")[-40:]
+            bal, err = try_call(sa, S["balanceOf()"], block)
+            out["strategies"][key.split("(")[0]] = {"addr": sa, "code": code_len(sa, block),
+                                                    "balance_wad": bal, "err": err}
+        book = sum(v["balance_wad"] for v in out["strategies"].values()
+                   if v["balance_wad"] is not None) if out["strategies"] else None
+        out["am_book_wad"] = book
+    elif out["am_type"] == "old":
         out["am_value_wad"] = tb
         out["strategies"] = {}
         for key in ("strategyAave()", "strategyCompound()"):
@@ -165,17 +218,19 @@ def probe(name, block):
         out["am_value_wad"] = None
 
     fw = out["float"] * 10 ** (18 - p["dec"])
-    if out["am_value_wad"] is None:
+    if out["am_value_wad"] is None or out["lp_claim"] is None:
         out["surplus_wad"] = None
         out["surplus_wei"] = None
     else:
         out["surplus_wad"] = fw + out["am_value_wad"] - out["lp_claim"]
         out["surplus_wei"] = out["surplus_wad"] // 10 ** (18 - p["dec"])
     out["bucket_surplus_wei"] = (fw + out["buckets"][3] - out["lp_claim"]) // 10 ** (18 - p["dec"]) \
-        if len(out["buckets"]) > 3 else None
+        if len(out["buckets"]) > 3 and out["lp_claim"] is not None else None
     target = out["am_impl"] if out["am_impl"] != "0x" + "0" * 40 else am
     out["probe_selectors_old"] = {k: has_selector(target, block, S[k]) for k in
-                                  ("totalBalance()", "maxWithdraw(address)", "strategyAave()")}
+                                  ("totalBalance()", "totalBalance(address)", "calculateExchangeRate()",
+                                   "maxWithdraw(address)", "strategyAave()", "getStrategyAave()")}
+    out["router_code"] = code_len(ROUTER, block)
     return out
 
 
@@ -189,17 +244,31 @@ def show(r):
     print(f"\n## {r['pool']} @ {r['block']}  type={r['am_type']} am={r['am']} code={r['am_code']}B "
           f"src={r.get('am_source')}" + (f" treasury_config_err={r['treasury_config_err']}"
                                          if r.get('treasury_config_err') else ""))
-    print(f"   impl slot            = {r['am_impl']}")
+    print(f"   impl slot            = {r['am_impl']}   router_code={r.get('router_code')}B "
+          f"rate_src={r.get('rate_source')}")
     print(f"   AM value             = " + (f"{r['am_value_wad']/1e18:,.6f}" if r["am_value_wad"] is not None
                                             else f"n/a ({r.get('am_totalBalance_err')})"))
-    print(f"   float                = {r['float']/pw:,.6f}   LP claim = {r['lp_claim']/1e18:,.6f}")
+    print(f"   float                = {r['float']/pw:,.6f}   LP claim = "
+          + (f"{r['lp_claim']/1e18:,.6f}" if r["lp_claim"] is not None else "n/a")
+          + (f"   rate={r['rate']}" if r.get("rate") is not None else ""))
     print(f"   surplus (AM value)   = " + (f"{s:,} wei ({s/pw:,.6f})" if s is not None else "n/a"))
     bs = r["bucket_surplus_wei"]
     print(f"   surplus (bucket[3])  = " + (f"{bs:,} wei ({bs/pw:,.6f})" if bs is not None else "n/a"))
     if r.get("strategies"):
         for k, v in r["strategies"].items():
             b = "REVERT" if v["balance_wad"] is None else f"{v['balance_wad']/1e18:,.6f}"
-            print(f"   {k:16s} {v['addr']} code={v['code']}B balance={b}")
+            print(f"   {k:18s} {v['addr']} code={v['code']}B balance={b}")
+    if r["am_type"] == "stanley":
+        print(f"   stanley milton       = {r.get('am_milton')}  ivRate = {r.get('am_exchange_rate')}")
+        print(f"   stanley book (strat) = " + (f"{r['am_book_wad']/1e18:,.6f}" if r.get("am_book_wad") is not None
+                                              else "n/a"))
+    if r.get("joseph_ident"):
+        print(f"   joseph               = {r.get('joseph')} ident={r['joseph_ident']}")
+    if r.get("milton_accrued"):
+        print("   milton.getAccruedBalance = "
+              + " ".join(f"{k}={v/1e18:,.6f}" for k, v in
+                         zip(("collatPayFixed", "collatReceiveFixed", "liquidityPool", "vault"),
+                             r["milton_accrued"])))
     print(f"   selector presence    = {r['probe_selectors_old']}")
 
 

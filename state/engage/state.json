@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T04:05:00Z",
+ "updated": "2026-12-26T04:10:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -244,9 +244,23 @@
    "status": "done",
    "note": "S40 @pins 18.5M..26M: per-type AM valuation harness; 8/8 impl slots + 4/4 ipToken keccaks SAME at head; no under-collateralised pin >=18.5M; pre-18.5M UNKNOWN (older AM impl 0xb512e32e has no economic view; treasury getConfiguration absent there too).",
    "at": "2026-12-26T04:05:00Z"
+  },
+  "s15_legacy_early_solvency": {
+   "status": "done",
+   "finding": "findings/S41-PRE-18.5M-SOLVENCY-CLOSED.md",
+   "harness": "findings/harness/legacy-am-valuation.py (extended: stanley branch + joseph v1 rate fallback + router_code + None propagation)",
+   "raw": "findings/snapshots/20261226T0403Z/{legacy-am-early-v1.txt,legacy-am-transition.txt,legacy-am-early.txt(superseded),src/}",
+   "result": "pre-18.5M UNKNOWN closed: 12 pins 17.1M..18.5M, every surplus positive on both pools; v1->v2 generation boundary dated 18,333,744 (2023-10-12T10:29:11Z); no under-collateralised pin in 17.1M..head",
+   "measurements": [
+    "M-145",
+    "M-146",
+    "M-147",
+    "M-148"
+   ],
+   "readonly": true
   }
  },
- "next": "s13_surplus_provenance 2/2: value the OLD vaults (USDC 0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260, USDT 0x8e679c1d67af0cd4b314896856f09ece9e64d6b5) at the last pre-migration block 20,884,394 from Transfer logs of the underlying in a +-10,000-block window around 20,884,395 (publicnode 10k windows), to turn the S39 \u00a72 HYPOTHESIS (the +7,088.755747 step = realised unbooked vault yield) into a measurement. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). New trigger (viii): any in-scope proxy whose impl or wired target differs from the S30/S36 baselines WHEN RE-READ - the present-state watch cannot see historical migrations. Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
+ "next": "s16_legacy_deploy_solvency: walk findings/harness/legacy-am-valuation.py back to the 2023-04-05 deployment (<= ~17.0M) so the legacy history is closed end-to-end instead of from 17.1M. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, now confirmed to have fired 3x (18,333,744 v1->v2; 20,884,395 ->AmmPoolsAssetManagement; pre-getConfiguration treasury impl). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1024,6 +1038,40 @@
     "USDC": 708639482,
     "USDT": 898585891
    }
+  },
+  "legacy_pre18_5M_ladder": {
+   "note": "surplus_wei, positive = over-collateralised; each pin valued via the generation in force",
+   "USDC": {
+    "17100000": 59779999768,
+    "17500000": 51000468565,
+    "18000000": 9129785654,
+    "18250000": 15619939842,
+    "18300000": 15147597814,
+    "18333743": 13137152217,
+    "18333744": 13133450188,
+    "18340000": 13636994590,
+    "18350000": 29491857900,
+    "18400000": 36977208990,
+    "18499999": 40906164801,
+    "18500000": 40906150619
+   },
+   "USDT": {
+    "17100000": 30375477629,
+    "17500000": 102801335861,
+    "18000000": 19957692521,
+    "18250000": 27438496263,
+    "18300000": 23339606412,
+    "18333743": 23331534490,
+    "18333744": 23331982579,
+    "18340000": 23340127104,
+    "18350000": 23359605884,
+    "18400000": 23381922715,
+    "18499999": 20941138289,
+    "18500000": 20941139385
+   },
+   "min_USDC_wei": 9129785654,
+   "min_USDT_wei": 19957692521,
+   "negative_pins": []
   }
  },
  "mode": "post_window_readonly",
@@ -1109,5 +1157,29 @@
   "four_pool": "stETH coverage 1.035318x rate 1.162707879552910391; weETH 1.000000x rate 1.108586957762390199; USDC surplus 708,639,481; USDT 898,585,890",
   "stETH_exit_wall": "end-to-end redeem 1.960227489471435546 ipstETH = 7.510% of LP",
   "at": "2026-12-26T04:05:00Z"
+ },
+ "legacy_generations": {
+  "AM": [
+   "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b (StanleyUsdc, <18,333,744)",
+   "0xd9f0c6ff3f1fef05f483ee0255640c4f200d2a7b (AssetManagementUsdc, 18,333,744..20,884,394)",
+   "0x43Ee0243...7cA2 (AmmPoolsAssetManagement, >=20,884,395)"
+  ],
+  "pool_impl_USDC": [
+   "0x371f6eb514eb8de60f29e4c246bfba1108159d29 (MiltonUsdc, <18,333,744)",
+   "0xeb011b34b0089eb8e22eb40a6edcadc66ff88a0c (>=18,333,744)",
+   "0x229e0b9443b1f31d5cd0df69d50b9171667411fe->0x91c35e8edc103468692d2394b48b0b3d228f6ab1 storage"
+  ],
+  "storage_impl_USDC": [
+   "0x5f4829b14a27e73dcbd1c9238d8c4fc9a594c1d2 (MiltonStorage, <18,333,744)",
+   "0x229e0b9443b1f31d5cd0df69d50b9171667411fe (18,333,744..20,884,394)",
+   "0x91c35e8edc103468692d2394b48b0b3d228f6ab1 (>=20,884,395)"
+  ],
+  "router_proxy": {
+   "code_at_18_300_000": "0 B",
+   "code_at_18_333_743": "177 B",
+   "impl_at_18_333_743": "0x695264d984a5e45c2d89f261c8668d6c1f7d214c"
+  },
+  "v1_rate_source": "Joseph.calculateExchangeRate() = (liquidityPool - soap)*1e18/ipTokenSupply",
+  "v1_identity": "surplus = float + vault + soap - storage.liquidityPool (verified to 0 wei @17.1M USDC)"
  }
 }

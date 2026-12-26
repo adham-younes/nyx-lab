@@ -1,41 +1,40 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T04:05Z  (POST-WINDOW read-only. s13_surplus_provenance 2/2 + s14 DONE:
-            findings/S40-LEGACY-AM-VALUATION-AND-SURPLUS-BIRTH.md; read-only eth_call/eth_getCode/eth_getStorageAt
-            on archive state (drpc) + Sourcify; no fork, no tx, no gate op.
-            (1) M-140 CORRECTION of M-139 - the legacy AM was NEVER unreadable: it is AssetManagementUsdc/Usdt
-            (Sourcify matchId 2703332, getVersion 2000) whose economic view is totalBalance(); S39 probed it with the
-            SUCCESSOR's ABI (maxWithdraw/convertToAssets/balanceOf) whose selectors do not exist there
-            (PUSH4 proof: totalBalance()=True, maxWithdraw(address)=False in impl 0xd9f0c6ff..). At 20,884,394 it
-            answers asset()/ammTreasury()/strategyAave()/strategyCompound()/totalBalance()=1,164,119.290215 wad.
-            Also: the pre-migration position was 100% in strategyCompound (aave leg = 0), which is why S39's aUSDC
-            check found nothing.
-            (2) M-141 OBSERVED - the migration is VALUE-NEUTRAL and the S39 HYPOTHESIS IS REFUTED: surplus USDC
-            7,088.759224 @20,884,394 -> 7,088.755746 @395 (d=-3,478 wei) and USDT 2,241.779485 -> 2,241.777829
-            (d=-1,656 wei). The float gained exactly the booked AM value (+1,164,119.293846 vs 1,164,119.290215).
-            (3) M-142 OBSERVED - extended ladder: the surplus is a 2024-era OVER-collateralisation of 1.0-1.5% of the
-            pool (USDC 40,906.150619 @18.5M; 27,771.462958 @20M; 21,220.672440 @20.5M; 11,435.910504 @20.8M), decaying
-            to 708,639,482 / 898,585,891 by 25M. No under-collateralised pin >= 18,500,000. The S39 "-1,157,029.53
-            deficit" was an artefact of valuing the legacy AM at 0. Consistency: every pin >=21M reproduces M-137 +-1 wei.
-            (4) M-143 OBSERVED - NEW watch dimension: before ~18.5M the AM proxies resolve to impl 0xb512e32e..
-            (no totalBalance/strategyAave -> value UNKNOWN there) and treasury.getConfiguration() reverts empty on a
-            680 B treasury (getter added by a later treasury upgrade). The fleet has >=2 AM impls, >=1 pre-getConfiguration
-            treasury impl, and a 3-layer AM value chain (AM proxy -> impl -> strategy proxy -> impl).
-            (5) M-144 OBSERVED - capability REGRESSION: eth_getLogs is unusable (publicnode 403 'Archive requests require
-            a personal token' at any range incl. 37k behind head; drpc 408 code 30 at 100 blocks; 1rpc 'method not
-            available'). S38/M-133's 10k-log-window belief is obsoleted; state valuation (4 calls/pin) replaced it.
-            (6) Standing pin @26,711,9xx: 8/8 impl slots SAME, 4/4 ipToken keccaks SAME, four-pool pin unchanged
-            (stETH coverage 1.035318x rate 1.162707879552910391; weETH 1.000000x 1.108586957762390199; surplus
-            708,639,481 / 898,585,890), stETH exit wall 7.510% of LP. No payable candidate; S28 stands.
-Next: s15_legacy_early_solvency (falsifiable): fetch Sourcify metadata for AM impl 0xb512e32e.., derive its own value
-      view, measure pins 17.1M-18.4M -> closes the pre-18.5M solvency UNKNOWN (the only remaining hole in the legacy
-      history). Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py,
-      full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a
-      scoreboard trigger; triggers now (i)-(viii) plus NEW (ix): a treasury/AM/strategy pointer whose GENERATION
-      differs on re-read (present-state slots cannot see it). Renewal is operator-held
-      (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.
+updated   : tick 2026-12-26T04:10Z  (POST-WINDOW read-only. s15_legacy_early_solvency DONE:
+            findings/S41-PRE-18.5M-SOLVENCY-CLOSED.md; read-only eth_call/eth_getCode/eth_getStorageAt on
+            archive state (drpc) + Sourcify metadata; no fork, no transaction, no gate op, no wrapper.
+            (1) M-145 OBSERVED - the v1->v2 generation boundary is block 18,333,744 (2023-10-12T10:29:11Z):
+            pool impl 0x371f6eb5->0xeb011b34, storage 0x5f4829b1->0x229e0b94, AM 0xb512e32e->0xd9f0c6ff, all
+            in ONE block (bisected on the AM EIP-1967 slot). Router impl unchanged there (0x695264d9) but the
+            router proxy itself is 0 B code at 18,300,000 and 177 B by 18,333,743. The fleet now has THREE AM
+            generations: Stanley -> AssetManagementUsdc -> AmmPoolsAssetManagement (M-136).
+            (2) M-146 OBSERVED - pre-18.5M solvency CLOSED: 12 pins 17.1M..18.5M on both pools, each valued
+            through the ABI of the generation in force (Stanley.totalBalance(who) + Joseph.calculateExchangeRate
+            below 18,333,744; AssetManagement.totalBalance() + router lens above). EVERY pin positive:
+            USDC 59,779.999768 (17.1M) / 51,000.468565 (17.5M) / 9,129.785654 (18.0M) / 15,147.597814 (18.3M) /
+            13,137.152217 (18,333,743) / 40,906.150619 (18.5M); USDT 30,375.477629 / 102,801.335861 /
+            19,957.692521 / 23,339.606412 / 23,331.534490 / 20,941.139385. No under-collateralised pin anywhere
+            in 17.1M..head. v1 identity float+vault+soap-storageLP reproduces the measured surplus to 0 wei.
+            (3) M-147 OBSERVED - method failure + fix: eth_call to a CODELESS address returns 0x and the harness
+            coerced it to rate 0, yielding a phantom 11.1M USDC "surplus" at 17.1M. Empty returndata is UNKNOWN,
+            never zero; check eth_getCode before trusting a view. When a getter post-dates the pin, the
+            substitute address is proven bidirectionally (Stanley.getMilton()==treasury, Joseph.getStanley()==AM,
+            Joseph.getIpToken()==in-scope ipUSDC, Joseph.getMilton()==treasury).
+            (4) M-148 OBSERVED - cross-generation agreement at 18,333,743/744: AM value, float and storage
+            buckets are bit-identical across the pair; the claim differs +3.702028 USDC / -0.448088 USDT, which
+            is one block of SOAP accrual (INFERRED; sign differs with each pool's collateral composition).
+            (5) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
+Next: s16_legacy_deploy_solvency (falsifiable): walk the same harness back to the 2023-04-05 deployment
+      (<= ~17.0M) so the legacy history is closed end-to-end instead of from 17.1M. Then the five standing
+      read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py,
+      wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard
+      trigger; (i)-(viii) as before plus (ix): a treasury/AM/strategy pointer whose GENERATION differs on
+      re-read - now confirmed to have fired 3x (18,333,744 v1->v2; 20,884,395 ->AmmPoolsAssetManagement; the
+      pre-getConfiguration treasury impl). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep
+      ticking read-only, never issue/extend a grant.
   [done    ] s13_surplus_provenance  S39+S40: migration record + surplus is a pre-migration 2024-era over-collateralisation,
                                     not a migration artefact; S39 hypothesis refuted; M-139 corrected.
   [done    ] s14_legacy_am_valuation S40: per-type AM valuation harness; ladder 18.5M..head; no under-collateralised pin.
+  [done    ] s15_legacy_early_solvency S41: pre-18.5M closed (12 pins); 3rd generation dated; every pin over-collateralised.
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -84,4 +83,6 @@ stages:
   [done    ] s13_surplus_provenance   S39: migration record 20,884,395. S40: surplus PRE-dates it (hypothesis refuted);
                                       M-139 corrected (legacy AM uses totalBalance()).
   [done    ] s14_legacy_am_valuation  S40: ladder 18.5M..head, 2024-era 1.0-1.5% over-collateralisation, decaying to
-                                      dust; no under-collateralised pin >=18.5M; pre-18.5M UNKNOWN (older AM impl).
+                                      dust; no under-collateralised pin >=18.5M; pre-18.5M UNKNOWN -> CLOSED by S41.
+  [done    ] s15_legacy_early_solvency S41: 17.1M..18.5M ladder, each pin via its own generation's ABI; v1->v2
+                                      boundary dated at 18,333,744; no under-collateralised pin; method fix M-147.

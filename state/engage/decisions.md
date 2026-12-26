@@ -412,3 +412,52 @@
   **No new surface, no payable candidate; S28 stands.** Queued: s15_legacy_early_solvency (Sourcify for
   `0xb512e32e..` → own value view → pins 17.1M–18.4M) then the five standing probes. Renewal is operator-held
   (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).
+
+- 2026-12-26T04:10Z | NOW (this tick, read-only) — **s15_legacy_early_solvency DONE**:
+  `findings/S41-PRE-18.5M-SOLVENCY-CLOSED.md`; harness `findings/harness/legacy-am-valuation.py` (extended in
+  place — no new variant) + raw `findings/snapshots/20261226T0403Z/`. `eth_call`/`eth_getCode`/`eth_getStorageAt`
+  on archive state (drpc) + Sourcify v2 metadata; **no fork, no transaction, no gate op, no wrapper.**
+- 2026-12-26T04:10Z | M-145 (OBSERVED, **third generation dated**): the v1→v2 boundary is block **18,333,744**
+  (2023-10-12T10:29:11Z, 165 txs), bisected on the AM EIP-1967 slot. In that ONE block: pool impl USDC
+  `0x371f6eb5…9d29`→`0xeb011b34…8a0c`, storage impl `0x5f4829b1…c1d2`→`0x229e0b94…11fe`, AM impl
+  `0xb512e32e…114b`→`0xd9f0c6ff…2a7b`. Router impl unchanged there (`0x695264d9…214c`), but the router **proxy**
+  is `0 B` at 18,300,000 and `177 B` by 18,333,743 ⇒ it is a later deployment than the pools.
+  AM generations now: **Stanley (`0xb512e32e`) → AssetManagementUsdc (`0xd9f0c6ff`, 18,333,744…20,884,394) →
+  AmmPoolsAssetManagement (`0x43Ee0243`, ≥20,884,395, M-136)**. Trigger (ix) is a confirmed class, fired 3×.
+- 2026-12-26T04:10Z | M-146 (OBSERVED, **the M-143 UNKNOWN is closed**): 12 pins 17.1M…18.5M on both pools,
+  each valued through the ABI of the generation in force — `<18,333,744`: `Stanley.totalBalance(who)` =
+  `ivToken.balanceOf(who)·rate/1e18` and `Joseph.calculateExchangeRate()` = `(liquidityPool − soap)·1e18/supply`;
+  `≥18,333,744`: `AssetManagementUsdc.totalBalance()` + `router.getIpTokenExchangeRate(asset)`. **Every surplus
+  positive** (wei): USDC 59,779,999,768 @17.1M; 51,000,468,565 @17.5M; 9,129,785,654 @18.0M; 15,619,939,842
+  @18.25M; 15,147,597,814 @18.3M; 13,137,152,217 @18,333,743; 13,133,450,188 @18,333,744; 13,636,994,590
+  @18.34M; 29,491,857,900 @18.35M; 36,977,208,990 @18.4M; 40,906,164,801 @18,499,999; 40,906,150,619 @18.5M.
+  USDT 30,375,477,629 / 102,801,335,861 / 19,957,692,521 / 27,438,496,263 / 23,339,606,412 / 23,331,534,490 /
+  23,331,982,579 / 23,340,127,104 / 23,359,605,884 / 23,381,922,715 / 20,941,138,289 / 20,941,139,385.
+  Minimum: 9,129.785654 USDC and 19,957.692521 USDT, both @18.0M. **No under-collateralised pin in 17.1M…head.**
+  The 18.5M rung reproduces M-142 to +14 wei (USDC) / −996 wei (USDT). v1 identity
+  `surplus = float + vault + soap − storage.liquidityPool` reproduces the measured 59,779,999,768 wei **exactly**
+  at 17.1M (soap = −1,120.483011).
+- 2026-12-26T04:10Z | M-147 (OBSERVED, **method failure + fix**): the first run of this tick reported `rate = 0`
+  and a phantom `11,148,017.28` USDC "surplus" at 17.1M. Cause: the in-scope router has **no code** at those
+  blocks, `eth_call` returns `0x`, and the harness coerced it to **0**. Binding: (a) **empty returndata is
+  UNKNOWN, never zero** — a quantity that consumes it must carry `None`, not 0; (b) check `eth_getCode` before
+  trusting any view (M-134 applied to a value, not just to presence); (c) when a getter post-dates the pin, prove
+  the substitute address **bidirectionally** — here `Stanley.getMilton() == 0x1370…7Dc9`, `Joseph.getStanley() ==
+  0x7aa7…f260`, `Joseph.getIpToken() == 0x7c0e…1a88`, `Joseph.getMilton() == 0x1370…7Dc9`, on both pools and all
+  7 v1 pins; (d) Joseph/Stanley/Milton/MiltonStorage are **outside the 11 in-scope addresses** and are read only
+  as the in-scope contracts' own dependencies — no state touched, no finding claimed on them.
+- 2026-12-26T04:10Z | M-148 (OBSERVED): cross-generation agreement at the boundary pair. AM value
+  (`3,930,263.827349` USDC / `3,353,456.661585` USDT), float and the storage buckets are **bit-identical** at
+  18,333,743 and 18,333,744; only the claim moves (+3.702028 USDC / −0.448088 USDT). **INFERRED:** all state
+  inputs identical ⇒ the delta is one block of **SOAP accrual**; the sign differs between pools because their
+  collateral composition differs (USDC 2,443.94/2,155.50 vs USDT 470.00/2,683.08 pay/receive at that block).
+  Two independent code paths therefore agree on assets to the wei — the strongest available evidence that the
+  v1-era numbers are measured, not reconstructed.
+- 2026-12-26T04:10Z | TRIGGER SCOREBOARD: (i) impl slot — 8/8 SAME at head; (ii) ipToken keccak — 4/4 SAME;
+  (iii)–(vi) not re-run (S38: `IPOR_008`, 24/24 paused, gap 0, no new `from` frame, 18/18+12/12+36/36 wiring);
+  (vii) new routed frame choosing `from` — none; (viii) impl/wired target differs when re-read — NO;
+  (ix) generation differs on re-read — **fired 3× historically** (18,333,744; 20,884,395; pre-`getConfiguration`
+  treasury impl), and the present-state watch cannot see any of them. **No new surface, no payable candidate;
+  S28 stands.** Queued: s16_legacy_deploy_solvency (harness back to the 2023-04-05 deployment, ≤ ~17.0M), then
+  the five standing read-only probes. Renewal is operator-held (`findings/RENEWAL-REQUEST.md`); execution stays
+  paused (post-window).
