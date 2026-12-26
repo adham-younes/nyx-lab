@@ -1,0 +1,23 @@
+# latest 26711736
+## publicnode eth_getLogs window (router address, impossible topic)
+  span=20000   ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  span=30000   ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  span=40000   ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  span=12000   ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  span=11000   ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  span=10000   OK matches=0
+## drpc eth_getLogs window
+  span=101     ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  span=100     OK matches=0
+  span=99      OK matches=0
+## drpc historical STATE depth: AmmTreasuryEth.getLiquidityPoolBalance()
+  block=26000000 -> 31773703525913672009  (wei=  31.773704 stETH)
+  block=20000000 -> 450193144997109003575  (wei=  450.193145 stETH)
+  block=15000000 -> 0x
+  block=10000000 -> 0x
+  block=5000000 -> 0x

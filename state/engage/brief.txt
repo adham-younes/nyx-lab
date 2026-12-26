@@ -1,22 +1,31 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T03:10Z  (POST-WINDOW read-only. s12_stake_flow_privilege: findings/S37-STAKE-FLOW-DELEGATECALL-PRIVILEGE.md
-            @blocks 26,711,619/26,711,624, read-only eth_call + Sourcify source reads only, no fork/tx/gate op.
-            Closes the LAST unread router dispatch branch: stakeService 0x3790383f..6c7 (8 selectors) and
-            flowService 0xd3486d81..5ac (4 selectors) are delegatecalled with NO router-level gate (only the shared
-            reentrancy lock). M-127: all 9 transfer sites pull from msg.sender or an amount the callee computes ->
-            no attacker-chosen (from,amount). M-128 NEW WATCH DIMENSION: the router holds MAX allowances over all
-            4 in-scope ipTokens from LiquidityMining (balances 19,166.42 ipUSDC / 10,508.65 ipUSDT / 3.1272
-            ipstETH / 0.42849 ipweETH) plus MAX over IPOR from LM and pwIPOR -> blast radius recorded. M-129 the
-            guard is accounting, measured live: router.unstakeLpTokensFromLiquidityMining(dead,[ipUSDC],[1]) ->
-            PT_706; LM.addLpTokensInternal direct -> PT_722; LM.routerAddress() == the in-scope router; LM/PT
-            unpaused. Router getConfiguration 18/18 SAME vs S36. No payable candidate; S28 stands. S36's four
-            standing probes were NOT re-run this tick (block delta ~100) - next tick's job.
-Next: standing watch (4 probes: freeze-margin-mechanism-probe.py + upgrade-watch-pin.py + full-pause-census.py
-      + wiring-watch-pin.py) plus the new stake-flow-privilege-probe.py; re-open static review only on an
-      impl-slot change, an ipToken keccak change, a writer losing onlyRouter, an unpaused openSwap*,
-      maxWithdraw < convertToAssets, non-dust router residue, a router wiring pointer changing, or a NEW
-      routed service appearing in the dispatch. Renewal is operator-held (findings/RENEWAL-REQUEST.md);
-      keep ticking read-only, never issue/extend a grant.
+updated   : tick 2026-12-26T03:25Z  (POST-WINDOW read-only. s12_watch_and_rpc_capability: findings/S38-WATCH-TICK-AND-RPC-CAPABILITY.md
+            @blocks 26,711,721..26,711,736, read-only eth_call/eth_getStorageAt/eth_getCode/eth_getLogs; no fork, no tx, no gate op.
+            (1) STANDING SCOREBOARD (i)-(vii) ALL NO: 9/9 impl slots SAME (stETH AmmStorage 0x08a8Ec03.. -> 0x95257efe..a281;
+            router impl 20,089 B keccak 0x8e260cd5..85ce == S36); 4/4 ipToken keccaks == S30; wiring 18/18 + AssetServices
+            12/12 + governance 36/36 SAME and the 19 wired targets keep the S36 byte counts; pause census 76/76 AGREE
+            (24 paused of 76, all openSwap tenors, 0 mismatch); maxWithdraw == convertToAssets (gap 0); freeze margin stETH
+            30,346,520,421,426,792,777 (96.5887%) reproduces from BOTH the treasury and router.getIpTokenExchangeRate(stETH),
+            boundary -> LP 0, writers IPOR_008; stake/flow accounting gate still holds (PT_706 / PT_721 / PT_722).
+            (2) M-008 UNBLOCKED (capability, M-132..M-135): drpc.org serves ARCHIVE STATE, proven by exact match to a value
+            recorded live at the same block (AmmTreasuryEth.getLiquidityPoolBalance @26,705,170 = 30,334,758,446,188,595,069;
+            live now 30,346,520,421,426,792,777), >=10,000,000 blocks deep (USDC totalSupply non-zero @10M, 0x with
+            eth_getCode 0 B @5M). publicnode refuses historical state without a token but accepts eth_getLogs in
+            10,000-block windows (11,000 -> 403 'Archive requests require a personal token'); drpc 100 blocks, 1rpc 50,
+            flashbots 2,000, llamarpc HTTP 525. CORRECTION to S28 §5: the '~120 blocks state / ~2,000 blocks logs' figure
+            is wrong -> event reconstruction is a 72-request chunked job, not a blocker. M-134: eth_call '0x' at an old block
+            means NO CODE there, not missing state. No payable candidate; S28 stands.
+Next: s13_surplus_provenance (falsifiable, now reachable): reconstruct the origin of the standing USDC/USDT surplus
+      708.639481 / 898.585890 (unchanged since M-045) from Transfer events on the two legacy treasuries, 26,700,000 -> latest
+      in 10,000-block publicnode windows (72 requests), testing 'donation-derived, not caller-reproducible'. Then the five
+      standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py,
+      wiring-watch-pin.py, stake-flow-privilege-probe.py). Re-open static review only on an impl-slot change, an ipToken
+      keccak change, a writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router
+      residue, a router wiring pointer changing, or a NEW routed service appearing in the dispatch. Renewal is operator-held
+      (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.
+  [done    ] s12_watch_rpc        S38: standing scoreboard 7/7 NO at 26,711,721..736; drpc serves archive state
+                                   (exact-match verified, >=10M blocks deep); publicnode eth_getLogs 10k windows;
+                                   M-008/§5 blocker corrected; eth_call 0x == no code. No payable candidate.
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)
@@ -44,7 +53,9 @@ stages:
                                       (2177.29) and global. Fork: filling the vault cap makes provide >=1 stETH
                                       revert (ERC4626ExceededMaxDeposit) while redeem still works. Deposit
                                       griefing CONFIRMED, exit DoS REFUTED, NOT payable. Class CLOSED.
-  [blocked ] s2d_reconstruct          event reconstruction needs archive RPC (M-008); do not retry on free endpoints
+  [open    ] s2d_reconstruct          M-008 UNBLOCKED 2026-12-26 (S38/M-132..M-135): drpc.org serves archive STATE
+                                      (exact-match verified, >=10M blocks) and publicnode serves eth_getLogs in 10k
+                                      windows -> queued as s13_surplus_provenance (72 requests for 711k blocks).
   [done    ] s2l_eth_refund          M-017: excess msg.value IS refunded (value 2e18/ethAmount 1e18 -> sender net
                                       spend 1e18+gas, router ETH 0); underfunded submit reverts atomically
                                       StEthSubmitFailed(2e18, IPOR_338); no in-scope flow leaves a residual. Router

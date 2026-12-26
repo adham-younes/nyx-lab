@@ -258,3 +258,40 @@
 - 2026-12-26T03:10Z | M-129 (OBSERVED): the guard is **accounting, not allowance**, measured live. Through the in-scope router from a fresh EOA with 0 staked: `unstakeLpTokensFromLiquidityMining(0xdEaD,[ipUSDC],[1])` → `PT_706` (ACCOUNT_LP_TOKEN_BALANCE_IS_TOO_LOW) — i.e. the call reached `removeLpTokensInternal` (the frame IS the router, so `onlyRouter` passes) and was refused by per-account balance; `stakeLpTokensToLiquidityMining(0xdEaD,[],[])` and `claimRewardsFromLiquidityMining([])` → `PT_721`; `LiquidityMining.addLpTokensInternal([...])` direct from an EOA → `PT_722` (CALLER_NOT_ROUTER). `LiquidityMining.routerAddress() == 0x16d1…26fd` (the in-scope router); `liquidityMining.paused() = 0`, `powerToken.paused() = 0`; governanceToken = IPOR `0x1e4746dc…9090`, powerToken = pwIPOR `0xd72915b9…409f`. Source: `LiquidityMiningEthereum` impl `0x0a06ec40…5edc` (Sourcify match) behind a 680 B ERC-1967 proxy `0xcc3fc4c9…f366`.
 - 2026-12-26T03:10Z | METHOD (new, binding): (a) a **4-byte-only probe is not a routing test** — OZ `Address.functionDelegateCall` re-throws an empty-returndata inner revert as `Error("Address: low-level delegate call failed")`, which shares the `0x08c379a0` prefix with `IPOR_012`; classify by the string and prove liveness with **full calldata + a service-level error**. (b) a **failed ABI decode reverts with EMPTY data**, indistinguishable from "no such function" — confirm existence with `PUSH4 <selector>` in the runtime, never from an empty revert. (c) **ABI offsets are cumulative**: for `(address,address[],uint256[])` the second dynamic array sits at `0x60 + 32·(1+len₁)` (`0x80` only when the first array is empty) — two discarded probe runs were caused by exactly this. (d) a service's `getConfiguration()` is a plain view over immutables and can be read directly at the service address; `LiquidityMining.routerAddress()` reads through its proxy.
 - 2026-12-26T03:10Z | TRIGGER SCOREBOARD: (i) impl slot — not re-run this tick (S36: 9/9 SAME); (ii) writer loses onlyRouter — NO (`IPOR_008` + new `PT_722`); (iii) openSwap unpaused — NO (S36: 24/24); (iv) maxWithdraw < convertToAssets — NO (S36: gap 0); (v) non-dust residue — NO (S36: 1 wei); (vi) wiring re-point — NO (18/18 SAME re-read); (vii) **new** routed frame able to choose `from` — NONE. **No new surface, no payable candidate; S28 stands.** Standing recipe is now five read-only probes (the four from S36 plus `stake-flow-privilege-probe.py`). Renewal remains operator-held (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).
+
+- 2026-12-26T03:25Z | NOW (this tick, read-only) — s12_watch_and_rpc_capability DONE:
+  `findings/S38-WATCH-TICK-AND-RPC-CAPABILITY.md` @blocks **26,711,721..26,711,736**; harness
+  `findings/harness/rpc-history-capability.py` (NEW) + the five standing probes; raw
+  `findings/snapshots/20261226T0305Z/`. `eth_call`/`eth_getStorageAt`/`eth_getCode`/`eth_getLogs` only;
+  no fork, no transaction, no gate op, no wrapper.
+- 2026-12-26T03:25Z | M-130 (OBSERVED): standing scoreboard (i)–(vii) **ALL NO**. 9/9 EIP-1967 impl slots SAME
+  (stETH AmmStorage `0x08a8Ec03..` -> `0x95257efe3ab9d36969d0014553eafcdca594a281`; router impl 20,089 B keccak
+  `0x8e260cd5..85ce` == S36); 4/4 ipToken keccaks == S30; wiring `18/18` + `AssetServices 12/12` + governance
+  `36/36` SAME and 19 executed targets keep the S36 byte counts; pause census **76/76 AGREE (24 paused / 52 not)**;
+  `maxWithdraw == convertToAssets` (gap 0); freeze margin stETH `30,346,520,421,426,792,777` (**96.5887 %**),
+  weETH `486,320,372,188,819,783` (100 %), mechanism reproduces from the treasury AND from
+  `router.getIpTokenExchangeRate(stETH)`, boundary -> LP 0, writer entry points -> `0x83849d95` + `IPOR_008`;
+  stake/flow accounting gate still holds (`PT_706` / `PT_721` / `PT_722`).
+- 2026-12-26T03:25Z | M-132..M-135 (OBSERVED, **capability correction**): **drpc.org serves ARCHIVE STATE**, proven by
+  an exact match to a value recorded LIVE at the same block — `AmmTreasuryEth.getLiquidityPoolBalance() @26,705,170 =
+  30,334,758,446,188,595,069` (live value this tick `30,346,520,421,426,792,777`) — and >=10,000,000 blocks deep
+  (USDC `totalSupply` non-zero @10M). publicnode **refuses** historical state without a token (`403 -32602 "Archive
+  requests require a personal token"`) but accepts `eth_getLogs` in **10,000-block** windows (11,000 -> same 403);
+  drpc logs 100 blocks, 1rpc 50, flashbots 2,000, llamarpc HTTP 525. `eth_call -> 0x` at an old block means **NO CODE
+  at that block** (`eth_getCode` 0 B @15M for a 2023-11-27 deployment; missing state is an explicit `-32000` error) —
+  M-134. **CORRECTION to S28 §5 / M-008:** the "~120 blocks state, ~2,000 blocks logs" blocker is wrong; event
+  reconstruction is a 72-request chunked job.
+- 2026-12-26T03:25Z | METHOD (new, binding): (a) archive capability is proven ONLY by replaying a value recorded live
+  at that exact block — a successful old-block `eth_call` proves nothing (any node can answer with current state);
+  (b) `eth_call -> 0x` at an old block = no code (confirm `eth_getCode`), distinct from a missing-state node's
+  explicit `historical state … is not available`; (c) an HTTP **403 carrying a JSON-RPC body is a capability refusal,
+  not a rate limit** — `urllib` raises `HTTPError` and the diagnostic is only in `e.read()`, so always capture the body;
+  (d) publicnode `eth_getLogs` requires an `address` filter (`-32701` otherwise) — acceptable here, every query is
+  scoped to an in-scope address; (e) free-tier `eth_getLogs` windows differ by an order of magnitude between
+  endpoints — pick per task (publicnode for breadth, drpc for state depth).
+- 2026-12-26T03:25Z | VERDICT + QUEUED NEXT: no new surface, no payable candidate; **S28 stands**. Standing recipe
+  unchanged (five read-only probes). Queued: **s13_surplus_provenance** — reconstruct the origin of the standing
+  USDC/USDT surplus (708.639481 / 898.585890, unchanged since M-045) from `Transfer` events on the two legacy
+  treasuries, 26,700,000 -> latest in 10,000-block publicnode windows, testing "donation-derived, not
+  caller-reproducible". Renewal remains operator-held (`findings/RENEWAL-REQUEST.md`); execution stays paused
+  (post-window).

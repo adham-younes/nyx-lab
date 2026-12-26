@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-26T03:10:00Z",
+  "updated": "2026-12-26T03:25:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -229,9 +229,14 @@
     "s11_wiring_watch": {
       "status": "done",
       "note": "S36/M-118..M-125 @blocks 26,711,514..26,711,525, read-only eth_call/eth_getStorageAt/eth_getCode. Standing watch GREEN: 9/9 impl slots SAME; 4 ipToken keccaks == S30; four-pool pin no drift beyond the 3.565e10 wei/block vault fee (USDC/USDT surplus 708.639481/898.585890 identical to M-045); pause census 24 paused/52 not, 0/76 mismatches; freeze mechanism reproduces (writers IPOR_008, boundary LP=0); stETH exit wall 7.510% of LP (liveness only, out-of-scope vault); router residue ETH 0/stETH 1 wei/weETH 0/WETH 0/eETH 1 wei. NEW WATCH DIMENSION (M-125): router mutable wiring (getConfiguration 18 pointers, AssetServices 12 words, governance config 4x9) all SAME vs S2/S20 + 19 wired targets' code keccaks recorded; closes the gap where an owner setAssetServices/setAmmGovernancePoolConfiguration re-point moves no proxy impl slot. Zero re-open triggers fired. No payable candidate; S28 stands."
+    },
+    "s12_watch_and_rpc_capability": {
+      "status": "done",
+      "at": "2026-12-26T03:20:00Z",
+      "note": "S38/M-130..M-135 @blocks 26,711,721..26,711,736, read-only eth_call/eth_getStorageAt/eth_getCode/eth_getLogs. Standing scoreboard (i)-(vii) all NO: 9/9 impl slots SAME (stETH AmmStorage -> 0x95257efe3ab9d36969d0014553eafcdca594a281; router impl 20,089 B keccak 0x8e260cd5..85ce == S36); 4/4 ipToken keccaks == S30; wiring 18/18 + 12/12 + 36/36 SAME, 19 executed-code byte counts == S36; pause census 76/76 AGREE (24 paused / 52 not); maxWithdraw==convertToAssets gap 0; freeze margin stETH 30,346,520,421,426,792,777 (96.5887%) reproduces (SafeCast; boundary->0; writers IPOR_008); stake/flow gate holds (PT_706/PT_721/PT_722). CAPABILITY (new): drpc.org serves ARCHIVE STATE exact-match verified at 26,705,170 (30,334,758,446,188,595,069 == the value recorded live then) and >=10M blocks deep (USDC totalSupply non-zero @10,000,000); publicnode refuses historical state without a token but accepts eth_getLogs in 10,000-block windows (11,000 -> 403 'Archive requests require a personal token'); drpc getLogs 100 blocks; 1rpc 50; flashbots 2,000; llamarpc 525. CORRECTION to S28 \u00a75/M-008: the '~120 blocks state / ~2,000 blocks logs' blocker is wrong -- event reconstruction is a 72-request chunked job. M-134: eth_call '0x' at an old block = NO CODE at that block (eth_getCode 0 B @15M for a 2023-11-27 deployment), not missing state; missing state is an explicit -32000 error. No payable candidate; S28 stands."
     }
   },
-  "next": "standing watch only (4 probes) + the new stake-flow-privilege probe; re-open static review only on an impl-slot change, an ipToken keccak change, a writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router residue, a router wiring pointer changing, or a NEW routed service (any selector mapping to an address not in the current 18-pointer + AssetServices + governance set)",
+  "next": "s13_surplus_provenance: reconstruct the origin of the standing USDC/USDT surplus (708.639481 / 898.585890, unchanged since M-045) from Transfer events on the two legacy treasuries, 26,700,000 -> latest in 10,000-block publicnode getLogs windows (72 requests), testing 'donation-derived, not caller-reproducible'. Then the five standing read-only probes. Re-open static review only on an impl-slot change, an ipToken keccak change, a writer losing onlyRouter, an unpaused openSwap*, maxWithdraw < convertToAssets, non-dust router residue, a router wiring pointer changing, or a NEW routed service in the dispatch.",
   "facts": {
     "steth_pool_config": {
       "autoRebalanceThreshold": 1,
@@ -889,6 +894,59 @@
         "liquidityMining.addLpTokensInternal([]) direct EOA": "PT_722 CALLER_NOT_ROUTER"
       },
       "verdict": "no finding; last unread dispatch branch closed; new watch dimension = router token allowances; S28 stands"
+    },
+    "s38_watch_and_rpc_capability_26711736": {
+      "block": 26711736,
+      "stage": "post_window_readonly",
+      "trigger_scoreboard": {
+        "impl_slots": "9/9 SAME",
+        "ipToken_keccak": "4/4 SAME",
+        "writer_gate": "IPOR_008 / PT_722",
+        "openSwap_paused": "24 of 76 paused, 0 mismatch",
+        "maxWithdraw_vs_convertToAssets": "gap 0",
+        "wiring": "18/18 + 12/12 + 36/36 SAME",
+        "new_routed_from_chooser": "none"
+      },
+      "router_impl": {
+        "bytes": 20089,
+        "keccak": "0x8e260cd5a0cc0663f69f512c7c077d4f11054bb6bf9fec38334bd7eb7a4c85ce"
+      },
+      "stETH_ammstorage_impl": "0x95257efe3ab9d36969d0014553eafcdca594a281",
+      "freeze_margin": {
+        "stETH_wei": "30346520421426792777",
+        "stETH_pct": "96.5887",
+        "weETH_wei": "486320372188819783",
+        "weETH_pct": "100.0000"
+      },
+      "four_pool_pin": {
+        "stETH_LP": "30346520528936667043",
+        "stETH_rate": "1162708172014290174",
+        "weETH_LP": "486320372188819783",
+        "USDC_surplus": "708.639481",
+        "USDT_surplus": "898.585890"
+      }
+    },
+    "rpc_capability_matrix_26711736": {
+      "note": "capability, not chain state; measured 2026-12-26T03:19Z",
+      "publicnode": {
+        "historical_state": "REFUSED without token (403 -32602 \"Archive requests require a personal token\")",
+        "getLogs_window_blocks": 10000,
+        "getLogs_requires_address": true
+      },
+      "drpc": {
+        "historical_state": "ARCHIVE exact-match @26,705,170; >=10,000,000 blocks deep (USDC totalSupply @10M non-zero)",
+        "getLogs_window_blocks": 100
+      },
+      "1rpc": {
+        "historical_state": "~6,500 blocks, then -32000 \"historical state ... is not available\"",
+        "getLogs_window_blocks": 50
+      },
+      "flashbots": {
+        "historical_state": "REFUSED (-32601 rpc method is not whitelisted)",
+        "getLogs_window_blocks": 2000
+      },
+      "llamarpc": "HTTP 525 (TLS) both runs",
+      "archive_proof_method": "exact match of a value recorded LIVE at that same block: AmmTreasuryEth.getLiquidityPoolBalance() @26,705,170 = 30,334,758,446,188,595,069 (live value now 30,346,520,421,426,792,777)"
     }
   },
   "mode": "post_window_readonly",

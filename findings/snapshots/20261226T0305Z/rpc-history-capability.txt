@@ -1,0 +1,79 @@
+==============================================================================
+# endpoint https://ethereum-rpc.publicnode.com
+  latest block = 26711735
+  P1/P2 getLiquidityPoolBalance @26705170  -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  P1/P2 getLiquidityPoolBalance @26000000  -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  P1/P2 getLiquidityPoolBalance @20000000  -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  P3 eth_getLogs span=1000000 [25711735,26711735] -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  P3 eth_getLogs span=200000 [26511735,26711735] -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  P3 eth_getLogs span=50000  [26661735,26711735] -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32602,"message":"Archive requests require a personal token. Get one at: https://www.allnodes.com/publicnode"},"id":1}
+
+  P3 eth_getLogs span=10000  [26701735,26711735] -> OK matches=0
+  P3 eth_getLogs span=2000   [26709735,26711735] -> OK matches=0
+  P3 eth_getLogs span=500    [26711235,26711735] -> OK matches=0
+  P3 eth_getLogs span=50     [26711685,26711735] -> OK matches=0
+  control getBlockByNumber(26,000,000) -> ts=1789681763 hash=0xaca0179ffd1fa446ca3703890fd201c74ea033856481074663977acd7c69380e
+==============================================================================
+# endpoint https://eth.llamarpc.com
+  UNREACHABLE: RuntimeError: HTTP 525: error code: 525
+
+==============================================================================
+# endpoint https://eth.drpc.org
+  latest block = 26711735
+  P1/P2 getLiquidityPoolBalance @26705170  = 30334758446188595069  [ARCHIVE-EXACT]
+  P1/P2 getLiquidityPoolBalance @26000000  = 31773703525913672009  [DIFFERS-from-live]
+  P1/P2 getLiquidityPoolBalance @20000000  = 450193144997109003575  [DIFFERS-from-live]
+  P3 eth_getLogs span=1000000 [25711735,26711735] -> ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  P3 eth_getLogs span=200000 [26511735,26711735] -> ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  P3 eth_getLogs span=50000  [26661735,26711735] -> ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  P3 eth_getLogs span=10000  [26701735,26711735] -> ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  P3 eth_getLogs span=2000   [26709735,26711735] -> ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  P3 eth_getLogs span=500    [26711235,26711735] -> ERROR HTTP 400: {"id":1,"jsonrpc":"2.0","error":{"message":"ranges over 100 blocks are not supported on free plan","code":35}}
+  P3 eth_getLogs span=50     [26711685,26711735] -> OK matches=0
+  control getBlockByNumber(26,000,000) -> ts=1789681763 hash=0xaca0179ffd1fa446ca3703890fd201c74ea033856481074663977acd7c69380e
+==============================================================================
+# endpoint https://1rpc.io/eth
+  latest block = 26711735
+  P1/P2 getLiquidityPoolBalance @26705170  = 30334758446188595069  [ARCHIVE-EXACT]
+  P1/P2 getLiquidityPoolBalance @26000000  -> ERROR HTTP 429: {"jsonrpc":"2.0","id":null,"error":{"code":-32005,"message":"You've reached your monthly quota limit. Please refer to our Pricing page (https://nodereal.io/pricing) for an upgrade or purchase extra CU
+  P1/P2 getLiquidityPoolBalance @20000000  -> ERROR HTTP 410: {"error":"This endpoint has been discontinued.","message":"For an up to date list of available endpoints, visit https://gateway.lavanet.xyz"}
+  P3 eth_getLogs span=1000000 [25711735,26711735] -> ERROR {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+  P3 eth_getLogs span=200000 [26511735,26711735] -> ERROR {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+  P3 eth_getLogs span=50000  [26661735,26711735] -> ERROR {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+  P3 eth_getLogs span=10000  [26701735,26711735] -> ERROR {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+  P3 eth_getLogs span=2000   [26709735,26711735] -> ERROR {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+  P3 eth_getLogs span=500    [26711235,26711735] -> ERROR {'code': -32602, 'message': 'eth_getLogs is limited to 0 - 50 blocks range'}
+  P3 eth_getLogs span=50     [26711685,26711735] -> ERROR {'code': -32000, 'message': 'method not available'}
+  control getBlockByNumber(26,000,000) -> ts=1789681763 hash=0xaca0179ffd1fa446ca3703890fd201c74ea033856481074663977acd7c69380e
+==============================================================================
+# endpoint https://rpc.flashbots.net
+  latest block = 26711735
+  P1/P2 getLiquidityPoolBalance @26705170  -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32601,"message":"rpc method is not whitelisted"},"id":1}
+
+  P1/P2 getLiquidityPoolBalance @26000000  -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32601,"message":"rpc method is not whitelisted"},"id":1}
+
+  P1/P2 getLiquidityPoolBalance @20000000  -> ERROR HTTP 403: {"jsonrpc":"2.0","error":{"code":-32601,"message":"rpc method is not whitelisted"},"id":1}
+
+  P3 eth_getLogs span=1000000 [25711735,26711735] -> ERROR HTTP 400: {"jsonrpc":"2.0","error":{"code":-32602,"message":"block range greater than 2000 max"},"id":1}
+
+  P3 eth_getLogs span=200000 [26511735,26711735] -> ERROR HTTP 400: {"jsonrpc":"2.0","error":{"code":-32602,"message":"block range greater than 2000 max"},"id":1}
+
+  P3 eth_getLogs span=50000  [26661735,26711735] -> ERROR HTTP 400: {"jsonrpc":"2.0","error":{"code":-32602,"message":"block range greater than 2000 max"},"id":1}
+
+  P3 eth_getLogs span=10000  [26701735,26711735] -> ERROR HTTP 400: {"jsonrpc":"2.0","error":{"code":-32602,"message":"block range greater than 2000 max"},"id":1}
+
+  P3 eth_getLogs span=2000   [26709735,26711735] -> OK matches=0
+  P3 eth_getLogs span=500    [26711235,26711735] -> OK matches=0
+  P3 eth_getLogs span=50     [26711685,26711735] -> OK matches=0
+  control getBlockByNumber(26,000,000) -> ts=1789681763 hash=0xaca0179ffd1fa446ca3703890fd201c74ea033856481074663977acd7c69380e
+==============================================================================
+# IMPOSSIBLE_TOPIC = 0xc9b253a315339f83bb54ae4de6e6b5a1720f817edafe68191b9fea5553c71e5c
+
+real	0m10.681s
+user	0m0.189s
+sys	0m0.070s

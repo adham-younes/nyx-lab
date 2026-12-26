@@ -1,0 +1,11 @@
+## does the stETH treasury exist at those blocks? (eth_getCode, drpc)
+  code@26000000 len=177 bytes
+  code@20000000 len=177 bytes
+  code@18600000 len=177 bytes
+  code@15000000 len=0 bytes
+## archive depth with an address that predates 2020: USDC totalSupply()
+  USDC.totalSupply@20000000 = 24,251,286,965.84
+  USDC.totalSupply@15000000 = 46,855,874,102.03
+  USDC.totalSupply@10000000 = 710,880,105.58
+  USDC.totalSupply@5000000 = 0x (empty)
+  USDC.totalSupply@1000000 = 0x (empty)
