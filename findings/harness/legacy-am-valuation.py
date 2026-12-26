@@ -1,0 +1,230 @@
+#!/usr/bin/env python3
+"""s14_legacy_am_valuation: value the LEGACY pools' AssetManagement at pins, with the
+RIGHT ABI per AM contract type, and test whether the standing surplus pre-dates the
+2024-10-03 migration (M-136) or was born in it.
+
+Why this exists (correction of M-139): the pre-migration `assetManagement` is an
+`AssetManagementUsdc/Usdt` (IPOR "AssetManagement" vault: asset(), ammTreasury(),
+strategyAave(), strategyCompound(), totalBalance()). S39 probed it with the *new*
+`AmmPoolsAssetManagement` ABI (maxWithdraw / convertToAssets / balanceOf), whose
+selectors do not exist there -> empty revert. `totalBalance()` answers fine.
+
+Identities measured per pin:
+    AM_value(type=old) = oldAM.totalBalance()                      (wad, 18 dec)
+    AM_value(type=new) = newAM.maxWithdraw(treasury)               (asset dec)
+    LP_claim           = router.getIpTokenExchangeRate(asset)*ipToken.totalSupply()/1e18
+    surplus            = float + AM_value - LP_claim               (compared in wad)
+
+READ-ONLY: eth_call / eth_getCode / eth_getStorageAt on archive state (drpc).
+No transaction, no fork, no gate operation.
+
+usage: python3 legacy-am-valuation.py [--rpc URL] [pin pin ...]
+"""
+import importlib.util
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+_here = os.path.dirname(os.path.abspath(__file__))
+_spec = importlib.util.spec_from_file_location("nav", os.path.join(_here, "pools-am-nav-probe.py"))
+nav = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(nav)
+sel = nav.sel
+
+ROUTER = "0x16d104009964e694761C0bf09d7Be49B7E3C26fd"
+EIP1967_IMPL = 0x360894A13BA1A3210667C828492DB98DCA3E2076CC3735A920A3CA505D382BBC
+POOLS = {
+    "USDC": dict(asset="0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", dec=6,
+                 ip="0x7c0e72f431FD69560D951e4C04A4de3657621a88",
+                 treasury="0x137000352B4ed784e8fa8815d225c713AB2e7Dc9",
+                 storage="0xB3d1c1aB4D30800162da40eb18B3024154924ba5"),
+    "USDT": dict(asset="0xdAC17F958D2ee523a2206206994597C13D831ec7", dec=6,
+                 ip="0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6",
+                 treasury="0x28BC58e600eF718B9E97d294098abecb8c96b687",
+                 storage="0x364f116352EB95033D73822bA81257B8c1f5B1CE"),
+}
+OLD_AM_FALLBACK = {"USDC": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260",
+                   "USDT": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5"}
+PINS = [18_000_000, 19_000_000, 20_000_000, 20_500_000, 20_800_000,
+        20_884_394, 20_884_395, 21_000_000, 23_000_000, 26_000_000]
+RPC = os.environ.get("RPC", "https://eth.drpc.org")
+S = {s: sel(s).removeprefix("0x") for s in
+     ("getConfiguration()", "balanceOf(address)", "balanceOf()", "maxWithdraw(address)", "totalBalance()",
+      "totalSupply()", "getBalance()", "getIpTokenExchangeRate(address)",
+      "strategyAave()", "strategyCompound()", "decimals()")}
+
+
+def w(n):
+    return format(n, "064x")
+
+
+def aw(a):
+    return a.lower().replace("0x", "").rjust(64, "0")
+
+
+def rpc(method, params, timeout=40):
+    body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+    req = urllib.request.Request(RPC, data=body, headers={"content-type": "application/json",
+                                                         "user-agent": "nyx-readonly/1.0"})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            out = json.loads(r.read())
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"{method} HTTP {e.code}: {e.read()[:160].decode(errors='replace')}") from None
+    if "error" in out:
+        raise RuntimeError(f"{method} {str(out['error'])[:160]}")
+    return out["result"]
+
+
+def call(to, data, block):
+    return rpc("eth_call", [{"to": to, "data": "0x" + data}, hex(block)])
+
+
+def i(hexs):
+    return int(hexs, 16) if hexs and hexs != "0x" else 0
+
+
+def words(h):
+    h = h[2:] if h.startswith("0x") else h
+    return [h[k:k + 64] for k in range(0, len(h), 64)]
+
+
+def try_call(to, data, block):
+    try:
+        return i(call(to, data, block)), None
+    except RuntimeError as e:
+        return None, str(e)[:80]
+
+
+def code_len(addr, block):
+    return len(rpc("eth_getCode", [addr, hex(block)])[2:]) // 2
+
+
+def has_selector(addr, block, selector):
+    code = rpc("eth_getCode", [addr, hex(block)])
+    return "63" + selector in code  # PUSH4 <selector>
+
+
+def probe(name, block):
+    p = POOLS[name]
+    out = {"block": block, "pool": name}
+    try:
+        cfg = [("0x" + x[-40:]) for x in words(call(p["treasury"], S["getConfiguration()"], block))]
+    except RuntimeError as e:
+        # older treasury impl may not expose getConfiguration(); fall back to the AM that
+        # the 2024-10 config named, and flag the source
+        out["treasury_code"] = code_len(p["treasury"], block)
+        out["storage_code"] = code_len(p["storage"], block)
+        out["ip_code"] = code_len(p["ip"], block)
+        out["treasury_config_err"] = str(e)[:120]
+        out["am_source"] = "fallback"
+        am = OLD_AM_FALLBACK[name]
+        cfg = []
+    else:
+        out["am_source"] = "treasury.getConfiguration()"
+        am = cfg[3]
+    out["treasury_config"] = cfg
+    out["am"] = am
+    out["float"] = i(call(p["asset"], S["balanceOf(address)"] + aw(p["treasury"]), block))
+    out["supply"] = i(call(p["ip"], S["totalSupply()"], block))
+    out["rate"] = i(call(ROUTER, S["getIpTokenExchangeRate(address)"] + aw(p["asset"]), block))
+    out["lp_claim"] = out["rate"] * out["supply"] // 10 ** 18
+    try:
+        out["buckets"] = [int(x, 16) for x in words(call(p["storage"], S["getBalance()"], block))]
+    except RuntimeError:
+        out["buckets"] = []
+    out["am_code"] = code_len(am, block)
+    out["am_impl"] = "0x" + format(i(rpc("eth_getStorageAt", [am, hex(EIP1967_IMPL), hex(block)])), "040x")
+
+    # new-type AM: maxWithdraw(treasury) exists?
+    mw, mw_err = try_call(am, S["maxWithdraw(address)"] + aw(p["treasury"]), block)
+    tb, tb_err = try_call(am, S["totalBalance()"], block)
+    dec, _ = try_call(am, S["decimals()"], block)
+    out["am_type"] = ("new" if mw is not None else ("old" if tb is not None else "unknown"))
+    out["am_maxWithdraw"] = mw
+    out["am_totalBalance"] = tb
+    out["am_totalBalance_err"] = tb_err
+    out["am_decimals"] = dec
+    if out["am_type"] == "old":
+        out["am_value_wad"] = tb
+        out["strategies"] = {}
+        for key in ("strategyAave()", "strategyCompound()"):
+            sa, _ = try_call(am, S[key], block)
+            if sa is None:
+                continue
+            sa = "0x" + format(sa, "040x")[-40:]
+            bal, err = try_call(sa, S["balanceOf()"], block)
+            out["strategies"][key.split("(")[0]] = {"addr": sa, "code": code_len(sa, block),
+                                                    "balance_wad": bal, "err": err}
+    elif out["am_type"] == "new":
+        out["am_value_wad"] = mw * 10 ** (18 - p["dec"])
+    else:
+        out["am_value_wad"] = None
+
+    fw = out["float"] * 10 ** (18 - p["dec"])
+    if out["am_value_wad"] is None:
+        out["surplus_wad"] = None
+        out["surplus_wei"] = None
+    else:
+        out["surplus_wad"] = fw + out["am_value_wad"] - out["lp_claim"]
+        out["surplus_wei"] = out["surplus_wad"] // 10 ** (18 - p["dec"])
+    out["bucket_surplus_wei"] = (fw + out["buckets"][3] - out["lp_claim"]) // 10 ** (18 - p["dec"]) \
+        if len(out["buckets"]) > 3 else None
+    target = out["am_impl"] if out["am_impl"] != "0x" + "0" * 40 else am
+    out["probe_selectors_old"] = {k: has_selector(target, block, S[k]) for k in
+                                  ("totalBalance()", "maxWithdraw(address)", "strategyAave()")}
+    return out
+
+
+def show(r):
+    pw = 10 ** POOLS[r["pool"]]["dec"]
+    if r.get("err"):
+        print(f"\n## {r['pool']} @ {r['block']}  treasury getConfiguration FAILED: {r['err']}")
+        print(f"   code: treasury={r['treasury_code']}B storage={r['storage_code']}B ip={r['ip_code']}B")
+        return
+    s = r["surplus_wei"]
+    print(f"\n## {r['pool']} @ {r['block']}  type={r['am_type']} am={r['am']} code={r['am_code']}B "
+          f"src={r.get('am_source')}" + (f" treasury_config_err={r['treasury_config_err']}"
+                                         if r.get('treasury_config_err') else ""))
+    print(f"   impl slot            = {r['am_impl']}")
+    print(f"   AM value             = " + (f"{r['am_value_wad']/1e18:,.6f}" if r["am_value_wad"] is not None
+                                            else f"n/a ({r.get('am_totalBalance_err')})"))
+    print(f"   float                = {r['float']/pw:,.6f}   LP claim = {r['lp_claim']/1e18:,.6f}")
+    print(f"   surplus (AM value)   = " + (f"{s:,} wei ({s/pw:,.6f})" if s is not None else "n/a"))
+    bs = r["bucket_surplus_wei"]
+    print(f"   surplus (bucket[3])  = " + (f"{bs:,} wei ({bs/pw:,.6f})" if bs is not None else "n/a"))
+    if r.get("strategies"):
+        for k, v in r["strategies"].items():
+            b = "REVERT" if v["balance_wad"] is None else f"{v['balance_wad']/1e18:,.6f}"
+            print(f"   {k:16s} {v['addr']} code={v['code']}B balance={b}")
+    print(f"   selector presence    = {r['probe_selectors_old']}")
+
+
+def main():
+    pins = PINS
+    if len(sys.argv) > 1 and sys.argv[1] != "--rpc":
+        pins = [int(x) for x in sys.argv[1:]]
+    head = i(rpc("eth_blockNumber", []))
+    print(f"# rpc={RPC} head={head} pins={pins}")
+    rows = []
+    for block in pins:
+        for name in POOLS:
+            try:
+                r = probe(name, block)
+            except RuntimeError as e:
+                print(f"\n## {name} @ {block}: ERROR {e}")
+                continue
+            rows.append(r)
+            show(r)
+    print("\n# SUMMARY (surplus_wei by pin)")
+    for name in POOLS:
+        print(f"  {name}: " + " ".join(f"{r['block']}={r['surplus_wei']}" for r in rows if r["pool"] == name))
+    print("\n# JSON-BEGIN")
+    print(json.dumps({"rpc": RPC, "head": head, "rows": rows}))
+
+
+if __name__ == "__main__":
+    main()

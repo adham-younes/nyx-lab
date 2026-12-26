@@ -343,3 +343,72 @@
   **No new surface, no payable candidate; S28 stands.** Queued: s13 2/2 — value the OLD vaults at 20,884,394 from
   underlying `Transfer` logs in a ±10,000-block window (publicnode 10k windows). Renewal is operator-held
   (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).
+
+- 2026-12-26T04:05Z | NOW (this tick, read-only) — s13_surplus_provenance 2/2 + s14_legacy_am_valuation DONE:
+  `findings/S40-LEGACY-AM-VALUATION-AND-SURPLUS-BIRTH.md` @pins 18.0M/18.5M/19M/20M/20.5M/20.8M/20,884,394/
+  20,884,395/21M/23M/26M; harness `findings/harness/legacy-am-valuation.py` (NEW) + standing
+  `upgrade-watch-pin.py`; raw `findings/snapshots/20261226T0355Z/{legacy-am-valuation.txt,
+  legacy-am-valuation-early.txt,upgrade-watch-pin.txt,src/}`. `eth_call`/`eth_getCode`/`eth_getStorageAt`
+  on archive state (drpc) + Sourcify v2 metadata only; **no fork, no transaction, no gate op, no wrapper.**
+- 2026-12-26T04:05Z | M-140 (OBSERVED, **CORRECTION of M-139**): the pre-migration vault was never unreadable.
+  It is `AssetManagementUsdc`/`AssetManagementUsdt` (Sourcify `runtimeMatch: match`, matchId `2703332`,
+  `getVersion() = 2000`), whose economic view is **`totalBalance()`** = Σ strategy `balanceOf()` +
+  `asset.balanceOf(this)` (verified source `findings/snapshots/20261226T0355Z/src/AssetManagementUsdc.sol`).
+  S39 probed it with the **successor's** ABI (`maxWithdraw`/`convertToAssets`/`balanceOf(address)`) — selectors
+  that do not exist there → empty revert, which S39 read as "unreadable". PUSH4 proof in impl `0xd9f0c6ff…2a7b`
+  @20,884,394: `totalBalance()` True, `strategyAave()` True, `maxWithdraw(address)` **False**. The contract
+  answers `asset()`, `ammTreasury()` (the in-scope treasury), `strategyAave()` `0x77fcae92…028f`,
+  `strategyCompound()` `0xe5257cf3…f526`, `totalBalance()` = **1,164,119.290215123200220856** wad, `paused()` false.
+  Also corrected: the pre-migration position was **100 % in strategyCompound** (aave leg 0.000000), so S39's
+  "0 underlying / 0 aUSDC" check could never have found it; the "fully unwound, no stranding" conclusion survives
+  on better evidence.
+- 2026-12-26T04:05Z | M-141 (OBSERVED, **S39 HYPOTHESIS REFUTED**): the 2024-10-03 migration (M-136) is
+  **value-neutral**. Same identity, AM leg valued per contract type: USDC surplus `7,088,759,224` wei
+  @20,884,394 → `7,088,755,746` @20,884,395 (**Δ −3,478 wei**); USDT `2,241,779,485` → `2,241,777,829`
+  (**Δ −1,656 wei**). The float gained exactly the booked value (`+1,164,119.293846` vs booked
+  `1,164,119.290215`, the 0.003631 being Compound yield realised inside the withdrawal) and the successor AM
+  came up holding `0.999999` (the 1-unit seed). **The "+7,088.755747 step" was not created at the migration.**
+- 2026-12-26T04:05Z | M-142 (OBSERVED, ladder extended back to 18.5M): the legacy surplus is a **2024-era
+  OVER-collateralisation** of the two pools, not a dust residue: USDC 40,906.150619 @18.5M (1.08 % of a 3.80 M
+  pool), 19,151.962157 @19M, 27,771.462958 @20M, 21,220.672440 @20.5M, 11,435.910504 @20.8M, then 7,088.759224 →
+  decay to 708,639,482 by 25M. USDT 20,941.139385 @18.5M … 898,585,891 today. **No under-collateralised pin at
+  ≥ 18,500,000**; the S39 "-1,157,029.530991 deficit" was the artefact of valuing the legacy AM at 0 and does not
+  exist. Cross-check: every pin ≥ 21M reproduces M-137 to ±1 wei (single vs double flooring of the LP claim).
+  Mechanism (INFERRED, not a finding): the stored rate accrues only the pool fee (~2.99e9 wei/s, M-034) and does not
+  step with realised strategy yield, so yield lands in `assets` ahead of `claim`; a redeemer pays at the stored (low)
+  rate and leaves the surplus behind ⇒ pool-favourable, no LP loss, no caller extraction (M-137 stands).
+- 2026-12-26T04:05Z | M-143 (OBSERVED, **NEW WATCH DIMENSION**): the treasury/AM legs are upgraded too, and the
+  fleet has at least two AM generations. At 17.1M/17.5M/18.0M (both pools) the AM proxies resolve to impl
+  `0xb512e32e56f270e9a1dbd56be6fa7baf0014114b`, which contains **neither** `totalBalance()` **nor**
+  `strategyAave()`; `treasury.getConfiguration()` **reverts empty** there while the treasury has 680 B of code
+  (getter added by a later treasury upgrade). ⇒ **pre-18.5M solvency is UNKNOWN**; first measurable pin 18.5M.
+  The AM value chain is 3 upgradeable layers (AM proxy → AM impl → strategy proxy → strategy impl).
+- 2026-12-26T04:05Z | M-144 (OBSERVED, **capability regression**): the S39 §6.1 log-reconstruction plan is not
+  executable in this sandbox. `eth_getLogs`: publicnode **403** `-32602 "Archive requests require a personal token"`
+  for *any* historical range (incl. 26.70M–26.704M, 37 k behind head), drpc **408** `{"code":30,"message":"Request
+  timeout on the free plan"}` at a 100-block window, 1rpc `-32000 "method not available"`. **CORRECTION to
+  S38/M-133** ("publicnode accepts 10 k-block windows") — the refusal is range-independent. Replaced by *state*
+  valuation: 4 calls per pin, strictly stronger than 72 log pages.
+- 2026-12-26T04:05Z | Standing pin @26,711,9xx (`upgrade-watch-pin.txt`): **8/8** EIP-1967 impl slots SAME (router
+  `0xcc735caf…61d6`), **4/4** ipToken keccaks == S30 (4412/4412/5577/4027 B), reentrancy slot 1, four-pool pin
+  unchanged — stETH supply 26.099860015917816652 / float 0.025623599487944907 / AM 31.392659591460188679 /
+  coverage **1.035318×** / rate 1.162707879552910391; weETH coverage **1.000000×** / rate 1.108586957762390199;
+  USDC surplus 708,639,481, USDT 898,585,890; stETH exit wall end-to-end redeem `1.960227489471435546` ipstETH =
+  **7.510 %** of LP (fused vault, out of scope, liveness only).
+- 2026-12-26T04:05Z | METHOD (binding): (a) **value a contract through its own verified ABI** — read the Sourcify
+  metadata for the *implementation in force at that block* and check `PUSH4 <selector>` in the impl runtime before
+  calling; an empty revert from a proxy is a decode failure, not "no such contract" (this is S37(b) applied belatedly,
+  and it cost S39 a false capability limit). (b) a **proxy's own code contains no selectors** — selector presence must
+  be checked against the *impl*, never the 680 B proxy. (c) when a getter is missing at an old pin, do not conclude
+  "no data": the getter may post-date that block (treasury `getConfiguration()` case) — fall back to a measured value
+  or mark UNKNOWN. (d) `totalBalance()` is wad (18 dec) while `maxWithdraw`/`balanceOf` are asset-dec — the whole
+  ladder must be normalised to wad before subtracting the LP claim, or the surplus is off by 1e12.
+- 2026-12-26T04:05Z | TRIGGER SCOREBOARD: (i) impl slot — 8/8 SAME; (ii) ipToken keccak — 4/4 SAME; (iii) writer
+  loses onlyRouter — not re-run (S38 `IPOR_008`); (iv) openSwap unpaused — not re-run (S38 24/24); (v) maxWithdraw <
+  convertToAssets — not re-run (S38 gap 0); (vi) wiring re-point — not re-run (S38 18/18+12/12+36/36); (vii) new
+  routed frame choosing `from` — none; (viii) impl/wired target differs when re-read — NO; **NEW (ix): a
+  treasury/AM/strategy pointer whose *generation* differs on re-read — the class is now known to exist historically
+  (≥2 AM impls, ≥1 pre-`getConfiguration` treasury impl), so every re-pin must record the generation, not only the address.**
+  **No new surface, no payable candidate; S28 stands.** Queued: s15_legacy_early_solvency (Sourcify for
+  `0xb512e32e..` → own value view → pins 17.1M–18.4M) then the five standing probes. Renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).

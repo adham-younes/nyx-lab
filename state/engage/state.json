@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T03:40:00Z",
+ "updated": "2026-12-26T04:05:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -237,8 +237,13 @@
   },
   "s13_surplus_provenance": {
    "status": "done",
-   "at": "2026-12-26T03:40:00Z",
-   "note": "S39/M-136..M-139, read-only eth_call/eth_getStorageAt/eth_getCode (archive drpc), no fork/tx/gate. M-136 OBSERVED: both legacy pools were migrated in ONE block, 20,884,395 (2024-10-03T10:28:59Z) - AmmStorage impl changed (USDC 0x229e0b94->0x91c35e8e, USDT 0x98123c13->0x622827f7) AND treasury.assetManagement re-pointed (USDC 0x7aa7b0b7->0x43Ee0243, USDT 0x8e679c1d->0xAbAb980f) in the same block; float moved with it (USDC 56,863.147455->1,220,982.441301). M-137 OBSERVED: surplus is flow-dependent, always pool-favorable and bounded - 7,088,755,747 / 2,241,777,830 wei at the migration, 3,234,049,176 / 6,269,691,336 @22M, 1,403,598,312 / 2,014,233,650 @23M, 1,591,163,202 / 1,374,417,610 @24M, 708,639,482 / 898,585,891 wei @25M..head (bit-identical for 1,711,833 blocks). M-138 OBSERVED: getBalance()[3] (treasuryBucket) was 1e12-scaled for 386 blocks (20,884,395..20,884,780) and corrected at 20,884,781; the stored exchange rate is continuous at BOTH boundaries (+944,876,477,122 and +3,263,430,713 wei) -> view-only anomaly, no consumer could price against it. M-139 OBSERVED (capability): the pre-migration vaults (verified 11,442 B impls) revert on every economic view (empty returndata) and hold 0 underlying + 0 aToken at 20,884,394 and at head -> fully unwound, and any pre-20,884,395 solvency claim must come from token balances + logs, never from the vault's own ABI. Standing pin 26,711,832: 8/8 impl slots SAME, 4/4 ipToken keccaks SAME, four-pool pin unchanged, stETH exit wall 7.510% of LP. No payable candidate; S28 stands."
+   "note": "S39+S40: migration record; surplus is a 2024-era 1.0-1.5% over-collateralisation that PRE-DATES the migration (7,088.759224 -> 7,088.755746 wei across 20,884,394->395, d=-3,478) and decays to 708,639,482 by 25M. S39 hypothesis REFUTED. M-139 corrected (wrong ABI: legacy AM uses totalBalance()).",
+   "at": "2026-12-26T04:05:00Z"
+  },
+  "s14_legacy_am_valuation": {
+   "status": "done",
+   "note": "S40 @pins 18.5M..26M: per-type AM valuation harness; 8/8 impl slots + 4/4 ipToken keccaks SAME at head; no under-collateralised pin >=18.5M; pre-18.5M UNKNOWN (older AM impl 0xb512e32e has no economic view; treasury getConfiguration absent there too).",
+   "at": "2026-12-26T04:05:00Z"
   }
  },
  "next": "s13_surplus_provenance 2/2: value the OLD vaults (USDC 0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260, USDT 0x8e679c1d67af0cd4b314896856f09ece9e64d6b5) at the last pre-migration block 20,884,394 from Transfer logs of the underlying in a +-10,000-block window around 20,884,395 (publicnode 10k windows), to turn the S39 \u00a72 HYPOTHESIS (the +7,088.755747 step = realised unbooked vault yield) into a measurement. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). New trigger (viii): any in-scope proxy whose impl or wired target differs from the S30/S36 baselines WHEN RE-READ - the present-state watch cannot see historical migrations. Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
@@ -1022,5 +1027,87 @@
   }
  },
  "mode": "post_window_readonly",
- "stage": "post_window_readonly"
+ "stage": "post_window_readonly",
+ "legacy_am_valuation": {
+  "harness": "findings/harness/legacy-am-valuation.py",
+  "identity": "surplus = asset.balanceOf(treasury) + AM_value - rate*supply/1e18 ; AM_value = totalBalance() (legacy) | maxWithdraw(treasury) (successor)",
+  "legacy_am_impl": {
+   "USDC": "0xd9f0c6ff3f1fef05f483ee0255640c4f200d2a7b",
+   "USDT": "0x6416e385f08421f524e2c7335444e56e897f7ddd"
+  },
+  "legacy_am_impl_older": {
+   "USDC": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b",
+   "USDT": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b",
+   "note": "pre-~18.5M; no totalBalance()/strategyAave() -> value UNKNOWN there"
+  },
+  "strategies": {
+   "USDC": {
+    "aave": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f",
+    "compound": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526"
+   },
+   "USDT": {
+    "aave": "0x58703da5295794ed4e82323fcce7371272c5127d",
+    "compound": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1"
+   }
+  },
+  "surplus_wei_by_pin": {
+   "18500000": {
+    "USDC": 40906150619,
+    "USDT": 20941139385
+   },
+   "19000000": {
+    "USDC": 19151962157,
+    "USDT": 24852433913
+   },
+   "20000000": {
+    "USDC": 27771462958,
+    "USDT": 21704492508
+   },
+   "20500000": {
+    "USDC": 21220672440,
+    "USDT": 25118975823
+   },
+   "20800000": {
+    "USDC": 11435910504,
+    "USDT": 1873697662
+   },
+   "20884394": {
+    "USDC": 7088759224,
+    "USDT": 2241779485
+   },
+   "20884395": {
+    "USDC": 7088755746,
+    "USDT": 2241777829
+   },
+   "21000000": {
+    "USDC": 7047398931,
+    "USDT": 3478505077
+   },
+   "23000000": {
+    "USDC": 1403598311,
+    "USDT": 2014233649
+   },
+   "26000000": {
+    "USDC": 708639481,
+    "USDT": 898585890
+   }
+  },
+  "migration_value_neutral": {
+   "USDC_delta_wei": -3478,
+   "USDT_delta_wei": -1656
+  },
+  "position_at_20884394": "100% in strategyCompound (USDC 1,164,119.290215 wad; aave leg 0.000000)"
+ },
+ "rpc_capability_update_20261226T0355Z": {
+  "getLogs": "UNUSABLE: publicnode 403 -32602 'Archive requests require a personal token' at ANY range incl. 37k-behind-head; drpc 408 code 30 free-plan timeout at 100 blocks; 1rpc -32000 'method not available'",
+  "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction"
+ },
+ "standing_watch_head": {
+  "block": null,
+  "impl_slots": "8/8 SAME",
+  "ipToken_keccaks": "4/4 SAME",
+  "four_pool": "stETH coverage 1.035318x rate 1.162707879552910391; weETH 1.000000x rate 1.108586957762390199; USDC surplus 708,639,481; USDT 898,585,890",
+  "stETH_exit_wall": "end-to-end redeem 1.960227489471435546 ipstETH = 7.510% of LP",
+  "at": "2026-12-26T04:05:00Z"
+ }
 }

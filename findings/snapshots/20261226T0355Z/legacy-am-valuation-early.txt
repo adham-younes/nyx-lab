@@ -1,0 +1,72 @@
+# rpc=https://eth.drpc.org head=26711925 pins=[17100000, 17500000, 18000000, 18250000]
+
+## USDC @ 17100000  type=unknown am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 557,383.330930   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 11,147,666,618,609 wei (11,147,666.618609)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDT @ 17100000  type=unknown am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 403,880.290691   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 8,741,667,290,462 wei (8,741,667.290462)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDC @ 17500000  type=unknown am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 140,671.222507   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 7,331,824,658,520 wei (7,331,824.658520)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDT @ 17500000  type=unknown am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 325,088.719514   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 5,415,593,729,737 wei (5,415,593.729737)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDC @ 18000000  type=unknown am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 273,478.785147   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 4,436,983,438,259 wei (4,436,983.438259)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDT @ 18000000  type=unknown am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 72,499.434728   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 4,033,985,793,298 wei (4,033,985.793298)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDC @ 18250000  type=unknown am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 184,004.535134   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 4,105,551,785,225 wei (4,105,551.785225)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+## USDT @ 18250000  type=unknown am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b
+   AM value             = n/a (eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'})
+   float                = 198,395.705835   LP claim = 0.000000
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = 3,967,911,922,604 wei (3,967,911.922604)
+   selector presence    = {'totalBalance()': False, 'maxWithdraw(address)': False, 'strategyAave()': False}
+
+# SUMMARY (surplus_wei by pin)
+  USDC: 17100000=None 17500000=None 18000000=None 18250000=None
+  USDT: 17100000=None 17500000=None 18000000=None 18250000=None
+
+# JSON-BEGIN
+{"rpc": "https://eth.drpc.org", "head": 26711925, "rows": [{"block": 17100000, "pool": "USDC", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 557383330930, "supply": 10571756075914717113345968, "rate": 0, "lp_claim": 0, "buckets": [29265920792079207920792, 18048455445544554455445, 11086766135829796977965638, 10590283287679016277256995], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 11147666618609, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 17100000, "pool": "USDT", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 403880290691, "supply": 8273896887794234107408950, "rate": 0, "lp_claim": 0, "buckets": [7274940594059405940594, 3170594059405940594060, 8711229891155217600829795, 8337786999771373202832543], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 8741667290462, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 17500000, "pool": "USDC", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 140671222507, "supply": 6893589543029841995529772, "rate": 0, "lp_claim": 0, "buckets": [34844069306930693069307, 7715257425742574257426, 7281604290107784095613645, 7191153436013730585606433], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 7331824658520, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 17500000, "pool": "USDT", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 325088719514, "supply": 5008228175814700317514639, "rate": 0, "lp_claim": 0, "buckets": [80451881188118811881188, 2034396039603960396039, 5313847898932384435530383, 5090505010223748816828787], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 5415593729737, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 18000000, "pool": "USDC", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 273478785147, "supply": 4158573566637653414253364, "rate": 0, "lp_claim": 0, "buckets": [0, 0, 4427853652605597705465722, 4163504653112708790675836], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 4436983438259, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 18000000, "pool": "USDT", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 72499434728, "supply": 3758884668904304027089082, "rate": 0, "lp_claim": 0, "buckets": [0, 0, 4014028100776739738445632, 3961486358570092543686192], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 4033985793298, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 18250000, "pool": "USDC", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 184004535134, "supply": 3831909918493694384757771, "rate": 0, "lp_claim": 0, "buckets": [2443940594059405940594, 4655495049504950495050, 4089199681213072242193419, 3921547250091227234612106], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 4105551785225, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}, {"block": 18250000, "pool": "USDT", "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 198395705835, "supply": 3672993521193023335121858, "rate": 0, "lp_claim": 0, "buckets": [470000000000000000000, 7121910891089108910891, 3940176233484565455213411, 3769516216769478255107546], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "unknown", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_decimals": null, "am_value_wad": null, "surplus_wad": null, "surplus_wei": null, "bucket_surplus_wei": 3967911922604, "probe_selectors_old": {"totalBalance()": false, "maxWithdraw(address)": false, "strategyAave()": false}}]}
