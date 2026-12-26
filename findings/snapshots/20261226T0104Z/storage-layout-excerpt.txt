@@ -1,0 +1,200 @@
+# source excerpt: AmmStorageBaseV1.sol, Sourcify v2 runtime-matched impl of the stETH AmmStorage proxy
+# fetch: curl -s 'https://sourcify.dev/server/v2/contract/1/0x95257efe3ab9d36969d0014553eafcdca594a281?fields=sources,compilation'
+# declared match=match runtimeMatch=match solc 0.8.20+commit.a1b79de6
+
+--- StorageTypesBaseV1.Balance (4 x uint128, lines 5-21) ---
+library StorageTypesBaseV1 {
+    /// @notice A struct containing balances that AMM keeps track of. It acts as a AMM's accounting book.
+    /// Those balances are used in various calculations across the protocol.
+    /// @dev All balances are in 18 decimals
+    struct Balance {
+        /// @notice Sum of all collateral put forward by the derivative buyer's on  Pay Fixed & Receive Floating leg.
+        uint128 totalCollateralPayFixed;
+        /// @notice Sum of all collateral put forward by the derivative buyer's on  Pay Floating & Receive Fixed leg.
+        uint128 totalCollateralReceiveFixed;
+        /// @notice This balance is used to track the funds accounted for IporOracle subsidization.
+        uint128 iporPublicationFee;
+        /// @notice Treasury is the balance that belongs to IPOR DAO and funds up to this amount can be transferred to the DAO-appointed multi-sig wallet.
+        /// this ballance is fed by part of the opening fee appointed by the DAO. For more information refer to the documentation:
+        /// https://ipor-labs.gitbook.io/ipor-labs/automated-market-maker/ipor-swaps#fees
+        uint128 treasury;
+    }
+}
+
+--- contract header / state vars (lines 5131-5162) ---
+contract AmmStorageBaseV1 is
+    Initializable,
+    UUPSUpgradeable,
+    IporOwnableUpgradeable,
+    IAmmStorageBaseV1,
+    IProxyImplementation
+{
+    using IporContractValidator for address;
+    using SafeCast for uint256;
+    using SafeCast for int256;
+    using SoapIndicatorRebalanceLogic for AmmStorageTypes.SoapIndicators;
+
+    /// @dev to achieve 18 decimals precision we multiply by 1e12 because for stETH pool liquidationDepositAmount is represented in 6 decimals in storage.
+    /// @dev in structure AmmTypes.NewSwap liquidationDepositAmount is represented in 6 decimals for stETH swaps.
+    uint256 private constant _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT = 1e12;
+
+    address public immutable iporProtocolRouter;
+
+    uint32 private _lastSwapId;
+
+    StorageTypesBaseV1.Balance internal _balance;
+    StorageInternalTypes.SoapIndicatorsStorage internal _soapIndicatorsPayFixed;
+    StorageInternalTypes.SoapIndicatorsStorage internal _soapIndicatorsReceiveFixed;
+    StorageInternalTypes.SwapContainer internal _swapsPayFixed;
+    StorageInternalTypes.SwapContainer internal _swapsReceiveFixed;
+
+    mapping(IporTypes.SwapTenor => AmmInternalTypes.OpenSwapList) private _openedSwapsPayFixed;
+    mapping(IporTypes.SwapTenor => AmmInternalTypes.OpenSwapList) private _openedSwapsReceiveFixed;
+
+    uint128 internal totalLiquidationDepositBalance;
+
+    modifier onlyRouter() {
+
+--- getBalance() (lines 5198-5208) ---
+    function getBalance() external view override returns (AmmTypesBaseV1.Balance memory) {
+        StorageTypesBaseV1.Balance memory balance = _balance;
+        return
+            AmmTypesBaseV1.Balance({
+                totalCollateralPayFixed: balance.totalCollateralPayFixed,
+                totalCollateralReceiveFixed: balance.totalCollateralReceiveFixed,
+                iporPublicationFee: balance.iporPublicationFee,
+                treasury: balance.treasury,
+                totalLiquidationDepositBalance: totalLiquidationDepositBalance
+            });
+    }
+
+--- onlyRouter modifier (lines 5300-5316 region) ---
+5162:    modifier onlyRouter() {
+5163-        if (msg.sender != iporProtocolRouter) {
+5164-            revert IporErrors.CallerNotIporProtocolRouter(IporErrors.CALLER_NOT_IPOR_PROTOCOL_ROUTER, msg.sender);
+5165-        }
+5166-        _;
+5167-    }
+5168-
+
+--- bucket writers (lines 5380-5405, 5321-5395, 5479-5520) ---
+    function updateStorageWhenTransferToCharlieTreasuryInternal(
+        uint256 transferredAmount
+    ) external override onlyRouter {
+        require(transferredAmount > 0, IporErrors.NOT_ENOUGH_AMOUNT_TO_TRANSFER);
+
+        uint256 balance = _balance.iporPublicationFee;
+
+        require(transferredAmount <= balance, AmmErrors.PUBLICATION_FEE_BALANCE_IS_TOO_LOW);
+
+        balance = balance - transferredAmount;
+
+        _balance.iporPublicationFee = balance.toUint128();
+    }
+
+    function updateStorageWhenTransferToTreasuryInternal(uint256 transferredAmount) external override onlyRouter {
+        require(transferredAmount > 0, IporErrors.NOT_ENOUGH_AMOUNT_TO_TRANSFER);
+
+        uint256 balance = _balance.treasury;
+
+        require(transferredAmount <= balance, AmmErrors.TREASURY_BALANCE_IS_TOO_LOW);
+
+        balance = balance - transferredAmount;
+
+        _balance.treasury = balance.toUint128();
+    }
+
+    function updateStorageWhenOpenSwapPayFixedInternal(
+        AmmTypes.NewSwap memory newSwap,
+        uint256 cfgIporPublicationFee
+    ) external override onlyRouter returns (uint256) {
+        uint256 id = _updateSwapsWhenOpen(AmmTypes.SwapDirection.PAY_FIXED_RECEIVE_FLOATING, newSwap);
+        _updateBalancesWhenOpenSwapPayFixed(newSwap, cfgIporPublicationFee);
+
+        _updateSoapIndicatorsWhenOpenSwapPayFixed(
+            newSwap.openTimestamp,
+            newSwap.notional,
+            newSwap.fixedInterestRate,
+            newSwap.ibtQuantity
+        );
+        _updateOpenedSwapWhenOpenPayFixed(newSwap.tenor, id, newSwap.openTimestamp);
+        return id;
+    }
+
+    function updateStorageWhenOpenSwapReceiveFixedInternal(
+        AmmTypes.NewSwap memory newSwap,
+        uint256 cfgIporPublicationFee
+    ) external override onlyRouter returns (uint256) {
+        uint256 id = _updateSwapsWhenOpen(AmmTypes.SwapDirection.PAY_FLOATING_RECEIVE_FIXED, newSwap);
+        _updateBalancesWhenOpenSwapReceiveFixed(newSwap, cfgIporPublicationFee);
+        _updateSoapIndicatorsWhenOpenSwapReceiveFixed(
+            newSwap.openTimestamp,
+            newSwap.notional,
+            newSwap.fixedInterestRate,
+            newSwap.ibtQuantity
+        );
+        _updateOpenedSwapWhenOpenReceiveFixed(newSwap.tenor, id, newSwap.openTimestamp);
+        return id;
+    }
+
+    function updateStorageWhenCloseSwapPayFixedInternal(
+        AmmTypesBaseV1.Swap memory swap,
+        int256 pnlValue,
+        uint256 swapUnwindFeeLPAmount,
+        uint256 swapUnwindFeeTreasuryAmount,
+        uint256 closingTimestamp
+    ) external override onlyRouter returns (AmmInternalTypes.OpenSwapItem memory closedSwap) {
+        _updateSwapsWhenClosePayFixed(swap);
+        _updateBalancesWhenCloseSwapPayFixed(swap, pnlValue, swapUnwindFeeLPAmount, swapUnwindFeeTreasuryAmount);
+        _updateSoapIndicatorsWhenCloseSwapPayFixed(swap, closingTimestamp);
+        return _updateOpenedSwapWhenClosePayFixed(swap.tenor, swap.id);
+    }
+
+    function updateStorageWhenCloseSwapReceiveFixedInternal(
+        AmmTypesBaseV1.Swap memory swap,
+        int256 pnlValue,
+        uint256 swapUnwindFeeLPAmount,
+        uint256 swapUnwindFeeTreasuryAmount,
+        uint256 closingTimestamp
+        uint256 cfgIporPublicationFee
+    ) internal {
+        _balance.totalCollateralPayFixed = _balance.totalCollateralPayFixed + newSwap.collateral.toUint128();
+        _balance.iporPublicationFee = _balance.iporPublicationFee + cfgIporPublicationFee.toUint128();
+        _balance.treasury = _balance.treasury + newSwap.openingFeeTreasuryAmount.toUint128();
+        totalLiquidationDepositBalance =
+            totalLiquidationDepositBalance +
+            (newSwap.liquidationDepositAmount * _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT).toUint128();
+    }
+
+    function _updateBalancesWhenOpenSwapReceiveFixed(
+        AmmTypes.NewSwap memory newSwap,
+        uint256 cfgIporPublicationFee
+    ) internal {
+        _balance.totalCollateralReceiveFixed = _balance.totalCollateralReceiveFixed + newSwap.collateral.toUint128();
+        _balance.iporPublicationFee = _balance.iporPublicationFee + cfgIporPublicationFee.toUint128();
+        _balance.treasury = _balance.treasury + newSwap.openingFeeTreasuryAmount.toUint128();
+        totalLiquidationDepositBalance =
+            totalLiquidationDepositBalance +
+            (newSwap.liquidationDepositAmount * _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT).toUint128();
+    }
+
+    function _updateBalancesWhenCloseSwapPayFixed(
+        AmmTypesBaseV1.Swap memory swap,
+        int256 pnlValue,
+        uint256 swapUnwindFeeLPAmount,
+        uint256 swapUnwindFeeTreasuryAmount
+    ) internal {
+        _balance.totalCollateralPayFixed = _balance.totalCollateralPayFixed - swap.collateral.toUint128();
+        _balance.treasury = _balance.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+        totalLiquidationDepositBalance = totalLiquidationDepositBalance - swap.wadLiquidationDepositAmount.toUint128();
+    }
+
+    function _updateBalancesWhenCloseSwapReceiveFixed(
+        AmmTypesBaseV1.Swap memory swap,
+        int256 pnlValue,
+        uint256 swapUnwindFeeLPAmount,
+        uint256 swapUnwindFeeTreasuryAmount
+    ) internal {
+        _balance.totalCollateralReceiveFixed = _balance.totalCollateralReceiveFixed - swap.collateral.toUint128();
+        _balance.treasury = _balance.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+        totalLiquidationDepositBalance = totalLiquidationDepositBalance - swap.wadLiquidationDepositAmount.toUint128();

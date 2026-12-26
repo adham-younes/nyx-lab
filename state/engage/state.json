@@ -1,695 +1,755 @@
 {
-  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
-  "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-26T00:50:00Z",
-  "stages": {
-    "intel": {
-      "status": "done",
-      "note": "live intel: KEV 1867 (57 new in Dec), NemesIIS CVE-2026-142748 pre-auth IIS RCE, Oracle24Shell CVE-2026-127507, Django4Shell CVE-2026-124827, AD CVE-2026-118148; DeFi: spot-price manipulation, proxy upgrade hijack, incorrect fee accounting, token approval abuse",
-      "at": "2026-12-24T20:17:33.202452+00:00"
-    },
-    "programs": {
-      "status": "done",
-      "note": "149 Immunefi live; shortlist IPOR (no KYC, PoC req, 13 assets ETH), Zest V2 (Clarity, 32 assets), Lombard (KYC)",
-      "at": "2026-12-24T20:17:33.256384+00:00"
-    },
-    "plan": {
-      "status": "done",
-      "note": "PLAN-8H.md committed: 8 stages, budgets, artifacts, anti-drift, resume procedure",
-      "at": "2026-12-24T20:38:13.075655+00:00"
-    },
-    "s0_prep": {
-      "status": "done",
-      "note": "toolchain rebuilt THIS sandbox: foundry 1.5.1 release tarball -> ~/.foundry/bin (cast/anvil/forge); IPOR shallow clone /tmp/ipor @434327d",
-      "at": "2026-12-24T20:47:05.996452+00:00"
-    },
-    "s1_map": {
-      "status": "done",
-      "note": "11 assets mapped: 8 proxies + 3 frozen IpTokens; impls identified by selector overlap; repo HEAD does NOT match deployed bytecode -> pin historical commit",
-      "at": "2026-12-24T21:04:19.666908+00:00"
-    },
-    "s1b_source": {
-      "status": "done",
-      "note": "read surface mapped from interfaces: IAmmStorage(getBalance/getExtendedBalance/getBalancesForOpenSwap/getSoapIndicators), IAmmTreasury(getConfiguration), IAmmPoolsLens(getAmmBalance accrued/getAmmPoolsLensConfiguration/balanceOfAmmTreasuryInAssetManagement)",
-      "at": "2026-12-24T21:56:00Z"
-    },
-    "s2_invariant": {
-      "status": "done",
-      "note": "harness findings/harness/{fork-snapshot,invariant-probe}.sh; identity assets(tokenBal+AM) vs liabilities(collatPF+collatRF+lp+pubFee+treasury): USDC +5.015318194987439873, USDT +3.025004778440169712 surplus (pool-favorable, not reportable); weETH lens revert IPOR_017",
-      "at": "2026-12-24T21:56:00Z"
-    },
-    "s2b_surface": {
-      "status": "done",
-      "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb\u2026, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check \u21d2 weETH reachable. M-002 corrected.",
-      "at": "2026-12-24T21:44:00Z"
-    },
-    "s2c_swapmath": {
-      "status": "done",
-      "note": "M-006: deployed USDC fee/rounding reviewed vs live params (opening=unwinding=0.8%/yr pro-rata, 50/50 split, 10 USDC pub fee, minLev 10x, unwind blocked first 7d, last-day free close). No same-block asymmetry, no round-trip extract, loss-path underflow guarded. No finding. Raw: findings/snapshots/20261224T215803Z/params.raw",
-      "at": "2026-12-24T21:58:00Z"
-    },
-    "s2d_reconstruct": {
-      "status": "blocked",
-      "note": "M-008: needs archive RPC. publicnode 403 on historical ranges; drpc caps getLogs at 100 blocks (code 35); recent 5000-block window on USDC storage returned zero logs. Not retried on free endpoints.",
-      "at": "2026-12-24T22:32:00Z"
-    },
-    "s2d_steth_identity": {
-      "status": "done",
-      "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89\u2026, treasury 0x63395EDA\u2026eE4E, storage 0x08a8Ec03\u2026 (out of scope), AM 0xB8a45110\u2026. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
-      "at": "2026-12-24T22:32:00Z"
-    },
-    "s2f_lp_roundtrip": {
-      "status": "done",
-      "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c\u202608A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
-      "at": "2026-12-24T22:20:00Z"
-    },
-    "s2e_governance": {
-      "status": "done",
-      "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03\u2026D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
-      "at": "2026-12-24T22:35:00Z"
-    },
-    "s2g_lp_caps": {
-      "status": "done",
-      "note": "S4-LP-CAPS (superseded by S21/M-058 + S22/M-063): the 'USDT at cap / all deposits refused by design' reading was a unit error. provideLiquidityUsdc/Usdt take ASSET units (6 dec) and the service converts with convertToWad (x1e12). Measured boundary at head: 499,908,642,028,424 asset units pass the cap (stop at transferFrom), +1 => IPOR_304; ceiling 499,908,642.03 USDC / ~499.98M USDT => deposits OPEN with ~499.9M headroom. Not a finding.",
-      "at": "2026-12-24T22:30:00Z"
-    },
-    "s2g_legacy_pools": {
-      "status": "done",
-      "note": "S6-LEGACY-POOLS.md (block 26,703,288, read-only eth_call). M-010: USDC/USDT getExtendedBalance collatPF=collatRF=0; USDC LP 91,357.971575726717683080 / storedVault 89,316.402963 / pubFee 380 / treasuryBucket 323.624163; USDT LP 16,872.119761555879086551 / vault 17,019.482702 / pubFee 460 / treasury 435.560886. Legacy treasuries have NO getLiquidityPoolBalance() (empty revert data) while BaseV2 stETH returns 30.341217003418997808 -> S5 freeze mechanism does not exist on the legacy build; legacy analogue needs >50% AM loss => s2h/M-005 CLOSED for USDC+USDT. M-011 identity re-measured: USDC +5.016352, USDT +3.025005 (pool-favorable). M-012: both pools closed to deposits (IPOR_304 above ~4.999e14 wad ~= 0.0005 token; 4.98e14 passes, 5.00e14 reverts; monotone). M-013: redeem ratio gate inert (collat=0) and liquidity sufficient -> LP exits open.",
-      "at": "2026-12-24T23:05:00Z"
-    },
-    "s2i_oracle_permission": {
-      "status": "done",
-      "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03\u2026). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x\u2026DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
-      "at": "2026-12-24T23:35:00Z"
-    },
-    "s2j_rate_provenance": {
-      "status": "done",
-      "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA\u2026 => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
-      "at": "2026-12-24T23:35:00Z"
-    },
-    "post_window_readonly": {
-      "status": "in_progress",
-      "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Execution on gate-bound targets not authorised; read-only chain access, source review and state-keeping continue. Renewal command (operator-held code) is in findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant.",
-      "at": "2026-12-25T04:58:00Z"
-    },
-    "s2k_rebalance_ordering": {
-      "status": "done",
-      "note": "M-016 (S9-REBALANCE-ORDERING.md): stETH threshold=1, ratio=10 (0.1% treasury/99.9% AM), treasury 0.0256 stETH; AM maxDeposit finite 2177.29 and global (same for any address). Fork PoC: third party fills vault cap (2176.28 stETH) => provideLiquidityStEth(>=1e18) reverts ERC4626ExceededMaxDeposit; provide <1e18 and redeemFromAmmPoolStEth still succeed; attacker vault redeem restores it. Deposit griefing CONFIRMED, exit DoS REFUTED, NOT payable. Negative-toUint256 / div-by-zero candidates unreachable.",
-      "at": "2026-12-24T23:26:10Z"
-    },
-    "s2l_eth_refund": {
-      "status": "done",
-      "note": "M-017 (findings/S10-ETH-REFUND.md, pin 26,703,582 + anvil fork): payable provideLiquidityEth is refund-correct (value 2e18 / ethAmount 1e18 -> sender net spend 1e18+gas, router ETH 0), underfunded submit reverts atomically StEthSubmitFailed(2e18,IPOR_338), and no in-scope flow leaves a residual balance. Router does NOT isolate per-call deltas: _returnBackRemainingEth refunds the WHOLE router ETH balance and _depositEth credits balanceOf(address(this)), so pre-stranded ETH (1 ETH test) and pre-stranded stETH (1 stETH test) are handed to the next caller/depositor. Live router holds 0 ETH / 1 wei stETH => nothing sweepable, no in-scope victim => NOT payable, class closed.",
-      "at": "2026-12-24T23:44:41Z"
-    },
-    "s2m_iptoken_static": {
-      "status": "done",
-      "note": "S11/M-018 (read-only eth_call + Sourcify exact-match sources, pin 26,703,719/723). Three ipTokens: stock OZ ERC20 (4.9 / 4.4.1), no permit, no hooks, immutable decimals=18, owner 0xD92E9F03, manager slot7 = ROUTER 0x16d1..26fd on all three (getTokenManager on 0.8.20 build; legacy ipUSDC has no getter -> slot read). router.mint/burn -> IPOR_012; direct ipstETH/ipweETH mint/burn -> IPOR_323; ipUSDC -> IPOR_327 (CALLER_NOT_JOSEPH). Routing table: 110 selector refs, 110 distinct selectors, 0 collisions. No permanent-bug surface. Class CLOSED.",
-      "at": "2026-12-25T00:12:00Z"
-    },
-    "s2n_treasury_surface": {
-      "status": "done",
-      "note": "S11/M-019: 12/12 state-changing functions of the BaseV2 treasury (impl getVersion 2003) revert for an EOA on BOTH in-scope treasuries (stETH 0x6339, weETH 0xcC2f) - Ownable/IPOR_007/IPOR_008/IPOR_011/already-initialized. Wiring confirmed (router/asset/ammStorage/AM). Freeze reachability answered: LP = treasuryBal + AM.maxWithdraw - (collatPF+collatRF+pubFee+treasuryBucket+liqDep) reconciled to the wei at two pins; subtracted terms need signer-gated openSwap or owner governance, added terms only fall via bounded redeem or out-of-scope vault loss => NOT attacker-reachable. M-005 CLOSED.",
-      "at": "2026-12-25T00:12:00Z"
-    },
-    "s3a_sourcify_pin": {
-      "status": "done",
-      "note": "Method unlock: all 11 in-scope addresses now have Sourcify verified sources with runtime bytecode match (router+BaseV2 treasuries+storages = match; legacy AmmTreasury/AmmStorage = exact_match; ipUSDC 0.8.15, ipstETH/ipweETH 0.8.20). S1's 'pinned historical build required' blocker is removed; deployed-era source is available directly.",
-      "at": "2026-12-25T00:12:00Z"
-    },
-    "s2o_legacy_static": {
-      "status": "done",
-      "note": "S12/M-020+M-021 (pin 26,703,779, read-only eth_call + Sourcify exact_match sources). Deployed-era sources fetched for 5 impls (legacy AmmTreasury 0x866d6c95 USDC / 0xabcb3ad4 USDT = byte-identical; legacy AmmStorage 0x91c35e8e / 0x622827f7 = identical; AmmStorageBaseV1 0x4f4f1613 weETH). Machine census of every external/public function: legacy treasury 14 fns / 10 writes / 0 unguarded, legacy storage 30/16/0, weETH storage 18/7/0 -> no unguarded write path. Immutable wiring verified: storage.getConfiguration = (in-scope treasury, in-scope router) on both; treasury.getConfiguration = (asset, 6, storage, AM, router); owner 0xD92E9F03, paused=false, soap all-zero. Solvency at new pin: USDC LP 91,357.971575726717683080, assets (float 2,750.208094 + AM maxWithdraw 90,542.424750) 93,292.632844, full-exit need 90,901.181718 => 1.0263x; USDT LP 16,872.119761555879086551, assets 17,951.399447, need 16,787.759163 => 1.0693x. Stored LP UNDER-states accrued LP by 1,231.037105 / 183.718800 = unbooked AM interest (1,226.021788 / 180.693795) + standing surplus (5.015317 / 3.025005) -> redeemer forfeits unbooked interest to stayers; pool-favourable, deposits capped (M-012) so no capture. M-021: convertWadToAssetDecimals is round-half-up while the storage reconciles the un-rounded wad => |delta| <= 0.5 asset unit (5e-7 USDC/USDT) per router-only rebalance, phantom credit in the deposit direction; not attacker-addressable, not payable. Legacy static class CLOSED.",
-      "at": "2026-12-25T00:45:00Z"
-    },
-    "s2p_router_static": {
-      "status": "done",
-      "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03\u2026, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
-      "at": "2026-12-25T01:00:00Z"
-    },
-    "s2q_weeth_input_paths": {
-      "status": "done",
-      "note": "S14/M-025..M-027 (findings/S14-WEETH-INPUT-PATHS.md, pin 26,703,977 fork + 26,703,986 + 26,703,987 pin, read-only). All four weETH provide input routes (weETH/eETH/ETH/WETH) mint the same ipweETH for the same value (81,164,939,487,462,886..887 per 0.1 ETH, spread 1 wei). Zero router residue after every call (ETH 0 / WETH 0 / weETH 0 / eETH 1 wei pre-existing dust), eETH.allowance(router->weETH)=0 after wrap, WETH allowance fully consumed. msg.value on non-ETH paths is refunded to msg.sender (fresh-key reconciliation: value_kept=0 in 3/3 cases; third-party beneficiary got 0 ETH); ETH branch over-send reverts WrongAmount(IPOR_006, msg.value). M-027 METHOD RULE: anvil default accounts carry EIP-7702 delegation on mainnet and sweep ETH - any ETH-delta test must use fresh keys. M-026 drift pin: USDC +5.015318194987439873, USDT +3.025004778440169712, stETH coverage 1.040534x, weETH 1.005025x. No finding, class CLOSED.",
-      "at": "2026-12-25T01:25:00Z"
-    },
-    "s2r_steth_roundtrip": {
-      "status": "done",
-      "note": "S15/M-028 (findings/S15-STETH-ROUNDTRIP.md, fork pin 26,704,076, read-only). stETH provide->redeem round-trip with an independent holder (-0xDC24 Curve pool seed) = -0.5% redeem fee, fee-correct, matching weETH S3. Rebalance fires at >=1 stETH (0.999 no rebalance; 1.000 and 1.001 rebalance) and deposits to the ERC-4626 AM at FAIR share price (Deposit event assets 994,214,445,725,234,070 / shares 90,123,279,546,911,081,521 => implied 0.0110317162305 vs vault 0.0110317162313). Mint is computed BEFORE the rebalance (AmmPoolsServiceBaseV1), so under/at/over-threshold provide mint identical up to integer floor (per-value diff <=8.5e7 ipToken wei, all from the vault-fee drift between my read block and the tx block). M-028 METHOD TRAP: AM.maxWithdraw (hence getLiquidityPoolBalance) drifts -2,985,263,832 wei/block from the out-of-scope vault's continuous fee; every wei residual is below/equal this control and pool-favourable (LP loses). No finding; class CLOSED.",
-      "at": "2026-12-25T01:40:00Z"
-    },
-    "s2s_steth_eth_weth_paths": {
-      "status": "done",
-      "note": "S16/M-029..M-034 (findings/S16-STETH-ETH-WETH-PATHS.md, fork pin 26,704,174 + live pin 26,704,265, read-only). M-031 SAME-BLOCK control (automine off, 3 provides in one block, identical exchangeRate 1162258884736063776): provideLiquidityStEth / provideLiquidityEth / provideLiquidityWEth all minted exactly 86,039,350,882,405,946 ipstETH for 0.1 ETH of value (spread 0 wei) -> the sequential per-block spread (86,039,350,270,344,053 / ...371,616,362 / ...682,163,577) is pure elapsed-time vault-fee drift, not a path difference. M-029 whole-balance credit CONFIRMED: 1 stETH donated to the router -> the next 0.1 ETH provider minted 946,432,859,706,465,409 (implied credit 1,099,999,999,999,999,998 wei = 0.1 paid + 1.0 donation), router stETH back to 1 wei. M-030 whole-balance refund: 1 ETH donated to the router + provideLiquidityEth(0.1) with msg.value=1 wei -> full 0.1 ETH of credit and the caller was PAID +899,997,965,055,613,700 wei; msg.value=0.15 vs ethAmount=0.1 -> net spend exactly 1e17 (0.05 refunded); stray msg.value=0.05 on the WETH path -> net ETH spend 0; under-funded submit with an empty router reverts atomically StEthSubmitFailed(2e17, IPOR_338). M-032 the persistent 1 wei router stETH is a Lido share-rounding invariant (submit credits amt-1, the dust tops it back to amt, the treasury transfer re-creates it) -> recycled, never grows. M-033 a donated WETH balance on the router is permanently stranded (withdraw is exact, refund is ETH-only). M-034 CORRECTION to M-028: the out-of-scope AM vault fee is PER SECOND (-2,985,263,832 wei/s measured at +1s/+60s/+3600s), not per block; 12 s mainnet blocks ~ -3.58e10 wei. No in-protocol flow strands stETH/ETH/WETH on the router (residue 1 wei stETH, 0 ETH, 0 WETH after every call) => donor-only, NOT payable. Class CLOSED, no finding.",
-      "at": "2026-12-25T02:15:00Z"
-    },
-    "s2s_b_rebalance_bypass": {
-      "status": "done",
-      "note": "S16b/M-035 (findings/S16b-REBALANCE-BYPASS.md, fork pin 26,704,271, read-only). Static: AmmPoolsServiceBaseV1._provideLiquidity calls _rebalanceIfNeededAfterProvideLiquidity; AmmPoolsServiceStEth._depositEth (ETH/WETH routes) does not. Fork A/B (fresh key per case, snapshot/revert): provideLiquidityEth(1.1 ETH) -> treasury stETH +1,100,000,000,000,000,000, AM.maxWithdraw +0; direct provideLiquidityStEth(1.1 stETH) -> treasury +6,884,547,014,604,291, AM +1,093,115,450,760,866,915. 0.999 ETH control -> treasury +0.999e18, AM -2,985,263,832 (fee only). Drift control -2,985,263,832.00 wei/s over +60s (M-034). Mint unchanged (K vs L spread 93,139,001 ipToken wei < accumulated fee). LP value unaffected (getLiquidityPoolBalance counts treasury + AM); ratio drifts above the 0.1% target; ETH/WETH routes immune to M-016 AM-cap grief. Not payable, no finding. Also independently replicated S16/M-029 (1 stETH donation -> 946,432,964,740,572,019 = 11.0000x for 0.1 ETH) and S16/M-030 (1 ETH donation + msg.value 1 wei -> full 860,393,604,394,282,746 mint, status 0x1; empty-router under-fund reverts StEthSubmitFailed(1e18,IPOR_338)) at this pin => pin-independent.",
-      "at": "2026-12-25T02:30:00Z"
-    },
-    "s2t_legacy_redeem": {
-      "status": "done",
-      "note": "S17/M-036..M-040 (findings/S17-LEGACY-REDEEM.md, live pin 26,704,379 + anvil forks, read-only). First ever measurement of a legacy LP exit. Redeem is paid at the ACCRUED rate: router event 0xdb6c8641 rate=1.318923456356705923 vs accrued/supply 1.318923456755586322 (9 s.f.; last digits = out-of-scope AM fee drift), gross=floor(ip*rate/1e18)=64,772.624233189771580438, fee=0.5%=323.863121165948857902, net=convertWadToAssetDecimals(gross-fee) round-half-up=64,448.761112 paid by allowance pull from the treasury. An AM-touching redeem BOOKS the unbooked interest into the storage bucket (stored==accrued after; float-only redeem leaves the 1,225.812615 gap). FULL DRAIN of every holder on one fork (77 ipUSDC / 18 ipUSDT, holder sums == totalSupply exactly): paid 92,584.655535 / 17,053.080363 = initial accrued LP 92,583.784191 / 17,052.773819 + out-of-scope AM harvest +0.8713 / +0.3065 (vault paid 63,140.736145 for a 63,139.864629 maxWithdraw drop). Residual assets after full exit 708.639482 / 898.585900 == pubFee+treasuryBucket+standing surplus 708.639481 / 898.585891 => no stranded LP funds, no exit DoS, no shortfall. 74/77 and 16/18 exited; the 5 failures are dust whose payout floors to 0 (IPOR_405: 284e9 / 234e9 / 4 wei ipUSDC, 199e9 / 1 wei ipUSDT) while a 0.59-unit claim is paid 1 unit (round-half-up, M-021 corroborated live) => total dust exposure < 1 USDC unit, not payable. Effective rate rises across sequential redeems (USDC 1.3123->1.51, USDT 1.3215->1.58) because the 0.5% fee is retained for later LPs; aggregate closure proves no redeemer is paid above the accrued rate. CLASS CLOSED, no finding.",
-      "at": "2026-12-25T03:15:00Z"
-    },
-    "s2u_router_lock_release_poc": {
-      "status": "done",
-      "note": "S18/M-041..M-046 (findings/S18-ROUTER-LOCK-RELEASE.md, fork pin 26,704,467 + live pin 26,704,531, read-only). M-022b CLOSED: reachable, no state advantage, not payable. A/B in ONE block (automine off): control (no view call) -> both nested provideLiquidityEth calls from the router's ETH refund callback revert Error(\"IPOR_016\") REENTRANCY; attack (one routed VIEW call 0x07b540e8 first) -> both nested state-changing calls succeed while the outer _delegate frame is live. Cause (OBSERVED source): _nonReentrantAfter is `if (status == _ENTERED) status = _NOT_ENTERED` - it tests the GLOBAL flag, so a view branch that never took the lock still clears the outer holder's lock (S13's 'unconditional' wording corrected; REENTRANCY = IPOR_016, not IPOR_009). No pricing advantage: nested 0.05 ETH minted 43,019,690,177,122,320 ipstETH vs same-block standalone 43,019,690,177,122,319 (1 wei floor). batchExecutor offers no alternative release point (items are raw functionDelegateCall, single refund after the loop, nonReentrant on entry). Not exploitable because the refund callback runs AFTER functionDelegateCall(msg.data) returned and no in-scope path calls back into caller code mid-state (Lido/WETH/ether.fi/ERC-20 only; no hook tokens)."
-    },
-    "s2v_batch_msgvalue": {
-      "status": "done",
-      "note": "S19/M-047..M-050: batchExecutor executed on a fork for the first time (pin 26,704,570). A) msg.value 0.2 + two stETH provideLiquidityEth(0.1) -> both mint 86,039,391,014,432,866, router ETH 0, no refund; B) msg.value 0.1 + two items of 0.1 -> StEthSubmitFailed(1e17, IPOR_338), atomic; C1) [weETH ETH 0.1, stETH ETH 0.1] msg.value 0.1 -> StEthSubmitFailed (weETH item passed msg.value==amount, then Lido had 0); C2) reversed -> 'Address: low-level delegate call failed' (ether.fi deposit with empty balance); D) msg.value 0.2 + items 0.1/0.05 -> both mint, exactly 0.05 ETH refunded, router 0 => refund = true remainder; E/M-050) the BATCH refund callback is a SECOND lock-release point: control nested provide -> IPOR_016, one routed view first -> nested provide succeeds (90,341,360,582,775,964 vs 86,039,391,031,215,204 outer = +4,301,969,551,560,760 for 0.005 ETH, correctly priced). Corrects S18/M-043 ('batch offers no release point'); no state advantage because the refund runs after the loop (M-044 reasoning holds). VERDICT: value-bounded, NOT payable, class CLOSED.",
-      "at": "2026-12-25T03:07:20Z"
-    },
-    "s2w_trust_graph_static": {
-      "status": "done",
-      "note": "M-051..M-057 (findings/S20-TRUST-GRAPH.md, live pin 26,704,677, read-only). Trust graph intact: treasury wiring is immutable and matches S1/S12 to the address; the router AssetServices mapping (slot 1000012) gives stETH (pools 0xcd96BA89, openSwap 0x0ccccdc5, closeSwap 0xa07f30cb) and weETH (pools 0x6966DEfb, 0, 0), with legacy USDC/USDT routed to immutables (0x912AE5D9 / 0x4EF45ECc / 0x9A9f6034 / 0x11a02a63); every wiring setter reverts IPOR_014 for a non-owner (IPOR_404/406 for the two treasury transfers) and upgradeTo reverts on all 9 proxies. Caps corrected: USDC/USDT (5e8, 50, 500), stETH (uint32max, 1, 10), weETH (uint32max, 0, 0). New HYPOTHESIS M-055: \"USDC/USDT at cap\" is not reproducible from configuration (cap 5e8 vs LP 92.6k/17.1k).",
-      "at": "2026-12-25T03:45:00Z"
-    },
-    "s2x_ipor304_repro": {
-      "status": "done",
-      "note": "S21/M-058..M-061 (read-only, no fork - foundry absent). M-058: cap formula cfgMax=maxLiquidityPoolBalance*1e18 (AmmPoolsService.sol:232) vs wad-vs-wad check (AmmStorage.sol:249); router slot 1000008 USDC/USDT=(5e8,50,500) => cfgMax 5e26 wad vs stored LP 91,357.97/16,872.12 tokens => M-055 CONFIRMED, IPOR_304 unreachable, 'at cap' line withdrawn. M-059: legacy route reverts EMPTY at 249 gas inside the router->service delegatecall (callTracer) for provide Usdc/Usdt/Dai + redeemUsdc, at 26,703,288 / 26,703,979 / latest; direct calls revert empty after ~21.8k gas, amount-independent. M-060: contradicts S6/M-012 and S17 at those same pins => cause UNKNOWN, no finding claimed. M-061 HYPOTHESIS only (freeze of ~$108k) not claimed.",
-      "at": "2026-12-25T04:05:00Z"
-    },
-    "s2y_legacy_route_reconcile": {
-      "status": "done",
-      "note": "S22/M-062..M-065 (read-only, eth.drpc.org, pins 26703288/26703979/26704174/26704799/head 26704874). M-062: S21's 249-gas empty revert was a harness bug - a 32-hex address word makes 52-byte calldata, the service ABI decoder reverts(0,0) (callTracer gasUsed 0xf9 at 0x912ae5d9). Correct 68-byte calldata reaches IPOR_304 at ALL four pins; router impl 0xcc735caf, impl code 20090B, service code 21057B and all four selectors identical at every pin => no upgrade, no regression. M-060 CLOSED, M-061 freeze REFUTED. M-063: deposit arg is ASSET units, x1e12 -> wad (AmmPoolsService.sol:230/232); boundary bisected to the unit at head: 499,908,642,028,424 passes (stops at USDC transferFrom), +1 => IPOR_304; cap-LP = 4.9990864202842425e26 wad /1e12 = 499,908,642,028,424.25 => ceiling 499,908,642.03 USDC => deposits OPEN (M-055/M-058 confirmed; M-012's '0.0005 token' was a 1e12 unit error). M-064: redeem alive, data-bearing IPOR_403 at both pins. M-065: USDT 1e6 stops at TetherToken INVALID opcode (assert), USDC at allowance.",
-      "at": "2026-12-25T04:25:00Z"
-    },
-    "s2z_swap_signature_binding": {
-      "status": "done",
-      "note": "S23/M-066..M-073: signature gate is NOT EIP-712; digest = keccak256(abi.encodePacked(6 risk limits, expiration, asset, tenor, direction)) wrapped as an EIP-191 eth_sign message; no DOMAIN_SEPARATOR/chainId/verifyingContract/nonce; low-s enforced; no EIP-1271. Identical field list in all five swap services. Unbound trade params (caller/beneficiary/inputAsset/collateral/leverage/rate) are each bounded by a signed limit or an immutable (stETH maxSwapCollateralAmount 50e18, minLeverage 10x, openingFeeRate 0.05%). Replay exists (expiration only) but is value-free. One signer key for all five services 0xe10ceaaf30885fbce8e58d044355990931ea71fd (router slot 1000009; stETH services read it from router storage). NEW STATE FACT: RouterFunctionPaused slot 1000005 => ALL openSwap PAUSED, ALL closeSwap LIVE at head 26,704,975; getBalancesForOpenSwap = 0 on stETH+USDC+USDT. Router pause is router-only but its bypass is atomically inert (AmmStorage onlyRouter precedes transfer). Class closed, no finding."
-    },
-    "s3b_pools_service_static": {
-      "status": "done",
-      "note": "S24/M-074..M-075: AmmPoolsService 0x912AE5D9..f337 read end-to-end from the on-disk Sourcify exact_match bundle. 7 external writers; only rebalanceBetweenAmmTreasuryAndAssetManagement is gated (isAppointedToRebalanceInAmm); provide/redeem permissionless by design; rate read before the deposit is booked; mint floors; redeem debits exactly what it pays (<=0.5 asset unit slack); redeem collateral gate inert. Measured the valuation input: maxWithdraw == convertToAssets(shares) to the wei on USDC/USDT/DAI (gap 0) and the recomputed rate matches the lens to 1e-16; vault pays the full NAV in an eth_call withdraw from=treasury (USDC 90,543.906925 with only 11,263.206058 idle) => no below-NAV mint, no exit wall. Class CLOSED, no finding.",
-      "at": "2026-12-25T04:58:00Z"
-    },
-    "s3c_steth_pools_service_static": {
-      "status": "done",
-      "finding": "none",
-      "note": "S25/M-077..M-079: AmmPoolsServiceStEth 0xcd96BA89..EbBc read end-to-end (Sourcify match, solc 0.8.26, 40 files). 5 external writers: provideLiquidityStEth/WEth/Eth + redeemFromAmmPoolStEth permissionless by design, rebalanceBetweenAmmTreasuryAndAssetManagementStEth gated by isAppointedToRebalanceInAmm. Whole-balance credit + missing msg.value>=ethAmount confirmed IN SOURCE (donor-only). Mint rounding is IporMath.division = half-up (corrects S24's 'floor'). H1 refuted on the stETH AM leg: maxWithdraw == convertToAssets == 31.380906691671505371 (gap 0 wei) at pin 26,705,170. Rate = treasury.getLiquidityPoolBalance()/supply exactly (1.162257515085827780, soap 0); the S24 storage-derived formula is WRONG for this lane (+2.29%). Float is 0.0845% of LP. Params read from router slot 1_000_008: stETH max=uint32max threshold=1 ratio=10 (0.10%), USDC max=5e8 threshold=50 ratio=500 (5%), weETH max=uint32max threshold=0 ratio=0. Service-context params are all zero. THEN: M-081/M-082 exit wall on the AM vault fusnstETH 0xb8a45110..715e - IERC4626.withdraw from the treasury pays only the vault idle (2249785440619149175) and reverts Error(BALANCE_EXCEEDED) above it while maxWithdraw=31380906333439848250 (100% NAV); the pool's own redeem path (treasury.withdrawFromAssetManagementInternal from the router) is OK at 2.25 stETH and reverts at 2.5/5/31 => max single redeem ~2.2462 stETH = 7.4% of LP. Candidate exit-DoS, NOT payable yet - vault fuse config UNKNOWN."
-    },
-    "s3d_steth_vault_fuse_config": {
-      "status": "done",
-      "note": "S26/M-083..M-086 (read-only, pins 26,705,266..278): stETH AM vault 0xb8a45110: NAV 31.3809028586 stETH, idle 2.249785440619148869, maxWithdraw=NAV (13.83x over-report); withdraw() max 2.269354820251464843 stETH then Error(BALANCE_EXCEEDED), bound-idle=0.0195693796 stETH = fuse capacity; end-to-end router.redeemFromAmmPoolStEth with eth_call state-override holder (ipstETH balances slot 2): max single redeem 1.959310172142068038 ipstETH = 7.507% of LP; treasury has no requestRedeem/redeemFromRequest => AMM cannot use the vault async flow; idle flat over 120 blocks, ~10k-block log window shows 3 IN/2 OUT totalling 0.0112/0.0075 stETH; weETH vault 0x087b4042 EMPTY (no wall). PAYABILITY: NOT PAYABLE (third-party root cause; program prohibits third-party-contract testing + DoS; critical flat $1,000). Class CLOSED.",
-      "at": "2026-12-25T05:40:00Z"
-    },
-    "s3e_scope_reaudit": {
-      "status": "done",
-      "finding": "none",
-      "note": "S27/M-087..M-089 (read-only, pins 26,705,363..365). Immunefi scope = 13 entries = 12 contracts + 1 meta entry 'Primacy of Impact' (url=immunefi.com, no address). S1 tracked 11; missing 12th = ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6, never read by S11. ipUSDT: 4412B runtime (ipUSDC 4412B, different build), EIP-1967 slot 0 (not proxy), name 'IP USDT', decimals 18, supply 12839637170776289259984 (==M-045), slot7 manager=ROUTER, 30 PUSH4 selectors identical to ipUSDC, no permit/hooks, direct mint/burn -> IPOR_327, live binding router lens USDT.ipToken==0x9Bd2. Same hardened class, no bug. Drift pin @26,705,365: USDC surplus 708.639481 + USDT 898.585890 exact vs M-045, weETH rate 1.108586957762390199 + coverage 1.000000x exact, stETH AM -3.00e9 wei/s == M-034 vault fee; all pools solvent. In-scope set = 12 contracts ALL read."
-    },
-    "s4_summary": {
-      "status": "done",
-      "finding": "S28-ENGAGEMENT-SUMMARY.md",
-      "note": "12-contract census + S3..S27 closed classes + stETH exit wall NOT PAYABLE + explicit NO PAYABLE CANDIDATE; plus fresh four-pool drift pin @26,705,462 (M-090)."
-    },
-    "s5_watch": {
-      "status": "done",
-      "note": "S30/M-093..M-097 @block 26,710,861 (read-only eth_call; pycryptodome keccak; no cast/anvil). M-093: 8/8 proxy EIP-1967 impl slots SAME as S29 (26,708,272) => the audited code is still running; new baseline keccak256 of runtime code for the 4 immutable ipTokens (ipUSDC 4412B d0b52fed..., ipUSDT 4412B 3d745ef0..., ipweETH 5577B 4c10088b..., ipstETH 4027B 882e759c...); router lock slot 1000004 = 1 (NOT_ENTERED); paused() reverts IPOR_012 (selector not routed) => not a liveness signal. M-094: four-pool pin; USDC surplus 708.639481 / USDT 898.585890 identical to the wei to M-045 (5th independent pin); weETH rate 1.108586957762390199 exact; stETH ipToken supply identical to S29 (26.099860015917816652); coverage USDC 1.007653x USDT 1.052692x stETH 1.035318x weETH 1.000000x. M-095: stETH exit wall re-measured end-to-end (state-override holder, ipstETH balance slot 2): max redeem 1.959627270698547363 ipstETH = 2.278477 stETH = 7.508% of LP; vault withdraw max 2.270612264769697729, first revert 2.270612264798249221, bound-idle 0.020150499727963628. Reproduces S26. M-096 NEW: vault idle/NAV = 0.00114017 (S26 @26,705,266) -> 0.00114007 (now) i.e. fixed 0.11400%; idle +0.000676324422585232 over 5,595 blocks = 1.209e-7 stETH/block => the instant-liquidity window is a fixed-fraction refilling buffer, not draining or frozen; refines M-086, no escalation. M-097: weETH AM leg 0x087b4042 = 'Fusion weETH looping Ethereum' (fusnweETH, 20 dec, immutable): totalAssets 0, totalSupply 0, treasury shares 0, vault weETH 0; the whole 0.486320372188819783 weETH pool is treasury float => no wall on weETH. VERDICT: no new surface, no payable candidate.",
-      "at": "2026-12-26T00:12:00Z"
-    },
-    "s6_router_census": {
-      "status": "done",
-      "note": "S31/M-098..M-102 @block 26,710,935 (read-only eth_call/eth_getCode/eth_getStorageAt). Corrected S13's census: 37/110 selectors were hashed with unresolved struct names and the set omits every governance entry point; the deployed impl compares PUSH32 left-aligned selectors (148 constants). All 110 canonical census selectors verified routed (110/110). Full pause census of all 76 state-changing selectors, two independent reads, 0 mismatches: 24 paused = 4 assets x 2 directions x 3 tenors of openSwap (S23 had checked only the 28-day four). The 11 state-changing entry points missing from the census are all gated (IPOR_011/014/007/Initializable); batchExecutor is EOA-callable but nested calls hit the inner gate (IPOR_015 for paused opens) so no pause bypass. New error-code map: IPOR_015 = function paused, IPOR_011 = not pause guardian, IPOR_012 = selector not routed. No payable candidate; S28 verdict stands.",
-      "at": "2026-12-26T00:50:00Z"
-    }
+ "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
+ "created": "2026-12-24T20:17:33.147121+00:00",
+ "updated": "2026-12-26T01:20:00Z",
+ "stages": {
+  "intel": {
+   "status": "done",
+   "note": "live intel: KEV 1867 (57 new in Dec), NemesIIS CVE-2026-142748 pre-auth IIS RCE, Oracle24Shell CVE-2026-127507, Django4Shell CVE-2026-124827, AD CVE-2026-118148; DeFi: spot-price manipulation, proxy upgrade hijack, incorrect fee accounting, token approval abuse",
+   "at": "2026-12-24T20:17:33.202452+00:00"
   },
-  "next": "standing watch only: run findings/harness/upgrade-watch-pin.py (impl slots + ipToken keccaks + four-pool pin) and re-open static review ONLY if an impl slot or an ipToken keccak changes. No payable candidate exists; renewal is operator-held (findings/RENEWAL-REQUEST.md).",
-  "facts": {
-    "steth_pool_config": {
-      "autoRebalanceThreshold": 1,
-      "ammTreasuryAndAssetManagementRatio": 10,
-      "treasury_steth_balance_wei": "25622013893001175",
-      "am": "0xB8a451107A9f87FDe481D4D686247D6e43Ed715e",
-      "am_totalAssets": "1973603682050936080720",
-      "am_totalSupply": "178866130025621427589414",
-      "am_position_shares": "2844611436591447877984",
-      "am_maxWithdraw_treasury": "31387359945993662687",
-      "am_maxDeposit_treasury": "2177292055967128859685",
-      "weeth_ratio": 0,
-      "weeth_threshold": 0
-    },
-    "pin_block": 26703779,
-    "window": "grant G-5c3e21e6a836 expires 2026-12-25T04:45Z; work this tick was READ-ONLY (eth_call + local anvil forks), no mainnet tx",
-    "legacy_pools_pin26703779": {
-      "USDC": {
-        "lp": "91357971575726717683080",
-        "vault_bucket": "89316402963000000000000",
-        "pub_fee": "380000000000000000000",
-        "treasury_bucket": "323624163078294877047",
-        "treasury_float_units": "2750208094",
-        "am_max_withdraw_units": "90542424750",
-        "am_total_assets_units": "167451614961",
-        "am_total_supply": "14867238930790",
-        "am_treasury_shares": "8038834755073",
-        "am_max_deposit_units": "134057228849",
-        "allowance_to_router_deficit": "6209167786794"
-      },
-      "USDT": {
-        "lp": "16872119761555879086551",
-        "vault_bucket": "17019482702000000000000",
-        "pub_fee": "460000000000000000000",
-        "treasury_bucket": "435560885665680743737",
-        "treasury_float_units": "751222950",
-        "am_max_withdraw_units": "17200176497",
-        "am_total_assets_units": "73477912274",
-        "am_total_supply": "6611458869779",
-        "am_treasury_shares": "1547652293674",
-        "am_max_deposit_units": "1804241433",
-        "allowance_to_router_deficit": "0"
-      },
-      "am_usdc": "0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2",
-      "am_usdt": "0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e",
-      "coverage_full_exit": {
-        "USDC": "1.0263",
-        "USDT": "1.0693"
-      },
-      "unbooked_interest": {
-        "USDC": "1226.021788",
-        "USDT": "180.693795"
-      },
-      "stored_vs_accrued_lp": {
-        "USDC": "+1231.037105",
-        "USDT": "+183.718800"
-      }
-    },
-    "pin_block_latest": 26704265,
-    "pin_26703987": {
-      "USDC_delta": "5.015318194987439873",
-      "USDT_delta": "3.025004778440169712",
-      "USDC_lens_lp_accrued": "92583920651726717683080",
-      "USDC_stored_lp": "91357971575726717683080",
-      "stETH": {
-        "lp": "30334801147402448036",
-        "treasury": "25622013893001175",
-        "am_maxWithdraw": "31380949392885361057",
-        "supply": "26099860015917816652",
-        "rate": "1.162259151156435966",
-        "coverage": "1.040534"
-      },
-      "weETH": {
-        "lp": "486320372188819783",
-        "am_maxWithdraw": "0",
-        "supply": "438684912160995870",
-        "rate": "1.108586957762390135",
-        "coverage": "1.005025"
-      }
-    },
-    "weeth_input_routes": {
-      "ipweETH_per_0.1_eth": "81164939487462886..887",
-      "spread_wei": 1,
-      "residue": "router ETH 0 / WETH 0 / weETH 0 / eETH 1 wei; eETH allowance router->weETH 0",
-      "msg_value_non_eth_path": "refunded to msg.sender, value_kept=0 (fresh keys)"
-    },
-    "pin_26704076": {
-      "stETH_LP": "30334797917346981809",
-      "stETH_treasury": "25622013893001175",
-      "stETH_AM_maxWithdraw": "31380946162829894830",
-      "stETH_supply": "26099860015917816652",
-      "stETH_rate_LP_over_supply": "1162259027170100837",
-      "AM_maxWithdraw_drift_wei_per_block": "-2985263832",
-      "note": "fork pin 26,704,076; out-of-scope vault fee drift constant per block (M-028)"
-    },
-    "pin_26704265": {
-      "stETH_LP": "30334791045269640539",
-      "stETH_supply": "26099860015917816652",
-      "stETH_rate": "1162258764099463316",
-      "stETH_treasury": "25622013893001175",
-      "stETH_AM_maxWithdraw": "31380939290752553560",
-      "stETH_assets": "31406561304645554735",
-      "stETH_coverage_full_exit": "1.035331388",
-      "router_stETH_wei": "1",
-      "router_ETH": "0",
-      "note": "live read-only pin this tick"
-    },
-    "am_vault_fee_per_second_wei": "-2985263832",
-    "steth_input_paths": {
-      "same_block_mint_0.1eth": "86039350882405946 (all three paths, spread 0)",
-      "eth_path_credit": "exactly ethAmount (Lido submit credits amt-1, the 1 wei router dust tops it up)",
-      "residue": "router ETH 0 / WETH 0 / stETH 1 wei after every call",
-      "whole_balance_credit_demo": "1 stETH donation -> next 0.1 ETH provider minted 946,432,859,706,465,409",
-      "whole_balance_refund_demo": "1 ETH donation + msg.value 1 wei -> caller +899,997,965,055,613,700 wei",
-      "donated_WETH": "stranded forever (no sweep/refund path)"
-    },
-    "pin_26704271": {
-      "stETH_LP": "30334790830330644635",
-      "stETH_supply": "26099860015917816652",
-      "stETH_rate": "1162258755864208576",
-      "stETH_treasury": "25622013893001175",
-      "stETH_AM_maxWithdraw": "31380939075813557656",
-      "stETH_coverage": "1.034487",
-      "router_ETH": "0",
-      "router_stETH": "1",
-      "router_WETH": "0",
-      "drift_wei_per_second": "-2985263832"
-    },
-    "rebalance_bypass_26704271": {
-      "eth_1_1_treasury_delta": "1100000000000000000",
-      "eth_1_1_am_delta": "0",
-      "direct_1_1_treasury_delta": "6884547014604291",
-      "direct_1_1_am_delta": "1093115450760866915"
-    },
-    "pin_26704379": {
-      "ipUSDC_supply": "70196480103912275467038",
-      "ipUSDC_stored_LP": "91357971575726717683080",
-      "ipUSDC_accrued_LP": "92583784190726717683080",
-      "ipUSDC_unbooked_interest": "1225812615000000000000",
-      "USDC_float": "2750208094",
-      "USDC_am_maxWithdraw": "90542215578",
-      "USDC_am_totalAssets": "167451228113",
-      "ipUSDT_supply": "12839637170776289259984",
-      "ipUSDT_stored_LP": "16872119761555879086551",
-      "ipUSDT_accrued_LP": "17052773818555879086551",
-      "ipUSDT_unbooked_interest": "180654057000000000000",
-      "USDT_float": "751222950",
-      "USDT_am_maxWithdraw": "17200136759",
-      "legacy_am_drift_units_per_empty_block": "-115",
-      "redeem_event_selector": "0xdb6c8641",
-      "redeem_event_shape": "topics[treasury,beneficiary,caller] data[rate(1e18),grossWad,ipTokenAmount,feeWad,netWad]"
-    },
-    "legacy_full_exit_26704379": {
-      "USDC": {
-        "holders": 77,
-        "successes": 74,
-        "paid_units": "92584655535",
-        "initial_accrued_LP_wad": "92583784190726717683080",
-        "residual_assets_units": "708639482",
-        "non_LP_buckets_plus_surplus_units": "708639481",
-        "residual_supply_wei": "518927870229"
-      },
-      "USDT": {
-        "holders": 18,
-        "successes": 16,
-        "paid_units": "17053080363",
-        "initial_accrued_LP_wad": "17052773818555879086551",
-        "residual_assets_units": "898585900",
-        "non_LP_buckets_plus_surplus_units": "898585891",
-        "residual_supply_wei": "199588472440"
-      },
-      "dust_failures": "IPOR_405 when the payout floors to 0 (ipUSDC 284,051,745,572 / 234,876,124,653 / 4 wei; ipUSDT 199,588,472,439 / 1 wei); a 0.59-unit claim is paid 1 unit (round-half-up)"
-    },
-    "router_lock_release_26704467": {
-      "fork_pin": 26704467,
-      "mined_block": 26704474,
-      "control_tx": "0x79c4ea94f93da20fba9e22e282f450f138cfb56ac5eedfab939182c4fbd917ee",
-      "attack_tx": "0xcc46950a639cf881dac325501c3cc4ec55014b002aa0ee38211e7b87d7a972f0",
-      "reference_tx": "0x479652fcca82632998e140a9bc644d769ba4ac1a5516422766924046be89032c",
-      "control_nested": "revert Error(IPOR_016) x2",
-      "attack_nested": "success x2",
-      "nested_mint_0_05eth": "43019690177122320",
-      "standalone_mint_0_05eth": "43019690177122319",
-      "reentrancy_status_before_after": "1 / 1",
-      "router_eth_after": "0"
-    },
-    "pin_26704531": {
-      "router_impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
-      "router_reentrancyStatus": 1,
-      "router_eth": 0,
-      "stETH": {
-        "supply": "26099860015917816652",
-        "treasury": "25622013893001175",
-        "am_maxWithdraw": "31380929690144069839",
-        "rate": "1162258396258084939",
-        "coverage_gross": "1.035331"
-      },
-      "weETH": {
-        "supply": "438684912160995870",
-        "treasury": "486320372188819783",
-        "am_maxWithdraw": "0",
-        "rate": "1108586957762390199",
-        "coverage_gross": "1.000000"
-      },
-      "USDC": {
-        "supply": "70196480103912275467038",
-        "float": "2750208094",
-        "am_maxWithdraw": "90542162510",
-        "rate": "1318922700763264179",
-        "surplus_units": "708639481",
-        "coverage_gross": "1.007654"
-      },
-      "USDT": {
-        "supply": "12839637170776289259984",
-        "float": "751222950",
-        "am_maxWithdraw": "17200126676",
-        "rate": "1328134394199930699",
-        "surplus_units": "898585890",
-        "coverage_gross": "1.052694"
-      },
-      "note": "surplus(float+AM-LP accrued) identical to the S17 full-drain residual; stETH/weETH rate == LP/supply exactly"
-    },
-    "pin_26704799": {
-      "router_slot1000004_reentrancy": "1",
-      "router_slot1000002_paused": "0",
-      "RouterFunctionPaused_provideUsdc": "0",
-      "RouterFunctionPaused_provideUsdt": "0",
-      "RouterFunctionPaused_redeemUsdc": "0",
-      "legacy_cfgMax_wad": "500000000000000000000000000",
-      "stored_lp_usdc_wad": "91357971575726717683080",
-      "stored_lp_usdt_wad": "16872119761555879086551",
-      "legacy_route_frame_gas_router_ctx": 249,
-      "legacy_route_frame_gas_direct_ctx": "21760-21940 (amount-independent)",
-      "note": "S21: legacy provide/redeem revert empty in the router delegatecall at 249 gas; IPOR_304 unreachable by construction (M-058)"
-    },
-    "swap_signature_binding": {
-      "digest": "keccak256(abi.encodePacked(maxCollateralRatio,maxCollateralRatioPerLeg,maxLeveragePerLeg,baseSpreadPerLeg,fixedRateCapPerLeg,demandSpreadFactor,expiration,asset,tenor,direction)) then EIP-191 eth_sign prefix",
-      "eip712_domain": false,
-      "nonce": false,
-      "freshness": "inputs.expiration > block.timestamp",
-      "messageSigner": "0xe10ceaaf30885fbce8e58d044355990931ea71fd",
-      "messageSigner_source": "router storage slot 1000009 (stETH services, delegatecall) / immutable (3 legacy services)",
-      "services": {
-        "stETH_openSwap": "0x0ccccdc5b809c71ce5cd298907aad117513ab361",
-        "stETH_closeSwap": "0xa07f30cb9797b537f7bc4739477ab3a650292734",
-        "legacy_openSwap": "0x4EF45ECcc64E4Bb36b9C46B9AD353855A48016d1",
-        "legacy_closeSwapUsdc": "0x9A9f60349E2dA59250433276B3eF474F1f69f8E8",
-        "legacy_closeSwapUsdt": "0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9"
-      },
-      "stETH_immutables": {
-        "maxSwapCollateralAmount": "50e18",
-        "minLeverage": "10e18",
-        "openingFeeRate": "5e14",
-        "liquidationDepositAmount": "1000 (6 dec)"
-      },
-      "router_function_paused_slot": 1000005,
-      "paused_true": [
-        "openSwapPayFixed28daysStEth 0xa9c659c3",
-        "openSwapReceiveFixed28daysStEth 0xa8e36d85",
-        "openSwapPayFixed28daysUsdc 0x57a4aa30",
-        "openSwapPayFixed28daysUsdt 0xe48acfc2"
-      ],
-      "paused_false": [
-        "closeSwapsStEth 0x9606f781",
-        "emergencyCloseSwapsStEth 0x260c0142",
-        "closeSwapsUsdc 0xa5450264",
-        "closeSwapsUsdt 0xef04a40e",
-        "emergencyCloseSwapsUsdc 0x8d723b03",
-        "emergencyCloseSwapsUsdt 0xc7f6ab8a"
-      ],
-      "open_swap_books_head_26704975": {
-        "stETH": 0,
-        "USDC": 0,
-        "USDT": 0
-      },
-      "pin": 26704975
-    },
-    "pin_26705170": {
-      "ipstETH_supply": "26099860015917816652",
-      "treasury_float_stETH": "25622013893001175",
-      "treasury_getLiquidityPoolBalance": "30334758446188595069",
-      "float_ratio_pct": "0.084464",
-      "storage_lp": "360000000000000000",
-      "storage_vault": "711770259375914196",
-      "am": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
-      "am_shares_treasury": "2844611436591447877984",
-      "am_convertToAssets": "31380906691671508090",
-      "am_maxWithdraw": "31380906691671508090",
-      "am_totalAssets": "1973197908309107211304",
-      "am_totalSupply": "178866130025621427589414",
-      "am_idle_stETH": "2249785440619149175",
-      "am_maxDeposit_treasury": "2176844403810498330862",
-      "rate_lens": "1162257515085827780",
-      "identity": "treasuryLP == float + maxWithdraw - storage.vault - storage.liquidityPool (exact)",
-      "note": "stETH lane prices from the treasury aggregation, NOT AmmLib.getAccruedBalance; S24 formula +2.29% off here"
-    },
-    "amm_pools_params_26705174": {
-      "storage": "router 0x16d10400.. slot keccak(asset,1_000_008)",
-      "stETH": {
-        "max": "4294967295",
-        "autoRebalanceThreshold": "1",
-        "ratio": "10"
-      },
-      "USDC": {
-        "max": "500000000",
-        "autoRebalanceThreshold": "50",
-        "ratio": "500"
-      },
-      "weETH": {
-        "max": "4294967295",
-        "autoRebalanceThreshold": "0",
-        "ratio": "0"
-      },
-      "service_context": "all zero (params live only in router storage)"
-    },
-    "steth_service_wiring": {
-      "service": "0xcd96BA8995E6e0146df363b80e6f1F2B93fbEbBc",
-      "asset": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
-      "ipToken": "0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c",
-      "treasury": "0x63395edaf74a80aa1155db7cd9bba976a88dee4e",
-      "storage": "0x08a8ec037df2e54194b397cd7c761631440197c6",
-      "wEth": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
-      "redeemFeeRate": "5000000000000000",
-      "autoRebalanceThresholdMultiplier": "1",
-      "assetDecimals": "18"
-    },
-    "exit_wall_26705180": {
-      "vault": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
-      "vault_name": "Fusion stETH looping Ethereum",
-      "vault_symbol": "fusnstETH",
-      "vault_totalAssets": "1973197885783882913861",
-      "vault_idle_stETH": "2249785440619149175",
-      "treasury_shares": "2844611436591447877984",
-      "maxWithdraw_treasury": "31380906333439848250",
-      "withdraw_ok_up_to": "2249785440619149175",
-      "withdraw_revert_above": "Error(BALANCE_EXCEEDED)",
-      "redeem_sim_router": {
-        "2.25": "OK",
-        "2.5": "BALANCE_EXCEEDED",
-        "5": "BALANCE_EXCEEDED",
-        "31": "BALANCE_EXCEEDED"
-      },
-      "max_single_redeem_stETH": "~2.2462 (7.4% of LP 30.3348)",
-      "treasury_call": "withdrawFromAssetManagementInternal(uint256) 0x666ffbe5, router-only (EOA -> IPOR_008)",
-      "status": "candidate exit-DoS, not payable; fuse config UNKNOWN"
-    },
-    "ipusdt_26705363": {
-      "address": "0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6",
-      "runtime_bytes": 4412,
-      "proxy": false,
-      "name": "IP USDT",
-      "symbol": "ipUSDT",
-      "decimals": 18,
-      "totalSupply": "12839637170776289259984",
-      "slot0_owner": "0xd92e9f039e4189c342b4067cc61f5d063960d248",
-      "slot7_manager": "0x16d104009964e694761c0bf09d7be49b7e3c26fd",
-      "selectors": 30,
-      "same_selector_set_as_ipUSDC": true,
-      "permit": false,
-      "direct_mint_burn_revert": "IPOR_327",
-      "router_lens_binding": "getAmmPoolsLensConfiguration(USDT).ipToken"
-    },
-    "pin_26705365": {
-      "USDC": {
-        "supply": "70196480103912275467038",
-        "float": "2750.208094",
-        "am_maxWithdraw": "90543.803543",
-        "surplus": "708.639481",
-        "coverage": "1.007654",
-        "rate": "1.318946078473906803"
-      },
-      "USDT": {
-        "supply": "12839637170776289259984",
-        "float": "751.222950",
-        "am_maxWithdraw": "17200.071815",
-        "surplus": "898.585890",
-        "coverage": "1.052695",
-        "rate": "1.328130121415640123"
-      },
-      "stETH": {
-        "supply": "26099860015917816652",
-        "treasury": "0.025622013893001175",
-        "am_maxWithdraw": "31380899670330975220",
-        "coverage": "1.035331",
-        "rate": "1.162257246067506280"
-      },
-      "weETH": {
-        "supply": "438684912160995870",
-        "treasury": "0.486320372188819783",
-        "am_maxWithdraw": "0",
-        "coverage": "1.000000",
-        "rate": "1.108586957762390199"
-      },
-      "vs_M045": "USDC/USDT surplus exact; weETH rate+coverage exact; stETH AM -3.00e9 wei/s == M-034 vault fee"
-    },
-    "pin_26705462": {
-      "USDC": {
-        "supply": "70196480103912275467038",
-        "float_units": "2750208094",
-        "am_maxWithdraw_units": "90543769427",
-        "rate": "1318945592466631944",
-        "lp_accrued": "92585.338040",
-        "surplus": "708.639481",
-        "coverage": "1.007654"
-      },
-      "USDT": {
-        "supply": "12839637170776289259984",
-        "float_units": "751222950",
-        "am_maxWithdraw_units": "17200065334",
-        "rate": "1328129616650597793",
-        "lp_accrued": "17052.702394",
-        "surplus": "898.585890",
-        "coverage": "1.052695"
-      },
-      "stETH": {
-        "supply": "26099860015917816652",
-        "float_wei": "25622013893001175",
-        "am_maxWithdraw_wei": "31380896123837542801",
-        "rate": "1162257110185803073",
-        "coverage": "1.035331"
-      },
-      "weETH": {
-        "supply": "438684912160995870",
-        "float_wei": "486320372188819783",
-        "am_maxWithdraw_wei": "0",
-        "rate": "1108586957762390199",
-        "coverage": "1.000000"
-      },
-      "note": "M-090 read-only eth_call pin; USDC/USDT surplus identical to M-045 to the wei; all pools solvent; no anomaly."
-    },
-    "router_selector_census_26710935": {
-      "block": 26710935,
-      "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
-      "runtime_bytes": 20089,
-      "dispatch_encoding": "PUSH32 with selector left-aligned (7f<sel>0000...), NOT PUSH4",
-      "constants_harvested": 148,
-      "census_entries": 110,
-      "census_verified_routed": "110/110",
-      "extra_constants": 50,
-      "extra_breakdown": {
-        "compiler_abi": 9,
-        "routed_view": 20,
-        "gate_revert_or_state_changing": 14,
-        "not_routed_ipor_012": 7
-      },
-      "pause_census": "24 paused / 52 not paused of 76 state-changing selectors; storage slot 1000005 and paused(bytes4) agree 100%",
-      "paused_set": "all 24 openSwap* = {stETH,USDC,USDT,DAI} x {pay,receive} x {28,60,90}d",
-      "noncanonical_s13_selectors": 37,
-      "example_correction": "openSwapPayFixed28daysStEth S13=0x87a44973 canonical=0xa9c659c3",
-      "extra_state_changing_selectors": {
-        "pause(bytes4[])": "0xf8ddf397 -> IPOR_011",
-        "unpause(bytes4[])": "0xac544a04 -> IPOR_014",
-        "addPauseGuardians(address[])": "0xc43b6687 -> IPOR_014",
-        "removePauseGuardians(address[])": "0xac522e24 -> IPOR_014",
-        "appointToOwnership(address)": "0xf85e61a7 -> IPOR_014",
-        "confirmAppointmentToOwnership()": "0x04b4c226 -> IPOR_007 (from a real sender)",
-        "initialize(bool)": "0xd53a822f -> already initialized",
-        "setAssetLensData": "0xddc1b17a -> IPOR_014",
-        "setAmmGovernancePoolConfiguration": "0x2ac27826 -> IPOR_014",
-        "setAssetServices": "0x671be917 -> IPOR_014",
-        "batchExecutor(bytes[])": "0x8adc2cfd -> empty array succeeds (no state); nested items revert with the inner gate"
-      },
-      "emergency_close_correction": "routed form is 0xe4340da9 (uint256[],uint256[],(RI,RI)) -> IPOR_014; S23's 0x260c0142/0x8d723b03/0x7a08355b are NOT routed (IPOR_012)",
-      "error_codes": {
-        "IPOR_012": "selector not routed",
-        "IPOR_015": "function paused",
-        "IPOR_011": "not pause guardian",
-        "IPOR_014": "not owner",
-        "IPOR_007": "not appointed owner"
-      }
-    }
+  "programs": {
+   "status": "done",
+   "note": "149 Immunefi live; shortlist IPOR (no KYC, PoC req, 13 assets ETH), Zest V2 (Clarity, 32 assets), Lombard (KYC)",
+   "at": "2026-12-24T20:17:33.256384+00:00"
   },
-  "mode": "post_window_readonly",
-  "stage": "post_window_readonly"
+  "plan": {
+   "status": "done",
+   "note": "PLAN-8H.md committed: 8 stages, budgets, artifacts, anti-drift, resume procedure",
+   "at": "2026-12-24T20:38:13.075655+00:00"
+  },
+  "s0_prep": {
+   "status": "done",
+   "note": "toolchain rebuilt THIS sandbox: foundry 1.5.1 release tarball -> ~/.foundry/bin (cast/anvil/forge); IPOR shallow clone /tmp/ipor @434327d",
+   "at": "2026-12-24T20:47:05.996452+00:00"
+  },
+  "s1_map": {
+   "status": "done",
+   "note": "11 assets mapped: 8 proxies + 3 frozen IpTokens; impls identified by selector overlap; repo HEAD does NOT match deployed bytecode -> pin historical commit",
+   "at": "2026-12-24T21:04:19.666908+00:00"
+  },
+  "s1b_source": {
+   "status": "done",
+   "note": "read surface mapped from interfaces: IAmmStorage(getBalance/getExtendedBalance/getBalancesForOpenSwap/getSoapIndicators), IAmmTreasury(getConfiguration), IAmmPoolsLens(getAmmBalance accrued/getAmmPoolsLensConfiguration/balanceOfAmmTreasuryInAssetManagement)",
+   "at": "2026-12-24T21:56:00Z"
+  },
+  "s2_invariant": {
+   "status": "done",
+   "note": "harness findings/harness/{fork-snapshot,invariant-probe}.sh; identity assets(tokenBal+AM) vs liabilities(collatPF+collatRF+lp+pubFee+treasury): USDC +5.015318194987439873, USDT +3.025004778440169712 surplus (pool-favorable, not reportable); weETH lens revert IPOR_017",
+   "at": "2026-12-24T21:56:00Z"
+  },
+  "s2b_surface": {
+   "status": "done",
+   "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb\u2026, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check \u21d2 weETH reachable. M-002 corrected.",
+   "at": "2026-12-24T21:44:00Z"
+  },
+  "s2c_swapmath": {
+   "status": "done",
+   "note": "M-006: deployed USDC fee/rounding reviewed vs live params (opening=unwinding=0.8%/yr pro-rata, 50/50 split, 10 USDC pub fee, minLev 10x, unwind blocked first 7d, last-day free close). No same-block asymmetry, no round-trip extract, loss-path underflow guarded. No finding. Raw: findings/snapshots/20261224T215803Z/params.raw",
+   "at": "2026-12-24T21:58:00Z"
+  },
+  "s2d_reconstruct": {
+   "status": "blocked",
+   "note": "M-008: needs archive RPC. publicnode 403 on historical ranges; drpc caps getLogs at 100 blocks (code 35); recent 5000-block window on USDC storage returned zero logs. Not retried on free endpoints.",
+   "at": "2026-12-24T22:32:00Z"
+  },
+  "s2d_steth_identity": {
+   "status": "done",
+   "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89\u2026, treasury 0x63395EDA\u2026eE4E, storage 0x08a8Ec03\u2026 (out of scope), AM 0xB8a45110\u2026. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
+   "at": "2026-12-24T22:32:00Z"
+  },
+  "s2f_lp_roundtrip": {
+   "status": "done",
+   "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c\u202608A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
+   "at": "2026-12-24T22:20:00Z"
+  },
+  "s2e_governance": {
+   "status": "done",
+   "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03\u2026D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
+   "at": "2026-12-24T22:35:00Z"
+  },
+  "s2g_lp_caps": {
+   "status": "done",
+   "note": "S4-LP-CAPS (superseded by S21/M-058 + S22/M-063): the 'USDT at cap / all deposits refused by design' reading was a unit error. provideLiquidityUsdc/Usdt take ASSET units (6 dec) and the service converts with convertToWad (x1e12). Measured boundary at head: 499,908,642,028,424 asset units pass the cap (stop at transferFrom), +1 => IPOR_304; ceiling 499,908,642.03 USDC / ~499.98M USDT => deposits OPEN with ~499.9M headroom. Not a finding.",
+   "at": "2026-12-24T22:30:00Z"
+  },
+  "s2g_legacy_pools": {
+   "status": "done",
+   "note": "S6-LEGACY-POOLS.md (block 26,703,288, read-only eth_call). M-010: USDC/USDT getExtendedBalance collatPF=collatRF=0; USDC LP 91,357.971575726717683080 / storedVault 89,316.402963 / pubFee 380 / treasuryBucket 323.624163; USDT LP 16,872.119761555879086551 / vault 17,019.482702 / pubFee 460 / treasury 435.560886. Legacy treasuries have NO getLiquidityPoolBalance() (empty revert data) while BaseV2 stETH returns 30.341217003418997808 -> S5 freeze mechanism does not exist on the legacy build; legacy analogue needs >50% AM loss => s2h/M-005 CLOSED for USDC+USDT. M-011 identity re-measured: USDC +5.016352, USDT +3.025005 (pool-favorable). M-012: both pools closed to deposits (IPOR_304 above ~4.999e14 wad ~= 0.0005 token; 4.98e14 passes, 5.00e14 reverts; monotone). M-013: redeem ratio gate inert (collat=0) and liquidity sufficient -> LP exits open.",
+   "at": "2026-12-24T23:05:00Z"
+  },
+  "s2i_oracle_permission": {
+   "status": "done",
+   "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03\u2026). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x\u2026DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
+   "at": "2026-12-24T23:35:00Z"
+  },
+  "s2j_rate_provenance": {
+   "status": "done",
+   "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA\u2026 => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
+   "at": "2026-12-24T23:35:00Z"
+  },
+  "post_window_readonly": {
+   "status": "in_progress",
+   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Execution on gate-bound targets not authorised; read-only chain access, source review and state-keeping continue. Renewal command (operator-held code) is in findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant.",
+   "at": "2026-12-25T04:58:00Z"
+  },
+  "s2k_rebalance_ordering": {
+   "status": "done",
+   "note": "M-016 (S9-REBALANCE-ORDERING.md): stETH threshold=1, ratio=10 (0.1% treasury/99.9% AM), treasury 0.0256 stETH; AM maxDeposit finite 2177.29 and global (same for any address). Fork PoC: third party fills vault cap (2176.28 stETH) => provideLiquidityStEth(>=1e18) reverts ERC4626ExceededMaxDeposit; provide <1e18 and redeemFromAmmPoolStEth still succeed; attacker vault redeem restores it. Deposit griefing CONFIRMED, exit DoS REFUTED, NOT payable. Negative-toUint256 / div-by-zero candidates unreachable.",
+   "at": "2026-12-24T23:26:10Z"
+  },
+  "s2l_eth_refund": {
+   "status": "done",
+   "note": "M-017 (findings/S10-ETH-REFUND.md, pin 26,703,582 + anvil fork): payable provideLiquidityEth is refund-correct (value 2e18 / ethAmount 1e18 -> sender net spend 1e18+gas, router ETH 0), underfunded submit reverts atomically StEthSubmitFailed(2e18,IPOR_338), and no in-scope flow leaves a residual balance. Router does NOT isolate per-call deltas: _returnBackRemainingEth refunds the WHOLE router ETH balance and _depositEth credits balanceOf(address(this)), so pre-stranded ETH (1 ETH test) and pre-stranded stETH (1 stETH test) are handed to the next caller/depositor. Live router holds 0 ETH / 1 wei stETH => nothing sweepable, no in-scope victim => NOT payable, class closed.",
+   "at": "2026-12-24T23:44:41Z"
+  },
+  "s2m_iptoken_static": {
+   "status": "done",
+   "note": "S11/M-018 (read-only eth_call + Sourcify exact-match sources, pin 26,703,719/723). Three ipTokens: stock OZ ERC20 (4.9 / 4.4.1), no permit, no hooks, immutable decimals=18, owner 0xD92E9F03, manager slot7 = ROUTER 0x16d1..26fd on all three (getTokenManager on 0.8.20 build; legacy ipUSDC has no getter -> slot read). router.mint/burn -> IPOR_012; direct ipstETH/ipweETH mint/burn -> IPOR_323; ipUSDC -> IPOR_327 (CALLER_NOT_JOSEPH). Routing table: 110 selector refs, 110 distinct selectors, 0 collisions. No permanent-bug surface. Class CLOSED.",
+   "at": "2026-12-25T00:12:00Z"
+  },
+  "s2n_treasury_surface": {
+   "status": "done",
+   "note": "S11/M-019: 12/12 state-changing functions of the BaseV2 treasury (impl getVersion 2003) revert for an EOA on BOTH in-scope treasuries (stETH 0x6339, weETH 0xcC2f) - Ownable/IPOR_007/IPOR_008/IPOR_011/already-initialized. Wiring confirmed (router/asset/ammStorage/AM). Freeze reachability answered: LP = treasuryBal + AM.maxWithdraw - (collatPF+collatRF+pubFee+treasuryBucket+liqDep) reconciled to the wei at two pins; subtracted terms need signer-gated openSwap or owner governance, added terms only fall via bounded redeem or out-of-scope vault loss => NOT attacker-reachable. M-005 CLOSED.",
+   "at": "2026-12-25T00:12:00Z"
+  },
+  "s3a_sourcify_pin": {
+   "status": "done",
+   "note": "Method unlock: all 11 in-scope addresses now have Sourcify verified sources with runtime bytecode match (router+BaseV2 treasuries+storages = match; legacy AmmTreasury/AmmStorage = exact_match; ipUSDC 0.8.15, ipstETH/ipweETH 0.8.20). S1's 'pinned historical build required' blocker is removed; deployed-era source is available directly.",
+   "at": "2026-12-25T00:12:00Z"
+  },
+  "s2o_legacy_static": {
+   "status": "done",
+   "note": "S12/M-020+M-021 (pin 26,703,779, read-only eth_call + Sourcify exact_match sources). Deployed-era sources fetched for 5 impls (legacy AmmTreasury 0x866d6c95 USDC / 0xabcb3ad4 USDT = byte-identical; legacy AmmStorage 0x91c35e8e / 0x622827f7 = identical; AmmStorageBaseV1 0x4f4f1613 weETH). Machine census of every external/public function: legacy treasury 14 fns / 10 writes / 0 unguarded, legacy storage 30/16/0, weETH storage 18/7/0 -> no unguarded write path. Immutable wiring verified: storage.getConfiguration = (in-scope treasury, in-scope router) on both; treasury.getConfiguration = (asset, 6, storage, AM, router); owner 0xD92E9F03, paused=false, soap all-zero. Solvency at new pin: USDC LP 91,357.971575726717683080, assets (float 2,750.208094 + AM maxWithdraw 90,542.424750) 93,292.632844, full-exit need 90,901.181718 => 1.0263x; USDT LP 16,872.119761555879086551, assets 17,951.399447, need 16,787.759163 => 1.0693x. Stored LP UNDER-states accrued LP by 1,231.037105 / 183.718800 = unbooked AM interest (1,226.021788 / 180.693795) + standing surplus (5.015317 / 3.025005) -> redeemer forfeits unbooked interest to stayers; pool-favourable, deposits capped (M-012) so no capture. M-021: convertWadToAssetDecimals is round-half-up while the storage reconciles the un-rounded wad => |delta| <= 0.5 asset unit (5e-7 USDC/USDT) per router-only rebalance, phantom credit in the deposit direction; not attacker-addressable, not payable. Legacy static class CLOSED.",
+   "at": "2026-12-25T00:45:00Z"
+  },
+  "s2p_router_static": {
+   "status": "done",
+   "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03\u2026, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
+   "at": "2026-12-25T01:00:00Z"
+  },
+  "s2q_weeth_input_paths": {
+   "status": "done",
+   "note": "S14/M-025..M-027 (findings/S14-WEETH-INPUT-PATHS.md, pin 26,703,977 fork + 26,703,986 + 26,703,987 pin, read-only). All four weETH provide input routes (weETH/eETH/ETH/WETH) mint the same ipweETH for the same value (81,164,939,487,462,886..887 per 0.1 ETH, spread 1 wei). Zero router residue after every call (ETH 0 / WETH 0 / weETH 0 / eETH 1 wei pre-existing dust), eETH.allowance(router->weETH)=0 after wrap, WETH allowance fully consumed. msg.value on non-ETH paths is refunded to msg.sender (fresh-key reconciliation: value_kept=0 in 3/3 cases; third-party beneficiary got 0 ETH); ETH branch over-send reverts WrongAmount(IPOR_006, msg.value). M-027 METHOD RULE: anvil default accounts carry EIP-7702 delegation on mainnet and sweep ETH - any ETH-delta test must use fresh keys. M-026 drift pin: USDC +5.015318194987439873, USDT +3.025004778440169712, stETH coverage 1.040534x, weETH 1.005025x. No finding, class CLOSED.",
+   "at": "2026-12-25T01:25:00Z"
+  },
+  "s2r_steth_roundtrip": {
+   "status": "done",
+   "note": "S15/M-028 (findings/S15-STETH-ROUNDTRIP.md, fork pin 26,704,076, read-only). stETH provide->redeem round-trip with an independent holder (-0xDC24 Curve pool seed) = -0.5% redeem fee, fee-correct, matching weETH S3. Rebalance fires at >=1 stETH (0.999 no rebalance; 1.000 and 1.001 rebalance) and deposits to the ERC-4626 AM at FAIR share price (Deposit event assets 994,214,445,725,234,070 / shares 90,123,279,546,911,081,521 => implied 0.0110317162305 vs vault 0.0110317162313). Mint is computed BEFORE the rebalance (AmmPoolsServiceBaseV1), so under/at/over-threshold provide mint identical up to integer floor (per-value diff <=8.5e7 ipToken wei, all from the vault-fee drift between my read block and the tx block). M-028 METHOD TRAP: AM.maxWithdraw (hence getLiquidityPoolBalance) drifts -2,985,263,832 wei/block from the out-of-scope vault's continuous fee; every wei residual is below/equal this control and pool-favourable (LP loses). No finding; class CLOSED.",
+   "at": "2026-12-25T01:40:00Z"
+  },
+  "s2s_steth_eth_weth_paths": {
+   "status": "done",
+   "note": "S16/M-029..M-034 (findings/S16-STETH-ETH-WETH-PATHS.md, fork pin 26,704,174 + live pin 26,704,265, read-only). M-031 SAME-BLOCK control (automine off, 3 provides in one block, identical exchangeRate 1162258884736063776): provideLiquidityStEth / provideLiquidityEth / provideLiquidityWEth all minted exactly 86,039,350,882,405,946 ipstETH for 0.1 ETH of value (spread 0 wei) -> the sequential per-block spread (86,039,350,270,344,053 / ...371,616,362 / ...682,163,577) is pure elapsed-time vault-fee drift, not a path difference. M-029 whole-balance credit CONFIRMED: 1 stETH donated to the router -> the next 0.1 ETH provider minted 946,432,859,706,465,409 (implied credit 1,099,999,999,999,999,998 wei = 0.1 paid + 1.0 donation), router stETH back to 1 wei. M-030 whole-balance refund: 1 ETH donated to the router + provideLiquidityEth(0.1) with msg.value=1 wei -> full 0.1 ETH of credit and the caller was PAID +899,997,965,055,613,700 wei; msg.value=0.15 vs ethAmount=0.1 -> net spend exactly 1e17 (0.05 refunded); stray msg.value=0.05 on the WETH path -> net ETH spend 0; under-funded submit with an empty router reverts atomically StEthSubmitFailed(2e17, IPOR_338). M-032 the persistent 1 wei router stETH is a Lido share-rounding invariant (submit credits amt-1, the dust tops it back to amt, the treasury transfer re-creates it) -> recycled, never grows. M-033 a donated WETH balance on the router is permanently stranded (withdraw is exact, refund is ETH-only). M-034 CORRECTION to M-028: the out-of-scope AM vault fee is PER SECOND (-2,985,263,832 wei/s measured at +1s/+60s/+3600s), not per block; 12 s mainnet blocks ~ -3.58e10 wei. No in-protocol flow strands stETH/ETH/WETH on the router (residue 1 wei stETH, 0 ETH, 0 WETH after every call) => donor-only, NOT payable. Class CLOSED, no finding.",
+   "at": "2026-12-25T02:15:00Z"
+  },
+  "s2s_b_rebalance_bypass": {
+   "status": "done",
+   "note": "S16b/M-035 (findings/S16b-REBALANCE-BYPASS.md, fork pin 26,704,271, read-only). Static: AmmPoolsServiceBaseV1._provideLiquidity calls _rebalanceIfNeededAfterProvideLiquidity; AmmPoolsServiceStEth._depositEth (ETH/WETH routes) does not. Fork A/B (fresh key per case, snapshot/revert): provideLiquidityEth(1.1 ETH) -> treasury stETH +1,100,000,000,000,000,000, AM.maxWithdraw +0; direct provideLiquidityStEth(1.1 stETH) -> treasury +6,884,547,014,604,291, AM +1,093,115,450,760,866,915. 0.999 ETH control -> treasury +0.999e18, AM -2,985,263,832 (fee only). Drift control -2,985,263,832.00 wei/s over +60s (M-034). Mint unchanged (K vs L spread 93,139,001 ipToken wei < accumulated fee). LP value unaffected (getLiquidityPoolBalance counts treasury + AM); ratio drifts above the 0.1% target; ETH/WETH routes immune to M-016 AM-cap grief. Not payable, no finding. Also independently replicated S16/M-029 (1 stETH donation -> 946,432,964,740,572,019 = 11.0000x for 0.1 ETH) and S16/M-030 (1 ETH donation + msg.value 1 wei -> full 860,393,604,394,282,746 mint, status 0x1; empty-router under-fund reverts StEthSubmitFailed(1e18,IPOR_338)) at this pin => pin-independent.",
+   "at": "2026-12-25T02:30:00Z"
+  },
+  "s2t_legacy_redeem": {
+   "status": "done",
+   "note": "S17/M-036..M-040 (findings/S17-LEGACY-REDEEM.md, live pin 26,704,379 + anvil forks, read-only). First ever measurement of a legacy LP exit. Redeem is paid at the ACCRUED rate: router event 0xdb6c8641 rate=1.318923456356705923 vs accrued/supply 1.318923456755586322 (9 s.f.; last digits = out-of-scope AM fee drift), gross=floor(ip*rate/1e18)=64,772.624233189771580438, fee=0.5%=323.863121165948857902, net=convertWadToAssetDecimals(gross-fee) round-half-up=64,448.761112 paid by allowance pull from the treasury. An AM-touching redeem BOOKS the unbooked interest into the storage bucket (stored==accrued after; float-only redeem leaves the 1,225.812615 gap). FULL DRAIN of every holder on one fork (77 ipUSDC / 18 ipUSDT, holder sums == totalSupply exactly): paid 92,584.655535 / 17,053.080363 = initial accrued LP 92,583.784191 / 17,052.773819 + out-of-scope AM harvest +0.8713 / +0.3065 (vault paid 63,140.736145 for a 63,139.864629 maxWithdraw drop). Residual assets after full exit 708.639482 / 898.585900 == pubFee+treasuryBucket+standing surplus 708.639481 / 898.585891 => no stranded LP funds, no exit DoS, no shortfall. 74/77 and 16/18 exited; the 5 failures are dust whose payout floors to 0 (IPOR_405: 284e9 / 234e9 / 4 wei ipUSDC, 199e9 / 1 wei ipUSDT) while a 0.59-unit claim is paid 1 unit (round-half-up, M-021 corroborated live) => total dust exposure < 1 USDC unit, not payable. Effective rate rises across sequential redeems (USDC 1.3123->1.51, USDT 1.3215->1.58) because the 0.5% fee is retained for later LPs; aggregate closure proves no redeemer is paid above the accrued rate. CLASS CLOSED, no finding.",
+   "at": "2026-12-25T03:15:00Z"
+  },
+  "s2u_router_lock_release_poc": {
+   "status": "done",
+   "note": "S18/M-041..M-046 (findings/S18-ROUTER-LOCK-RELEASE.md, fork pin 26,704,467 + live pin 26,704,531, read-only). M-022b CLOSED: reachable, no state advantage, not payable. A/B in ONE block (automine off): control (no view call) -> both nested provideLiquidityEth calls from the router's ETH refund callback revert Error(\"IPOR_016\") REENTRANCY; attack (one routed VIEW call 0x07b540e8 first) -> both nested state-changing calls succeed while the outer _delegate frame is live. Cause (OBSERVED source): _nonReentrantAfter is `if (status == _ENTERED) status = _NOT_ENTERED` - it tests the GLOBAL flag, so a view branch that never took the lock still clears the outer holder's lock (S13's 'unconditional' wording corrected; REENTRANCY = IPOR_016, not IPOR_009). No pricing advantage: nested 0.05 ETH minted 43,019,690,177,122,320 ipstETH vs same-block standalone 43,019,690,177,122,319 (1 wei floor). batchExecutor offers no alternative release point (items are raw functionDelegateCall, single refund after the loop, nonReentrant on entry). Not exploitable because the refund callback runs AFTER functionDelegateCall(msg.data) returned and no in-scope path calls back into caller code mid-state (Lido/WETH/ether.fi/ERC-20 only; no hook tokens)."
+  },
+  "s2v_batch_msgvalue": {
+   "status": "done",
+   "note": "S19/M-047..M-050: batchExecutor executed on a fork for the first time (pin 26,704,570). A) msg.value 0.2 + two stETH provideLiquidityEth(0.1) -> both mint 86,039,391,014,432,866, router ETH 0, no refund; B) msg.value 0.1 + two items of 0.1 -> StEthSubmitFailed(1e17, IPOR_338), atomic; C1) [weETH ETH 0.1, stETH ETH 0.1] msg.value 0.1 -> StEthSubmitFailed (weETH item passed msg.value==amount, then Lido had 0); C2) reversed -> 'Address: low-level delegate call failed' (ether.fi deposit with empty balance); D) msg.value 0.2 + items 0.1/0.05 -> both mint, exactly 0.05 ETH refunded, router 0 => refund = true remainder; E/M-050) the BATCH refund callback is a SECOND lock-release point: control nested provide -> IPOR_016, one routed view first -> nested provide succeeds (90,341,360,582,775,964 vs 86,039,391,031,215,204 outer = +4,301,969,551,560,760 for 0.005 ETH, correctly priced). Corrects S18/M-043 ('batch offers no release point'); no state advantage because the refund runs after the loop (M-044 reasoning holds). VERDICT: value-bounded, NOT payable, class CLOSED.",
+   "at": "2026-12-25T03:07:20Z"
+  },
+  "s2w_trust_graph_static": {
+   "status": "done",
+   "note": "M-051..M-057 (findings/S20-TRUST-GRAPH.md, live pin 26,704,677, read-only). Trust graph intact: treasury wiring is immutable and matches S1/S12 to the address; the router AssetServices mapping (slot 1000012) gives stETH (pools 0xcd96BA89, openSwap 0x0ccccdc5, closeSwap 0xa07f30cb) and weETH (pools 0x6966DEfb, 0, 0), with legacy USDC/USDT routed to immutables (0x912AE5D9 / 0x4EF45ECc / 0x9A9f6034 / 0x11a02a63); every wiring setter reverts IPOR_014 for a non-owner (IPOR_404/406 for the two treasury transfers) and upgradeTo reverts on all 9 proxies. Caps corrected: USDC/USDT (5e8, 50, 500), stETH (uint32max, 1, 10), weETH (uint32max, 0, 0). New HYPOTHESIS M-055: \"USDC/USDT at cap\" is not reproducible from configuration (cap 5e8 vs LP 92.6k/17.1k).",
+   "at": "2026-12-25T03:45:00Z"
+  },
+  "s2x_ipor304_repro": {
+   "status": "done",
+   "note": "S21/M-058..M-061 (read-only, no fork - foundry absent). M-058: cap formula cfgMax=maxLiquidityPoolBalance*1e18 (AmmPoolsService.sol:232) vs wad-vs-wad check (AmmStorage.sol:249); router slot 1000008 USDC/USDT=(5e8,50,500) => cfgMax 5e26 wad vs stored LP 91,357.97/16,872.12 tokens => M-055 CONFIRMED, IPOR_304 unreachable, 'at cap' line withdrawn. M-059: legacy route reverts EMPTY at 249 gas inside the router->service delegatecall (callTracer) for provide Usdc/Usdt/Dai + redeemUsdc, at 26,703,288 / 26,703,979 / latest; direct calls revert empty after ~21.8k gas, amount-independent. M-060: contradicts S6/M-012 and S17 at those same pins => cause UNKNOWN, no finding claimed. M-061 HYPOTHESIS only (freeze of ~$108k) not claimed.",
+   "at": "2026-12-25T04:05:00Z"
+  },
+  "s2y_legacy_route_reconcile": {
+   "status": "done",
+   "note": "S22/M-062..M-065 (read-only, eth.drpc.org, pins 26703288/26703979/26704174/26704799/head 26704874). M-062: S21's 249-gas empty revert was a harness bug - a 32-hex address word makes 52-byte calldata, the service ABI decoder reverts(0,0) (callTracer gasUsed 0xf9 at 0x912ae5d9). Correct 68-byte calldata reaches IPOR_304 at ALL four pins; router impl 0xcc735caf, impl code 20090B, service code 21057B and all four selectors identical at every pin => no upgrade, no regression. M-060 CLOSED, M-061 freeze REFUTED. M-063: deposit arg is ASSET units, x1e12 -> wad (AmmPoolsService.sol:230/232); boundary bisected to the unit at head: 499,908,642,028,424 passes (stops at USDC transferFrom), +1 => IPOR_304; cap-LP = 4.9990864202842425e26 wad /1e12 = 499,908,642,028,424.25 => ceiling 499,908,642.03 USDC => deposits OPEN (M-055/M-058 confirmed; M-012's '0.0005 token' was a 1e12 unit error). M-064: redeem alive, data-bearing IPOR_403 at both pins. M-065: USDT 1e6 stops at TetherToken INVALID opcode (assert), USDC at allowance.",
+   "at": "2026-12-25T04:25:00Z"
+  },
+  "s2z_swap_signature_binding": {
+   "status": "done",
+   "note": "S23/M-066..M-073: signature gate is NOT EIP-712; digest = keccak256(abi.encodePacked(6 risk limits, expiration, asset, tenor, direction)) wrapped as an EIP-191 eth_sign message; no DOMAIN_SEPARATOR/chainId/verifyingContract/nonce; low-s enforced; no EIP-1271. Identical field list in all five swap services. Unbound trade params (caller/beneficiary/inputAsset/collateral/leverage/rate) are each bounded by a signed limit or an immutable (stETH maxSwapCollateralAmount 50e18, minLeverage 10x, openingFeeRate 0.05%). Replay exists (expiration only) but is value-free. One signer key for all five services 0xe10ceaaf30885fbce8e58d044355990931ea71fd (router slot 1000009; stETH services read it from router storage). NEW STATE FACT: RouterFunctionPaused slot 1000005 => ALL openSwap PAUSED, ALL closeSwap LIVE at head 26,704,975; getBalancesForOpenSwap = 0 on stETH+USDC+USDT. Router pause is router-only but its bypass is atomically inert (AmmStorage onlyRouter precedes transfer). Class closed, no finding."
+  },
+  "s3b_pools_service_static": {
+   "status": "done",
+   "note": "S24/M-074..M-075: AmmPoolsService 0x912AE5D9..f337 read end-to-end from the on-disk Sourcify exact_match bundle. 7 external writers; only rebalanceBetweenAmmTreasuryAndAssetManagement is gated (isAppointedToRebalanceInAmm); provide/redeem permissionless by design; rate read before the deposit is booked; mint floors; redeem debits exactly what it pays (<=0.5 asset unit slack); redeem collateral gate inert. Measured the valuation input: maxWithdraw == convertToAssets(shares) to the wei on USDC/USDT/DAI (gap 0) and the recomputed rate matches the lens to 1e-16; vault pays the full NAV in an eth_call withdraw from=treasury (USDC 90,543.906925 with only 11,263.206058 idle) => no below-NAV mint, no exit wall. Class CLOSED, no finding.",
+   "at": "2026-12-25T04:58:00Z"
+  },
+  "s3c_steth_pools_service_static": {
+   "status": "done",
+   "finding": "none",
+   "note": "S25/M-077..M-079: AmmPoolsServiceStEth 0xcd96BA89..EbBc read end-to-end (Sourcify match, solc 0.8.26, 40 files). 5 external writers: provideLiquidityStEth/WEth/Eth + redeemFromAmmPoolStEth permissionless by design, rebalanceBetweenAmmTreasuryAndAssetManagementStEth gated by isAppointedToRebalanceInAmm. Whole-balance credit + missing msg.value>=ethAmount confirmed IN SOURCE (donor-only). Mint rounding is IporMath.division = half-up (corrects S24's 'floor'). H1 refuted on the stETH AM leg: maxWithdraw == convertToAssets == 31.380906691671505371 (gap 0 wei) at pin 26,705,170. Rate = treasury.getLiquidityPoolBalance()/supply exactly (1.162257515085827780, soap 0); the S24 storage-derived formula is WRONG for this lane (+2.29%). Float is 0.0845% of LP. Params read from router slot 1_000_008: stETH max=uint32max threshold=1 ratio=10 (0.10%), USDC max=5e8 threshold=50 ratio=500 (5%), weETH max=uint32max threshold=0 ratio=0. Service-context params are all zero. THEN: M-081/M-082 exit wall on the AM vault fusnstETH 0xb8a45110..715e - IERC4626.withdraw from the treasury pays only the vault idle (2249785440619149175) and reverts Error(BALANCE_EXCEEDED) above it while maxWithdraw=31380906333439848250 (100% NAV); the pool's own redeem path (treasury.withdrawFromAssetManagementInternal from the router) is OK at 2.25 stETH and reverts at 2.5/5/31 => max single redeem ~2.2462 stETH = 7.4% of LP. Candidate exit-DoS, NOT payable yet - vault fuse config UNKNOWN."
+  },
+  "s3d_steth_vault_fuse_config": {
+   "status": "done",
+   "note": "S26/M-083..M-086 (read-only, pins 26,705,266..278): stETH AM vault 0xb8a45110: NAV 31.3809028586 stETH, idle 2.249785440619148869, maxWithdraw=NAV (13.83x over-report); withdraw() max 2.269354820251464843 stETH then Error(BALANCE_EXCEEDED), bound-idle=0.0195693796 stETH = fuse capacity; end-to-end router.redeemFromAmmPoolStEth with eth_call state-override holder (ipstETH balances slot 2): max single redeem 1.959310172142068038 ipstETH = 7.507% of LP; treasury has no requestRedeem/redeemFromRequest => AMM cannot use the vault async flow; idle flat over 120 blocks, ~10k-block log window shows 3 IN/2 OUT totalling 0.0112/0.0075 stETH; weETH vault 0x087b4042 EMPTY (no wall). PAYABILITY: NOT PAYABLE (third-party root cause; program prohibits third-party-contract testing + DoS; critical flat $1,000). Class CLOSED.",
+   "at": "2026-12-25T05:40:00Z"
+  },
+  "s3e_scope_reaudit": {
+   "status": "done",
+   "finding": "none",
+   "note": "S27/M-087..M-089 (read-only, pins 26,705,363..365). Immunefi scope = 13 entries = 12 contracts + 1 meta entry 'Primacy of Impact' (url=immunefi.com, no address). S1 tracked 11; missing 12th = ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6, never read by S11. ipUSDT: 4412B runtime (ipUSDC 4412B, different build), EIP-1967 slot 0 (not proxy), name 'IP USDT', decimals 18, supply 12839637170776289259984 (==M-045), slot7 manager=ROUTER, 30 PUSH4 selectors identical to ipUSDC, no permit/hooks, direct mint/burn -> IPOR_327, live binding router lens USDT.ipToken==0x9Bd2. Same hardened class, no bug. Drift pin @26,705,365: USDC surplus 708.639481 + USDT 898.585890 exact vs M-045, weETH rate 1.108586957762390199 + coverage 1.000000x exact, stETH AM -3.00e9 wei/s == M-034 vault fee; all pools solvent. In-scope set = 12 contracts ALL read."
+  },
+  "s4_summary": {
+   "status": "done",
+   "finding": "S28-ENGAGEMENT-SUMMARY.md",
+   "note": "12-contract census + S3..S27 closed classes + stETH exit wall NOT PAYABLE + explicit NO PAYABLE CANDIDATE; plus fresh four-pool drift pin @26,705,462 (M-090)."
+  },
+  "s5_watch": {
+   "status": "done",
+   "note": "S30/M-093..M-097 @block 26,710,861 (read-only eth_call; pycryptodome keccak; no cast/anvil). M-093: 8/8 proxy EIP-1967 impl slots SAME as S29 (26,708,272) => the audited code is still running; new baseline keccak256 of runtime code for the 4 immutable ipTokens (ipUSDC 4412B d0b52fed..., ipUSDT 4412B 3d745ef0..., ipweETH 5577B 4c10088b..., ipstETH 4027B 882e759c...); router lock slot 1000004 = 1 (NOT_ENTERED); paused() reverts IPOR_012 (selector not routed) => not a liveness signal. M-094: four-pool pin; USDC surplus 708.639481 / USDT 898.585890 identical to the wei to M-045 (5th independent pin); weETH rate 1.108586957762390199 exact; stETH ipToken supply identical to S29 (26.099860015917816652); coverage USDC 1.007653x USDT 1.052692x stETH 1.035318x weETH 1.000000x. M-095: stETH exit wall re-measured end-to-end (state-override holder, ipstETH balance slot 2): max redeem 1.959627270698547363 ipstETH = 2.278477 stETH = 7.508% of LP; vault withdraw max 2.270612264769697729, first revert 2.270612264798249221, bound-idle 0.020150499727963628. Reproduces S26. M-096 NEW: vault idle/NAV = 0.00114017 (S26 @26,705,266) -> 0.00114007 (now) i.e. fixed 0.11400%; idle +0.000676324422585232 over 5,595 blocks = 1.209e-7 stETH/block => the instant-liquidity window is a fixed-fraction refilling buffer, not draining or frozen; refines M-086, no escalation. M-097: weETH AM leg 0x087b4042 = 'Fusion weETH looping Ethereum' (fusnweETH, 20 dec, immutable): totalAssets 0, totalSupply 0, treasury shares 0, vault weETH 0; the whole 0.486320372188819783 weETH pool is treasury float => no wall on weETH. VERDICT: no new surface, no payable candidate.",
+   "at": "2026-12-26T00:12:00Z"
+  },
+  "s6_router_census": {
+   "status": "done",
+   "note": "S31/M-098..M-102 @block 26,710,935 (read-only eth_call/eth_getCode/eth_getStorageAt). Corrected S13's census: 37/110 selectors were hashed with unresolved struct names and the set omits every governance entry point; the deployed impl compares PUSH32 left-aligned selectors (148 constants). All 110 canonical census selectors verified routed (110/110). Full pause census of all 76 state-changing selectors, two independent reads, 0 mismatches: 24 paused = 4 assets x 2 directions x 3 tenors of openSwap (S23 had checked only the 28-day four). The 11 state-changing entry points missing from the census are all gated (IPOR_011/014/007/Initializable); batchExecutor is EOA-callable but nested calls hit the inner gate (IPOR_015 for paused opens) so no pause bypass. New error-code map: IPOR_015 = function paused, IPOR_011 = not pause guardian, IPOR_012 = selector not routed. No payable candidate; S28 verdict stands.",
+   "at": "2026-12-26T00:50:00Z"
+  }
+ },
+ "next": "freeze class CLOSED (mechanism proven read-only by state override, reachability refuted; S32). Standing watch: run findings/harness/freeze-margin-mechanism-probe.py (9 impl slots + BaseV1 buckets + freeze margin) each tick; re-open static review only if an impl slot changes, a bucket writer loses onlyRouter, an openSwap selector is unpaused, or maxWithdraw < convertToAssets. No payable candidate; renewal is operator-held (findings/RENEWAL-REQUEST.md).",
+ "facts": {
+  "steth_pool_config": {
+   "autoRebalanceThreshold": 1,
+   "ammTreasuryAndAssetManagementRatio": 10,
+   "treasury_steth_balance_wei": "25622013893001175",
+   "am": "0xB8a451107A9f87FDe481D4D686247D6e43Ed715e",
+   "am_totalAssets": "1973603682050936080720",
+   "am_totalSupply": "178866130025621427589414",
+   "am_position_shares": "2844611436591447877984",
+   "am_maxWithdraw_treasury": "31387359945993662687",
+   "am_maxDeposit_treasury": "2177292055967128859685",
+   "weeth_ratio": 0,
+   "weeth_threshold": 0
+  },
+  "pin_block": 26703779,
+  "window": "grant G-5c3e21e6a836 expires 2026-12-25T04:45Z; work this tick was READ-ONLY (eth_call + local anvil forks), no mainnet tx",
+  "legacy_pools_pin26703779": {
+   "USDC": {
+    "lp": "91357971575726717683080",
+    "vault_bucket": "89316402963000000000000",
+    "pub_fee": "380000000000000000000",
+    "treasury_bucket": "323624163078294877047",
+    "treasury_float_units": "2750208094",
+    "am_max_withdraw_units": "90542424750",
+    "am_total_assets_units": "167451614961",
+    "am_total_supply": "14867238930790",
+    "am_treasury_shares": "8038834755073",
+    "am_max_deposit_units": "134057228849",
+    "allowance_to_router_deficit": "6209167786794"
+   },
+   "USDT": {
+    "lp": "16872119761555879086551",
+    "vault_bucket": "17019482702000000000000",
+    "pub_fee": "460000000000000000000",
+    "treasury_bucket": "435560885665680743737",
+    "treasury_float_units": "751222950",
+    "am_max_withdraw_units": "17200176497",
+    "am_total_assets_units": "73477912274",
+    "am_total_supply": "6611458869779",
+    "am_treasury_shares": "1547652293674",
+    "am_max_deposit_units": "1804241433",
+    "allowance_to_router_deficit": "0"
+   },
+   "am_usdc": "0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2",
+   "am_usdt": "0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e",
+   "coverage_full_exit": {
+    "USDC": "1.0263",
+    "USDT": "1.0693"
+   },
+   "unbooked_interest": {
+    "USDC": "1226.021788",
+    "USDT": "180.693795"
+   },
+   "stored_vs_accrued_lp": {
+    "USDC": "+1231.037105",
+    "USDT": "+183.718800"
+   }
+  },
+  "pin_block_latest": 26704265,
+  "pin_26703987": {
+   "USDC_delta": "5.015318194987439873",
+   "USDT_delta": "3.025004778440169712",
+   "USDC_lens_lp_accrued": "92583920651726717683080",
+   "USDC_stored_lp": "91357971575726717683080",
+   "stETH": {
+    "lp": "30334801147402448036",
+    "treasury": "25622013893001175",
+    "am_maxWithdraw": "31380949392885361057",
+    "supply": "26099860015917816652",
+    "rate": "1.162259151156435966",
+    "coverage": "1.040534"
+   },
+   "weETH": {
+    "lp": "486320372188819783",
+    "am_maxWithdraw": "0",
+    "supply": "438684912160995870",
+    "rate": "1.108586957762390135",
+    "coverage": "1.005025"
+   }
+  },
+  "weeth_input_routes": {
+   "ipweETH_per_0.1_eth": "81164939487462886..887",
+   "spread_wei": 1,
+   "residue": "router ETH 0 / WETH 0 / weETH 0 / eETH 1 wei; eETH allowance router->weETH 0",
+   "msg_value_non_eth_path": "refunded to msg.sender, value_kept=0 (fresh keys)"
+  },
+  "pin_26704076": {
+   "stETH_LP": "30334797917346981809",
+   "stETH_treasury": "25622013893001175",
+   "stETH_AM_maxWithdraw": "31380946162829894830",
+   "stETH_supply": "26099860015917816652",
+   "stETH_rate_LP_over_supply": "1162259027170100837",
+   "AM_maxWithdraw_drift_wei_per_block": "-2985263832",
+   "note": "fork pin 26,704,076; out-of-scope vault fee drift constant per block (M-028)"
+  },
+  "pin_26704265": {
+   "stETH_LP": "30334791045269640539",
+   "stETH_supply": "26099860015917816652",
+   "stETH_rate": "1162258764099463316",
+   "stETH_treasury": "25622013893001175",
+   "stETH_AM_maxWithdraw": "31380939290752553560",
+   "stETH_assets": "31406561304645554735",
+   "stETH_coverage_full_exit": "1.035331388",
+   "router_stETH_wei": "1",
+   "router_ETH": "0",
+   "note": "live read-only pin this tick"
+  },
+  "am_vault_fee_per_second_wei": "-2985263832",
+  "steth_input_paths": {
+   "same_block_mint_0.1eth": "86039350882405946 (all three paths, spread 0)",
+   "eth_path_credit": "exactly ethAmount (Lido submit credits amt-1, the 1 wei router dust tops it up)",
+   "residue": "router ETH 0 / WETH 0 / stETH 1 wei after every call",
+   "whole_balance_credit_demo": "1 stETH donation -> next 0.1 ETH provider minted 946,432,859,706,465,409",
+   "whole_balance_refund_demo": "1 ETH donation + msg.value 1 wei -> caller +899,997,965,055,613,700 wei",
+   "donated_WETH": "stranded forever (no sweep/refund path)"
+  },
+  "pin_26704271": {
+   "stETH_LP": "30334790830330644635",
+   "stETH_supply": "26099860015917816652",
+   "stETH_rate": "1162258755864208576",
+   "stETH_treasury": "25622013893001175",
+   "stETH_AM_maxWithdraw": "31380939075813557656",
+   "stETH_coverage": "1.034487",
+   "router_ETH": "0",
+   "router_stETH": "1",
+   "router_WETH": "0",
+   "drift_wei_per_second": "-2985263832"
+  },
+  "rebalance_bypass_26704271": {
+   "eth_1_1_treasury_delta": "1100000000000000000",
+   "eth_1_1_am_delta": "0",
+   "direct_1_1_treasury_delta": "6884547014604291",
+   "direct_1_1_am_delta": "1093115450760866915"
+  },
+  "pin_26704379": {
+   "ipUSDC_supply": "70196480103912275467038",
+   "ipUSDC_stored_LP": "91357971575726717683080",
+   "ipUSDC_accrued_LP": "92583784190726717683080",
+   "ipUSDC_unbooked_interest": "1225812615000000000000",
+   "USDC_float": "2750208094",
+   "USDC_am_maxWithdraw": "90542215578",
+   "USDC_am_totalAssets": "167451228113",
+   "ipUSDT_supply": "12839637170776289259984",
+   "ipUSDT_stored_LP": "16872119761555879086551",
+   "ipUSDT_accrued_LP": "17052773818555879086551",
+   "ipUSDT_unbooked_interest": "180654057000000000000",
+   "USDT_float": "751222950",
+   "USDT_am_maxWithdraw": "17200136759",
+   "legacy_am_drift_units_per_empty_block": "-115",
+   "redeem_event_selector": "0xdb6c8641",
+   "redeem_event_shape": "topics[treasury,beneficiary,caller] data[rate(1e18),grossWad,ipTokenAmount,feeWad,netWad]"
+  },
+  "legacy_full_exit_26704379": {
+   "USDC": {
+    "holders": 77,
+    "successes": 74,
+    "paid_units": "92584655535",
+    "initial_accrued_LP_wad": "92583784190726717683080",
+    "residual_assets_units": "708639482",
+    "non_LP_buckets_plus_surplus_units": "708639481",
+    "residual_supply_wei": "518927870229"
+   },
+   "USDT": {
+    "holders": 18,
+    "successes": 16,
+    "paid_units": "17053080363",
+    "initial_accrued_LP_wad": "17052773818555879086551",
+    "residual_assets_units": "898585900",
+    "non_LP_buckets_plus_surplus_units": "898585891",
+    "residual_supply_wei": "199588472440"
+   },
+   "dust_failures": "IPOR_405 when the payout floors to 0 (ipUSDC 284,051,745,572 / 234,876,124,653 / 4 wei; ipUSDT 199,588,472,439 / 1 wei); a 0.59-unit claim is paid 1 unit (round-half-up)"
+  },
+  "router_lock_release_26704467": {
+   "fork_pin": 26704467,
+   "mined_block": 26704474,
+   "control_tx": "0x79c4ea94f93da20fba9e22e282f450f138cfb56ac5eedfab939182c4fbd917ee",
+   "attack_tx": "0xcc46950a639cf881dac325501c3cc4ec55014b002aa0ee38211e7b87d7a972f0",
+   "reference_tx": "0x479652fcca82632998e140a9bc644d769ba4ac1a5516422766924046be89032c",
+   "control_nested": "revert Error(IPOR_016) x2",
+   "attack_nested": "success x2",
+   "nested_mint_0_05eth": "43019690177122320",
+   "standalone_mint_0_05eth": "43019690177122319",
+   "reentrancy_status_before_after": "1 / 1",
+   "router_eth_after": "0"
+  },
+  "pin_26704531": {
+   "router_impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+   "router_reentrancyStatus": 1,
+   "router_eth": 0,
+   "stETH": {
+    "supply": "26099860015917816652",
+    "treasury": "25622013893001175",
+    "am_maxWithdraw": "31380929690144069839",
+    "rate": "1162258396258084939",
+    "coverage_gross": "1.035331"
+   },
+   "weETH": {
+    "supply": "438684912160995870",
+    "treasury": "486320372188819783",
+    "am_maxWithdraw": "0",
+    "rate": "1108586957762390199",
+    "coverage_gross": "1.000000"
+   },
+   "USDC": {
+    "supply": "70196480103912275467038",
+    "float": "2750208094",
+    "am_maxWithdraw": "90542162510",
+    "rate": "1318922700763264179",
+    "surplus_units": "708639481",
+    "coverage_gross": "1.007654"
+   },
+   "USDT": {
+    "supply": "12839637170776289259984",
+    "float": "751222950",
+    "am_maxWithdraw": "17200126676",
+    "rate": "1328134394199930699",
+    "surplus_units": "898585890",
+    "coverage_gross": "1.052694"
+   },
+   "note": "surplus(float+AM-LP accrued) identical to the S17 full-drain residual; stETH/weETH rate == LP/supply exactly"
+  },
+  "pin_26704799": {
+   "router_slot1000004_reentrancy": "1",
+   "router_slot1000002_paused": "0",
+   "RouterFunctionPaused_provideUsdc": "0",
+   "RouterFunctionPaused_provideUsdt": "0",
+   "RouterFunctionPaused_redeemUsdc": "0",
+   "legacy_cfgMax_wad": "500000000000000000000000000",
+   "stored_lp_usdc_wad": "91357971575726717683080",
+   "stored_lp_usdt_wad": "16872119761555879086551",
+   "legacy_route_frame_gas_router_ctx": 249,
+   "legacy_route_frame_gas_direct_ctx": "21760-21940 (amount-independent)",
+   "note": "S21: legacy provide/redeem revert empty in the router delegatecall at 249 gas; IPOR_304 unreachable by construction (M-058)"
+  },
+  "swap_signature_binding": {
+   "digest": "keccak256(abi.encodePacked(maxCollateralRatio,maxCollateralRatioPerLeg,maxLeveragePerLeg,baseSpreadPerLeg,fixedRateCapPerLeg,demandSpreadFactor,expiration,asset,tenor,direction)) then EIP-191 eth_sign prefix",
+   "eip712_domain": false,
+   "nonce": false,
+   "freshness": "inputs.expiration > block.timestamp",
+   "messageSigner": "0xe10ceaaf30885fbce8e58d044355990931ea71fd",
+   "messageSigner_source": "router storage slot 1000009 (stETH services, delegatecall) / immutable (3 legacy services)",
+   "services": {
+    "stETH_openSwap": "0x0ccccdc5b809c71ce5cd298907aad117513ab361",
+    "stETH_closeSwap": "0xa07f30cb9797b537f7bc4739477ab3a650292734",
+    "legacy_openSwap": "0x4EF45ECcc64E4Bb36b9C46B9AD353855A48016d1",
+    "legacy_closeSwapUsdc": "0x9A9f60349E2dA59250433276B3eF474F1f69f8E8",
+    "legacy_closeSwapUsdt": "0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9"
+   },
+   "stETH_immutables": {
+    "maxSwapCollateralAmount": "50e18",
+    "minLeverage": "10e18",
+    "openingFeeRate": "5e14",
+    "liquidationDepositAmount": "1000 (6 dec)"
+   },
+   "router_function_paused_slot": 1000005,
+   "paused_true": [
+    "openSwapPayFixed28daysStEth 0xa9c659c3",
+    "openSwapReceiveFixed28daysStEth 0xa8e36d85",
+    "openSwapPayFixed28daysUsdc 0x57a4aa30",
+    "openSwapPayFixed28daysUsdt 0xe48acfc2"
+   ],
+   "paused_false": [
+    "closeSwapsStEth 0x9606f781",
+    "emergencyCloseSwapsStEth 0x260c0142",
+    "closeSwapsUsdc 0xa5450264",
+    "closeSwapsUsdt 0xef04a40e",
+    "emergencyCloseSwapsUsdc 0x8d723b03",
+    "emergencyCloseSwapsUsdt 0xc7f6ab8a"
+   ],
+   "open_swap_books_head_26704975": {
+    "stETH": 0,
+    "USDC": 0,
+    "USDT": 0
+   },
+   "pin": 26704975
+  },
+  "pin_26705170": {
+   "ipstETH_supply": "26099860015917816652",
+   "treasury_float_stETH": "25622013893001175",
+   "treasury_getLiquidityPoolBalance": "30334758446188595069",
+   "float_ratio_pct": "0.084464",
+   "storage_lp": "360000000000000000",
+   "storage_vault": "711770259375914196",
+   "am": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
+   "am_shares_treasury": "2844611436591447877984",
+   "am_convertToAssets": "31380906691671508090",
+   "am_maxWithdraw": "31380906691671508090",
+   "am_totalAssets": "1973197908309107211304",
+   "am_totalSupply": "178866130025621427589414",
+   "am_idle_stETH": "2249785440619149175",
+   "am_maxDeposit_treasury": "2176844403810498330862",
+   "rate_lens": "1162257515085827780",
+   "identity": "treasuryLP == float + maxWithdraw - storage.vault - storage.liquidityPool (exact)",
+   "note": "stETH lane prices from the treasury aggregation, NOT AmmLib.getAccruedBalance; S24 formula +2.29% off here"
+  },
+  "amm_pools_params_26705174": {
+   "storage": "router 0x16d10400.. slot keccak(asset,1_000_008)",
+   "stETH": {
+    "max": "4294967295",
+    "autoRebalanceThreshold": "1",
+    "ratio": "10"
+   },
+   "USDC": {
+    "max": "500000000",
+    "autoRebalanceThreshold": "50",
+    "ratio": "500"
+   },
+   "weETH": {
+    "max": "4294967295",
+    "autoRebalanceThreshold": "0",
+    "ratio": "0"
+   },
+   "service_context": "all zero (params live only in router storage)"
+  },
+  "steth_service_wiring": {
+   "service": "0xcd96BA8995E6e0146df363b80e6f1F2B93fbEbBc",
+   "asset": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+   "ipToken": "0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c",
+   "treasury": "0x63395edaf74a80aa1155db7cd9bba976a88dee4e",
+   "storage": "0x08a8ec037df2e54194b397cd7c761631440197c6",
+   "wEth": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2",
+   "redeemFeeRate": "5000000000000000",
+   "autoRebalanceThresholdMultiplier": "1",
+   "assetDecimals": "18"
+  },
+  "exit_wall_26705180": {
+   "vault": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
+   "vault_name": "Fusion stETH looping Ethereum",
+   "vault_symbol": "fusnstETH",
+   "vault_totalAssets": "1973197885783882913861",
+   "vault_idle_stETH": "2249785440619149175",
+   "treasury_shares": "2844611436591447877984",
+   "maxWithdraw_treasury": "31380906333439848250",
+   "withdraw_ok_up_to": "2249785440619149175",
+   "withdraw_revert_above": "Error(BALANCE_EXCEEDED)",
+   "redeem_sim_router": {
+    "2.25": "OK",
+    "2.5": "BALANCE_EXCEEDED",
+    "5": "BALANCE_EXCEEDED",
+    "31": "BALANCE_EXCEEDED"
+   },
+   "max_single_redeem_stETH": "~2.2462 (7.4% of LP 30.3348)",
+   "treasury_call": "withdrawFromAssetManagementInternal(uint256) 0x666ffbe5, router-only (EOA -> IPOR_008)",
+   "status": "candidate exit-DoS, not payable; fuse config UNKNOWN"
+  },
+  "ipusdt_26705363": {
+   "address": "0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6",
+   "runtime_bytes": 4412,
+   "proxy": false,
+   "name": "IP USDT",
+   "symbol": "ipUSDT",
+   "decimals": 18,
+   "totalSupply": "12839637170776289259984",
+   "slot0_owner": "0xd92e9f039e4189c342b4067cc61f5d063960d248",
+   "slot7_manager": "0x16d104009964e694761c0bf09d7be49b7e3c26fd",
+   "selectors": 30,
+   "same_selector_set_as_ipUSDC": true,
+   "permit": false,
+   "direct_mint_burn_revert": "IPOR_327",
+   "router_lens_binding": "getAmmPoolsLensConfiguration(USDT).ipToken"
+  },
+  "pin_26705365": {
+   "USDC": {
+    "supply": "70196480103912275467038",
+    "float": "2750.208094",
+    "am_maxWithdraw": "90543.803543",
+    "surplus": "708.639481",
+    "coverage": "1.007654",
+    "rate": "1.318946078473906803"
+   },
+   "USDT": {
+    "supply": "12839637170776289259984",
+    "float": "751.222950",
+    "am_maxWithdraw": "17200.071815",
+    "surplus": "898.585890",
+    "coverage": "1.052695",
+    "rate": "1.328130121415640123"
+   },
+   "stETH": {
+    "supply": "26099860015917816652",
+    "treasury": "0.025622013893001175",
+    "am_maxWithdraw": "31380899670330975220",
+    "coverage": "1.035331",
+    "rate": "1.162257246067506280"
+   },
+   "weETH": {
+    "supply": "438684912160995870",
+    "treasury": "0.486320372188819783",
+    "am_maxWithdraw": "0",
+    "coverage": "1.000000",
+    "rate": "1.108586957762390199"
+   },
+   "vs_M045": "USDC/USDT surplus exact; weETH rate+coverage exact; stETH AM -3.00e9 wei/s == M-034 vault fee"
+  },
+  "pin_26705462": {
+   "USDC": {
+    "supply": "70196480103912275467038",
+    "float_units": "2750208094",
+    "am_maxWithdraw_units": "90543769427",
+    "rate": "1318945592466631944",
+    "lp_accrued": "92585.338040",
+    "surplus": "708.639481",
+    "coverage": "1.007654"
+   },
+   "USDT": {
+    "supply": "12839637170776289259984",
+    "float_units": "751222950",
+    "am_maxWithdraw_units": "17200065334",
+    "rate": "1328129616650597793",
+    "lp_accrued": "17052.702394",
+    "surplus": "898.585890",
+    "coverage": "1.052695"
+   },
+   "stETH": {
+    "supply": "26099860015917816652",
+    "float_wei": "25622013893001175",
+    "am_maxWithdraw_wei": "31380896123837542801",
+    "rate": "1162257110185803073",
+    "coverage": "1.035331"
+   },
+   "weETH": {
+    "supply": "438684912160995870",
+    "float_wei": "486320372188819783",
+    "am_maxWithdraw_wei": "0",
+    "rate": "1108586957762390199",
+    "coverage": "1.000000"
+   },
+   "note": "M-090 read-only eth_call pin; USDC/USDT surplus identical to M-045 to the wei; all pools solvent; no anomaly."
+  },
+  "router_selector_census_26710935": {
+   "block": 26710935,
+   "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+   "runtime_bytes": 20089,
+   "dispatch_encoding": "PUSH32 with selector left-aligned (7f<sel>0000...), NOT PUSH4",
+   "constants_harvested": 148,
+   "census_entries": 110,
+   "census_verified_routed": "110/110",
+   "extra_constants": 50,
+   "extra_breakdown": {
+    "compiler_abi": 9,
+    "routed_view": 20,
+    "gate_revert_or_state_changing": 14,
+    "not_routed_ipor_012": 7
+   },
+   "pause_census": "24 paused / 52 not paused of 76 state-changing selectors; storage slot 1000005 and paused(bytes4) agree 100%",
+   "paused_set": "all 24 openSwap* = {stETH,USDC,USDT,DAI} x {pay,receive} x {28,60,90}d",
+   "noncanonical_s13_selectors": 37,
+   "example_correction": "openSwapPayFixed28daysStEth S13=0x87a44973 canonical=0xa9c659c3",
+   "extra_state_changing_selectors": {
+    "pause(bytes4[])": "0xf8ddf397 -> IPOR_011",
+    "unpause(bytes4[])": "0xac544a04 -> IPOR_014",
+    "addPauseGuardians(address[])": "0xc43b6687 -> IPOR_014",
+    "removePauseGuardians(address[])": "0xac522e24 -> IPOR_014",
+    "appointToOwnership(address)": "0xf85e61a7 -> IPOR_014",
+    "confirmAppointmentToOwnership()": "0x04b4c226 -> IPOR_007 (from a real sender)",
+    "initialize(bool)": "0xd53a822f -> already initialized",
+    "setAssetLensData": "0xddc1b17a -> IPOR_014",
+    "setAmmGovernancePoolConfiguration": "0x2ac27826 -> IPOR_014",
+    "setAssetServices": "0x671be917 -> IPOR_014",
+    "batchExecutor(bytes[])": "0x8adc2cfd -> empty array succeeds (no state); nested items revert with the inner gate"
+   },
+   "emergency_close_correction": "routed form is 0xe4340da9 (uint256[],uint256[],(RI,RI)) -> IPOR_014; S23's 0x260c0142/0x8d723b03/0x7a08355b are NOT routed (IPOR_012)",
+   "error_codes": {
+    "IPOR_012": "selector not routed",
+    "IPOR_015": "function paused",
+    "IPOR_011": "not pause guardian",
+    "IPOR_014": "not owner",
+    "IPOR_007": "not appointed owner"
+   }
+  },
+  "impl_slots_26711146": {
+   "ratelimit_note": "9/9 SAME vs S30 (M-093); storage stETH 0x08a8Ec is a new watch entry",
+   "router": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+   "treasury_stETH": "0x30ae182cc30d312dd4f2824c635b8dc5f805153c",
+   "treasury_weETH": "0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0",
+   "treasury_USDC": "0x866d6c951c4b29120e5a545440280ad8d4a0eb49",
+   "treasury_USDT": "0xabcb3ad4f5ec4f662c4e253916d952244049a82b",
+   "storage_USDC": "0x91c35e8edc103468692d2394b48b0b3d228f6ab1",
+   "storage_USDT": "0x622827f76a106aa9f4399d8e2f5ff9822a593f2e",
+   "storage_weETH": "0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c",
+   "storage_stETH": "0x95257efe3ab9d36969d0014553eafcdca594a281"
+  },
+  "basev1_balance_buckets_26711146": {
+   "label_correction": "getBalance() = (collatPF, collatRF, iporPublicationFee, treasury, liqDeposits). NO liquidityPool/vault bucket in BaseV1. S25/M-077/S29 labels 'storage_lp 0.36 / storage_vault 0.71177' are pubFee/treasury (M-104).",
+   "stETH": {
+    "collatPF": "0",
+    "collatRF": "0",
+    "iporPublicationFee": "360000000000000000",
+    "treasury": "711770259375914196",
+    "liqDeposits": "0",
+    "float": "25623599487944907",
+    "am_maxWithdraw": "31392687794883869329",
+    "am_convertToAssets": "31392687794883869329",
+    "lp_getter": "30346541134995900040",
+    "ipToken_supply": "26099860015917816652",
+    "exchange_rate": "1162708961522709776",
+    "freeze_margin": "30346541134995900040",
+    "freeze_margin_pct_of_lhs": "96.5887",
+    "storage_proxy": "0x08a8Ec037DF2e54194B397cd7c761631440197c6",
+    "collat_word_slot": 202,
+    "buckets_word_slot": 203
+   },
+   "weETH": {
+    "collatPF": "0",
+    "collatRF": "0",
+    "iporPublicationFee": "0",
+    "treasury": "0",
+    "liqDeposits": "0",
+    "float": "486320372188819783",
+    "am_maxWithdraw": "0",
+    "lp_getter": "486320372188819783",
+    "ipToken_supply": "438684912160995870",
+    "exchange_rate": "1108586957762390199",
+    "freeze_margin": "486320372188819783",
+    "freeze_margin_pct_of_lhs": "100.0000"
+   }
+  },
+  "freeze_mechanism_proof_26711146": {
+   "method": "eth_call stateDiff override on the AmmStorage proxy (call-scoped, no fork, no tx)",
+   "baseline_lp": "30346541134995900040",
+   "override_collatPF_lhs_plus_1": "31418311394371814237",
+   "result": "REVERT SafeCast: value must be positive",
+   "boundary_collatPF_lhs_minus_rhs": "0",
+   "router_getIpTokenExchangeRate_in_freeze_state": "REVERT SafeCast: value must be positive",
+   "treasury_getAccruedBalance_in_freeze_state": "REVERT (empty data)",
+   "control_rate_no_override": "1162708961522709776",
+   "bucket_writers": "5 writers, all onlyRouter (updateStorageWhenOpenSwap*Internal, updateStorageWhenCloseSwap*Internal, updateStorageWhenTransferToTreasuryInternal, updateStorageWhenTransferToCharlieTreasuryInternal)",
+   "eoa_probe": "both transfer writers -> custom error 0x83849d95 + 'IPOR_008' (CallerNotIporProtocolRouter)",
+   "reachability": "REFUTED: all 24 openSwap* paused (M-099), swap books empty (M-071), bucket transfers owner-gated (M-009/M-022), AM leg = convertToAssets (gap 0 wei, M-077)"
+  }
+ },
+ "mode": "post_window_readonly",
+ "stage": "post_window_readonly"
 }
