@@ -1,0 +1,16 @@
+RPC=https://ethereum-rpc.publicnode.com block=26711318 (0x1979516)
+getIpTokenExchangeRate(weETH) = 1108586957762390199
+case                                           outcome   detail
+zero amount (chain-entry guard)                REVERT    WrongAmount(IPOR_004, 0)
+weETH -> weETH (pull from caller)              REVERT    Error(ERC20: insufficient allowance)
+eETH -> weETH (pull from caller)               REVERT    raw 0x8d6f21e1
+WETH -> ETH -> eETH -> weETH (pull WETH)       REVERT    Error(SafeERC20: low-level call failed)
+ETH -> eETH -> weETH (positive control)        OK        ipweETH minted = 81160555936692434 | implied weETH in = 89973533796162162
+ETH branch, msg.value != amount                REVERT    WrongAmount(IPOR_006, 1)
+USDC as inputAsset                             REVERT    UnsupportedAssetPair(IPOR_017, poolAsset=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee, inputAsset=0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48)
+DAI as inputAsset                              REVERT    UnsupportedAssetPair(IPOR_017, poolAsset=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee, inputAsset=0x6b175474e89094c44da98b954eedeac495271d0f)
+stETH as poolAsset                             REVERT    UnsupportedAssetPair(IPOR_017, poolAsset=0xae7ab96520de3a18e5e111b5eaab095312d7fe84, inputAsset=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee)
+zero poolAsset                                 REVERT    UnsupportedAssetPair(IPOR_017, poolAsset=0x0000000000000000000000000000000000000000, inputAsset=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee)
+ETH as poolAsset                               REVERT    UnsupportedAssetPair(IPOR_017, poolAsset=0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee, inputAsset=0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee)
+
+NOTE: eth_call only; no state change, nothing broadcast. value= is simulated sender spend.

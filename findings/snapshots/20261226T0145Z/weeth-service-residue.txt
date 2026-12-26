@@ -1,0 +1,15 @@
+# block=26711321 rpc=https://ethereum-rpc.publicnode.com
+# weeth_service code bytes = 23380
+
+## router residue (what an attacker could capture / a donor must create)
+   ETH   balanceOf(router) = 0 wei
+   stETH  balanceOf(router) = 1
+   weETH  balanceOf(router) = 0
+   WETH   balanceOf(router) = 0
+   eETH   balanceOf(router) = 1
+
+## ether.fi whole-claim credit (the M-024 surface reads this, NOT a delta)
+   getTotalEtherClaimOf(router) = 1
+
+## weETH redeem liveness (EOA holds 0 ipweETH -> expect a burns-check revert, not empty)
+   redeemFromAmmPoolWeEth -> eth_call: {'code': 3, 'message': 'execution reverted: IPOR_403', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000849504f525f343033000000000000000000000000000000000000000000000000'}

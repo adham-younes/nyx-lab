@@ -1,0 +1,40 @@
+   storage USDC     0xB3d1c1aB4D30800162da40eb18B3024154924ba5 impl=0x91c35e8edc103468692d2394b48b0b3d228f6ab1 SAME
+   storage USDT     0x364f116352EB95033D73822bA81257B8c1f5B1CE impl=0x622827f76a106aa9f4399d8e2f5ff9822a593f2e SAME
+   storage weETH    0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5 impl=0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c SAME
+   storage stETH    0x08a8Ec037DF2e54194B397cd7c761631440197c6 impl=0x95257efe3ab9d36969d0014553eafcdca594a281 SAME
+   -> 9/9 SAME
+
+## stETH
+   decimals=18 float=25623599487944907 (0.025623599487944907)
+   getBalance() = collatPF 0 | collatRF 0 | iporPublicationFee 360000000000000000 | treasuryBucket 711770259375914196 | liqDeposits 0
+   AM shares=2844611436591447877984 maxWithdraw=31392681595147787051 convertToAssets=31392681595147787051 (NAV-maxWithdraw=0)
+   getLiquidityPoolBalance=30346534935259817762 (30.346534935259818155)  ipToken.supply=26099860015917816652  router.getIpTokenExchangeRate=1162708723983654835
+   recomputed LP = 30346534935259817762  delta_vs_getter=0
+   FREEZE MARGIN = 30346534935259817762 (30.346534935259818155) = 96.5887 % of (float+maxWithdraw)
+   packed (pubFee | treasury<<128) slot scan 0..400 -> 203
+   layout: collatWord=slot 202 bucketsWord=slot 203; sentinel override -> getBalance()[0]=0xabcdef123456789 (expect 0xabcdef123456789), [1..3] unchanged=True => mapping CONFIRMED
+   [MECH] collatPF=31418305194635731959 (lhs+1) -> getLiquidityPoolBalance REVERTS: eth_call: {'code': 3, 'message': 'execution reverted: SafeCast: value must be positive', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002053616665436173743a2076616c7565206d75737420626520706f736974697665'}
+   [BOUND] collatPF=lhs-rhs -> getLiquidityPoolBalance=0 (expect 0)
+
+## weETH
+   decimals=18 float=486320372188819783 (0.486320372188819794)
+   getBalance() = collatPF 0 | collatRF 0 | iporPublicationFee 0 | treasuryBucket 0 | liqDeposits 0
+   AM shares=0 maxWithdraw=0 convertToAssets=0 (NAV-maxWithdraw=0)
+   getLiquidityPoolBalance=486320372188819783 (0.486320372188819794)  ipToken.supply=438684912160995870  router.getIpTokenExchangeRate=1108586957762390199
+   recomputed LP = 486320372188819783  delta_vs_getter=0
+   FREEZE MARGIN = 486320372188819783 (0.486320372188819794) = 100.0000 % of (float+maxWithdraw)
+   packed (pubFee | treasury<<128) slot scan 0..400 -> None
+   (all buckets zero: no slot to discover; a collateral bucket cannot appear while
+    every openSwap selector is paused - S31/M-099)
+
+## freeze state (stETH collatPF=lhs+1) observed through the in-scope router
+   router.getIpTokenExchangeRate(stETH) -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted: SafeCast: value must be positive', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002053616665436173743a2076616c7565206d75737420626520706f736974697665'}
+   router.getAmmPoolsLensConfiguration(stETH) -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted: IPOR_017', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000000849504f525f303137000000000000000000000000000000000000000000000000'}
+   treasury.getLiquidityPoolBalance() -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted: SafeCast: value must be positive', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000002053616665436173743a2076616c7565206d75737420626520706f736974697665'}
+   treasury.getAccruedBalance() -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   control (no override) router.getIpTokenExchangeRate(stETH) -> 1162708723983654835
+
+## bucket writer entry points, probed from an EOA (static: all are onlyRouter)
+   updateStorageWhenTransferToTreasuryInternal(uint256) -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x83849d95000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000000000000000000000000000000000000849504f525f303038000000000000000000000000000000000000000000000000'}
+   updateStorageWhenTransferToCharlieTreasuryInternal(uint256) -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x83849d95000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000deadbeef000000000000000000000000000000000000000000000000000000000000000849504f525f303038000000000000000000000000000000000000000000000000'}
+   updateStorageWhenOpenSwapPayFixedInternal((...),uint256) 4-byte only -> REVERTS: eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
