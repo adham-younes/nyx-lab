@@ -1,0 +1,442 @@
+# rpc=https://eth.drpc.org head=26712117 pins=[15346642, 15350000, 15400000, 15500000, 15600000, 15700000, 15800000, 15900000, 16000000, 16250000, 16500000, 16750000, 16900000, 17000000, 17100000]
+
+## USDC @ 15346642  ts=1660575067  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 0.000000   LP claim = n/a
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = n/a
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x0000000000000000000000000000000000000000 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=0.000000 collatReceiveFixed=0.000000 liquidityPool=0.000000 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15346642  ts=1660575067  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 0.000000   LP claim = n/a
+   surplus (AM value)   = n/a
+   surplus (bucket[3])  = n/a
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x0000000000000000000000000000000000000000 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=0.000000 collatReceiveFixed=0.000000 liquidityPool=0.000000 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDC @ 15350000  ts=1660620643  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 0.000000   LP claim = 0.000000   rate=1000000000000000000
+   surplus (AM value)   = 0 wei (0.000000)
+   surplus (bucket[3])  = 0 wei (0.000000)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=0.000000 collatReceiveFixed=0.000000 liquidityPool=0.000000 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15350000  ts=1660620643  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 0.000000   LP claim = 0.000000   rate=1000000000000000000
+   surplus (AM value)   = 0 wei (0.000000)
+   surplus (bucket[3])  = 0 wei (0.000000)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=0.000000 collatReceiveFixed=0.000000 liquidityPool=0.000000 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDC @ 15400000  ts=1661304400  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 181,320.908729   LP claim = 168,884.972171   rate=1004005626272754390
+   surplus (AM value)   = 12,435,936,557 wei (12,435.936557)
+   surplus (bucket[3])  = 12,435,936,557 wei (12,435.936557)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=9,809.198020 collatReceiveFixed=2,336.663366 liquidityPool=168,878.535188 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15400000  ts=1661304400  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 115,990.204481   LP claim = 106,607.369855   rate=1005610323761611968
+   surplus (AM value)   = 9,382,834,626 wei (9,382.834626)
+   surplus (bucket[3])  = 9,382,834,626 wei (9,382.834626)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=902.425743 collatReceiveFixed=8,288.920792 liquidityPool=106,566.576849 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDC @ 15500000  ts=1662687582  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 292,206.565711   LP claim = 276,520.663283   rate=1011313059955767472
+   surplus (AM value)   = 15,685,902,428 wei (15,685.902428)
+   surplus (bucket[3])  = 15,685,902,428 wei (15,685.902428)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=15,332.475248 collatReceiveFixed=14.841584 liquidityPool=276,341.075818 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15500000  ts=1662687582  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 180,784.081730   LP claim = 167,586.841039   rate=1019213489221639503
+   surplus (AM value)   = 13,197,240,691 wei (13,197.240691)
+   surplus (bucket[3])  = 13,197,240,691 wei (13,197.240691)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=1,466.910891 collatReceiveFixed=11,464.861386 liquidityPool=167,358.672046 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDC @ 15600000  ts=1663983743  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 395,322.004480   LP claim = 354,776.650672   rate=1017186491192325744
+   surplus (AM value)   = 40,545,353,808 wei (40,545.353808)
+   surplus (bucket[3])  = 40,545,353,808 wei (40,545.353808)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=22,595.168317 collatReceiveFixed=17,031.495050 liquidityPool=354,713.448930 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15600000  ts=1663983743  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 348,048.408032   LP claim = 318,886.287105   rate=1025938021891664810
+   surplus (AM value)   = 29,162,120,927 wei (29,162.120927)
+   surplus (bucket[3])  = 29,162,120,927 wei (29,162.120927)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=10,202.217822 collatReceiveFixed=18,478.900990 liquidityPool=318,535.698873 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDC @ 15700000  ts=1665191459  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 582,015.813375   LP claim = 537,882.127275   rate=1019226696368190282
+   surplus (AM value)   = 44,133,686,100 wei (44,133.686100)
+   surplus (bucket[3])  = 44,133,686,100 wei (44,133.686100)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=18,121.990099 collatReceiveFixed=24,844.742574 liquidityPool=537,744.959536 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15700000  ts=1665191459  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 484,084.648151   LP claim = 454,416.691853   rate=1029649799489987397
+   surplus (AM value)   = 29,667,956,297 wei (29,667.956297)
+   surplus (bucket[3])  = 29,667,956,297 wei (29,667.956297)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=16,543.257426 collatReceiveFixed=13,530.029703 liquidityPool=453,104.775539 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+Traceback (most recent call last):
+  File "/workspace/project/nyx-lab/findings/harness/legacy-am-valuation.py", line 385, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/project/nyx-lab/findings/harness/legacy-am-valuation.py", line 371, in main
+    r = probe(name, block)
+  File "/workspace/project/nyx-lab/findings/harness/legacy-am-valuation.py", line 249, in probe
+    mw, mw_err = try_call(am, S["maxWithdraw(address)"] + aw(p["treasury"]), block)
+                 ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/project/nyx-lab/findings/harness/legacy-am-valuation.py", line 105, in try_call
+    return i(call(to, data, block)), None
+             ~~~~^^^^^^^^^^^^^^^^^
+  File "/workspace/project/nyx-lab/findings/harness/legacy-am-valuation.py", line 88, in call
+    raw = rpc("eth_call", [{"to": to, "data": "0x" + data}, hex(block)])
+  File "/workspace/project/nyx-lab/findings/harness/legacy-am-valuation.py", line 78, in rpc
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 489, in open
+    response = self._open(req, data)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 506, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1366, in https_open
+    return self.do_open(http.client.HTTPSConnection, req,
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        context=self._context)
+                        ^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 1318, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1520, in connect
+    super().connect()
+    ~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/socket.py", line 853, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+KeyboardInterrupt
+nohup: ignoring input
+# rpc=https://eth.drpc.org head=26712131 pins=[15800000, 15900000, 16000000, 16250000, 16500000, 16750000, 16900000, 17000000, 17100000]
+
+## USDC @ 15800000  ts=1666397771  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 605,932.905997   LP claim = 562,469.821307   rate=1020878793211052565
+   surplus (AM value)   = 43,463,084,689 wei (43,463.084689)
+   surplus (bucket[3])  = 43,463,084,689 wei (43,463.084689)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=16,666.673267 collatReceiveFixed=24,855.782178 liquidityPool=562,679.349566 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDT @ 15800000  ts=1666397771  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 521,116.521586   LP claim = 494,088.288338   rate=1033977098748926865
+   surplus (AM value)   = 27,028,233,248 wei (27,028.233248)
+   surplus (bucket[3])  = 27,028,233,248 wei (27,028.233248)
+   stanley milton       = None  ivRate = 1000000000000000000
+   stanley book (strat) = n/a
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=19,931.712871 collatReceiveFixed=8,643.089109 liquidityPool=491,378.046865 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': False}
+
+## USDC @ 15900000  ts=1667605247  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 689,323.508241   LP claim = 617,452.802922   rate=1023362617932517737
+   surplus (AM value)   = 71,870,705,318 wei (71,870.705318)
+   surplus (bucket[3])  = 71,870,705,318 wei (71,870.705318)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=0.000000
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=0.000000
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1000000000000000000
+   stanley book (strat) = 0.000000
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=37,677.673267 collatReceiveFixed=31,810.316832 liquidityPool=617,471.089216 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 15900000  ts=1667605247  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 0.000000
+   float                = 536,038.222755   LP claim = 505,325.648714   rate=1033611954572382957
+   surplus (AM value)   = 30,712,574,040 wei (30,712.574040)
+   surplus (bucket[3])  = 30,712,574,040 wei (30,712.574040)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=0.000000
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=0.000000
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1000000000000000000
+   stanley book (strat) = 0.000000
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=18,467.544554 collatReceiveFixed=10,589.732673 liquidityPool=505,133.375087 vault=0.000000
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 16000000  ts=1668811907  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 174,689.727866
+   float                = 513,229.820467   LP claim = 629,123.550275   rate=1024888259115730855
+   surplus (AM value)   = 58,795,998,057 wei (58,795.998057)
+   surplus (bucket[3])  = 58,786,720,702 wei (58,786.720702)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=174,689.727866
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=0.000000
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1000382004787103140
+   stanley book (strat) = 174,689.727866
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=20,006.584158 collatReceiveFixed=37,022.722772 liquidityPool=628,192.534437 vault=174,689.727866
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 16000000  ts=1668811907  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 142,499.536546
+   float                = 415,722.462079   LP claim = 489,097.670257   rate=1034102249602186680
+   surplus (AM value)   = 69,124,328,367 wei (69,124.328367)
+   surplus (bucket[3])  = 69,092,280,015 wei (69,092.280015)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=142,499.536546
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=0.000000
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1001734356777822587
+   stanley book (strat) = 142,499.536546
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=10,918.366337 collatReceiveFixed=49,636.970297 liquidityPool=491,997.713482 vault=142,499.536546
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 16250000  ts=1671829523  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 605,004.086045
+   float                = 220,054.304530   LP claim = 724,472.824904   rate=1032693904940789839
+   surplus (AM value)   = 100,585,565,671 wei (100,585.565671)
+   surplus (bucket[3])  = 100,505,061,504 wei (100,505.061504)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=605,004.086045
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=0.000000
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1001487909304668922
+   stanley book (strat) = 605,004.086045
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=51,239.504950 collatReceiveFixed=41,880.257426 liquidityPool=724,605.451631 vault=605,004.086045
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 16250000  ts=1671829523  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 413,091.701462
+   float                = 131,740.498031   LP claim = 459,622.955256   rate=1038602814926404046
+   surplus (AM value)   = 85,209,244,237 wei (85,209.244237)
+   surplus (bucket[3])  = 85,097,659,998 wei (85,097.659998)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=413,091.701462
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=0.000000
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1004034571567568169
+   stanley book (strat) = 413,091.701462
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': None, 'milton': None, 'stanley': None}
+   milton.getAccruedBalance = collatPayFixed=50,845.950495 collatReceiveFixed=23,460.009901 liquidityPool=458,480.754956 vault=413,091.701462
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 16500000  ts=1674844835  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 2,405,494.776050
+   float                = 801,831.269741   LP claim = 3,137,684.033951   rate=1038058130209762218
+   surplus (AM value)   = 69,642,011,840 wei (69,642.011840)
+   surplus (bucket[3])  = 69,641,045,015 wei (69,641.045015)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=2,405,494.776050
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=0.000000
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1002800329341164928
+   stanley book (strat) = 2,405,494.776050
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': '0x7c0e72f431fd69560d951e4c04a4de3657621a88', 'milton': '0x137000352b4ed784e8fa8815d225c713ab2e7dc9', 'stanley': '0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260'}
+   milton.getAccruedBalance = collatPayFixed=34,826.792079 collatReceiveFixed=27,353.712871 liquidityPool=3,137,730.015076 vault=2,405,494.776050
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 16500000  ts=1674844835  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 2,441,773.141403
+   float                = 810,497.570066   LP claim = 3,177,229.544779   rate=1043137675086780584
+   surplus (AM value)   = 75,041,166,689 wei (75,041.166689)
+   surplus (bucket[3])  = 74,852,892,220 wei (74,852.892220)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=2,441,773.141403
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=0.000000
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1006417176878906468
+   stanley book (strat) = 2,441,773.141403
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': '0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6', 'milton': '0x28bc58e600ef718b9e97d294098abecb8c96b687', 'stanley': '0x8e679c1d67af0cd4b314896856f09ece9e64d6b5'}
+   milton.getAccruedBalance = collatPayFixed=38,868.990099 collatReceiveFixed=21,208.277228 liquidityPool=3,179,655.679924 vault=2,441,773.141403
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 16750000  ts=1677871055  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 14,816,150.116929
+   float                = 813,069.414106   LP claim = 15,260,597.683342   rate=1042265027367607408
+   surplus (AM value)   = 368,621,847,693 wei (368,621.847693)
+   surplus (bucket[3])  = 365,985,422,987 wei (365,985.422987)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=14,816,150.116929
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=0.000000
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1004703307342143355
+   stanley book (strat) = 14,816,150.116929
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': '0x7c0e72f431fd69560d951e4c04a4de3657621a88', 'milton': '0x137000352b4ed784e8fa8815d225c713ab2e7dc9', 'stanley': '0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260'}
+   milton.getAccruedBalance = collatPayFixed=267,681.623762 collatReceiveFixed=79,542.207921 liquidityPool=15,258,065.141701 vault=14,816,150.116929
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 16750000  ts=1677871055  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 12,893,015.086487
+   float                = 689,135.196571   LP claim = 13,530,040.539769   rate=1040627323256148527
+   surplus (AM value)   = 52,109,743,288 wei (52,109.743288)
+   surplus (bucket[3])  = 51,487,768,994 wei (51,487.768994)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=12,893,015.086487
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=0.000000
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1009348028320886132
+   stanley book (strat) = 12,893,015.086487
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': '0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6', 'milton': '0x28bc58e600ef718b9e97d294098abecb8c96b687', 'stanley': '0x8e679c1d67af0cd4b314896856f09ece9e64d6b5'}
+   milton.getAccruedBalance = collatPayFixed=15,776.277228 collatReceiveFixed=16,366.237624 liquidityPool=13,530,097.267373 vault=12,893,015.086487
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 16900000  ts=1679692919  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 10,805,825.092404
+   float                = 658,316.023596   LP claim = 11,364,547.702281   rate=1046262971722541759
+   surplus (AM value)   = 99,593,413,718 wei (99,593.413718)
+   surplus (bucket[3])  = 95,796,996,252 wei (95,796.996252)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=10,801,540.158018
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=4,284.934386
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1005801919451461424
+   stanley book (strat) = 10,805,825.092404
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': '0x7c0e72f431fd69560d951e4c04a4de3657621a88', 'milton': '0x137000352b4ed784e8fa8815d225c713ab2e7dc9', 'stanley': '0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260'}
+   milton.getAccruedBalance = collatPayFixed=40,509.178218 collatReceiveFixed=40,028.079208 liquidityPool=11,363,119.312036 vault=10,805,825.092404
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 16900000  ts=1679692919  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 9,872,342.691296
+   float                = 486,735.255268   LP claim = 10,338,969.642907   rate=1049573465811186216
+   surplus (AM value)   = 20,108,303,656 wei (20,108.303656)
+   surplus (bucket[3])  = 18,834,288,416 wei (18,834.288416)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=9,640,123.690292
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=232,219.001004
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1014516877922114157
+   stanley book (strat) = 9,872,342.691296
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': '0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6', 'milton': '0x28bc58e600ef718b9e97d294098abecb8c96b687', 'stanley': '0x8e679c1d67af0cd4b314896856f09ece9e64d6b5'}
+   milton.getAccruedBalance = collatPayFixed=11.504950 collatReceiveFixed=18.940594 liquidityPool=10,338,966.729527 vault=9,872,342.691296
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 17000000  ts=1680911891  type=stanley am=0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 10,320,377.729389
+   float                = 577,542.176117   LP claim = 10,836,111.393021   rate=1047588239528446910
+   surplus (AM value)   = 61,808,512,485 wei (61,808.512485)
+   surplus (bucket[3])  = 61,161,901,670 wei (61,161.901670)
+   getStrategyAave    0x77fcae921e3df22810c5a1ac1d33f2586bba028f code=680B balance=10,316,089.744810
+   getStrategyCompound 0xe5257cf3bd0efd397227981fe7bbd55c7582f526 code=680B balance=4,287.984579
+   stanley milton       = 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  ivRate = 1006526344886380234
+   stanley book (strat) = 10,320,377.729389
+   joseph               = 0xc52569b5a349a7055e9192dbdd271f1bd8133277 ident={'ipToken': '0x7c0e72f431fd69560d951e4c04a4de3657621a88', 'milton': '0x137000352b4ed784e8fa8815d225c713ab2e7dc9', 'stanley': '0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260'}
+   milton.getAccruedBalance = collatPayFixed=30,182.663366 collatReceiveFixed=20,294.930693 liquidityPool=10,834,091.444279 vault=10,320,377.729389
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDT @ 17000000  ts=1680911891  type=stanley am=0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 code=680B src=fallback treasury_config_err=eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   impl slot            = 0xb512e32e56f270e9a1dbd56be6fa7baf0014114b   router_code=0B rate_src=joseph_v1
+   AM value             = 9,841,224.879187
+   float                = 589,045.525973   LP claim = 10,410,463.601297   rate=1050753158321207411
+   surplus (AM value)   = 19,806,803,863 wei (19,806.803863)
+   surplus (bucket[3])  = 19,330,421,540 wei (19,330.421540)
+   getStrategyAave    0x58703da5295794ed4e82323fcce7371272c5127d code=680B balance=9,485,835.060164
+   getStrategyCompound 0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1 code=680B balance=355,389.819023
+   stanley milton       = 0x28bc58e600ef718b9e97d294098abecb8c96b687  ivRate = 1015172343249314909
+   stanley book (strat) = 9,841,224.879187
+   joseph               = 0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac ident={'ipToken': '0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6', 'milton': '0x28bc58e600ef718b9e97d294098abecb8c96b687', 'stanley': '0x8e679c1d67af0cd4b314896856f09ece9e64d6b5'}
+   milton.getAccruedBalance = collatPayFixed=0.000000 collatReceiveFixed=0.000000 liquidityPool=10,410,463.601297 vault=9,841,224.879187
+   selector presence    = {'totalBalance()': False, 'totalBalance(address)': True, 'calculateExchangeRate()': True, 'maxWithdraw(address)': False, 'strategyAave()': False, 'getStrategyAave()': True}
+
+## USDC @ 17100000: ERROR eth_getCode HTTP 429: {"id":1,"jsonrpc":"2.0","error":{"message":"You reached Public endpoint rate limit, please upgrade to paid plan","code":15}}
+
+## USDT @ 17100000: ERROR eth_getCode HTTP 429: {"id":1,"jsonrpc":"2.0","error":{"message":"You reached Public endpoint rate limit, please upgrade to paid plan","code":15}}
+
+# SUMMARY (surplus_wei by pin)
+  USDC: 15800000=43463084689 15900000=71870705318 16000000=58795998057 16250000=100585565671 16500000=69642011840 16750000=368621847693 16900000=99593413718 17000000=61808512485
+  USDT: 15800000=27028233248 15900000=30712574040 16000000=69124328367 16250000=85209244237 16500000=75041166689 16750000=52109743288 16900000=20108303656 17000000=19806803863
+
+# JSON-BEGIN
+{"rpc": "https://eth.drpc.org", "head": 26712131, "rows": [{"block": 15800000, "pool": "USDC", "ts": 1666397771, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 605932905997, "supply": 550966309661612824382688, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1020878793211052565, "rate": 1020878793211052565, "lp_claim": 562469821307294391471787, "milton_accrued": [16666673267326732673267, 24855782178217821782179, 562679349565904603219967, 0], "buckets": [16666673267326732673267, 24855782178217821782179, 562679349565904603219967, 0], "am_code": 680, "am_impl": "0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 0, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 0, "am_exchange_rate": 1000000000000000000, "am_milton": null, "strategies": {}, "am_book_wad": null, "surplus_wad": 43463084689705608528213, "surplus_wei": 43463084689, "bucket_surplus_wei": 43463084689, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": false}, "router_code": 0}, {"block": 15800000, "pool": "USDT", "ts": 1666397771, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 521116521586, "supply": 477852255079665799065249, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1033977098748926865, "rate": 1033977098748926865, "lp_claim": 494088288337904993057331, "milton_accrued": [19931712871287128712872, 8643089108910891089109, 491378046865487765781481, 0], "buckets": [19931712871287128712872, 8643089108910891089109, 491378046865487765781481, 0], "am_code": 680, "am_impl": "0xb6923eaa3cd97c6f4369c8a40bd9324ffa5903d6", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 0, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 0, "am_exchange_rate": 1000000000000000000, "am_milton": null, "strategies": {}, "am_book_wad": null, "surplus_wad": 27028233248095006942669, "surplus_wei": 27028233248, "bucket_surplus_wei": 27028233248, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": false}, "router_code": 0}, {"block": 15900000, "pool": "USDC", "ts": 1667605247, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 689323508241, "supply": 603356808332013201758292, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1023362617932517737, "rate": 1023362617932517737, "lp_claim": 617452802922057360539226, "milton_accrued": [37677673267326732673267, 31810316831683168316832, 617471089216381695143426, 0], "buckets": [37677673267326732673267, 31810316831683168316832, 617471089216381695143426, 0], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 0, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 0, "am_exchange_rate": 1000000000000000000, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 0, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 0, "surplus_wad": 71870705318942639460774, "surplus_wei": 71870705318, "bucket_surplus_wei": 71870705318, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 15900000, "pool": "USDT", "ts": 1667605247, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 536038222755, "supply": 488892999426697323939373, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1033611954572382957, "rate": 1033611954572382957, "lp_claim": 505325648714183521431998, "milton_accrued": [18467544554455445544554, 10589732673267326732674, 505133375087027407937548, 0], "buckets": [18467544554455445544554, 10589732673267326732674, 505133375087027407937548, 0], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 0, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 0, "am_exchange_rate": 1000000000000000000, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 0, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 0, "surplus_wad": 30712574040816478568002, "surplus_wei": 30712574040, "bucket_surplus_wei": 30712574040, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16000000, "pool": "USDC", "ts": 1668811907, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 513229820467, "supply": 613845992165125252569763, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1024888259115730855, "rate": 1024888259115730855, "lp_claim": 629123550275283782134752, "milton_accrued": [20006584158415841584158, 37022722772277227722771, 628192534436806019717621, 174689727865999999928473], "buckets": [20006584158415841584158, 37022722772277227722771, 628183257081806019789148, 174680450511000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 174689727865999999928473, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 174689727865999999928473, "am_exchange_rate": 1000382004787103140, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 174689727866000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 174689727866000000000000, "surplus_wad": 58795998057716217793721, "surplus_wei": 58795998057, "bucket_surplus_wei": 58786720702, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16000000, "pool": "USDT", "ts": 1668811907, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 415722462079, "supply": 472968384360045612573154, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1034102249602186680, "rate": 1034102249602186680, "lp_claim": 489097670257434854827221, "milton_accrued": [10918366336633663366337, 49636970297029702970298, 491997713481977667751881, 142499536545999999995225], "buckets": [10918366336633663366337, 49636970297029702970298, 491965665129977667756656, 142467488194000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 142499536545999999995225, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 142499536545999999995225, "am_exchange_rate": 1001734356777822587, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 142499536546000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 142499536546000000000000, "surplus_wad": 69124328367565145168004, "surplus_wei": 69124328367, "bucket_surplus_wei": 69092280015, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16250000, "pool": "USDC", "ts": 1671829523, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 220054304530, "supply": 701536845949982110843388, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1032693904940789839, "rate": 1032693904940789839, "lp_claim": 724472824903932351130870, "milton_accrued": [51239504950495049504950, 41880257425742574257426, 724605451630962510131895, 605004086044999999864747], "buckets": [51239504950495049504950, 41880257425742574257426, 724524947463962510267148, 604923581878000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 605004086044999999864747, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 605004086044999999864747, "am_exchange_rate": 1001487909304668922, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 605004086045000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 605004086045000000000000, "surplus_wad": 100585565671067648733877, "surplus_wei": 100585565671, "bucket_surplus_wei": 100505061504, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16250000, "pool": "USDT", "ts": 1671829523, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 131740498031, "supply": 442539677969429520172863, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": null, "milton": null, "stanley": null}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1038602814926404046, "rate": 1038602814926404046, "lp_claim": 459622955255673853812621, "milton_accrued": [50845950495049504950495, 23460009900990099009901, 458480754955899775436830, 413091701461999999825227], "buckets": [50845950495049504950495, 23460009900990099009901, 458369170716899775611603, 412980117223000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 413091701461999999825227, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 413091701461999999825227, "am_exchange_rate": 1004034571567568169, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 413091701462000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 413091701462000000000000, "surplus_wad": 85209244237326146012606, "surplus_wei": 85209244237, "bucket_surplus_wei": 85097659998, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16500000, "pool": "USDC", "ts": 1674844835, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 801831269741, "supply": 3022647713685108060050554, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x7c0e72f431fd69560d951e4c04a4de3657621a88", "milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "stanley": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260"}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1038058130209762218, "rate": 1038058130209762218, "lp_claim": 3137684033950775970319223, "milton_accrued": [34826792079207920792079, 27353712871287128712870, 3137730015076210332194232, 2405494776050000000642881], "buckets": [34826792079207920792079, 27353712871287128712870, 3137729048251210331551351, 2405493809225000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 2405494776050000000642881, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 2405494776050000000642881, "am_exchange_rate": 1002800329341164928, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 2405494776050000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 2405494776050000000000000, "surplus_wad": 69642011840224030323658, "surplus_wei": 69642011840, "bucket_surplus_wei": 69641045015, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16500000, "pool": "USDT", "ts": 1674844835, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 810497570066, "supply": 3045839126187180326949664, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6", "milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "stanley": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5"}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1043137675086780584, "rate": 1043137675086780584, "lp_claim": 3177229544779246599200585, "milton_accrued": [38868990099009900990099, 21208277227722772277226, 3179655679923694528398801, 2441773141403000000852046], "buckets": [38868990099009900990099, 21208277227722772277226, 3179467405454694527546755, 2441584866934000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 2441773141403000000852046, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 2441773141403000000852046, "am_exchange_rate": 1006417176878906468, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 2441773141403000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 2441773141403000000000000, "surplus_wad": 75041166689753401651461, "surplus_wei": 75041166689, "bucket_surplus_wei": 74852892220, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16750000, "pool": "USDC", "ts": 1677871055, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 813069414106, "supply": 14641763162566043672792191, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x7c0e72f431fd69560d951e4c04a4de3657621a88", "milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "stanley": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260"}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1042265027367607408, "rate": 1042265027367607408, "lp_claim": 15260597683341923502646718, "milton_accrued": [267681623762376237623760, 79542207920792079207921, 15258065141701468128302733, 14816150116928999996450842], "buckets": [267681623762376237623760, 79542207920792079207921, 15255428716995468131851891, 14813513692223000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 14816150116928999996450842, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 14816150116928999996450842, "am_exchange_rate": 1004703307342143355, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 14816150116929000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 14816150116929000000000000, "surplus_wad": 368621847693076493804124, "surplus_wei": 368621847693, "bucket_surplus_wei": 365985422987, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16750000, "pool": "USDT", "ts": 1677871055, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 689135196571, "supply": 13001811731632396068890954, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6", "milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "stanley": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5"}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1040627323256148527, "rate": 1040627323256148527, "lp_claim": 13530040539769009664634674, "milton_accrued": [15776277227722772277228, 16366237623762376237624, 13530097267373118565109186, 12893015086486999999629805], "buckets": [15776277227722772277228, 16366237623762376237624, 13529475293079118565479381, 12892393112193000000000000], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 12893015086486999999629805, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 12893015086486999999629805, "am_exchange_rate": 1009348028320886132, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 12893015086487000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 0, "err": null}}, "am_book_wad": 12893015086487000000000000, "surplus_wad": 52109743288990334995131, "surplus_wei": 52109743288, "bucket_surplus_wei": 51487768994, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16900000, "pool": "USDC", "ts": 1679692919, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 658316023596, "supply": 10862037565537485035058685, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x7c0e72f431fd69560d951e4c04a4de3657621a88", "milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "stanley": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260"}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1046262971722541759, "rate": 1046262971722541759, "lp_claim": 11364547702281132033576071, "milton_accrued": [40509178217821782178218, 40028079207920792079210, 11363119312036345280955208, 10805825092403708316865729], "buckets": [40509178217821782178218, 40028079207920792079210, 11359322894570539438561451, 10802028674937902474471972], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 10805825092403708316865729, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 10805825092403708316865729, "am_exchange_rate": 1005801919451461424, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 10801540158018000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 4284934385708313901262, "err": null}}, "am_book_wad": 10805825092403708313901262, "surplus_wad": 99593413718576283289658, "surplus_wei": 99593413718, "bucket_surplus_wei": 95796996252, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 16900000, "pool": "USDT", "ts": 1679692919, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 486735255268, "supply": 9850639311767199210412114, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6", "milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "stanley": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5"}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1049573465811186216, "rate": 1049573465811186216, "lp_claim": 10338969642907417377110785, "milton_accrued": [11504950495049504951, 18940594059405940594, 10338966729527384014118348, 9872342691295889689190035], "buckets": [11504950495049504951, 18940594059405940594, 10337692714287385824088711, 9871068676055891499160398], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 9872342691295889689190035, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 9872342691295889689190035, "am_exchange_rate": 1014516877922114157, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 9640123690292000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 232219001003889692010681, "err": null}}, "am_book_wad": 9872342691295889692010681, "surplus_wad": 20108303656472312079250, "surplus_wei": 20108303656, "bucket_surplus_wei": 18834288416, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 17000000, "pool": "USDC", "ts": 1680911891, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "float": 577542176117, "supply": 10343865064672977424176150, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x7c0e72f431fd69560d951e4c04a4de3657621a88", "milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "stanley": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260"}, "joseph": "0xc52569b5a349a7055e9192dbdd271f1bd8133277", "rate_raw_v1": 1047588239528446910, "rate": 1047588239528446910, "lp_claim": 10836111393020569061562834, "milton_accrued": [30182663366336633663367, 20294930693069306930693, 10834091444279063079792528, 10320377729388584333618759], "buckets": [30182663366336633663367, 20294930693069306930693, 10833444833464892375799106, 10319731118574413629625337], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 10320377729388584333618759, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 10320377729388584333618759, "am_exchange_rate": 1006526344886380234, "am_milton": "0x137000352b4ed784e8fa8815d225c713ab2e7dc9", "strategies": {"getStrategyAave": {"addr": "0x77fcae921e3df22810c5a1ac1d33f2586bba028f", "code": 680, "balance_wad": 10316089744810000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe5257cf3bd0efd397227981fe7bbd55c7582f526", "code": 680, "balance_wad": 4287984578584329727894, "err": null}}, "am_book_wad": 10320377729388584329727894, "surplus_wad": 61808512485015272055925, "surplus_wei": 61808512485, "bucket_surplus_wei": 61161901670, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}, {"block": 17000000, "pool": "USDT", "ts": 1680911891, "treasury_code": 680, "storage_code": 680, "ip_code": 4412, "treasury_config_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_source": "fallback", "treasury_config": [], "am": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "float": 589045525973, "supply": 9907620566117923948542973, "rate_source": "joseph_v1", "joseph_ident": {"ipToken": "0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6", "milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "stanley": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5"}, "joseph": "0x33c5a44fd6e76fc2b50a9187cfeac336a74324ac", "rate_raw_v1": 1050753158321207411, "rate": 1050753158321207411, "lp_claim": 10410463601296557540548451, "milton_accrued": [0, 0, 10410463601296557540091117, 9841224879187355357202608], "buckets": [0, 0, 10409987218973381731486983, 9840748496864179548598474], "am_code": 680, "am_impl": "0xb512e32e56f270e9a1dbd56be6fa7baf0014114b", "am_type": "stanley", "am_maxWithdraw": null, "am_totalBalance": null, "am_totalBalance_err": "eth_call {'code': 3, 'message': 'execution reverted', 'data': '0x'}", "am_totalBalance_who": 9841224879187355357202608, "am_totalBalance_who_err": null, "am_decimals": null, "am_value_wad": 9841224879187355357202608, "am_exchange_rate": 1015172343249314909, "am_milton": "0x28bc58e600ef718b9e97d294098abecb8c96b687", "strategies": {"getStrategyAave": {"addr": "0x58703da5295794ed4e82323fcce7371272c5127d", "code": 680, "balance_wad": 9485835060164000000000000, "err": null}, "getStrategyCompound": {"addr": "0xe4cd9aa68be5b5276573e24fa7a0007da29ab5b1", "code": 680, "balance_wad": 355389819023355361680771, "err": null}}, "am_book_wad": 9841224879187355361680771, "surplus_wad": 19806803863797816654157, "surplus_wei": 19806803863, "bucket_surplus_wei": 19330421540, "probe_selectors_old": {"totalBalance()": false, "totalBalance(address)": true, "calculateExchangeRate()": true, "maxWithdraw(address)": false, "strategyAave()": false, "getStrategyAave()": true}, "router_code": 0}]}

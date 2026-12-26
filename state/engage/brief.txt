@@ -1,36 +1,35 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T04:10Z  (POST-WINDOW read-only. s15_legacy_early_solvency DONE:
-            findings/S41-PRE-18.5M-SOLVENCY-CLOSED.md; read-only eth_call/eth_getCode/eth_getStorageAt on
-            archive state (drpc) + Sourcify metadata; no fork, no transaction, no gate op, no wrapper.
-            (1) M-145 OBSERVED - the v1->v2 generation boundary is block 18,333,744 (2023-10-12T10:29:11Z):
-            pool impl 0x371f6eb5->0xeb011b34, storage 0x5f4829b1->0x229e0b94, AM 0xb512e32e->0xd9f0c6ff, all
-            in ONE block (bisected on the AM EIP-1967 slot). Router impl unchanged there (0x695264d9) but the
-            router proxy itself is 0 B code at 18,300,000 and 177 B by 18,333,743. The fleet now has THREE AM
-            generations: Stanley -> AssetManagementUsdc -> AmmPoolsAssetManagement (M-136).
-            (2) M-146 OBSERVED - pre-18.5M solvency CLOSED: 12 pins 17.1M..18.5M on both pools, each valued
-            through the ABI of the generation in force (Stanley.totalBalance(who) + Joseph.calculateExchangeRate
-            below 18,333,744; AssetManagement.totalBalance() + router lens above). EVERY pin positive:
-            USDC 59,779.999768 (17.1M) / 51,000.468565 (17.5M) / 9,129.785654 (18.0M) / 15,147.597814 (18.3M) /
-            13,137.152217 (18,333,743) / 40,906.150619 (18.5M); USDT 30,375.477629 / 102,801.335861 /
-            19,957.692521 / 23,339.606412 / 23,331.534490 / 20,941.139385. No under-collateralised pin anywhere
-            in 17.1M..head. v1 identity float+vault+soap-storageLP reproduces the measured surplus to 0 wei.
-            (3) M-147 OBSERVED - method failure + fix: eth_call to a CODELESS address returns 0x and the harness
-            coerced it to rate 0, yielding a phantom 11.1M USDC "surplus" at 17.1M. Empty returndata is UNKNOWN,
-            never zero; check eth_getCode before trusting a view. When a getter post-dates the pin, the
-            substitute address is proven bidirectionally (Stanley.getMilton()==treasury, Joseph.getStanley()==AM,
-            Joseph.getIpToken()==in-scope ipUSDC, Joseph.getMilton()==treasury).
-            (4) M-148 OBSERVED - cross-generation agreement at 18,333,743/744: AM value, float and storage
-            buckets are bit-identical across the pair; the claim differs +3.702028 USDC / -0.448088 USDT, which
-            is one block of SOAP accrual (INFERRED; sign differs with each pool's collateral composition).
-            (5) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
-Next: s16_legacy_deploy_solvency (falsifiable): walk the same harness back to the 2023-04-05 deployment
-      (<= ~17.0M) so the legacy history is closed end-to-end instead of from 17.1M. Then the five standing
-      read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py,
-      wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard
-      trigger; (i)-(viii) as before plus (ix): a treasury/AM/strategy pointer whose GENERATION differs on
-      re-read - now confirmed to have fired 3x (18,333,744 v1->v2; 20,884,395 ->AmmPoolsAssetManagement; the
-      pre-getConfiguration treasury impl). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep
-      ticking read-only, never issue/extend a grant.
+updated   : tick 2026-12-26T04:40Z  (POST-WINDOW read-only. s16_legacy_deploy_solvency DONE:
+            findings/S42-DEPLOY-DATED-AND-FULL-LEGACY-HISTORY.md; read-only eth_call/eth_getCode/
+            eth_getStorageAt/eth_getBlockByNumber on archive state (drpc); no fork, no transaction, no gate op.
+            (1) M-149 OBSERVED - DEPLOYMENT IS 2022-08-15, blocks 15,346,522..15,346,642 (14:26:36Z..14:51:07Z),
+            bisected with eth_getCode (0 B at 15.0M for all 8 legacy addresses). S1's "2023-04-05" was ~7.7
+            months late and is superseded.
+            (2) M-150 OBSERVED - 16 EIP-1967 impl changes in the PRE-v2 era alone (window 15,346,642..17.1M):
+            USDC treasury 6 impls (final v1 0x371f6eb5), USDT treasury 8 impls (final v1 0xb92635dd), storage 2,
+            AM 2 (0xb6923eaa getVersion=1 -> 0xb512e32e). Coordinated upgrade 2022-11-04 (4 slots in 12 min) and
+            a cluster on 2023-02-02. The two stable pools did NOT share a treasury impl for most of the v1 era.
+            AM generations are FOUR: 0xb6923eaa -> 0xb512e32e -> 0xd9f0c6ff -> 0x43Ee0243. Trigger (ix) has now
+            fired 18x in the fleet's life.
+            (3) M-151 OBSERVED - solvency ladder 15,346,642..17,100,000 (15 pins, both pools): 0 while empty,
+            positive at every measurable pin. New biome: USDT minimum 9,382.834626 @15.4M (earliest pin);
+            USDC minimum stays 9,129.785654 @18.0M. Early surplus 1.0-7.4% of claim, decaying to ~0.5% by 17.1M
+            (same pool-favourable mechanism as M-142). 17.1M row reproduces S41/M-146 to the wei.
+            (4) M-152 OBSERVED - the AM proxy existed from deployment but was unused: first non-zero
+            totalBalance(treasury) at 15,918,516 USDC (2022-11-07T13:42:35Z, 34,383.327202) and 15,918,492 USDT;
+            before that vault bucket = 0 and the whole pool sat in the float.
+            (5) M-153 OBSERVED - M-147 is now enforced IN CODE: harness call() raises on empty returndata;
+            re-running the ladder under the strict harness changed no value and the deploy-block rate is now
+            null instead of 0.
+            (6) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
+Next: s17_stored_rate_vs_realised_yield (falsifiable, harness rows already in hand): decompose the surplus
+      trend into "fee accrued into the stored rate" vs "yield realised into assets" so S40/M-142's mechanism is
+      a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py,
+      upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static
+      review re-opens only on a scoreboard trigger (i)-(ix). Renewal is operator-held
+      (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.
+  [done    ] s16_legacy_deploy_solvency S42: deployment dated 2022-08-15; 16 pre-v2 impl changes; ladder from
+                                    block one; every pin >= 0; AM first funded 2022-11-07; M-147 in code.
   [done    ] s13_surplus_provenance  S39+S40: migration record + surplus is a pre-migration 2024-era over-collateralisation,
                                     not a migration artefact; S39 hypothesis refuted; M-139 corrected.
   [done    ] s14_legacy_am_valuation S40: per-type AM valuation harness; ladder 18.5M..head; no under-collateralised pin.

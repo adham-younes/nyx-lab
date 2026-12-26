@@ -461,3 +461,49 @@
   S28 stands.** Queued: s16_legacy_deploy_solvency (harness back to the 2023-04-05 deployment, ≤ ~17.0M), then
   the five standing read-only probes. Renewal is operator-held (`findings/RENEWAL-REQUEST.md`); execution stays
   paused (post-window).
+
+- 2026-12-26T04:40Z | NOW (this tick, read-only) — **s16_legacy_deploy_solvency DONE**:
+  `findings/S42-DEPLOY-DATED-AND-FULL-LEGACY-HISTORY.md`; harness `findings/harness/legacy-am-valuation.py`
+  extended in place (`--deploy-scan`, `--generation-scan`, per-pin `ts`, strict `call()`); raw
+  `findings/snapshots/20261226T0435Z/`. `eth_call`/`eth_getCode`/`eth_getStorageAt`/`eth_getBlockByNumber` on
+  archive state (drpc); **no fork, no transaction, no gate op, no wrapper.**
+- 2026-12-26T04:40Z | M-149 (OBSERVED, **corrects S1**): the legacy fleet is deployed **2022-08-15**, blocks
+  15,346,522 (USDT ipToken 14:26:36Z) … 15,346,642 (USDC treasury 14:51:07Z) — all eight in-scope legacy
+  addresses inside 25 min, `eth_getCode` 0 B at 15,000,000 for every one. **S1's "2023-04-05" is 7.7 months
+  late and is superseded**; pins at 16.25M–16.75M thought to be "post-deployment by months" are in fact 4–7
+  months in.
+- 2026-12-26T04:40Z | M-150 (OBSERVED, **new watch dimension, trigger (ix) is now a 18x class**): 16 EIP-1967
+  impl changes in the pre-v2 era (window 15,346,642…17.1M). USDC treasury 6 impls (`0x72f8561b`→`0x6a259c31`
+  2022-11-04→`0x8fcd17e8` 2023-01-19→`0x473285a1` 2023-02-02→`0xdb75be5a` 2023-02-10→`0x371f6eb5` 2023-02-22);
+  USDT treasury 8 (`0x72f8561b`→`0x0d552219`→`0x8fcd17e8`→`0xf739f3c3`→`0x80def4b6`→`0x473285a1`→`0xccadc4e6`
+  2023-03-11→`0xb92635dd` 2023-04-13); storages `0x644149b8`→`0x5f4829b1` @16,542,936/16,542,138; AM
+  `0xb6923eaa`(getVersion 1)→`0xb512e32e`(getVersion 2) @15,897,536/15,897,520 (2022-11-04T15:26Z/15:23Z).
+  **The two stable pools ran DIFFERENT treasury impls for most of the v1 era** — every earlier note that
+  described "the legacy treasury impl" as one object was under-specified. AM generations are FOUR, not three:
+  `0xb6923eaa` → `0xb512e32e` → `0xd9f0c6ff` (M-143) → `0x43Ee0243` (M-136). Two coordinated clusters:
+  2022-11-04 (4 slots in 12 min) and 2023-02-02 (USDT treasury x3 + both storages).
+- 2026-12-26T04:40Z | M-151 (OBSERVED, **legacy history closed from block one**): 15 pins 15,346,642…17,100,000,
+  both pools, each valued through the ABI of the generation in force. Surplus = 0 only while both pools are
+  empty (deploy … 15.35M); positive at every measurable pin: USDC 12,435,936,557 @15.4M → 71,870,705,318 @15.9M
+  → 100,585,565,671 @16.25M → 368,621,847,693 @16.75M → 61,808,512,485 @17.0M → 59,779,999,768 @17.1M;
+  USDT 9,382,834,626 @15.4M → 30,712,574,040 @15.9M → 85,209,244,237 @16.25M → 19,806,803,863 @17.0M →
+  30,375,477,629 @17.1M. **New minima: USDT 9,382.834626 @15.4M (earliest pin) and USDC 9,129.785654 @18.0M
+  (S41, unchanged)**. Early-era surplus is 1.0–7.4 % of the claim, decaying to ~0.5 % by 17.1M — the same
+  pool-favourable mechanism as M-142, now visible from the first funded block. 17.1M reproduces S41/M-146 to
+  the wei in an independent run.
+- 2026-12-26T04:40Z | M-152 (OBSERVED): the AM proxy existed from deployment but was **unused for ~84 days** —
+  first non-zero `Stanley.totalBalance(treasury)` at 15,918,516 USDC (2022-11-07T13:42:35Z, 34,383.327202) and
+  15,918,492 USDT (13:37:47Z, 26,775.931779), three days after the 2022-11-04 upgrade. Before that
+  `storage.getBalance()[3] = 0` and the whole pool balance sat in the float, which is why the pre-16M surplus is
+  exactly `float − claim`. The zeros are 32-byte zeros (length-checked), **not** M-147 empty returns.
+- 2026-12-26T04:40Z | M-153 (OBSERVED, **method rule promoted to code**): harness `call()` now raises
+  `empty returndata` when the RPC returns `0x` (M-147 enforced, not just documented). Consequences measured:
+  the deploy-block v1 rate is now `null` instead of 0 (no phantom surplus), and re-running the whole ladder
+  under the strict harness changed **no value at any overlapping pin** — the early AM zeros are measured zeros.
+- 2026-12-26T04:40Z | TRIGGER SCOREBOARD: (i) impl slot — 8/8 SAME at head; (ii) ipToken keccak — 4/4 SAME;
+  (iii)–(vi) not re-run (S38: `IPOR_008`, 24/24 paused, gap 0, no new `from` frame, 18/18+12/12+36/36 wiring);
+  (vii) new routed frame choosing `from` — none; (viii) impl/wired target differs when re-read — NO;
+  (ix) generation differs on re-read — **18 observed** (16 pre-v2 + 18,333,744 + 20,884,395), and a
+  present-state pin can never see them. **No new surface, no payable candidate; S28 stands.** Queued:
+  s17_stored_rate_vs_realised_yield then the five standing probes. Renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).

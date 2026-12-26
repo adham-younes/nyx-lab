@@ -1,0 +1,12 @@
+# rpc=https://eth.drpc.org deploy-scan lo=15000000 hi=16000000
+USDC.treasury    0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 first_code_block=15346642 ts=1660575067 2022-08-15T14:51:07Z
+USDC.storage     0xB3d1c1aB4D30800162da40eb18B3024154924ba5 first_code_block=15346575 ts=1660574226 2022-08-15T14:37:06Z
+USDC.ipToken     0x7c0e72f431FD69560D951e4C04A4de3657621a88 first_code_block=15346526 ts=1660573649 2022-08-15T14:27:29Z
+USDC.am          0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 first_code_block=15346626 ts=1660574878 2022-08-15T14:47:58Z
+USDT.treasury    0x28BC58e600eF718B9E97d294098abecb8c96b687 first_code_block=15346639 ts=1660575016 2022-08-15T14:50:16Z
+USDT.storage     0x364f116352EB95033D73822bA81257B8c1f5B1CE first_code_block=15346571 ts=1660574156 2022-08-15T14:35:56Z
+USDT.ipToken     0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6 first_code_block=15346522 ts=1660573596 2022-08-15T14:26:36Z
+USDT.am          0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 first_code_block=15346620 ts=1660574801 2022-08-15T14:46:41Z
+
+# JSON-BEGIN
+{"rpc": "https://eth.drpc.org", "deploy_scan": [{"label": "USDC.treasury", "addr": "0x137000352B4ed784e8fa8815d225c713AB2e7Dc9", "first_code_block": 15346642, "ts": 1660575067}, {"label": "USDC.storage", "addr": "0xB3d1c1aB4D30800162da40eb18B3024154924ba5", "first_code_block": 15346575, "ts": 1660574226}, {"label": "USDC.ipToken", "addr": "0x7c0e72f431FD69560D951e4C04A4de3657621a88", "first_code_block": 15346526, "ts": 1660573649}, {"label": "USDC.am", "addr": "0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260", "first_code_block": 15346626, "ts": 1660574878}, {"label": "USDT.treasury", "addr": "0x28BC58e600eF718B9E97d294098abecb8c96b687", "first_code_block": 15346639, "ts": 1660575016}, {"label": "USDT.storage", "addr": "0x364f116352EB95033D73822bA81257B8c1f5B1CE", "first_code_block": 15346571, "ts": 1660574156}, {"label": "USDT.ipToken", "addr": "0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6", "first_code_block": 15346522, "ts": 1660573596}, {"label": "USDT.am", "addr": "0x8e679c1d67af0cd4b314896856f09ece9e64d6b5", "first_code_block": 15346620, "ts": 1660574801}]}

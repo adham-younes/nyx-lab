@@ -1,0 +1,5 @@
+# bisect: first block where Stanley.totalBalance(treasury) > 0, window 15,900,000-16,000,000 (eth_call, drpc archive)
+USDC @lo=15900000 value=0  @hi=16000000 value=174689727865999999928473
+USDC first_nonzero_block=15918516 ts=1667828555 2022-11-07T13:42:35Z value=34383327202000000006098
+USDT @lo=15900000 value=0  @hi=16000000 value=142499536545999999995225
+USDT first_nonzero_block=15918492 ts=1667828267 2022-11-07T13:37:47Z value=26775931778999999989048

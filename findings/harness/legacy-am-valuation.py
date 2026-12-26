@@ -18,7 +18,9 @@ Identities measured per pin:
 READ-ONLY: eth_call / eth_getCode / eth_getStorageAt on archive state (drpc).
 No transaction, no fork, no gate operation.
 
-usage: python3 legacy-am-valuation.py [--rpc URL] [pin pin ...]
+usage: python3 legacy-am-valuation.py [pin pin ...]
+       python3 legacy-am-valuation.py --deploy-scan LO HI        # first block carrying code, per in-scope legacy address
+       python3 legacy-am-valuation.py --generation-scan LO HI    # every EIP-1967 impl change in a block window
 """
 import importlib.util
 import json
@@ -83,7 +85,10 @@ def rpc(method, params, timeout=40):
 
 
 def call(to, data, block):
-    return rpc("eth_call", [{"to": to, "data": "0x" + data}, hex(block)])
+    raw = rpc("eth_call", [{"to": to, "data": "0x" + data}, hex(block)])
+    if not raw or raw in ("0x", "0x0"):
+        raise RuntimeError("empty returndata")  # M-147: never coerce this to 0
+    return raw
 
 
 def i(hexs):
@@ -105,15 +110,88 @@ def try_call(to, data, block):
 def code_len(addr, block):
     return len(rpc("eth_getCode", [addr, hex(block)])[2:]) // 2
 
+def first_code_block(addr, lo, hi):
+    """smallest block in (lo, hi] carrying code at addr; requires none at lo and some at hi."""
+    if code_len(addr, lo) > 0:
+        return lo
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if code_len(addr, mid) > 0:
+            hi = mid
+        else:
+            lo = mid
+    return hi
+
+
+def deploy_scan(lo, hi):
+    print(f"# rpc={RPC} deploy-scan lo={lo} hi={hi}")
+    out = []
+    targets = []
+    for name in POOLS:
+        p = POOLS[name]
+        targets += [(f"{name}.treasury", p["treasury"]), (f"{name}.storage", p["storage"]),
+                    (f"{name}.ipToken", p["ip"]), (f"{name}.am", OLD_AM_FALLBACK[name])]
+    for label, addr in targets:
+        if code_len(addr, hi) == 0:
+            print(f"{label:16s} {addr} no code at hi={hi}")
+            continue
+        b = first_code_block(addr, lo, hi)
+        ts = i(rpc("eth_getBlockByNumber", [hex(b), False])["timestamp"])
+        print(f"{label:16s} {addr} first_code_block={b} ts={ts} "
+              f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))}")
+        out.append({"label": label, "addr": addr, "first_code_block": b, "ts": ts})
+    print("\n# JSON-BEGIN")
+    print(json.dumps({"rpc": RPC, "deploy_scan": out}))
+
 
 def has_selector(addr, block, selector):
     code = rpc("eth_getCode", [addr, hex(block)])
     return "63" + selector in code  # PUSH4 <selector>
 
 
+def impl_of(addr, block):
+    return "0x" + format(i(rpc("eth_getStorageAt", [addr, hex(EIP1967_IMPL), hex(block)])), "040x")
+
+
+def impl_history(label, addr, lo, hi, max_changes=6):
+    """every block in (lo, hi] where the EIP-1967 impl slot changes (assumes monotone runs)."""
+    seen = []
+    while len(seen) < max_changes:
+        a, b = impl_of(addr, lo), impl_of(addr, hi)
+        if a == b:
+            break
+        x, y = lo, hi
+        while y - x > 1:
+            m = (x + y) // 2
+            if impl_of(addr, m) == a:
+                x = m
+            else:
+                y = m
+        ts = i(rpc("eth_getBlockByNumber", [hex(y), False])["timestamp"])
+        seen.append({"label": label, "addr": addr, "block": y, "ts": ts, "from": a,
+                     "to": impl_of(addr, y)})
+        print(f"{label:16s} {addr} CHANGE @{y} {time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime(ts))} "
+              f"{a} -> {impl_of(addr, y)}")
+        lo = y
+    return seen
+
+
+def generation_scan(lo, hi, max_changes=6):
+    print(f"# rpc={RPC} generation-scan lo={lo} hi={hi}")
+    out = []
+    for name in POOLS:
+        p = POOLS[name]
+        for kind, addr in (("treasury", p["treasury"]), ("storage", p["storage"]),
+                           ("am", OLD_AM_FALLBACK[name])):
+            out += impl_history(f"{name}.{kind}", addr, lo, hi, max_changes)
+    print("\n# JSON-BEGIN")
+    print(json.dumps({"rpc": RPC, "generation_scan": out}))
+
+
 def probe(name, block):
     p = POOLS[name]
-    out = {"block": block, "pool": name}
+    out = {"block": block, "pool": name,
+           "ts": i(rpc("eth_getBlockByNumber", [hex(block), False])["timestamp"])}
     try:
         cfg = [("0x" + x[-40:]) for x in words(call(p["treasury"], S["getConfiguration()"], block))]
     except RuntimeError as e:
@@ -241,7 +319,7 @@ def show(r):
         print(f"   code: treasury={r['treasury_code']}B storage={r['storage_code']}B ip={r['ip_code']}B")
         return
     s = r["surplus_wei"]
-    print(f"\n## {r['pool']} @ {r['block']}  type={r['am_type']} am={r['am']} code={r['am_code']}B "
+    print(f"\n## {r['pool']} @ {r['block']}  ts={r.get('ts')}  type={r['am_type']} am={r['am']} code={r['am_code']}B "
           f"src={r.get('am_source')}" + (f" treasury_config_err={r['treasury_config_err']}"
                                          if r.get('treasury_config_err') else ""))
     print(f"   impl slot            = {r['am_impl']}   router_code={r.get('router_code')}B "
@@ -273,6 +351,16 @@ def show(r):
 
 
 def main():
+    if "--deploy-scan" in sys.argv:
+        k = sys.argv.index("--deploy-scan")
+        lo, hi = int(sys.argv[k + 1]), int(sys.argv[k + 2])
+        deploy_scan(lo, hi)
+        return
+    if "--generation-scan" in sys.argv:
+        k = sys.argv.index("--generation-scan")
+        mx = int(sys.argv[k + 3]) if len(sys.argv) > k + 3 else 6
+        generation_scan(int(sys.argv[k + 1]), int(sys.argv[k + 2]), mx)
+        return
     pins = PINS
     if len(sys.argv) > 1 and sys.argv[1] != "--rpc":
         pins = [int(x) for x in sys.argv[1:]]
