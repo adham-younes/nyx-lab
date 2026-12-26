@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T04:45:00Z",
+ "updated": "2026-12-26T05:20:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -268,6 +268,11 @@
    "status": "done",
    "note": "S43: v1 accrued.vault==AM (16/16) and G1==G2 (16/16) => AM yield inside the claim; v1 surplus = cPF+cRF+soap+R exact 16/16, R positive 16/16 (232.281098..23,930.557650, 0.12-2.62% of claim; 100% of surplus at 17.0M USDT); v2 surplus = float+vault-LP-I5 with I5=-4750/-379 wad at 26M (sub-AM-unit) and <=9.7% earlier; M-142 mechanism refuted; R composition UNKNOWN (no getLogs).",
    "at": "2026-12-26T04:45:00Z"
+  },
+  "s18_fee_book_attribution": {
+   "status": "done",
+   "note": "S44 (read-only drpc archive eth_call). M-158: storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury]; v1 R == pubFee+treasury+resid 16/16; fee books 45.05-100.00% of R. M-159: pubFee always a multiple of 10 tokens (M-006 confirmed from the accumulator). M-160: resid on a 25.000000-token lattice 16/16, max dev 7.22 asset wei; composition UNKNOWN (live bucket getter absent; logs unusable). M-161: head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT == S2/M-011 within I5; surplus is 99.293%/99.663% protocol fee books. M-162 corrects S43 \u00a76 (unbooked-fee hypothesis refuted for the dominant part). No payable candidate.",
+   "at": "2026-12-26T05:20:00Z"
   }
  },
  "next": "s17_stored_rate_vs_realised_yield: decompose the surplus trend into fee-accrued-into-rate vs yield-realised-into-assets using the rows already produced by findings/harness/legacy-am-valuation.py (pins 15,346,642..17,100,000) so S40/M-142's mechanism is a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, observed 18x (16 pre-v2 impl changes 2022-08-15..17.1M, 18,333,744 v1->v2, 20,884,395 ->AmmPoolsAssetManagement). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
@@ -1263,5 +1268,26 @@
    }
   },
   "corrects": "S40/M-142 INFERRED mechanism"
+ },
+ "fee_book_attribution_head": {
+  "harness": "findings/harness/legacy-am-valuation.py --fee-attrib PIN...",
+  "raw": "findings/snapshots/fee-attrib-20261226T0504Z/{fee-attrib-v1,fee-attrib-v2}.txt",
+  "identity_v1": "R = float+accrued.vault-(cPF+cRF+LP) = pubFee + treasury + resid  (16/16)",
+  "identity_v2_head": "surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT (== M-011 within I5)",
+  "getExtendedBalance_words": [
+   "cPF",
+   "cRF",
+   "LP",
+   "vault",
+   "iporPublicationFee",
+   "treasury"
+  ],
+  "pubfee_quantum": "10 tokens (10..7230 observed = 1..723 publications)",
+  "resid_quantum": "25 tokens, 16/16, max dev 7.22 asset wei",
+  "getIporPublicationFee_v2": "ABSENT on every v2-era treasury impl -> UNKNOWN, never 0",
+  "head_fee_books": {
+   "USDC": "703.624163078294877047 of 708.639481273282321670",
+   "USDT": "895.560885665680743737 of 898.585890444120913828"
+  }
  }
 }

@@ -550,3 +550,48 @@
   re-read — NO; (ix) generation differs on re-read — **18 observed** historically. **No new surface, no payable
   candidate; S28 stands.** Queued: the five standing read-only probes at a fresh pin. Renewal is operator-held
   (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).
+
+- 2026-12-26T05:20Z | NOW (this tick, read-only) — **s18_fee_book_attribution DONE**:
+  `findings/S44-FEE-BOOK-ATTRIBUTION.md`; harness `legacy-am-valuation.py --fee-attrib PIN...` (extended in
+  place) + raw `findings/snapshots/fee-attrib-20261226T0504Z/{fee-attrib-v1,fee-attrib-v2}.txt`. Read-only
+  `eth_call`/`eth_getCode`/`eth_getStorageAt` on archive state (drpc); **no fork, no transaction, no gate op.**
+- 2026-12-26T05:20Z | METHOD (binding, new): the surplus question never needed logs. IPOR v1 tracks its own fee
+  revenue in the SAME storage contract: `storage.getExtendedBalance()` = `[cPF, cRF, LP, vault,
+  iporPublicationFee, treasury]` — 6 words on every generation read — and `treasury.getIporPublicationFee()`
+  is the live accumulator. Selector presence was checked with `PUSH4` against the **impl** in force at each
+  pin (M-147/M-153), never the 680 B proxy. `getIporPublicationFee()` is **ABSENT on every v2-era treasury
+  impl** (`0x866d6c95…eb49`, `0xabcb3ad4…a82b`) -> recorded UNKNOWN, never 0.
+- 2026-12-26T05:20Z | M-158 (OBSERVED): v1 `R = pubFee + treasury + resid` at **16/16** pin-pool pairs with no
+  free parameter. Fee books / R: 57.84, 56.95, 66.90, 72.94, 77.80, 83.76, 82.39, 92.50, 73.75, 93.57, 45.05,
+  95.35, 96.07, 100.00, 97.24, 99.37 %. **The 17.0 M USDT pin is now exact**: `R` = `pubFee+treasury` to
+  `−4.85e-6` tokens (S43's "100 % of the surplus is `R`" becomes "100 % is two named protocol books").
+  `R` is not monotone because both accumulators get **drained** when fees are swept, not because it is yield.
+- 2026-12-26T05:20Z | M-159 (OBSERVED): `iporPublicationFee` is always an exact multiple of **10 tokens**
+  (10,20,40,130,170,260,270,280,350,380,390,410,440,460,510,550,630,710,810,820,880,1100,1150,1350,1860,
+  3140,6710,7080,7230 = 1…723 publications). Independent on-chain confirmation of M-006's 10-unit publication
+  fee, read from the accumulator instead of the parameter getter; also what makes the word-4 naming safe.
+- 2026-12-26T05:20Z | M-160 (OBSERVED, **structural**): `resid = R − pubFee − treasury` sits on a
+  **25.000000-token lattice at 16/16**, max deviation `7.22` asset wei (< 3e-7 relative), invariant across
+  both pools, both storage impls (`0x644149b8…`, `0x5f4829b1…`) and four orders of magnitude of `R`
+  (resid 0 … 13,150). Composition **UNKNOWN**; HYPOTHESIS (a) the live treasury/developer bucket exceeds the
+  settled copy by an amount that settles in 25-token steps, (b) a strategy-side (Compound/Aave) valuation
+  rounding re-quantised by the 8-dec AM share price. **Decisive test unavailable**: no live bucket getter on
+  the generation in force (v1 Milton exposes only `getIporPublicationFee`/`getBalance`/`getAccruedBalance`/
+  `getVersion`) and `eth_getLogs` is unusable (S40/M-144). Parked as HYPOTHESIS, not a finding.
+- 2026-12-26T05:20Z | M-161 (OBSERVED, **the standing surplus shrinks 100×**): at head
+  `surplus − (pubFee + treasury)` = `5.015318194987` USDC / `3.025004778440` USDT = S2/M-011's delta
+  (`+5.015318194987439873` / `+3.025004778440169712`) to within the v2 `I5` term (`−4,750`/`−379` wad).
+  So of the 708.639481 USDC surplus, **703.624163 is the pool's own `iporPublicationFee` + `treasury`**
+  (99.293 %), and 895.560886 of 898.585890 USDT (99.663 %). **Read S43 §7 and the S28 summary this way**:
+  the genuinely unexplained part is 5.02/3.03 tokens, not 708/899. Both remain protocol-favourable and
+  non-extractable (redemption pays the stored rate, M-137).
+- 2026-12-26T05:20Z | M-162 (CORRECTION of S43 §6): the HYPOTHESIS *"`R` is unbooked swap fee / unsettled
+  interest / donations landing in the treasury without a matching book entry"* is **REFUTED for the dominant
+  part** — the publication fee and the swap-fee treasury share do have book entries and account for
+  45 %–100 % of `R`. What survives is the 25-token `resid`. S43's *numbers* are untouched.
+- 2026-12-26T05:20Z | TRIGGER SCOREBOARD: (i) impl slot — not re-run this tick (S42 head: 8/8 SAME);
+  (ii) ipToken keccak — not re-run (4/4 SAME); (iii)–(vi) not re-run (S38 `IPOR_008`, 24/24 paused, gap 0,
+  18/18+12/12+36/36 wiring); (vii) new routed frame choosing `from` — none; (viii) impl/wired target differs on
+  re-read — NO; (ix) generation differs on re-read — **18 observed** historically. **No new surface, no payable
+  candidate; S28 stands.** Queued: the five standing read-only probes at a fresh pin. Renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`); execution stays paused (post-window).

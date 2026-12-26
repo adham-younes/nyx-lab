@@ -1,33 +1,37 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T04:45Z  (POST-WINDOW read-only. s17_stored_rate_vs_realised_yield DONE:
-            findings/S43-STORED-RATE-VS-REALISED-YIELD.md; read-only eth_call/eth_getCode/eth_getStorageAt on
+updated   : tick 2026-12-26T05:20Z  (POST-WINDOW read-only. s18_fee_book_attribution DONE:
+            findings/S44-FEE-BOOK-ATTRIBUTION.md; harness `--fee-attrib`; read-only eth_call/eth_getCode on
             archive state (drpc); no fork, no transaction, no gate op, no wrapper.
-            (1) M-154 OBSERVED - v1 `treasury.getAccruedBalance().vault` == AM.totalBalance(treasury) to the
-            wei at 16/16 pin-pool pairs, and G1 (accrued_LP - settled_LP) == G2 (accrued_vault - settled_vault)
-            at 16/16 => every wei of AM change since settlement is booked into the LP word, hence into rate and
-            the claim. Realised strategy yield is INSIDE the claim.
-            (2) M-155 OBSERVED - v1 closed form `surplus = cPF + cRF + soap + R`, exact 16/16 (asserted in the
-            harness). R = float + accrued.vault - (accrued.cPF+accrued.cRF+accrued.LP) = treasury tokens minus
-            the pool's settled books; positive 16/16, 232.281098 (15.4M USDT) .. 23,930.557650 (16.75M USDC),
-            0.12-2.62% of claim. At 17.0M USDT cPF=cRF=soap=0, so the whole 19,806.803864 surplus IS R.
-            (3) M-156 OBSERVED - v2 `surplus = float + vault - LP - I5`, I5=(claim-LP)-(AM-vault): -4,750 wad
-            (USDC) / -379 wad (USDT) at 26M (below one 8-dec AM unit); lag -2,267.23..+1,563.93 earlier (<=9.7%
-            of surplus, changes sign, decays). The v2 stored rate also carries AM yield.
-            (4) M-157 CORRECTION of S40/M-142: "the stored rate does not step up when the AM earns yield; yield
-            lands ahead of the claim" is REFUTED in both eras. What is left over is a bookkeeping residual, not
-            yield, and it cannot be the vault fee (2.99e9 wei/s = 0.094 tok/yr, five orders too small). R's
-            composition is UNKNOWN (no getLogs on any free endpoint) -> HYPOTHESIS only, not a finding.
-            (5) METHOD: getSoapIndicators() is ABSENT on both v1 impls (PUSH4 checked against the impl, not the
-            680 B proxy) => soap is implied only (soap = accrued.LP - claim), labelled INFERRED; reproduces
-            S42's -1,120.483011 at 17.1M USDC to the wei. Two identities of the first smoke run were wrong
-            (settled books as claim basis; vault == AM) and are recorded in S43 section 2.
-            (6) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
+            (1) M-158 OBSERVED - the settled books carry TWO protocol buckets beyond the four balance words:
+            storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury] (6 words, every
+            generation read). v1 identity R == pubFee + treasury + resid holds 16/16 with no free parameter;
+            the fee books explain 45.05%-100.00% of R (57.8/57.0/66.9/72.9/77.8/83.8/82.4/92.5/73.8/93.6/
+            45.1/95.4/96.1/100.0/97.2/99.4 %).
+            (2) M-159 OBSERVED - iporPublicationFee is always an exact multiple of 10 tokens (10..7230);
+            independent on-chain confirmation of the M-006 10-unit publication fee, from the accumulator.
+            (3) M-160 OBSERVED - resid = R - pubFee - treasury lands on a 25.000000-token lattice at 16/16,
+            max deviation 7.22 asset wei (< 3e-7 relative), invariant across pools/impls/4 orders of R.
+            Composition still UNKNOWN; HYPOTHESIS (a) live bucket > settled copy settling in 25-token steps,
+            (b) strategy valuation rounding re-quantised by the 8-dec AM share price. Decisive test needs a
+            LIVE bucket getter (v1 Milton exposes only getIporPublicationFee/getBalance/getAccruedBalance/
+            getVersion) or logs (unusable) -> parked, not a finding.
+            (4) M-161 OBSERVED - at head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440
+            USDT == S2/M-011's delta to within the v2 I5 term (-4,750/-379 wad). The standing surplus is
+            99.293%/99.663% the pool's OWN fee books (703.624163 of 708.639481; 895.560886 of 898.585890);
+            the "unowned surplus" shrinks to 5.02/3.03 tokens. S43 §7 and the S28 summary must be read that way.
+            (5) M-162 CORRECTION of S43 §6: "R is unbooked swap fee / unsettled interest / donations" is
+            REFUTED for the dominant part - those fees DO have book entries; only the 25-token resid survives.
+            (6) METHOD: getIporPublicationFee() is ABSENT on every v2-era treasury impl (PUSH4 checked against
+            the impl, not the 680 B proxy) -> recorded UNKNOWN, never 0.
+            (7) No new surface, no payable candidate; S28 stands. Execution stays paused (post-window).
 Next: five standing read-only probes at a fresh pin (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py,
       full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on
       a scoreboard trigger (i)-(ix). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking
       read-only, never issue/extend a grant.
-  [done    ] s17_stored_rate_vs_realised_yield S43: surplus = cPF+cRF+soap+R (v1) / float+vault-LP-I5 (v2);
-                                    AM yield is inside the claim; M-142 mechanism refuted; R composition UNKNOWN.
+  [done    ] s18_fee_book_attribution S44: R = pubFee + treasury + 25-token resid (16/16); head surplus is
+                                    99.3%/99.7% protocol fee books; tail 5.015318/3.025005 == M-011; M-162
+                                    corrects S43 §6.
+
 stages:
   [done    ] intel                    KEV 1867; DeFi classes: spot-price manipulation, fee accounting, approval abuse
   [done    ] programs                 149 Immunefi live; IPOR primary (no KYC, PoC req, 13 ETH assets)

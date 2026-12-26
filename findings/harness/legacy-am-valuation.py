@@ -59,7 +59,8 @@ S = {s: sel(s).removeprefix("0x") for s in
       "getStrategyCompound()", "getAsset()", "paused()", "getVersion()",
       "getJoseph()", "getIpToken()", "getStanley()", "getAccruedBalance()",
       "totalSupply()", "getBalance()", "getIpTokenExchangeRate(address)",
-      "strategyAave()", "strategyCompound()", "decimals()", "getSoapIndicators()")}
+      "strategyAave()", "strategyCompound()", "decimals()", "getSoapIndicators()",
+      "getExtendedBalance()", "getIporPublicationFee()")}
 
 
 def w(n):
@@ -427,6 +428,89 @@ def decompose(pins):
     print(json.dumps({"rpc": RPC, "decompose": rows}))
 
 
+def fee_attrib(pins):
+    """S44: attribute the surplus residual to the pool's own fee books.
+
+    S43 (M-155/M-157) left `R = float + accrued.vault - (cPF+cRF+LP)` unexplained and blocked on
+    event logs. It does not need logs: the SAME settled books carry two protocol buckets after
+    the four balance words — `storage.getExtendedBalance()` = [cPF, cRF, LP, vault,
+    iporPublicationFee, treasury] — and `treasury.getIporPublicationFee()` is the live accumulator.
+
+    Test (per pin, per pool):
+        surplus == cPF + cRF + (LP - claim) + pubFee + treasury + resid      (v1, claim = Joseph rate)
+        R       == pubFee + treasury + resid                                (v1 algebraic form)
+        surplus == pubFee + treasury + resid + I5-ish                       (v2, reported as-is)
+    A selector is checked with PUSH4 against the impl in force before its answer is used
+    (M-147/M-153: absent getter == UNKNOWN, never 0).
+    """
+    print(f"# rpc={RPC} fee-attrib pins={pins}")
+    rows = []
+    for block in pins:
+        for name in POOLS:
+            r = probe(name, block)
+            p = POOLS[name]
+            dec = 10 ** (18 - p["dec"])
+            stor_impl = "0x" + format(i(rpc("eth_getStorageAt", [p["storage"], hex(EIP1967_IMPL), hex(block)])),
+                                      "040x")
+            row = {k: r.get(k) for k in ("block", "pool", "ts", "am_type", "am", "float", "lp_claim",
+                                         "surplus_wad", "surplus_wei", "rate_source")}
+            row["storage_impl"] = stor_impl
+            row["ext_selector"] = has_selector(stor_impl, block, S["getExtendedBalance()"])
+            row["pf_selector"] = has_selector(r["treasury_impl"] if "treasury_impl" in r else
+                                             impl_of(p["treasury"], block), block, S["getIporPublicationFee()"])
+            ext = []
+            if row["ext_selector"]:
+                ext = [int(x, 16) for x in words(call(p["storage"], S["getExtendedBalance()"], block))]
+            row["extended"] = ext
+            pf_live = None
+            if row["pf_selector"]:
+                raw = call(p["treasury"], S["getIporPublicationFee()"], block)
+                wl = words(raw)
+                pf_live = int(wl[0], 16) if wl else None
+            row["pubfee_getter_wad"] = pf_live
+            a = r.get("milton_accrued") or []
+            row["accrued"] = a
+            R = None
+            if r["float"] is not None and len(a) >= 4:
+                R = r["float"] * dec + a[3] - (a[0] + a[1] + a[2])
+            row["R_wad"] = R
+            if len(ext) >= 6:
+                row["pubfee_settled"] = ext[4]
+                row["treasury_settled"] = ext[5]
+                row["fee_books"] = ext[4] + ext[5]
+                if R is not None:
+                    row["resid_wad"] = R - ext[4] - ext[5]
+                if r["surplus_wad"] is not None:
+                    row["surplus_minus_books_wad"] = r["surplus_wad"] - ext[4] - ext[5]
+            rows.append(row)
+            print(f"\n## {name} @ {block} ts={row['ts']} era={'v1' if r.get('rate_source') == 'joseph_v1' else 'v2'} "
+                  f"am_type={row['am_type']} storage_impl={stor_impl} ext={row['ext_selector']} "
+                  f"pf_getter={row['pf_selector']}")
+            if len(ext) >= 6:
+                print(f"   settled  cPF={ext[0]:,} cRF={ext[1]:,} LP={ext[2]:,} vault={ext[3]:,}")
+                print(f"   fee books  pubFee={ext[4]:,} treasury={ext[5]:,} sum={ext[4]+ext[5]:,}")
+            if pf_live is not None:
+                print(f"   treasury.getIporPublicationFee() (live) = {pf_live:,}")
+            if R is not None and len(ext) >= 6:
+                print(f"   R (float+accrued.vault-(cPF+cRF+LP))   = {R:,}")
+                print(f"   resid = R - pubFee - treasury          = {R - ext[4] - ext[5]:,}")
+            if r["surplus_wad"] is not None and len(ext) >= 6:
+                print(f"   surplus - pubFee - treasury            = {r['surplus_wad'] - ext[4] - ext[5]:,}")
+            time.sleep(0.2)
+    print("\n# FEE-BOOK ATTRIBUTION (wad; resid tiny = the surplus is the pool's own fee books + resid)")
+    hdr = ("pin", "pool", "era", "R", "pubFee", "treasury", "fee books", "resid", "surplus-fee books")
+    print("  " + " ".join(f"{h:>20}" for h in hdr))
+    for row in rows:
+        v = lambda x: "n/a" if x is None else f"{x:,}"
+        print(f"  {row['block']:>10} {row['pool']:4s} "
+              f"{'v1' if row['rate_source'] == 'joseph_v1' else 'v2'} " + " ".join(
+                  f"{v(x):>20}" for x in (row.get("R_wad"), row.get("pubfee_settled"),
+                                          row.get("treasury_settled"), row.get("fee_books"),
+                                          row.get("resid_wad"), row.get("surplus_minus_books_wad"))))
+    print("\n# JSON-BEGIN")
+    print(json.dumps({"rpc": RPC, "fee_attrib": rows}))
+
+
 def main():
     if "--deploy-scan" in sys.argv:
         k = sys.argv.index("--deploy-scan")
@@ -441,6 +525,10 @@ def main():
     if "--decompose" in sys.argv:
         k = sys.argv.index("--decompose")
         decompose([int(x) for x in sys.argv[k + 1:]])
+        return
+    if "--fee-attrib" in sys.argv:
+        k = sys.argv.index("--fee-attrib")
+        fee_attrib([int(x) for x in sys.argv[k + 1:]])
         return
     pins = PINS
     if len(sys.argv) > 1 and sys.argv[1] != "--rpc":
