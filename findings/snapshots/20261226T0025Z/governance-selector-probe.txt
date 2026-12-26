@@ -1,0 +1,10 @@
+pause(bytes4[])                  REVERT 'IPOR_011'
+unpause(bytes4[])                REVERT 'IPOR_014'
+addPauseGuardians(address[])     REVERT 'IPOR_014'
+removePauseGuardians(address[])  REVERT 'IPOR_014'
+batchExecutor(bytes[])<empty>    RETURN 0x00000000000000000000000000000000000000000000000000000000000000200000
+batchExecutor([pause])           REVERT 'IPOR_012'
+appointToOwnership(deadbeef)     REVERT 'IPOR_014'
+confirmAppointmentToOwnership()  REVERT 'IPOR_007'
+initialize(bool)                 REVERT 'Initializable: contract is already initialized'
+initialize(bool=true)            REVERT 'Initializable: contract is already initialized'

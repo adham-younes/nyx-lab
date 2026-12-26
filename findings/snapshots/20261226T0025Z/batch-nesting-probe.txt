@@ -1,0 +1,27 @@
+# A. pause flag of selectors missing from the S13 census
+  f8ddf397 paused=0  pause(bytes4[])
+  ac544a04 paused=0  unpause(bytes4[])
+  c43b6687 paused=0  addPauseGuardians(address[])
+  ac522e24 paused=0  removePauseGuardians(address[])
+  8adc2cfd paused=0  batchExecutor(bytes[])
+  f85e61a7 paused=0  appointToOwnership(address)
+  04b4c226 paused=0  confirmAppointmentToOwnership()
+  d53a822f paused=0  initialize(bool)
+  fce40ef7 paused=0  pauseWelcomeMail(address,uint256)
+
+# B. bare selector, no args: does the pause check precede ABI decoding?
+  paused?     a9c659c3 openSwapPayFixed28daysStEth        REVERT 'IPOR_015'
+  paused?     bf9645cc openSwapPayFixed60daysStEth        REVERT 'IPOR_015'
+  paused?     53ee8fa0 openSwapPayFixed90daysStEth        REVERT 'IPOR_015'
+  paused?     6e407333 openSwapReceiveFixed60daysStEth    REVERT 'IPOR_015'
+  paused?     4de364ad openSwapPayFixed60daysUsdc         REVERT 'IPOR_015'
+  not paused  9606f781 closeSwapsStEth                    REVERT 'Address: low-level delegate call failed'
+  not paused  137a3595 provideLiquidityStEth              REVERT 'Address: low-level delegate call failed'
+
+# C. nesting through batchExecutor (EOA caller)
+  batchExecutor empty                                  RETURN 0x00000000000000000000000000000000000000000000000000000000000000200000
+  batchExecutor [pause(bytes4[])]                      REVERT 'IPOR_012'
+  batchExecutor [transferToTreasury(stETH,0)]          REVERT 'IPOR_404'
+  batchExecutor [provideLiquidityStEth(deadbeef,0)]    REVERT 'IPOR_400'
+  batchExecutor [openSwapPayFixed60daysStEth(bare)]    REVERT 'IPOR_015'
+  batchExecutor [openSwapPayFixed28daysUsdc(bare)]     REVERT 'IPOR_015'

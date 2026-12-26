@@ -1,7 +1,7 @@
 {
   "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
   "created": "2026-12-24T20:17:33.147121+00:00",
-  "updated": "2026-12-26T00:12:00Z",
+  "updated": "2026-12-26T00:50:00Z",
   "stages": {
     "intel": {
       "status": "done",
@@ -210,9 +210,14 @@
       "status": "done",
       "note": "S30/M-093..M-097 @block 26,710,861 (read-only eth_call; pycryptodome keccak; no cast/anvil). M-093: 8/8 proxy EIP-1967 impl slots SAME as S29 (26,708,272) => the audited code is still running; new baseline keccak256 of runtime code for the 4 immutable ipTokens (ipUSDC 4412B d0b52fed..., ipUSDT 4412B 3d745ef0..., ipweETH 5577B 4c10088b..., ipstETH 4027B 882e759c...); router lock slot 1000004 = 1 (NOT_ENTERED); paused() reverts IPOR_012 (selector not routed) => not a liveness signal. M-094: four-pool pin; USDC surplus 708.639481 / USDT 898.585890 identical to the wei to M-045 (5th independent pin); weETH rate 1.108586957762390199 exact; stETH ipToken supply identical to S29 (26.099860015917816652); coverage USDC 1.007653x USDT 1.052692x stETH 1.035318x weETH 1.000000x. M-095: stETH exit wall re-measured end-to-end (state-override holder, ipstETH balance slot 2): max redeem 1.959627270698547363 ipstETH = 2.278477 stETH = 7.508% of LP; vault withdraw max 2.270612264769697729, first revert 2.270612264798249221, bound-idle 0.020150499727963628. Reproduces S26. M-096 NEW: vault idle/NAV = 0.00114017 (S26 @26,705,266) -> 0.00114007 (now) i.e. fixed 0.11400%; idle +0.000676324422585232 over 5,595 blocks = 1.209e-7 stETH/block => the instant-liquidity window is a fixed-fraction refilling buffer, not draining or frozen; refines M-086, no escalation. M-097: weETH AM leg 0x087b4042 = 'Fusion weETH looping Ethereum' (fusnweETH, 20 dec, immutable): totalAssets 0, totalSupply 0, treasury shares 0, vault weETH 0; the whole 0.486320372188819783 weETH pool is treasury float => no wall on weETH. VERDICT: no new surface, no payable candidate.",
       "at": "2026-12-26T00:12:00Z"
+    },
+    "s6_router_census": {
+      "status": "done",
+      "note": "S31/M-098..M-102 @block 26,710,935 (read-only eth_call/eth_getCode/eth_getStorageAt). Corrected S13's census: 37/110 selectors were hashed with unresolved struct names and the set omits every governance entry point; the deployed impl compares PUSH32 left-aligned selectors (148 constants). All 110 canonical census selectors verified routed (110/110). Full pause census of all 76 state-changing selectors, two independent reads, 0 mismatches: 24 paused = 4 assets x 2 directions x 3 tenors of openSwap (S23 had checked only the 28-day four). The 11 state-changing entry points missing from the census are all gated (IPOR_011/014/007/Initializable); batchExecutor is EOA-callable but nested calls hit the inner gate (IPOR_015 for paused opens) so no pause bypass. New error-code map: IPOR_015 = function paused, IPOR_011 = not pause guardian, IPOR_012 = selector not routed. No payable candidate; S28 verdict stands.",
+      "at": "2026-12-26T00:50:00Z"
     }
   },
-  "next": "s4_summary DONE (S28 written). Idle read-only; next productive action only on a new pool event (drift pin) or an on-chain impl-slot change (re-open static).",
+  "next": "standing watch only: run findings/harness/upgrade-watch-pin.py (impl slots + ipToken keccaks + four-pool pin) and re-open static review ONLY if an impl slot or an ipToken keccak changes. No payable candidate exists; renewal is operator-held (findings/RENEWAL-REQUEST.md).",
   "facts": {
     "steth_pool_config": {
       "autoRebalanceThreshold": 1,
@@ -642,6 +647,47 @@
         "coverage": "1.000000"
       },
       "note": "M-090 read-only eth_call pin; USDC/USDT surplus identical to M-045 to the wei; all pools solvent; no anomaly."
+    },
+    "router_selector_census_26710935": {
+      "block": 26710935,
+      "impl": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+      "runtime_bytes": 20089,
+      "dispatch_encoding": "PUSH32 with selector left-aligned (7f<sel>0000...), NOT PUSH4",
+      "constants_harvested": 148,
+      "census_entries": 110,
+      "census_verified_routed": "110/110",
+      "extra_constants": 50,
+      "extra_breakdown": {
+        "compiler_abi": 9,
+        "routed_view": 20,
+        "gate_revert_or_state_changing": 14,
+        "not_routed_ipor_012": 7
+      },
+      "pause_census": "24 paused / 52 not paused of 76 state-changing selectors; storage slot 1000005 and paused(bytes4) agree 100%",
+      "paused_set": "all 24 openSwap* = {stETH,USDC,USDT,DAI} x {pay,receive} x {28,60,90}d",
+      "noncanonical_s13_selectors": 37,
+      "example_correction": "openSwapPayFixed28daysStEth S13=0x87a44973 canonical=0xa9c659c3",
+      "extra_state_changing_selectors": {
+        "pause(bytes4[])": "0xf8ddf397 -> IPOR_011",
+        "unpause(bytes4[])": "0xac544a04 -> IPOR_014",
+        "addPauseGuardians(address[])": "0xc43b6687 -> IPOR_014",
+        "removePauseGuardians(address[])": "0xac522e24 -> IPOR_014",
+        "appointToOwnership(address)": "0xf85e61a7 -> IPOR_014",
+        "confirmAppointmentToOwnership()": "0x04b4c226 -> IPOR_007 (from a real sender)",
+        "initialize(bool)": "0xd53a822f -> already initialized",
+        "setAssetLensData": "0xddc1b17a -> IPOR_014",
+        "setAmmGovernancePoolConfiguration": "0x2ac27826 -> IPOR_014",
+        "setAssetServices": "0x671be917 -> IPOR_014",
+        "batchExecutor(bytes[])": "0x8adc2cfd -> empty array succeeds (no state); nested items revert with the inner gate"
+      },
+      "emergency_close_correction": "routed form is 0xe4340da9 (uint256[],uint256[],(RI,RI)) -> IPOR_014; S23's 0x260c0142/0x8d723b03/0x7a08355b are NOT routed (IPOR_012)",
+      "error_codes": {
+        "IPOR_012": "selector not routed",
+        "IPOR_015": "function paused",
+        "IPOR_011": "not pause guardian",
+        "IPOR_014": "not owner",
+        "IPOR_007": "not appointed owner"
+      }
     }
   },
   "mode": "post_window_readonly",

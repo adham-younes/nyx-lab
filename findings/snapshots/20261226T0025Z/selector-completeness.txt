@@ -1,0 +1,55 @@
+# block=0x1979397 impl=0xcc735caf5354415308dbd826e9734a70b69461d6 constants=148 census=110
+
+# constants outside the S13 census
+046df835  getOfferedRate(address,uint8,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes),(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes)) REVERT Address: low-level delegate call failed
+04b3aae7  (unnamed)                      REVERT IPOR_012
+04b4c226  confirmAppointmentToOwnership() ROUTED view (empty)
+08c379a0  COMPILER/ABI   Error(string)
+1bcbf257  (unnamed)                      REVERT IPOR_012
+2ac27826  setAmmGovernancePoolConfiguration(address,(uint8,address,address,address,address,address,address,address)) REVERT IPOR_014
+2f2e4bee  weEth()                        ROUTED view 0x000000000000000000000000cd5fe23c85820f7b72d0926fc9b05b43e359b7ee
+3659cfe6  COMPILER/ABI   upgradeTo(address)
+4261f4d8  isPauseGuardian(address)       REVERT raw 0x
+4ce5cc6b  ammCloseSwapServiceUsdt()      ROUTED view 0x00000000000000000000000011a02a63e9142ed929b9fd95357762fc7bab56f9
+4e487b71  COMPILER/ABI   Panic(uint256)
+4f1ef286  COMPILER/ABI   upgradeToAndCall(address,bytes)
+4f9c6ae7  (unnamed)                      REVERT IPOR_012
+52d1902d  COMPILER/ABI   proxiableUUID()
+5379ea9f  (unnamed)                      REVERT IPOR_012
+542d2bf1  stakeService()                 ROUTED view 0x0000000000000000000000003790383f8685b439391dc1bc56f7b3f82236f6c7
+59237eba  paused(bytes4)                 REVERT raw 0x
+59f41cc9  ammCloseSwapLens()             ROUTED view 0x000000000000000000000000066cbd24d8285e25cb38222ea669735bdebbaac2
+671be917  setAssetServices(address,(address,address,address)) REVERT IPOR_014
+6bd50cef  getConfiguration()             ROUTED view 0x000000000000000000000000476c44e60a377c1d23877e9dd2955c384b2dcd8c
+715018a6  COMPILER/ABI   renounceOwnership()
+73a129cc  ammPoolsLens()                 ROUTED view 0x0000000000000000000000001f44c5ada019cbb0729e277775877ccdb940e04a
+7c6a87b8  ammCloseSwapServiceUsdc()      ROUTED view 0x0000000000000000000000009a9f60349e2da59250433276b3ef474f1f69f8e8
+81e1176a  ammOpenSwapService()           ROUTED view 0x0000000000000000000000004ef45eccc64e4bb36b9c46b9ad353855a48016d1
+8adc2cfd  batchExecutor(bytes[])         REVERT raw 0x
+8da5cb5b  COMPILER/ABI   owner()
+91d88cf8  ammPoolsLensBaseV1()           ROUTED view 0x000000000000000000000000ce96800a16791d68ee96706915ead714d67db70d
+99940ece  stEth()                        ROUTED view 0x000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe84
+a93b3dcd  liquidityMiningLens()          ROUTED view 0x000000000000000000000000769d54d25dd9da2159fa690e67b27484eeb39e98
+aaf10f42  COMPILER/ABI   getImplementation()
+ac522e24  removePauseGuardians(address[]) REVERT raw 0x
+ac544a04  unpause(bytes4[])              REVERT raw 0x
+b6d7407a  (unnamed)                      REVERT IPOR_012
+b9344efe  (unnamed)                      ROUTED view 0x0000000000000000000000001d4c4c07e34a6b43f104204d243aae084d5f6e09
+bfaabe0d  powerTokenLens()               ROUTED view 0x0000000000000000000000005a4fc8f98ca356b7e957d18c155bc62e32d21ec3
+c43b6687  addPauseGuardians(address[])   REVERT raw 0x
+d24423a6  (unnamed)                      REVERT IPOR_012
+d2fdb662  ammCloseSwapServiceDai()       ROUTED view 0x000000000000000000000000735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9
+d53a822f  initialize(bool)               REVERT raw 0x
+d851cbda  getClosingSwapDetails(address,address,uint8,uint256,uint256,((uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes),(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))) REVERT Address: low-level delegate call failed
+dcfee2ab  ammSwapsLens()                 ROUTED view 0x000000000000000000000000476c44e60a377c1d23877e9dd2955c384b2dcd8c
+ddc1b17a  setAssetLensData(address,(uint8,address,address,address,address,address)) REVERT IPOR_014
+e20953f6  flowService()                  ROUTED view 0x000000000000000000000000d3486d81d52b52125b9fb1ae9d674645ece665ac
+ee138d0f  usdm()                         ROUTED view 0x00000000000000000000000059d9356e565ab3a36dd77763fc0d87feaf85508c
+f84abf18  (unnamed)                      REVERT IPOR_012
+f85e61a7  appointToOwnership(address)    REVERT raw 0x
+f8ddf397  pause(bytes4[])                REVERT raw 0x
+fa8dea65  ammPoolsService()              ROUTED view 0x000000000000000000000000912ae5d95bd86f4ae6e580a0fa14a124c998f337
+fad18f1c  ammGovernanceService()         ROUTED view 0x000000000000000000000000b64f71300626499d3d9f8e87bfa34f50c75f0470
+ffffffff  COMPILER/ABI   mask
+
+# SUMMARY constants=148 census=110 extra=50 {'compiler/abi': 9, 'routed-view': 20, 'gate-revert': 14, 'not-routed': 7}
