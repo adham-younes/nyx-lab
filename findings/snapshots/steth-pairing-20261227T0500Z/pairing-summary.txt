@@ -1,0 +1,10 @@
+router logs=2224 errors=0
+DAI: opens=37 distinct=37 range=(324, 360) | closes=40 distinct=40 range=(321, 360)
+   open_dups=0 close_dups=0 closed_no_open=[321, 322, 323] open_no_close=[]
+USDC: opens=1378 distinct=1378 range=(1, 1378) | closes=1378 distinct=1378 range=(1, 1378)
+   open_dups=0 close_dups=0 closed_no_open=[] open_no_close=[]
+USDT: opens=463 distinct=463 range=(1, 463) | closes=463 distinct=463 range=(1, 463)
+   open_dups=0 close_dups=0 closed_no_open=[] open_no_close=[]
+stETH: opens=172 distinct=172 range=(1, 172) | closes=172 distinct=172 range=(1, 172)
+   open_dups=0 close_dups=0 closed_no_open=[] open_no_close=[]
+TOTAL opens=2050 closes=2053

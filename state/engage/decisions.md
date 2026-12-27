@@ -1135,3 +1135,38 @@
   tx's `openSwap*StEth` calldata to the log layout; (b) **per-position stETH open->close pairing** (172 opens vs 384
   `CloseSwap(6-arg)` vs 219 `RedeemStEth`) — the accounting identity is closed (M-174/M-175/M-182) but whether every
   position closed exactly once is not measured. Do NOT re-derive the four ledgers, M-174/175/177/178/180/182-192.
+- 2026-12-27T06:05Z | **M-193 (OBSERVED): S59's last UNKNOWN event named by hash.** `0x8534de2e..21335beb` =
+  `OpenSwap(uint256,address,address,address,uint8,(uint256×8),uint256,uint256,(uint256×4))` — the BaseV1 `OpenSwap`
+  *with* an explicit `asset` field (17 data words; the legacy variant has 15 and no asset). Local keccak reproduces
+  the topic0 exactly; all 172 payloads decode sanely (inputAsset stETH 143 / `0xeeee` 29, direction 0:91 1:81, flat
+  0.005 oracle fee, tenors exactly 28/60/90 d = 140/24/8, `collateral>0` and `notional≥collateral` 172/172).
+- 2026-12-27T06:05Z | **M-193b (OBSERVED): stETH open selectors verified from the DEPLOYED ABI, not repo HEAD.**
+  Sourcify v2 ABI of `0x0ccccdc5b809c71ce5cd298907aad117513ab361` -> 6 entry points whose locally recomputed selectors
+  are `a9c659c3`/`bf9645cc`/`53ee8fa0` (pay 28/60/90) and `a8e36d85`/`6e407333`/`b82ebe87` (recv 28/60/90); all six
+  match. The same names taken from repo HEAD hash to different selectors (`0xef0d2d10` etc.) because the deployed
+  `RiskIndicatorsInputs` has 8 members (last one `bytes`) vs 6 at HEAD — **never name a deployed selector by hashing a
+  repo-HEAD signature string**; fetch the deployed ABI.
+- 2026-12-27T06:05Z | **M-194 (OBSERVED): scope-wide swap-position ledger — every in-scope swap closed exactly once.**
+  Full-life pairing by swapId: USDC 1,378/1,378, USDT 463/463, stETH 172/172, each side a distinct contiguous id set
+  1..N -> 0 duplicate opens, 0 duplicate closes, 0 unclosed, 0 orphan. Totals 2,050 opens (1,878 15-word + 172
+  17-word) vs 2,053 closes (1,669 7-arg + 384 6-arg) reconcile with M-190. The **double-close class is CLOSED for the
+  whole history of the 12 in-scope addresses.**
+- 2026-12-27T06:05Z | **M-195 (OBSERVED+INFERRED): the only asymmetry is 3 DAI ids.** DAI swapIds 321,322,323 carry a
+  `CloseSwap` with no in-scope `OpenSwap` (lowest in-scope DAI open id = 324). INFERRED, not proven: DAI opens are
+  emitted by the DAI `AmmTreasury`, outside the 12 in-scope addresses — the same emission split measured for
+  USDC/USDT (1,286/385 opens on treasury proxies vs 92/75 on the router). Scope artefact; no value claim.
+- 2026-12-27T06:05Z | METHOD TRAPS (binding, NEW): (a) two different topic0 both decode as `OpenSwap` — resolve the
+  *signature string* and hash it, never identify an event by name; (b) swapId counters are **per-pool**, so id-set
+  intersection across assets is meaningless (an early pass this tick produced a spurious "UNK ids ⊂ close ids" because
+  USDC ids 1..172 exist); (c) one id space can be opened from two addresses (treasury) and closed from two (legacy
+  7-arg at treasury, BaseV1 6-arg at router) — a router-only census reports ~180 phantom orphans; (d) mevblocker
+  rejects `"address": "<json list as string>"` (-32602), send a real JSON list; (e) `0xeeee..eeee` is IPOR's ETH
+  pseudo-asset in payloads, not a token.
+- 2026-12-27T06:05Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal is
+  operator-held (`findings/RENEWAL-REQUEST.md`); the agent never issues/edits/extends a grant.
+- 2026-12-27T06:05Z | Queued next (s35): (a) resume the standing watch (i)-(xii) at a fresh pin (last measured
+  26,719,188) — upgrade-watch-pin.py + wiring + freeze margins (~5 min, mevblocker under sustained load may need
+  backoff); (b) if a NEW surface is wanted, the only unmeasured value-bearing class left is the **fee book on the
+  stETH/weETH BaseV1 path at 6-decimal boundaries** — but M-021 bounded it at ≤0.5 asset unit and M-063/M-058 fixed
+  the ceiling, so re-read those before spending a tick; do NOT redo the four ipToken ledgers, M-174/175/177/178/180..195,
+  or this pairing.

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T05:10:00Z",
+ "updated": "2026-12-27T06:05:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -90,8 +90,8 @@
   },
   "post_window_readonly": {
    "status": "in_progress",
-   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Read-only chain access only; no fork, no tx, no gate op. 04:40Z tick: independent deploy-anchored cross-check of the legacy ipToken ledgers (M-187). 05:10Z tick (s32): FIRST scope-wide full-life event census (M-190, 1,172 windows, 19,801 logs, 0 gaps; reproduces all four ipToken ledgers exactly => 12-address filter is lossless), scope-wide privileged-op attribution (M-191: 118 txs, 4 operator EOAs; owner 0xD92E is a contract reached via Gnosis Safe 0xf6a9), upgrade lineage == EIP-1967 slot 8/8 (M-191b), governance parameter history decoded (M-192). The scope was actively used then shut down ~26.5M. S28 verdict unchanged: no payable candidate. Renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.",
-   "at": "2026-12-27T05:10:00Z"
+   "note": "grant G-5c3e21e6a836 expired 2026-12-25T04:45Z. Read-only chain access only; no fork, no tx, no gate op. 06:05Z tick (s34): scope-wide swap-position ledger -> 2,050 opens vs 2,053 closes; USDC 1378/1378, USDT 463/463, stETH 172/172 exact bijections on contiguous ids 1..N, 0 duplicate ids, 0 unclosed; the only asymmetry is 3 DAI close-only ids explained by the out-of-scope DAI treasury emitter (M-195, INFERRED). S59's last UNKNOWN event NAMED by keccak: OpenSwap(uint256,address,address,address,uint8,(8),uint256,uint256,(4)) = 0x8534de2e.. (M-193); the six deployed stETH open entry points selector-verified from the Sourcify ABI of 0x0ccccdc5.. (M-193b). S28 verdict unchanged: no payable candidate. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
+   "at": "2026-12-27T06:05:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",
@@ -1624,5 +1624,29 @@
   "last_supply_event_block": 26625218,
   "crosscheck_of": "S57 / M-184/M-185/M-186 (concurrent tick, pin 26,719,054)",
   "at": "2026-12-27T04:40:00Z"
+ },
+ "M-193_unknown_event_named": {
+  "at": "2026-12-27T06:05:00Z",
+  "kind": "OBSERVED",
+  "claim": "S59's UNKNOWN topic0 0x8534de2e250e111b80b34e6e91e687d99262e65a434f09c1433f9a9a21335beb is the BaseV1 OpenSwap event WITH an explicit asset field: OpenSwap(uint256,address,address,address,uint8,(uint256 x8),uint256,uint256,(uint256 x4)); local keccak reproduces the topic exactly. Payload validated on 172/172 logs: inputAsset stETH 143 / 0xeeee 29, direction 0:91 1:81, iporPublicationFee 5e15 flat, tenors exactly 28/60/90 days (140/24/8), collateral>0 and notional>=collateral 172/172.",
+  "artifact": "findings/S60-SWAP-POSITION-LEDGER.md"
+ },
+ "M-193b_steth_open_selectors": {
+  "at": "2026-12-27T06:05:00Z",
+  "kind": "OBSERVED",
+  "claim": "deployed stETH open-swap service 0x0ccccdc5b809c71ce5cd298907aad117513ab361 (Sourcify v2 ABI): six entry points, selectors recomputed locally -> 0xa9c659c3 pay28, 0xbf9645cc pay60, 0x53ee8fa0 pay90, 0xa8e36d85 recv28, 0x6e407333 recv60, 0xb82ebe87 recv90. Repo-HEAD signature strings hash to DIFFERENT selectors (deployed RiskIndicatorsInputs has 8 members incl. bytes vs 6 at HEAD) => never name deployed selectors from repo-HEAD source strings.",
+  "artifact": "findings/snapshots/steth-pairing-20261227T0500Z/steth-open-selectors.txt"
+ },
+ "M-194_swap_position_ledger": {
+  "at": "2026-12-27T06:05:00Z",
+  "kind": "OBSERVED",
+  "claim": "scope-wide per-position open->close pairing by swapId, full life, 12-address scope: USDC 1,378/1,378, USDT 463/463, stETH 172/172 - each side a distinct contiguous id set 1..N, so every id opened exactly once and closed exactly once; 0 duplicate open ids, 0 duplicate close ids, 0 unclosed, 0 orphan. Totals 2,050 opens / 2,053 closes reconcile with M-190 (1,878 15-word + 172 17-word opens; 1,669 7-arg + 384 6-arg closes). => double-close class CLOSED for the whole history.",
+  "artifact": "findings/snapshots/steth-pairing-20261227T0500Z/pairing-summary.txt"
+ },
+ "M-195_dai_three_close_only_ids": {
+  "at": "2026-12-27T06:05:00Z",
+  "kind": "OBSERVED+INFERRED",
+  "claim": "OBSERVED: DAI swapIds 321,322,323 have a CloseSwap (router, asset=DAI) and no OpenSwap on any in-scope address; lowest in-scope DAI open id is 324. INFERRED (not proven): DAI opens are emitted by the DAI AmmTreasury, which is not one of the 12 in-scope addresses (same split measured for USDC/USDT: 1286/385 opens on treasury proxies vs 92/75 on the router). Scope artefact, not a finding.",
+  "artifact": "findings/S60-SWAP-POSITION-LEDGER.md"
  }
 }
