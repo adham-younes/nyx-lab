@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T00:10:00Z",
+ "updated": "2026-12-27T00:22:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -293,6 +293,11 @@
    "status": "done",
    "note": "S48 (read-only): five standing probes + 2 extra freeze pins; triggers (i)-(ix) all NEGATIVE at 26,717,970 (impl 9/9 SAME, ipToken 4/4 SAME, wiring 18/18+12/12+36/36 SAME + 19/19 code, pause 24/76 AGREE 76/76, freeze margin stETH 96.5893% / weETH 100.0000%, stake-flow 12/12 live PT_706/PT_721/PT_722, no new frame/generation). M-172: 18h stETH LP drift +14,562,314,462,353,816 wei = float rebase +1,594,305,086,697 + vault NAV +14,560,720,157,267,119 = SAME, unattributed 0 wei; supply unchanged (no LP op); weETH zero activity. M-173: getIpTokenExchangeRate == ceil(LP*1e18/supply) EXACTLY at 26,712,490 and 26,717,970 (over-report 8 / 6 wei; soap=0 measured, not assumed). Method trap: mixing pins inside one attribution created a spurious 3.58e-7 stETH residual (vault NAV moves ~3.6e11 wei per 10 blocks); pycryptodome had to be installed for keccak.",
    "at": "2026-12-27T00:10:00Z"
+  },
+  "s23_watch_tick_26718043": {
+   "status": "done",
+   "note": "S49: five standing read-only probes at pin 26,718,043 (+freeze cross-read 26,718,033). triggers (i)-(ix) ALL NEGATIVE: impl slots 9/9 SAME, ipToken 4/4 SAME, wiring 18/18+12/12+36/36 SAME (WIRING GREEN, 19/19 code identical), pause 24/76 AGREE 76/76, freeze margin stETH 96.5893% / weETH 100.0000% (delta 0 wei), stake/flow 12/12 live (PT_706/721/722). M-174: 73-block stETH drift LP -2,652,342,345,273 == NAV delta, unattributed 0 wei; supply/float/buckets unchanged. M-173 reconfirmed 3rd pin: rate==ceil(LP*1e18/supply), over-report 3 wei, soap=0. No new surface, no payable candidate; S28 stands.",
+   "at": "2026-12-27T00:22:00Z"
   }
  },
  "next": "s23_watch_tick: run the five standing probes at a fresh pin (they are the only remaining dimensions with a chance of a new signal); static review re-opens only on a scoreboard trigger (i)-(ix). Do NOT re-derive the v1 balance sheet (fully decomposed, M-158/M-171) and do NOT re-derive LP drift attribution (M-172, 0 wei residual). Every attribution row must carry its own block tag (method trap: a 10-block pin mismatch looks like a 1e-8 finding). Renewal is operator-held (findings/RENEWAL-REQUEST.md); execution stays paused, read-only continues.",
@@ -1107,6 +1112,18 @@
    "min_USDC_wei": 9129785654,
    "min_USDT_wei": 19957692521,
    "negative_pins": []
+  },
+  "M-174": {
+   "at": "2026-12-27T00:22:00Z",
+   "pin": 26718043,
+   "claim": "stETH LP drift over 73 blocks (-2,652,342,345,273 wei) fully attributed to out-of-scope vault NAV; unattributed 0 wei; supply/float/buckets unchanged",
+   "kind": "OBSERVED"
+  },
+  "M-173_reconfirm": {
+   "at": "2026-12-27T00:22:00Z",
+   "pin": 26718043,
+   "claim": "getIpTokenExchangeRate == ceil(LP*1e18/supply) exactly; over-report 3 wei; soap=0 (3rd pin)",
+   "kind": "OBSERVED"
   }
  },
  "mode": "post_window_readonly",

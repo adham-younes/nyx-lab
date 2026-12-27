@@ -734,3 +734,32 @@
   (out-of-scope vault, liveness only, attacker gain 0); S2/M-011 delta (5.015318 USDC / 3.025005 USDT)
   OPEN-bounded and protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171).
   Execution stays paused (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
+
+- 2026-12-27T00:22Z | s23_watch_tick_26718043 DONE as **no-finding**: `findings/S49-WATCH-TICK-26718043.md`;
+  five standing probes at pin `26,718,043` (+ freeze cross-read `26,718,033`), publicnode head-era only.
+  No fork, no tx, no gate op, no wrapper, no archive pin.
+- 2026-12-27T00:22Z | SCOREBOARD (i)-(ix) ALL NEGATIVE at `26,718,043` (head `26,718,063`): impl slots
+  **9/9 SAME**; ipToken keccaks **4/4 SAME**; wiring **18/18 + 12/12 + 36/36 SAME** (`WIRING GREEN`, 19/19
+  target code identical); pause **24/76** with storage==routed `paused(bytes4)` **AGREE 76/76** (DISAGREE 0);
+  freeze margin stETH **96.5893 %** / weETH **100.0000 %** with recomputed LP == getter at **0 wei**; stake/flow
+  **12/12 live** (`PT_706` / `PT_721` / `PT_722`), router still holds `MAX` allowance from LiquidityMining;
+  no new routed frame; no new generation. **No new surface.**
+- 2026-12-27T00:22Z | M-174 (OBSERVED, decisive): the 73-block stETH drift is attributed to the wei.
+  `LP −2,652,342,345,273 = NAV −2,652,342,345,273`; **float unchanged to the wei**, `ipToken.supply` unchanged
+  (no LP mint/burn), fee buckets unchanged (`pub 360000000000000000`, `tre 711770259375914196`) ⇒
+  **unattributed 0 wei**. Rate `1.162904371988646838 → 1.162904270365789717` (−8.739e-8 rel) = the out-of-scope
+  vault NAV drift. USDC/USDT surpluses unchanged to 6 dp (`708.639481` / `898.585890`); weETH zero activity.
+  **Do not re-derive LP drift.**
+- 2026-12-27T00:22Z | M-173 re-confirmed at a 3rd pin (`26,718,043`): `getIpTokenExchangeRate` ==
+  **`ceil(LP·1e18/supply)` exactly**, over-report **3 wei** (≤ `supply/1e18 ≈ 26`); `soap = 0` again. The
+  rate lens is LIVE at a third pin, not just the two S48 pins.
+- 2026-12-27T00:22Z | METHOD TRAP (binding): **`upgrade-watch-pin.py` part B prints `LP = rate·supply/1e18`
+  (Decimal, 18 dp), NOT `getLiquidityPoolBalance()`.** The printed `…157363` vs getter/identity `…157359`
+  (4 wei) is exactly the M-173 ceil over-report (+ final decimal rounding), **not a finding**. For an exact
+  identity use `freeze-margin-mechanism-probe.py` (`delta_vs_getter`) or the getter directly. Also:
+  `freeze-margin` formats the `float` Decimal losing a trailing digit (`…1603` label vs integer `…1604`) —
+  trust the integer field. pycryptodome absent on a fresh sandbox (pip install first).
+- 2026-12-27T00:22Z | S28 VERDICT UNCHANGED: no payable candidate. stETH exit wall REAL but not payable
+  (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
+  protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
+  (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
