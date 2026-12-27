@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T02:20:00Z",
+ "updated": "2026-12-27T02:36:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -308,9 +308,14 @@
    "status": "done",
    "note": "s25 watch tick at pin 26,718,253 (+ freeze cross-read 26,718,243), head 26,718,283, publicnode only. Scoreboard (i)-(ix) ALL NEGATIVE: impl slots 9/9 SAME; ipToken keccaks 4/4 SAME; wiring 18/18+12/12+36/36 SAME WIRING GREEN 19/19 code identical; pause 24/76 AGREE 76/76 DISAGREE 0; freeze stETH 96.5893% weETH 100.0000% delta_vs_getter 0 wei both pins; stake/flow 12/12 live PT_706/PT_721/PT_722 router MAX allowance; no new frame/generation. M-174 identity LP=float+NAV-pub-tre exact 0 wei at both pins; 10-blk delta LP -358,424,641,253 == NAV -358,424,641,253, float/supply/fee buckets unchanged => unattributed 0 wei. M-175 stable bound |rate*S/1e18-LP|<=26 wei holds; dev +4 @243, EXACTLY 0 @253. No payable candidate; S28 stands.",
    "at": "2026-12-27T01:07:00Z"
+  },
+  "s28_watch_tick_26718639": {
+   "status": "done",
+   "note": "S54 watch tick at pin 26,718,639 (head 26,718,659; freeze cross 26,718,629). read-only eth_call/eth_getLogs only; no fork/tx/gate/wrapper. Scoreboard (i)-(x) ALL NEGATIVE: impl 9/9 SAME, ipToken keccaks 4/4 SAME, wiring 18/18+12/12+36/36 WIRING GREEN 19/19 code identical, pause 24/52 of 76 AGREE 76/76, freeze stETH 96.5893%/weETH 100.0000% delta_vs_getter 0 both pins, stake-flow 12/12 routed-live. Dimension (x) first BASELINE COMPARISON: 8/8 impl keccaks == S53 baseline, drift=0. NEW (xi) M-177: log/flow census -> 0 in-scope events in 5000 blocks (positive control USDC 361,848 logs), 10 AM-leg flows only (MetaMorpho USDC vault<->Morpho Blue 3 txs, Fusion vault->wstETH 1 tx), no treasury leg. NEW (xii) M-178: legacy AM NAV-maxWithdraw = 0 wei USDC/USDT (no exit cap). M-174 unattributed 0 wei (LP -358,424,641,253 == NAV). M-175 CEIL -9/-5 wei <=26.",
+   "at": "2026-12-27T02:36:00Z"
   }
  },
- "next": "s23_watch_tick: run the five standing probes at a fresh pin (they are the only remaining dimensions with a chance of a new signal); static review re-opens only on a scoreboard trigger (i)-(ix). Do NOT re-derive the v1 balance sheet (fully decomposed, M-158/M-171) and do NOT re-derive LP drift attribution (M-172, 0 wei residual). Every attribution row must carry its own block tag (method trap: a 10-block pin mismatch looks like a 1e-8 finding). Renewal is operator-held (findings/RENEWAL-REQUEST.md); execution stays paused, read-only continues.",
+ "next": "s29_watch_tick at a fresh pin: six standing probes (i)-(x) PLUS dimension (xi) log/flow census (log-activity-census.py, <=10 addresses per getLogs filter, head~5000 blocks) and (xii) legacy AM liquidity split (pools-am-nav-probe.py). Static review only on a scoreboard trigger (i)-(xii). Do NOT re-derive M-174/M-175/M-177/M-178, the v1 balance sheet (M-158/M-171) or the surplus decomposition. Renewal is operator-held (findings/RENEWAL-REQUEST.md).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1213,18 +1218,19 @@
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction"
  },
  "standing_watch_head": {
-  "block_upgrade_wiring_pause": 26718337,
-  "block_freeze_stakeflow": 26718327,
+  "block_upgrade_wiring_pause": 26718639,
+  "block_freeze_stakeflow": 26718629,
   "rpc": "https://ethereum-rpc.publicnode.com",
-  "raw_dir": "findings/snapshots/watch-20261227T0121Z",
+  "raw_dir": "findings/snapshots/watch-20261227T0230Z",
   "impl_slots": "9/9 SAME",
-  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48/S49/S50/S51",
+  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48..S53",
   "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical; WIRING GREEN",
-  "pause": "24 paused / 52 not-paused of 76; storage==call AGREE 76/76, DISAGREE 0",
-  "freeze_margin": "stETH 96.5893% (30351628094933240392 wei @337, 30351628453357881645 @327), weETH 100.0000% (486320372188819783); delta_vs_getter 0 both pins",
-  "stETH_drift_10blk": "LP -358,424,641,253 == NAV -358,424,641,253 (@327->@337); float/supply/fee buckets unchanged; unattributed 0; THIRD identical-magnitude window",
-  "rate_lens": "M-175 stable bound |rate*S/1e18-LP|<=S/1e18(26 wei): -7 @337, -3 @327; weETH dev 0; non-payable",
-  "at": "2026-12-27T01:23:00Z"
+  "pause": "24 paused / 52 not-paused of 76; AGREE 76/76",
+  "freeze_margin": "stETH 96.5893% / weETH 100.0000%; delta_vs_getter 0 both pins",
+  "dimension_x": "impl keccak 8/8 == S53 baseline (drift=0)",
+  "dimension_xi": "0 in-scope logs / 5000 blk; 10 AM-leg flows only",
+  "dimension_xii": "USDC/USDT AM NAV-maxWithdraw = 0 wei",
+  "at": "2026-12-27T02:36:00Z"
  },
  "legacy_generations": {
   "AM": [
@@ -1403,6 +1409,22 @@
    "pin": 26718543,
    "claim": "rate == floor(LP*1e18/supply) at 26718533 and 26718543; residual LP-rate*S/1e18 = +6 / +9 wei, inside one unit (26 wei); non-payable",
    "kind": "OBSERVED"
+  },
+  "M-177_log_activity_census_s54": {
+   "at": "2026-12-27T02:36:00Z",
+   "pin": 26718639,
+   "window": [
+    26713659,
+    26718659
+   ],
+   "claim": "0 eth_getLogs events emitted by the 12 in-scope addresses in 5000 blocks; positive control USDC unfiltered=361848 logs; only 10 AM-leg token flows (all out-of-scope AM infra: MetaMorpho USDC<->Morpho Blue 3 txs, Fusion stETH vault->wstETH 1 tx); no treasury leg, no ipToken mint/burn",
+   "kind": "OBSERVED"
+  },
+  "M-178_am_liquidity_s54": {
+   "at": "2026-12-27T02:36:00Z",
+   "pin": 26718639,
+   "claim": "legacy AM leg NAV==maxWithdraw (USDC 90560.279353, USDT 17201.410154), gap 0 wei; rate_meas==rate_nav; no exit liquidity cap at pin (contrast stETH Fusion wall)",
+   "kind": "OBSERVED"
   }
  },
  "watch_tick_26718543": {
@@ -1463,5 +1485,23 @@
    24117,
    "0x219a9264a8104e594c5d390e053d4ec24f655d893bc01c028f94c5e26432e0a9"
   ]
+ },
+ "watch_tick_26718639": {
+  "block_upgrade_wiring_pause": 26718639,
+  "block_freeze_stakeflow": 26718629,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "raw_dir": "findings/snapshots/watch-20261227T0230Z",
+  "head_start": 26718659,
+  "impl_slots": "9/9 SAME",
+  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48..S53",
+  "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical; WIRING GREEN",
+  "pause": "24 paused / 52 not-paused of 76; storage==routed paused(bytes4) AGREE 76/76, DISAGREE 0",
+  "freeze_margin": "stETH 96.5893% (30351617234666610423 @639, 30351617593091251676 @629), weETH 100.0000% (486320372188819783); delta_vs_getter 0 both pins",
+  "M174_lp_drift_10blk": "LP -358,424,641,253 == NAV -358,424,641,253 (@629->@639); float/supply/fee buckets unchanged; unattributed 0 wei",
+  "M175_rate_lens": "CEIL at both pins; residual LP-rate*S/1e18 = -9 @629, -5 @639, inside one unit (S/1e18=26); non-payable",
+  "dimension_x_owner_admin": "8/8 admin slot empty; 8/8 owner()==0xD92E9F039E4189c342b4067CC61f5d063960D248; slot0 0x01; slot1 0; 8/8 impl keccak == S53 baseline (drift=0)",
+  "dimension_xi_log_flow_census": "M-177: 0 events on the 12 in-scope addresses in blocks 26713659..26718659; positive control USDC 361,848 logs; 10 AM-leg flows (USDC-AM<->Morpho 3 txs e5ab7f87/231f0b08/25f88fb9, stETH-AM->wstETH 1 tx 42fd0e51); no treasury leg; no attacker attribution",
+  "dimension_xii_am_liquidity": "M-178: USDC NAV-maxWithdraw=0 wei, USDT NAV-maxWithdraw=0 wei; rate_meas==rate_nav (0.000000%); no exit cap at pin",
+  "at": "2026-12-27T02:36:00Z"
  }
 }

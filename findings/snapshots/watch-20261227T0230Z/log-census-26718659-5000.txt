@@ -1,0 +1,5 @@
+# log activity census addresses=12 window=[26713659..26718659] span=5000 chunk=1000
+# total_logs=0 elapsed=2.1s
+# per_address:
+# per_topic0:
+RESULT: ZERO logs in window (no in-scope activity)

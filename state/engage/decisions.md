@@ -895,3 +895,49 @@
   (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
   protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
   (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
+
+- 2026-12-27T02:36Z | s28_watch_tick_26718639 DONE as **no-finding**: `findings/S54-WATCH-TICK-26718639.md`;
+  six standing probes at pin `26,718,639` (+ freeze cross-read `26,718,629`), plus two NEW dimensions. No fork,
+  no tx, no gate op, no wrapper.
+- 2026-12-27T02:36Z | SCOREBOARD (i)-(x) ALL NEGATIVE at `26,718,639` (head `26,718,659`): impl slots
+  **9/9 SAME**; ipToken keccaks **4/4 SAME**; wiring **18/18 + 12/12 + 36/36 SAME** (`WIRING GREEN`, 19/19
+  wired code identical); pause **24/52 of 76** AGREE **76/76** (DISAGREE 0); freeze margin stETH **96.5893 %**
+  / weETH **100.0000 %** with `delta_vs_getter` **0** both pools both pins; stake/flow **12/12 routed-live**
+  (`PT_706`/`PT_721`/`PT_722`), router still `MAX` allowance. **No new surface.**
+- 2026-12-27T02:36Z | Dimension (x) FIRST BASELINE COMPARISON (S53 recorded the keccaks as a first baseline):
+  **8/8 impl keccaks reproduce exactly** (`owner-watch` SUMMARY `drift=0`), 8/8 admin slot empty, 8/8
+  `owner()==0xD92E9F03…D248`, slot0 `0x01`, slot1 `0`. No pre-upgrade event, no code replacement.
+- 2026-12-27T02:36Z | **M-177 (OBSERVED, NEW dimension xi — log/flow activity census; harness
+  `findings/harness/log-activity-census.py`).** All prior ticks only scored *static* state. Log-based census
+  over the 12 in-scope addresses, window `26713659..26718659` (5,000 blocks ≈ 16.7 h): **0 events** ⇒ no
+  ipToken `Transfer`/mint/burn, no swap, no provide/redeem, no pause, no ownership event ⇒ the pools were
+  inert at the user level and §2's drift is pure out-of-scope vault accrual. **Positive control:** an
+  unfiltered 5,000-block USDC `getLogs` returns **361,848 logs** (sensor works; zero is real). **Flow census**
+  (underlying-token Transfers touching any treasury/AM vault): **10 logs, all AM-leg, none attacker-driven** —
+  USDC-AM `0x43Ee…7cA2` ↔ `0xbbbb…eefcb` (Morpho Blue, inferred-INFERRED) 3 txs (`0xe5ab7f87…`@26713890,
+  `0x231f0b08…`@26716268, `0x25f88fb9…`@26718651; net +0.032310 / −0.049255 / +0.326995 USDC), and stETH-AM
+  `0xb8a4…715e` → `0x7f39…2ca0` (`symbol()="wstETH"`, OBSERVED) 0.000821 stETH, 1 tx (`0x42fd0e51…`@26714560).
+  **No treasury leg** ⇒ float untouched (matches M-174 float delta 0). Out-of-scope infra ⇒ **no finding.**
+- 2026-12-27T02:36Z | **M-178 (OBSERVED, NEW dimension xii — legacy AM liquidity split;
+  `pools-am-nav-probe.py` @26,718,639).** USDC `NAV==maxWithdraw==90,560.279353`, USDT
+  `==17,201.410154`; `NAV − maxWithdraw = 0 wei` both; `rate_meas == rate_nav` (`0.000000 %`); 1.0-token
+  deposit mints identically under both valuations (`delta 0`). ⇒ the USDC/USDT pools have **no
+  exit-liquidity cap at this pin**, unlike stETH where `maxWithdraw/idle = 13.95×` over-reports realisable
+  cash (S53 §4). HYPOTHESIS (monitoring only): a Morpho utilisation spike could reproduce the stETH wall
+  *shape*; same non-payability reasoning (out-of-scope vault, liveness not loss).
+- 2026-12-27T02:36Z | M-174 re-confirmed at a NEW pin pair: `LP −358,424,641,253 = NAV −358,424,641,253`
+  (`26,718,629→26,718,639`); float/supply/fee buckets unchanged ⇒ **unattributed 0 wei**. **Do not
+  re-derive LP drift.**
+- 2026-12-27T02:36Z | M-175 re-confirmed (both pins CEIL): residual `LP − rate·S/1e18` = **−9 wei** @629 /
+  **−5 wei** @639, inside the one-unit bound `S/1e18 = 26 wei`. Not payable, not a state change. **Do not
+  re-open M-175.**
+- 2026-12-27T02:36Z | METHOD TRAPS (binding, NEW): **publicnode `eth_getLogs` caps the filter at 10
+  addresses** — an 11+-address filter returns **HTTP 403** whose body says *"A maximum of 10 addresses is
+  allowed"* (looks like rate limiting, is an address-count limit); batch ≤10. ditto drpc returns 400.
+  Free-tier `getLogs` block-range ceilings: publicnode ≈ last 5,000 blocks (older → 403), cloudflare 800,
+  1rpc 50, ankr needs a key, llamarpc 525, merkle 429 ⇒ a log census on free endpoints is bounded to ~16.7 h.
+  An **unfiltered** 5,000-block USDC `getLogs` = 361,848 logs — always push address/topic filters server-side.
+- 2026-12-27T02:36Z | S28 VERDICT UNCHANGED: no payable candidate. stETH exit wall REAL but not payable
+  (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
+  protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
+  (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).

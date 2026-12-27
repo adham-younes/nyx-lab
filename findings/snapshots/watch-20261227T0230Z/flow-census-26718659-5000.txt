@@ -1,0 +1,19 @@
+# treasury/AM FLOW census window=[26713659..26718659] tokens=4 actors=8
+   USDC   IN  (to=actor)   logs=6
+       0xe5ab7f8774b26959b4d8d00e5dbc48b346457f99ea82fec0a66e4776a33036fe 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb -> 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+       0xe5ab7f8774b26959b4d8d00e5dbc48b346457f99ea82fec0a66e4776a33036fe 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb -> 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+       0x231f0b082360a60ae55b53c0e537a489d6d82c875f5f3418c58d9c978a6b7549 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb -> 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+       0x231f0b082360a60ae55b53c0e537a489d6d82c875f5f3418c58d9c978a6b7549 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb -> 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+       0x25f88fb95e29c61c16fd763f032534cc1195332984b4ab13801b156559532134 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb -> 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+   USDC   OUT (from=actor) logs=3
+       0xe5ab7f8774b26959b4d8d00e5dbc48b346457f99ea82fec0a66e4776a33036fe 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 -> 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb
+       0x231f0b082360a60ae55b53c0e537a489d6d82c875f5f3418c58d9c978a6b7549 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 -> 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb
+       0x25f88fb95e29c61c16fd763f032534cc1195332984b4ab13801b156559532134 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 -> 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb
+   USDT   IN  (to=actor)   logs=0
+   USDT   OUT (from=actor) logs=0
+   stETH  IN  (to=actor)   logs=0
+   stETH  OUT (from=actor) logs=1
+       0x42fd0e514bf991678ac333fbf5020e3c380aeb75a66c756c0ea58c8309513137 0xb8a451107a9f87fde481d4d686247d6e43ed715e -> 0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0
+   weETH  IN  (to=actor)   logs=0
+   weETH  OUT (from=actor) logs=0
+# flow total hits=10
