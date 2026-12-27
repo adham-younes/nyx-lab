@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T02:36:00Z",
+ "updated": "2026-12-27T03:05:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -1425,6 +1425,32 @@
    "pin": 26718639,
    "claim": "legacy AM leg NAV==maxWithdraw (USDC 90560.279353, USDT 17201.410154), gap 0 wei; rate_meas==rate_nav; no exit liquidity cap at pin (contrast stETH Fusion wall)",
    "kind": "OBSERVED"
+  },
+  "M-179_archive_getlogs_s55": {
+   "at": "2026-12-27T03:05:00Z",
+   "pin": 26718766,
+   "claim": "rpc.mevblocker.io serves keyless ARCHIVE eth_getLogs at depth>=2,000,000 blocks (USDC Transfer overflow>10000 at head-500k/-1M/-2M; router window head-2M returns 2 logs). Limits: 10,000-block range, 10,000-result cap; no 10-address cap. Unblocks M-008 for log censuses (not historical eth_call/state).",
+   "kind": "OBSERVED"
+  },
+  "M-180_14day_activity_census_s55": {
+   "at": "2026-12-27T03:05:00Z",
+   "pin": 26718766,
+   "window": [
+    26618766,
+    26718766
+   ],
+   "claim": "census of all 12 in-scope addresses over 100,000 blk (~14 days) = 4 logs, all ERC-20 Transfer on the 4 ipTokens in ONE tx 0x465b85e7..@26625218 from Balancer V3 router 0x0000..4444c..08A90 to EOA 0x3d403fae..709d (secondary proportional exit from a third-party Balancer pool); no IPOR function invoked; positive control USDC=5163. Extends M-177 inertness 6x. No finding.",
+   "kind": "OBSERVED"
+  },
+  "M-181_steth_treasury_outflow_s55": {
+   "at": "2026-12-27T03:05:00Z",
+   "pin": 26718794,
+   "window": [
+    26668794,
+    26718794
+   ],
+   "claim": "0 stETH left the stETH treasury 0x6339..eE4E in 50,000 blk (~7 days), 0 errors; float 2.2506 stETH untouched; consistent with M-177 (AM-vault-only outflow) and M-174 float delta 0.",
+   "kind": "OBSERVED"
   }
  },
  "watch_tick_26718543": {
@@ -1503,5 +1529,15 @@
   "dimension_xi_log_flow_census": "M-177: 0 events on the 12 in-scope addresses in blocks 26713659..26718659; positive control USDC 361,848 logs; 10 AM-leg flows (USDC-AM<->Morpho 3 txs e5ab7f87/231f0b08/25f88fb9, stETH-AM->wstETH 1 tx 42fd0e51); no treasury leg; no attacker attribution",
   "dimension_xii_am_liquidity": "M-178: USDC NAV-maxWithdraw=0 wei, USDT NAV-maxWithdraw=0 wei; rate_meas==rate_nav (0.000000%); no exit cap at pin",
   "at": "2026-12-27T02:36:00Z"
+ },
+ "archive_capability_20261227T0305Z": {
+  "endpoint": "https://rpc.mevblocker.io",
+  "depth_blocks": 2000000,
+  "max_range": 10000,
+  "max_results": 10000,
+  "address_cap": "none (12-addr filter OK)",
+  "caveat": "topic-filtered scans of busy tokens (stETH) time out on free tier; census quiet emitters; busy-token flow = one direction x one holder, >=55s timeout",
+  "unblocks": "M-008 for activity/flow log censuses (not historical eth_call/state)",
+  "at": "2026-12-27T03:05:00Z"
  }
 }

@@ -941,3 +941,34 @@
   (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
   protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
   (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
+
+- 2026-12-27T03:05Z | s29_archive_unblock DONE as **no-finding**: `findings/S55-ARCHIVE-UNBLOCK-M008.md`.
+  Read-only throughout (`eth_getLogs` / `eth_getTransactionReceipt`); no fork, no tx, no gate op, no wrapper.
+- 2026-12-27T03:05Z | **M-179 (OBSERVED): M-008 "no archive RPC" is FALSE for log censuses.** First keyless
+  ARCHIVE `eth_getLogs` endpoint found: `https://rpc.mevblocker.io`, depth **>= 2,000,000 blocks** proven by
+  *positive* overflow (`>10,000 results`) on USDC transfers at head-500k/-1M/-2M and a real 2-log hit on the
+  router @head-2M. Limits: **10,000-block range**, **10,000-result cap**, **no 10-address cap**. All other
+  endpoints tested failed (llamarpc 525, flashbots/merkle/drpc/blast 400, 1rpc 50-blk, blxrbdn/tenderly/zan/
+  blockrazor/gateway.fm refused, blockscout 403). Restores HISTORICAL LOG censuses only (not historical
+  `eth_call`/`eth_getStorageAt`).
+- 2026-12-27T03:05Z | **M-180 (OBSERVED): 14-day in-scope activity census = 4 logs.** All 12 in-scope
+  addresses, blocks 26,618,766..26,718,766 (100,000 blk ~14 d, 6x S54) = **4 logs total**, all ERC-20
+  `Transfer` on the 4 ipTokens in ONE tx `0x465b85e7..`@26,625,218: Balancer V3 router
+  `0x000000000004444c..08A90` -> EOA `0x3d403fae..709d`, values ipUSDC 28.375725634717047390 / ipUSDT
+  0.003487908713077724 / ipstETH 0.000004874314217664 / ipweETH 0.000003249299115696 — a proportional exit
+  from a THIRD-PARTY Balancer pool holding ipTokens (secondary TRADES, not a protocol call). **No IPOR
+  function invoked in 14 days.** Positive control: unfiltered USDC 100-blk = 5,163 logs. Extends M-177.
+- 2026-12-27T03:05Z | **M-181 (OBSERVED): stETH treasury outflow = 0 over ~7 days** (50,000 blk, 0 errors;
+  float 2.2506 stETH untouched). Consistent with M-177 (the only stETH outflow is from the AM vault, not the
+  treasury) and M-174 (float delta 0). No fund leakage, no finding.
+- 2026-12-27T03:05Z | METHOD TRAPS (binding): mevblocker's `>10,000 results` error **carries the max
+  admissible sub-range** — parse it. Topic-filtered scans of a **busy** token (stETH) **time out server-side**
+  on the free tier (3/10 @20s, 2/5 @55s in aborted `flow-100k`); census **quiet emitters** (the 12 addresses)
+  freely, but busy-token flow census = one direction x one holder with **>=55 s/call**. `eth.blockscout.com/
+  api/v2/*` -> **HTTP 403** from this sandbox.
+- 2026-12-27T03:05Z | S28/S55 VERDICT UNCHANGED: no payable candidate. The archive path opens HISTORICAL
+  censuses, not new state. Execution stays paused (post-window); renewal is operator-held
+  (`findings/RENEWAL-REQUEST.md`).
+- 2026-12-27T03:05Z | Queued next (s30): with M-179, run an **ipToken mint/burn ledger reconciliation**
+  (Sum(mint) - Sum(burn) == totalSupply) over a token's FULL life — the definitive mint/burn-accounting test,
+  impossible before archive logs. Start with ipstETH (~2.3M blk => ~230 windows of 10k on the quiet emitter).
