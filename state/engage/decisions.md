@@ -1025,3 +1025,29 @@
 - 2026-12-27T03:44Z | S28/S55 VERDICT UNCHANGED: no payable candidate. Queued next: the same ledger test on
   the two **legacy** ipTokens (ipUSDC `0x7c0e…1a88`, ipUSDT `0x9Bd2…edC6`), whose mint path is
   Joseph-gated (`IPOR_327`) and therefore the only place a nonzero deviation would be interesting.
+
+- 2026-12-27T03:45Z | s31_legacy_ipToken_ledger DONE as **no-finding**: `findings/S57-LEGACY-IPTOKEN-MINTBURN-LEDGER.md`.
+  Read-only throughout (`eth_getCode`/`eth_getStorageAt`/`eth_getLogs`/`eth_call`); no fork, no tx, no gate op, no wrapper.
+- 2026-12-27T03:45Z | **M-184 (OBSERVED): ipUSDC `0x7c0e…1a88` full-life mint/burn ledger closes to 0 wei.**
+  1,172 contiguous windows [15,000,000..26,719,054], 0 errors, 0 gaps; 4,190 `Transfer` logs (1,417 mint /
+  1,227 burn / 1,546 move); `Σmint−Σburn = 70,196,480,103,912,275,467,038 == totalSupply` at 7 pins
+  (16/18/20/22/24/26 M + head). Δsupply cross-check 3/3 OK.
+- 2026-12-27T03:45Z | **M-185 (OBSERVED): ipUSDT `0x9Bd2…edC6` same test, same result.** 1,172 windows,
+  0 errors, 0 gaps; 2,516 logs (676 mint / 680 burn / 1,160 move); `Σmint−Σburn = 12,839,637,170,776,289,259,984
+  == totalSupply` at 7 pins. Δsupply cross-check 3/3 OK. Max mint `481,881,159,673,453,316,929,271` @16,553,355
+  equals max burn @16,804,439 (paired full LP exit).
+- 2026-12-27T03:45Z | **M-186 (OBSERVED): mint/burn-accounting class CLOSED (measured, negative) for 4/4
+  in-scope ipTokens** (ipstETH M-182, ipweETH M-183, ipUSDC M-184, ipUSDT M-185). All four are
+  non-upgradeable stock-OZ ERC20 (EIP-1967 impl+admin slot = 0; legacy code 4,412 B) ⇒ supply changes only
+  via `Transfer(0x0↔)`. The "hidden/event-less supply change" HYPOTHESIS is dead across the full scope.
+  **Do not re-open any of the four ledgers.**
+- 2026-12-27T03:45Z | METHOD (binding): historical `eth_call` on `rpc.mevblocker.io` is **rate-limited
+  under sustained census load** (intermittent HTTP 403 / read timeout on individual pins); retry with
+  backoff; read `latest` from `ethereum-rpc.publicnode.com` (403s on historical `eth_call`, serves `latest`).
+  Two legacy full-life reconciles fit in one tick (batched 20/POST): ipUSDC ~8 min, ipUSDT ~6 min.
+- 2026-12-27T03:45Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window);
+  renewal is operator-held (`findings/RENEWAL-REQUEST.md`); the agent never issues/edits/extends a grant.
+- 2026-12-27T03:45Z | Queued next (s32): resume the standing watch (i)–(xii) at a fresh pin (last measured
+  26,718,639); remaining classes are AMM/vault accounting (M-158/M-171/M-174/M-175) and the stETH exit wall
+  (real, not payable). Do NOT re-derive M-174/175/177/178, the v1 balance sheet, the surplus decomposition,
+  or the four ipToken ledgers.

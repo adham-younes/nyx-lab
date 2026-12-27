@@ -1,0 +1,10 @@
+== ipUSDC dSupply cross-check ==
+win 17000000..17009999 n=6 net=-1050478903942184366879 dSupply=-1050478903942184366879 OK
+win 21000000..21009999 n=0 net=0 dSupply=0 OK
+win 25000000..25009999 n=0 net=0 dSupply=0 OK
+ipUSDC: 3/3 windows OK
+== ipUSDT dSupply cross-check ==
+win 17000000..17009999 n=9 net=5076990239881145949182 dSupply=5076990239881145949182 OK
+win 21000000..21009999 n=0 net=0 dSupply=0 OK
+win 25000000..25009999 n=0 net=0 dSupply=0 OK
+ipUSDT: 3/3 windows OK
