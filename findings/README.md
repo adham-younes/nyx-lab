@@ -30,6 +30,7 @@
 - `S4-LP-CAPS.md` — S4 — LP deposit reachability across pools (fork, local anvil, read+local tx only)
 - `S5-FREEZE-MECHANISM.md` — S5 — `getLiquidityPoolBalance()` freeze condition: mechanism confirmed in source, reachability NOT established
 - `S63-LEGACY-ROUNDING-BOOK.md` — S63 — legacy 6-decimal rounding/fee book measured on a fork (M-199..M-201): debit == payout, delta < 5e11 wad/redeem, fee cancelled below ~100 units, NOT PAYABLE
+- `S64-WATCH-TICK-26719752.md` — S64 — standing watch at pin 26,719,752 + freeze-margin re-measure (M-202/M-203): all dimensions SAME/negative, freeze margin 96.5893%, reachability REFUTED — no candidate
 - `S6-LEGACY-POOLS.md` — S6 — Legacy USDC/USDT pools: 6-decimal path, deposit ceiling, and where the freeze class does NOT apply
 - `S7-DEPLOYED-ABI-AND-PAUSES.md` — S7 — Deployed router ABI resolved + pause map (block 26,703,1xx, fork, read-only)
 - `S7-ORACLE-RATE.md` — S7 — Oracle update permission + ipToken exchange-rate source

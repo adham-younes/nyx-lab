@@ -2,44 +2,53 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T06:00Z  (POST-WINDOW read-only. s3c DONE: the legacy 6-decimal rounding/fee
-            book is now MEASURED end-to-end on a fork, not argued. No mainnet tx, no gate op.)
+updated   : tick 2026-12-27T06:04Z  (POST-WINDOW read-only. Two ticks landed: s3c 06:00Z = legacy 6-decimal
+            rounding/fee book CLOSED on a fork (S63/M-199..M-201); s37 06:04Z = standing watch at pin
+            26,719,752 + freeze-margin re-measure (S64/M-202/M-203). No mainnet tx, no gate op.)
 
-            (0) findings/S63 (M-199..M-201). Fork at pin 26,719,736 (foundry 1.11.0 rebuilt from the
-            release tarball, sha256 verified). Method: provideLiquidityUsdc/Usdt(x) from an impersonated
-            EOA, then redeemFromAmmPool* with EXACTLY the minted ipToken, same fork; treasury + EOA
-            balances and the AmmStorage liquidityPool bucket read before/after each leg.
-            (0a) OBSERVED: lp_debit == payout_wad exactly in all 8 rows and treasury_debit == payout
-            => S24's "debits exactly what it pays" confirmed empirically (AmmPoolsService.sol:391-398
-            builds wadRedeemAmount = convertToWad(redeemAmountLocal)).
-            (0b) OBSERVED: the half-up delta (payout_wad - net_wad) is +5e9 / +1e10 / +1.5e10 / +3e10 wad
-            for x = 1/2/3/6 units and 0 at 1 USDC and 100 USDC. Round-trip net = 0 for x <= 100 units
-            (the 0.5% fee is exactly cancelled: delta == fee), then -5,000 units at 1 USDC and
-            -500,000 at 100 USDC. USDT identical (x=1 and 1e6).
-            (0c) M-200 (source): IporMath.convertWadToAssetDecimals is IDENTITY for 18 decimals =>
-            stETH/weETH/DAI have no rounding book; for 6 decimals payout=(net+5e11)/1e12 so
-            delta in [0, 5e11) wad = < 0.5 asset unit = 5e-7 USDC per redeem, independent of notional.
-            (0d) M-201 payability: max gain per cycle 5e-7 USDC vs >= 4.3e5 gas (measured: provide
-            222.7-223.0k, redeem 201.6-207.5k) = >= 4.3e-4 ETH at 1 gwei => cost/gain > 1e5 for any ETH
-            price above a cent. batchExecutor multiplies the bound by N but per-item gas scales faster.
-            NOT PAYABLE; informational: the 0.5% redeem fee is not enforced below ~100 units.
-            (0e) S24 wording correction: bookkeeping is net-zero (debit == payout) but the ECONOMICS are
-            not — the delta comes out of the LP bucket's value (rate falls by delta/supply).
-            (0f) NEW HARNESS: findings/harness/legacy-rounding-book.sh + legacy-rounding-row.py; raw
-            findings/snapshots/20261227T0555Z/rounding-book.raw. Traps: the transferFrom spender is the
-            ROUTER (delegatecall), not the treasury; slots measured USDC 9/10, USDT 2/5, ipUSDC 2;
-            bash arithmetic overflows on 1e19 wad values — do the deltas in python.
-            (0g) S28 VERDICT UNCHANGED: no payable candidate.
+--- s3c 2026-12-27T06:00Z — legacy 6-decimal rounding/fee book MEASURED ON A FORK (S63/M-199..M-201) ---
+            Fork at pin 26,719,736 (foundry 1.11.0 from release tarball, sha256 verified). provideLiquidityUsdc/
+            Usdt(x) from an impersonated EOA then redeemFromAmmPool* with EXACTLY the minted ipToken, same fork.
+            (a) OBSERVED: lp_debit == payout_wad exactly in all 8 rows; treasury_debit == payout =>
+            S24 "debits exactly what it pays" confirmed empirically (AmmPoolsService.sol:391-398).
+            (b) OBSERVED: half-up delta (payout_wad-net_wad) = +5e9/+1e10/+1.5e10/+3e10 wad for x=1/2/3/6 units,
+            0 at 1 and 100 USDC; round-trip net 0 for x<=100 units (0.5% fee exactly cancelled), −5,000 at 1 USDC,
+            −500,000 at 100 USDC; USDT identical.
+            (c) M-200(src): convertWadToAssetDecimals is IDENTITY for 18 dec => stETH/weETH/DAI have no rounding
+            book; for 6 dec payout=(net+5e11)/1e12 so delta in [0,5e11) wad < 5e-7 USDC per redeem, notional-indep.
+            (d) M-201 payability: max gain 5e-7 USDC/cycle vs >=4.3e5 gas (provide 222.7-223.0k, redeem 201.6-207.5k)
+            = >=4.3e-4 ETH @1gwei => cost/gain >1e5. NOT PAYABLE; info: the 0.5% redeem fee is not enforced below
+            ~100 units. (e) S24 correction: bookkeeping net-zero but economics not — delta leaves the LP bucket
+            (rate falls delta/supply). (f) HARNESS legacy-rounding-book.{sh,py}; raw 20261227T0555Z/rounding-book.raw.
 
-Next: (a) the flagged unmeasured classes are now ALL closed (M-199..M-201 was the last one). The only
-      remaining useful tick is the standing watch at a fresh pin, five probes:
+--- s37 2026-12-27T06:04Z — standing watch at 26,719,752 + freeze-margin re-measure (S64/M-202/M-203) ---
+            Read-only eth_call/getStorageAt/getCode/getBalance only, no fork/tx/gate. 198 blocks after S62.
+            (g) OBSERVED: 8/8 impl SAME; 8/8 impl keccak==S53; 4/4 ipToken keccak==S30; pause 10/10==S23
+            (openSwap*=1 paused, closeSwaps*=0); 8/8 owner 0xd92e9f.., admin empty, slot1=0; lock unlocked;
+            router.paused() IPOR_012. Drift: supplies/floats 0 to the wei (zero user flow); LP==AM leg
+            (stETH -7.168492825e-6, USDC -0.068939, USDT -0.013092; NEGATIVE again) = out-of-scope vault NAV
+            accrual, 0 wei unattributed; legacy surplus byte-identical (708.639481 / 898.585890).
+            (h) M-202: maxWithdraw==convertToAssets gap 0 wei on USDC/USDT/DAI; 1.0 deposit mint delta 0; treasury
+            shares byte-identical to M-074 => M-074 H1 refuted again. stETH e2e max +5.96e-7 ipstETH with idle
+            byte-identical, explained by rate delta. Stranded value byte-identical (router ETH 0, stETH 1 wei).
+            (i) M-203: freeze margin RE-MEASURED 30.351576983579398927 stETH = 96.5893% (S32 30.346541134995899114
+            = 96.5887% @26,711,146); mechanism reproduces (SafeCast at collatPF=lhs+1, at treasury AND router
+            getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
+            (j) S28 VERDICT UNCHANGED: no payable candidate.
+
+Next: (a) the flagged unmeasured classes are now ALL closed (s3c/M-201 was the last one). The remaining
+      useful tick is the standing watch at a fresh pin, now SIX probes:
       `python3 findings/harness/upgrade-watch-pin.py <dec block>` + `owner-watch-pin.py <dec block>` +
       `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/swap-pause-census.py 0x<hex block>` +
-      `stranded-balance-pin.py <dec block>` + `pools-am-nav-probe.py <dec block>`; compare against
-      S30 (ipToken keccak), S23 (pause matrix), S53 (impl code keccak), S52/S54/S61/S62 (pools, idle).
-      NOTE (measured this tick): publicnode no longer serves debug_traceCall, and drpc/mevblocker/flashbots
-      return 403 — tracer-based probes must go through an anvil fork or not at all.
-      (b) do NOT re-open M-055/M-059 or the cap probe, M-074, the ipToken ledgers (M-182..M-187), the
-      identity reconciliations (M-174/175/177/178/182), the census/attribution/params history
-      (M-190..M-195), the watch (M-196..M-198), or this rounding book (M-199..M-201);
-      (c) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+      `stranded-balance-pin.py <dec block>` + `pools-am-nav-probe.py <dec block>` +
+      `freeze-margin-mechanism-probe.py <dec block>`; compare against S30 (ipToken keccak), S23 (pause matrix),
+      S53 (impl code keccak), S52/S54/S61/S62/S63 (pools, idle), S32/S64 (freeze margin). publicnode serves
+      `latest` + recent state only; debug_traceCall is gone (drpc/mevblocker/flashbots 403) — fork or nothing.
+      Fresh sandbox needs `python3 -m pip install pycryptodome` for keccak; foundry only if a fork is needed.
+      (b) do NOT re-open M-055/M-059 or the cap probe, M-074, the ipToken ledgers (M-182..M-187), the identity
+      reconciliations (M-174/175/177/178/182), the census/attribution/params history (M-190..M-195), the
+      swap-position ledger (M-194), the 6-decimal rounding book (M-199..M-201), the freeze class as discovery
+      (S32/S64), or this watch (M-196..M-203);
+      (c) four falsification triggers to keep in view: impl-slot/keccak change; any openSwap* unpaused or
+      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured;
+      (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
