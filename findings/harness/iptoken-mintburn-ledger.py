@@ -188,6 +188,36 @@ def cmd_ledger(addr, start, end, out_path, batch_size=20):
           f"sum_burns={tb} net={tm - tb}", flush=True)
 
 
+def cmd_verify(addr, out_path, pins):
+    """Per-pin check: net mint-burn up to the pin == archive totalSupply(pin).
+
+    Windows are 10,000 blocks wide, so a pin usually falls inside one; that window's
+    events are filtered by block number instead of being dropped whole."""
+    recs = [json.loads(l) for l in open(out_path) if l.strip() and "error" not in json.loads(l)]
+    recs.sort(key=lambda r: r["from"])
+    ok = bad = 0
+    for p in pins:
+        net = 0
+        for r in recs:
+            if r["to"] <= p:
+                net += sum(int(e["value"]) * (1 if e["kind"] == "mint" else -1 if e["kind"] == "burn" else 0)
+                           for e in r["events"])
+            elif r["from"] <= p:
+                net += sum(int(e["value"]) * (1 if e["kind"] == "mint" else -1 if e["kind"] == "burn" else 0)
+                           for e in r["events"] if e["blk"] <= p)
+        r = rpc("eth_call", [{"to": addr, "data": "0x18160ddd"}, hex(p)])
+        supply = int(r["result"], 16) if "result" in r else None
+        if supply is None:
+            print(f"pin {p} CALL_ERROR {str(r)[:120]}", flush=True)
+            bad += 1
+            continue
+        d = supply - net
+        ok += d == 0
+        bad += d != 0
+        print(f"pin {p} net={net} supply={supply} diff={d}", flush=True)
+    print(f"VERIFY pins={len(pins)} exact={ok} mismatch={bad}", flush=True)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1]
     if mode == "deploy":
@@ -195,5 +225,7 @@ if __name__ == "__main__":
     elif mode == "ledger":
         w = int(sys.argv[6]) if len(sys.argv) > 6 else 4
         cmd_ledger(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), sys.argv[5], w)
+    elif mode == "verify":
+        cmd_verify(sys.argv[2], sys.argv[3], [int(x) for x in sys.argv[4:]])
     else:
         raise SystemExit(__doc__)

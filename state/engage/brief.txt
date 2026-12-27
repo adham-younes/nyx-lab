@@ -2,30 +2,39 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T03:52Z  (POST-WINDOW read-only. s31 DONE: LEGACY ipToken LEDGERS CLOSED.
-            No fork, no tx, no gate op, no wrapper.)
+updated   : tick 2026-12-27T04:40Z  (POST-WINDOW read-only. s58 DONE: independent CROSS-CHECK of the legacy
+            ipToken ledgers. No fork, no tx, no gate op, no wrapper.)
 
-            (1) M-184 (OBSERVED): ipUSDC 0x7c0e72f431FD69560D951e4C04A4de3657621a88 full-life mint/burn
-            ledger closes to 0 wei. 1,172 contiguous windows [15,000,000..26,719,054], 0 errors, 0 gaps;
-            4,190 Transfer logs (1,417 mint / 1,227 burn / 1,546 move); Sigma(mint)-Sigma(burn) =
-            70,196,480,103,912,275,467,038 == totalSupply at SEVEN pins (16/18/20/22/24/26 M + head).
-            dSupply cross-check 3/3 OK. Non-upgradeable (EIP-1967 impl+admin slot 0, code 4,412 B).
-            (2) M-185 (OBSERVED): ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6 same test, same result.
-            1,172 windows, 0 errors, 0 gaps; 2,516 logs (676 mint / 680 burn / 1,160 move);
-            Sigma(mint)-Sigma(burn) = 12,839,637,170,776,289,259,984 == totalSupply at SEVEN pins;
-            dSupply cross-check 3/3 OK. Max mint == max burn 481,881,159,673,453,316,929,271
-            (@16,553,355 -> @16,804,439, a paired full LP exit).
-            (3) M-186 (OBSERVED): mint/burn-accounting class CLOSED (measured, negative) for 4/4 ipTokens
-            (ipstETH M-182, ipweETH M-183, ipUSDC M-184, ipUSDT M-185). The "hidden/event-less supply
-            change" hypothesis is dead across the full scope.
-            (4) METHOD (binding): historical eth_call on rpc.mevblocker.io is RATE-LIMITED under sustained
-            census load (intermittent 403/timeout per pin) -> retry with backoff; read `latest` from
-            ethereum-rpc.publicnode.com (403s on historical eth_call, serves `latest`). Two legacy full-life
-            reconciles fit one tick (batched 20/POST): ipUSDC ~8 min, ipUSDT ~6 min.
-            (5) S28/S55 VERDICT UNCHANGED: no payable candidate. No new reachable state measured.
-Next: (a) resume the standing watch (i)-(xii) at a fresh pin (last measured 26,718,639);
-      (b) the remaining unexplored classes are the AMM/vault accounting already decomposed in
-      M-158/M-171/M-174/M-175 and the stETH exit wall (REAL, not payable: out-of-scope vault, liveness);
-      (c) do NOT re-derive M-174/175/177/178, the v1 balance sheet, the surplus decomposition, or ANY of
-      the four ipToken ledgers (all CLOSED this week);
-      (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+            (0) The legacy-ledger question was answered TWICE in parallel and both answers are identical.
+            The 03:52Z tick (S57, M-184/M-185/M-186, pin 26,719,054, round-anchored 1,172-window grid, 7
+            pins) and THIS tick (S58, M-187, pin 26,719,188, deploy-anchored 1,138-window grid, 12 pins,
+            different harness) produced byte-identical log counts and wei sums for both tokens. Combined:
+            19 distinct pins, all residual 0 WEI.
+            (1) OBSERVED this tick: ipUSDC 4,190 logs (1,417 mint / 1,227 burn / 1,546 move), net
+            70,196,480,103,912,275,467,038 == totalSupply; ipUSDT 2,516 logs (676/680/1,160), net
+            12,839,637,170,776,289,259,984 == totalSupply; 12/12 pins exact each; 0 error windows.
+            (2) OBSERVED deploy pins (new detail): ipUSDC 15,346,526 (2022-08-15T16:47:29Z), ipUSDT
+            15,346,522 (2022-08-15T16:46:36Z), 4,412 B each, prev_block_code 0. CORRECTION to the older
+            "2023-04 era / ~970 windows" description: these are Aug-2022 v1 tokens, 1,138 windows each.
+            (3) OBSERVED non-upgradeable: EIP-1967 impl and admin slots zero at head, eth_getCode
+            byte-identical at block 18,000,000 and head on both tokens.
+            (4) OBSERVED on both legacy tokens the LAST Transfer of any kind is block 26,625,218 (the M-180
+            Balancer-exit tx); none in the ~94k blocks since -> consistent with M-012 + freeze.
+            (5) METHOD TRAP (binding, new): a 10k-wide window grid anchored at the DEPLOY block puts
+            round-number pins INSIDE a window; summing whole windows against such a pin fabricates a
+            deviation equal to the straddling window's net (this tick saw 3 phantom values up to 97.179e18,
+            near-equal-and-opposite, before the fix). Either anchor the grid on a multiple of 10,000 (as S57
+            did) or filter the straddling window's events by blk<=pin (the harness `verify` now does).
+            (6) S28/S55/S57 VERDICT UNCHANGED: no payable candidate. The ipToken layer is fully measured.
+
+Next: (a) the four ipToken ledgers are CLOSED - do NOT redo them; do NOT re-derive M-174/175/177/178, the v1
+      balance sheet, the surplus decomposition or the fee book. Cheapest remaining NEW surfaces:
+      (i) static review of the deployed-era legacy AmmTreasury/AmmPoolsService for one unreviewed bug class:
+      integer truncation in convertToWad/convertFromWad on 6-decimal assets at the deposit ceiling
+      (M-058/M-063 partially cover it - re-read those first, do not re-measure);
+      (ii) the router _returnBackRemainingEth stranded-balance HYPOTHESIS is not manufactureable read-only;
+      (iii) the legacy withdraw path under a collateral-short state is unreachable (collat=0, M-013);
+      (b) resume the standing watch (i)-(xii) at a fresh pin (last measured 26,718,639) - upgrade-watch-pin.py
+      + wiring + freeze margins, ~5 min, and note that mevblocker rate-limits historical eth_call under
+      sustained load (retry with backoff; publicnode serves `latest` only);
+      (c) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

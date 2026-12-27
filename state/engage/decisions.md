@@ -1051,3 +1051,24 @@
   26,718,639); remaining classes are AMM/vault accounting (M-158/M-171/M-174/M-175) and the stETH exit wall
   (real, not payable). Do NOT re-derive M-174/175/177/178, the v1 balance sheet, the surplus decomposition,
   or the four ipToken ledgers.
+
+- 2026-12-27T04:40Z | CROSS-CHECK (M-187, findings/S58-LEGACY-IPTOKEN-LEDGER-CROSSCHECK.md, pin 26,719,188).
+  The legacy-ledger question was answered twice concurrently: S57 (commit 7fcb703, pin 26,719,054, grid
+  anchored at block 15,000,000 -> 1,172 windows, 7 pins) and this tick (deploy-anchored grid -> 1,138 windows,
+  12 pins, harness `iptoken-mintburn-ledger.py verify`). Result: byte-identical log counts and wei sums on both
+  tokens (ipUSDC 4,190 logs / net 70,196,480,103,912,275,467,038; ipUSDT 2,516 / 12,839,637,170,776,289,259,984),
+  19 distinct pins combined, all residual 0 WEI. Two different grids agreeing rules out a grid-dependent
+  artifact and a harness bug in either run. Class closure M-186 stands.
+- 2026-12-27T04:40Z | METHOD TRAP (binding, NEW): a 10k-wide ledger grid anchored at the DEPLOY block puts
+  round-number pins INSIDE a window; `verify` first reported 3 phantom deviations (+97,179,320,545,427,219,730
+  @16M, -577,143,196,872,314,044,309 @17M, -97,173,183,518,475,407,794 @26M) that are purely the dropped
+  straddling window's net. Fix: filter the straddling window's events by `blk <= pin` (harness now does), or
+  anchor the grid on a multiple of 10,000 like S57 did (which is why S57 never saw the trap). Tell-tale: the
+  phantom values are near-equal in magnitude and opposite in sign.
+- 2026-12-27T04:40Z | OBSERVED deploy pins for the legacy pair (new detail, corrects the "2023-04 era /
+  ~970 windows" description): ipUSDC 15,346,526 (2022-08-15T16:47:29Z), ipUSDT 15,346,522
+  (2022-08-15T16:46:36Z), 4,412 B runtime, prev_block_code 0 -> Aug-2022 v1 tokens, 1,138 windows each.
+  Both non-upgradeable (EIP-1967 impl+admin slots zero; eth_getCode byte-identical @18,000,000 and @head).
+- 2026-12-27T04:40Z | OBSERVED: on both legacy tokens the last Transfer of any kind is block 26,625,218
+  (the M-180 Balancer V3 exit tx); none in the ~94k blocks since -> consistent with M-012 (deposits closed)
+  + freeze. No live supply surface on the legacy layer.

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T03:52:00Z",
+ "updated": "2026-12-27T04:40:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -90,8 +90,8 @@
   },
   "post_window_readonly": {
    "status": "in_progress",
-   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Read-only chain access only; no fork, no tx, no gate op. s30 (03:30Z) closed ipstETH; s30b (03:44Z) repeated ipstETH identically and closed ipweETH (M-183). THIS TICK (s31, 03:45Z) closed the two LEGACY ipTokens: ipUSDC M-184 and ipUSDT M-185, full-life mint/burn ledger, 0 wei at 7 pins each. Mint/burn-accounting class CLOSED for 4/4 ipTokens. Renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.",
-   "at": "2026-12-27T03:52:00Z"
+   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Read-only chain access only; no fork, no tx, no gate op. s30 (03:30Z) closed ipstETH; s30b (03:44Z) repeated ipstETH identically and closed ipweETH (M-183). THIS TICK (s31, 03:45Z) closed the two LEGACY ipTokens: ipUSDC M-184 and ipUSDT M-185, full-life mint/burn ledger, 0 wei at 7 pins each. Mint/burn-accounting class CLOSED for 4/4 ipTokens. Renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant. This tick's s58 is an INDEPENDENT cross-check of that closure (M-187, findings/S58-LEGACY-IPTOKEN-LEDGER-CROSSCHECK.md): deploy-anchored 1,138-window grid, 12 pins each, every number identical; also measured the deploy dates (ipUSDC 15,346,526 / ipUSDT 15,346,522, both 2022-08-15) and the non-upgradeability of both tokens (EIP-1967 impl+admin slots zero, eth_getCode byte-identical at 18,000,000 and head).",
+   "at": "2026-12-27T04:40:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",
@@ -1478,19 +1478,28 @@
    "pin": 26719054,
    "token": "ipUSDC 0x7c0e72f431FD69560D951e4C04A4de3657621a88",
    "claim": "full-life Transfer scan [15000000,26719054] (1172 windows, code empty @15M, present @15.5M): 1417 mint, 1227 burn, 1546 move (4190 logs); sum_mints 25153384868341598276906305, sum_burns 25083188388237686001439267, net 70196480103912275467038 == totalSupply to 0 wei at 7 pins (16/18/20/22/24/26M + head); 0 errors, 0 gaps; dSupply cross-check 3/3 OK; EIP-1967 impl+admin slot = 0 (non-upgradeable), code 4412 B",
-   "kind": "OBSERVED"
+   "kind": "OBSERVED",
+   "cross_check": "reproduced at pin 26,719,188 with the deploy-anchored grid (1,138 windows, 12 pins): same 4,190 logs and same sums, 12/12 exact (M-187)"
   },
   "M-185_ipusdt_mintburn_s57": {
    "at": "2026-12-27T03:45:00Z",
    "pin": 26719054,
    "token": "ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6",
    "claim": "full-life Transfer scan [15000000,26719054] (1172 windows): 676 mint, 680 burn, 1160 move (2516 logs); sum_mints 25421769991501473673590589, sum_burns 25408930354330697384330605, net 12839637170776289259984 == totalSupply to 0 wei at 7 pins (16/18/20/22/24/26M + head); 0 errors, 0 gaps; dSupply cross-check 3/3 OK; max mint==max burn 481881159673453316929271 (paired full exit @16,553,355 -> @16,804,439); EIP-1967 impl+admin slot = 0, code 4412 B",
-   "kind": "OBSERVED"
+   "kind": "OBSERVED",
+   "cross_check": "reproduced at pin 26,719,188 with the deploy-anchored grid (1,138 windows, 12 pins): same 2,516 logs and same sums, 12/12 exact (M-187)"
   },
   "M-186_iptoken_class_closed_4of4": {
    "at": "2026-12-27T03:45:00Z",
    "claim": "mint/burn-accounting class CLOSED (measured, negative) for 4/4 in-scope ipTokens: ipstETH M-182, ipweETH M-183, ipUSDC M-184, ipUSDT M-185. All four are non-upgradeable stock-OZ ERC20 with EIP-1967 slots empty; Sigma(mint)-Sigma(burn)==totalSupply at every measured pin.",
    "kind": "OBSERVED"
+  },
+  "M-187_legacy_ledger_crosscheck_s58": {
+   "at": "2026-12-27T04:35:00Z",
+   "pin": 26719188,
+   "claim": "independent re-derivation of M-184/M-185 with a DIFFERENT harness (iptoken-mintburn-ledger.py, windows anchored at each token's own deploy block: ipUSDC 15,346,526 / ipUSDT 15,346,522, 1,138 windows each, 12 pins 16..26M+head). All quantities identical to S57/pin 26,719,054: ipUSDC 4,190 logs (1,417/1,227/1,546), net 70,196,480,103,912,275,467,038 == supply; ipUSDT 2,516 logs (676/680/1,160), net 12,839,637,170,776,289,259,984 == supply; 12/12 pins 0 wei each. Combined the two runs cover 19 distinct pins.",
+   "kind": "OBSERVED",
+   "artifact": "findings/S58-LEGACY-IPTOKEN-LEDGER-CROSSCHECK.md"
   }
  },
  "watch_tick_26718543": {
@@ -1581,5 +1590,34 @@
   "at": "2026-12-27T03:05:00Z",
   "state_correction": "mevblocker ALSO serves archive eth_call/eth_getCode deep (totalSupply@head-2M=183826608326167181763; code empty@18.0M, present@18.6M) - corrects S55 'logs only' inference",
   "batch_note": "JSON-RPC batching is the census lever: 20 eth_getLogs in ONE POST = 0.5 s; 811 windows <300 s, 0 errors, vs sequential 2.8 s/window after ~10 calls and a 4-thread pool that STALLED. Batch 20; keep runs resumable (a 260 s timeout at 620/738 windows was finished by a resume run). Supersedes the 'one token per tick / ~20 min' cost rule from the 03:30Z tick: two full-life reconciles fit in one tick when batched."
+ },
+ "watch_tick_26719188": {
+  "rpc": "https://rpc.mevblocker.io",
+  "head_pin": 26719188,
+  "raw_dir": "findings/snapshots/ledger-legacy-20261227T0400Z",
+  "ipusdc": {
+   "windows": 1138,
+   "errors": 0,
+   "logs": 4190,
+   "net": 70196480103912275467038,
+   "supply": 70196480103912275467038,
+   "pins_exact": "12/12",
+   "deploy_block": 15346526,
+   "deploy_utc": "2022-08-15T16:47:29Z"
+  },
+  "ipusdt": {
+   "windows": 1138,
+   "errors": 0,
+   "logs": 2516,
+   "net": 12839637170776289259984,
+   "supply": 12839637170776289259984,
+   "pins_exact": "12/12",
+   "deploy_block": 15346522,
+   "deploy_utc": "2022-08-15T16:46:36Z"
+  },
+  "nonupgradeable": "EIP-1967 impl+admin slots zero @head; eth_getCode byte-identical @18,000,000 and @head on both (4,412 B)",
+  "last_supply_event_block": 26625218,
+  "crosscheck_of": "S57 / M-184/M-185/M-186 (concurrent tick, pin 26,719,054)",
+  "at": "2026-12-27T04:40:00Z"
  }
 }
