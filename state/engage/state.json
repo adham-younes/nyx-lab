@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T05:20:00Z",
+ "updated": "2026-12-27T05:35:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -320,7 +320,7 @@
    "at": "2026-12-27T05:10:00Z"
   }
  },
- "next": "Resume the standing watch at a fresh pin (last pin 26,719,474): upgrade-watch-pin.py + swap-pause-census.py (HEX block!) + stranded-balance probe, ~5 min. Do NOT re-open M-055/M-059 or ipor304-cap-probe (patched to INCONCLUSIVE). Only unmeasured value class left = 6-dec fee/truncation book on BaseV1 (bounded by M-021). Renewal is operator-held.",
+ "next": "Resume the standing watch at a fresh pin (last 26,719,554): upgrade-watch-pin.py + owner-watch-pin.py + swap-pause-census.py (HEX block!) + stranded-balance-pin.py + pools-am-nav-probe.py (mint-side delta), ~6 min. Do NOT re-open M-055/M-059/cap probe, M-074, the ledgers M-182..M-187, the reconciliations M-174/175/177/178, the fee-book attribution M-190..M-195 or this watch (M-197/M-198). Only unmeasured value class left = 6-dec fee/truncation book on BaseV1, bounded by M-021. Renewal is operator-held.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1661,5 +1661,24 @@
   "kind": "OBSERVED+INFERRED",
   "claim": "ipor304-cap-probe.py at modern pins reports 'ceiling >= 1e24' because its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Patched: 1-wad probe first, INCONCLUSIVE on 'low-level delegate call failed'. BINDING: the brief line 'USDC/USDT at liquidity cap (IPOR_304)' is superseded \u2014 router-lens cfgMax = 5e26 wad, stored LP 91,357.97/16,872.12, and deposits never reach the cap check.",
   "artifact": "findings/S61-WATCH-TICK-26719474.md"
+ },
+ "watch_tick_26719554": {
+  "at": "2026-12-27T05:35:00Z",
+  "kind": "OBSERVED",
+  "pin": 26719554,
+  "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
+  "artifact": "findings/S62-WATCH-TICK-26719554.md"
+ },
+ "M-197_impl_code_crosspin": {
+  "at": "2026-12-27T05:35:00Z",
+  "kind": "OBSERVED",
+  "claim": "owner-watch-pin.py at 26,719,554 reproduces all eight impl runtime keccaks recorded at 26,718,543 (S53) exactly: router 0x8e260cd5..4c85ce/20089B, treasEth 0x5e6d6744..09e11e, treasWeEth 0x0d45315a..98e9217 (both 12812B), treasUsdc 0x861fe84f..fe7658, treasUsdt 0xf11ec428..157ca3 (both 13027B), storUsdc 0xa3d09f1d..99cd0a, storUsdt 0x7a9c49d1..8bc612 (both 24312B), storWeEth 0x219a9264..32e0a9/24117B. Closes the S53 gap 'impl code baseline never compared'.",
+  "artifact": "findings/S62-WATCH-TICK-26719554.md"
+ },
+ "M-198_maxwithdraw_nav_gap_retest": {
+  "at": "2026-12-27T05:35:00Z",
+  "kind": "OBSERVED+INFERRED",
+  "claim": "pools-am-nav-probe.py at 26,719,554: maxWithdraw == convertToAssets exactly (gap 0 wei) on USDC 90563.305044, USDT 17201.349737 and (out of scope) DAI 6215.037688; 1.0 deposit mints an identical ipToken amount under measured and NAV rate (delta 0). USDC/USDT treasury shares are byte-identical to the M-074 pin 26,705,066 (8038834755073 / 1547652293674). => S24/M-074 H1 refuted again; the negative AM step this tick is underlying-vault NAV movement, not a liquidity/gap and not an LP-dilution path. lens getIpTokenExchangeRate == recomputed rate to 0 wei (1.319223891563268580 / 1.328229650863629985).",
+  "artifact": "findings/S62-WATCH-TICK-26719554.md"
  }
 }

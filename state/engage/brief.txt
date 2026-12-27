@@ -2,39 +2,43 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T05:20Z  (POST-WINDOW read-only. s35 DONE: fresh standing-watch pin 26,719,474 +
-            cap-probe correction. No fork, no tx, no gate op, no wrapper.)
+updated   : tick 2026-12-27T05:35Z  (POST-WINDOW read-only. s36 DONE: standing watch at pin 26,719,554
+            + first cross-pin impl-code keccak compare + maxWithdraw/NAV re-test. No fork, no tx, no gate op.)
 
-            (0) findings/S61 (M-196 + watch_tick_26719474). OBSERVED at pin 26,719,474:
-            8/8 EIP-1967 impl SAME; 4/4 ipToken keccak SAME (S30 baseline); pause matrix 10/10 SAME (S23:
-            openSwap*=1, closeSwaps*=0); router reentrancy slot unlocked; router.paused() unrouted (IPOR_012).
-            (0b) Drift S52 pin 26,718,337 -> now (1,137 blocks): every supply and treasury float unchanged to the
-            wei (zero user flow). LP moves exactly with the AM leg: stETH -4.082456663873e13 wei, USDC +2.951241,
-            USDT -0.074557; legacy surplus byte-identical (708.639481 USDC / 898.585890 USDT). 0 wei unattributed
-            => pure out-of-scope ERC-4626 vault accrual (M-174 re-confirmed, do not re-derive).
-            (0c) stETH vault idle = 2.250628424053240233, IDENTICAL to the wei at S53 and S54 (>=931 blocks);
-            e2e redeem wall still 1.960285305976867675 ipstETH = 7.511% of LP. S26 NOT-PAYABLE stands.
-            (0d) Stranded value: router ETH=0, stETH=1 wei; no token dust on router/storages/ipTokens; treasuries
-            hold exactly their floats. The `_returnBackRemainingEth` sweep hypothesis stays non-actionable.
-            (0e) METHOD CORRECTION (binding, M-196): ipor304-cap-probe.py reported a FALSE "ceiling >= 1e24" —
-            its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Harness patched
-            (1-wad probe -> INCONCLUSIVE on "low-level delegate call failed"); re-run gives INCONCLUSIVE for both
-            assets with stored LP 91,357.971575726726 / 16,872.119761555878.
-            => the standing line "USDC/USDT pools are at their liquidity cap (IPOR_304 on any deposit)" is
-            SUPERSEDED (M-055/M-059): router-lens cfgMax = 5e26 wad, and deposits never reach the cap check
-            because the legacy route reverts empty at 249 gas. There is no IPOR_304 deposit surface.
-            (0f) swap-pause-census.py needs a HEX block argument (`0x197b4eb`); a decimal block is rejected by
-            publicnode with -32602.
+            (0) findings/S62. OBSERVED at pin 26,719,554 (80 blocks after S61):
+            8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak+bytes identical to the S53 baseline
+            (router 0x8e260cd5..4c85ce/20089B, treasEth 0x5e6d6744.., treasWeEth 0x0d45315a..,
+            treasUsdc 0x861fe84f.., treasUsdt 0xf11ec428.., storUsdc 0xa3d09f1d.., storUsdt 0x7a9c49d1..,
+            storWeEth 0x219a9264..) => the S53 "in-place code replacement" gap is now a real comparison, 8/8 SAME;
+            4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (openSwap*=1 paused, closeSwaps*=0);
+            8/8 owner 0xd92e9f.., admin slot empty, slot1 appointedOwner=0; router lock unlocked;
+            router.paused() still unrouted (IPOR_012).
+            (0b) Drift S61 -> now (80 blocks): every supply and float unchanged to the wei (zero user flow).
+            LP == AM leg to the last digit on all three pools. Deltas are NEGATIVE this time:
+            stETH -3.118294378902e-6, USDC -0.029990, USDT -0.005694; legacy surplus byte-identical
+            (708.639481 USDC / 898.585890 USDT). 0 wei unattributed.
+            (0c) M-198: maxWithdraw == convertToAssets exactly (gap 0 wei) on USDC 90563.305044,
+            USDT 17201.349737, DAI 6215.037688; 1.0 deposit mints an identical ipToken amount under the
+            measured and the NAV rate (delta 0). USDC/USDT treasury shares byte-identical to the M-074 pin
+            (8038834755073 / 1547652293674). => M-074 H1 refuted again; the negative step is out-of-scope
+            vault NAV movement, not a gap/dilution. lens rate == recomputed rate to 0 wei.
+            (0d) stETH exit wall static: vault idle 2.250628424053240233 identical at S53/S54/S61/now;
+            e2e redeem max 1.960285305976867675 ipstETH identical to S53/S54/S61 (7.511% of LP). S26 stands.
+            (0e) Stranded value: router ETH=0, stETH=1 wei; treasuries hold exactly their floats; no token
+            dust elsewhere. `_returnBackRemainingEth` sweep stays non-actionable (no stranded balance).
+            (0f) NEW HARNESS: findings/harness/stranded-balance-pin.py (the S61 §4 probe, now reproducible).
             (0g) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) cheapest useful tick = repeat the standing watch at a fresh pin (~5 min):
-      `python3 upgrade-watch-pin.py <dec block>` + `swap-pause-census.py 0x<hex block>` + the stranded-balance
-      probe; compare against the baselines S30 (ipToken keccak), S23 (pause matrix), S52/S54 (pools, idle).
-      publicnode serves `latest` + recent state only (a 26,703,000-era eth_call returned HTTP 403 archive-gated —
-      older-state work needs a token); mevblocker may need backoff under sustained load;
-      (b) do NOT re-open M-055/M-059 or the cap probe; do NOT redo the ipToken ledgers (M-182..M-187), the
-      identity reconciliations (M-174/175/177/178/182), the census/attribution/params history (M-190..M-192),
-      the pairing (M-193..M-195), or this watch (M-196);
-      (c) the only unmeasured value-bearing class left is the 6-decimal fee/truncation book on the BaseV1 path —
-      re-read M-021 (|delta| <= 0.5 asset unit) and M-058/M-063 (deposit ceiling) BEFORE spending a tick;
+Next: (a) cheapest useful tick = repeat the standing watch at a fresh pin (~6 min), now six probes:
+      `python3 findings/harness/upgrade-watch-pin.py <dec block>` + `owner-watch-pin.py <dec block>` +
+      `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/swap-pause-census.py 0x<hex block>` +
+      `stranded-balance-pin.py <dec block>` + `pools-am-nav-probe.py <dec block>`; compare against
+      S30 (ipToken keccak), S23 (pause matrix), S53 (impl code keccak), S52/S54/S61/S62 (pools, idle).
+      publicnode serves `latest` + recent state only; mevblocker may need backoff under load;
+      (b) do NOT re-open M-055/M-059 or the cap probe, M-074, the ipToken ledgers (M-182..M-187),
+      the identity reconciliations (M-174/175/177/178/182), the census/attribution/params history
+      (M-190..M-195), or this watch (M-196..M-198);
+      (c) the only unmeasured value-bearing class left is the 6-decimal fee/truncation book on the BaseV1
+      path — bounded at <= 0.5 asset unit by M-021 and M-055 only, so re-read M-021/M-058/M-063 BEFORE
+      spending a tick;
       (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
