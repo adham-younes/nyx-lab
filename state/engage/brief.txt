@@ -1,26 +1,27 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-27T01:07Z  (POST-WINDOW read-only. s25_watch_tick_26718253 DONE:
-            findings/S51-WATCH-TICK-26718253.md; five standing probes at 26,718,253 (+ freeze cross-read
-            26,718,243). no fork, no tx, no gate op, no wrapper.)
-            (1) TRIGGER SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,718,253 (head 26,718,283): impl slots
+updated   : tick 2026-12-27T01:23Z  (POST-WINDOW read-only. s26_watch_tick_26718337 DONE:
+            findings/S52-WATCH-TICK-26718337.md; five standing probes at 26,718,337 (+ freeze cross-read
+            26,718,327). no fork, no tx, no gate op, no wrapper.)
+            (1) TRIGGER SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,718,337 (head 26,718,365): impl slots
             9/9 SAME; ipToken keccaks 4/4 SAME; wiring 18/18+12/12+36/36 SAME, WIRING GREEN, 19/19 target
             code identical; pause 24/76 with storage==routed paused(bytes4) AGREE 76/76 (DISAGREE 0);
             freeze margin stETH 96.5893% / weETH 100.0000% (recomputed LP == getter at 0 wei, both pins);
             stake/flow 12/12 live (PT_706/PT_721/PT_722), router still MAX allowance from LiquidityMining;
             no new routed frame; no new generation. No new surface.
-            (2) M-174 re-confirmed with the exact identity at a NEW pin pair: LP = float+NAV-pub-tre to 0 wei
-            at 26,718,243 and 26,718,253; 10-block delta LP -358,424,641,253 == NAV -358,424,641,253; float/
-            supply/fee buckets unchanged => unattributed 0 wei. Same magnitude as S50's 10-block window.
-            (3) M-175 stable-bound re-confirmed: |rate*S/1e18 - LP| <= S/1e18 (26 wei) holds; deviation was
-            +4 wei @243 and EXACTLY 0 @253 (rate*S//1e18 == LP). A fresh data point that the residual can be
-            0/+/- by pin; still non-payable. weETH identity dev 0. NOT a finding. Do NOT re-derive M-175.
-            (4) METHOD: pycryptodome absent again (pip install first); stake-flow reads BLOCK from env not argv;
-            freeze-margin loses a trailing digit on the float Decimal -> trust the integer; publicnode served
-            head-20/-30 clean this tick (no drpc fallback needed).
+            (2) M-174 re-confirmed at a NEW pin pair: LP = float+NAV-pub-tre to 0 wei at 26,718,327 and
+            26,718,337; 10-block delta LP -358,424,641,253 == NAV -358,424,641,253 (THIRD identical-
+            magnitude window; S51->S52 84-block gap LP -3,010,766,986,526 == NAV same); float/supply/fee
+            buckets unchanged => unattributed 0 wei. Do NOT re-derive M-174.
+            (3) M-175 stable-bound re-confirmed: |rate*S/1e18 - LP| <= S/1e18 (26 wei) holds; deviation
+            -7 wei @337 and -3 wei @327 (negative residuals, sign wobbles by pin); weETH identity dev 0.
+            NOT a finding. Do NOT re-derive M-175.
+            (4) METHOD: pycryptodome absent again (pip install first); stake-flow reads BLOCK from env not
+            argv; freeze-margin loses a trailing digit on the float Decimal -> trust the integer; publicnode
+            served head-20/-30 clean this tick (no drpc fallback needed).
             (5) S28 verdict unchanged: no payable candidate. stETH exit wall REAL but not payable
             (out-of-scope vault); S2/M-011 delta (5.015318/3.025005) OPEN-bounded, protocol-favourable;
             v1 balance sheet stays fully decomposed (M-158+M-171) -- do not re-derive.
-Next: (a) s26 at a fresh pin -> the five standing probes only; (b) static review ONLY on a scoreboard
-      trigger (i)-(ix); (c) do NOT re-derive the v1 balance sheet, the LP drift attribution (M-172/M-174,
-      0 wei), or the rate-lens floor/ceil wobble (M-175, closed as rounding <= 26 wei); (d) renewal is
+Next: (a) s27 at a fresh pin -> the five standing probes only; (b) static review ONLY on a scoreboard
+      trigger (i)-(ix); (c) do NOT re-derive the v1 balance sheet, the LP drift attribution (M-174, 0 wei),
+      or the rate-lens floor/ceil wobble (M-175, closed as rounding <= 26 wei); (d) renewal is
       operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

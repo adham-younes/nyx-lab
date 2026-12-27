@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T01:07:00Z",
+ "updated": "2026-12-27T01:23:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -1213,18 +1213,18 @@
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction"
  },
  "standing_watch_head": {
-  "block_upgrade_wiring_pause": 26718253,
-  "block_freeze_stakeflow": 26718243,
+  "block_upgrade_wiring_pause": 26718337,
+  "block_freeze_stakeflow": 26718327,
   "rpc": "https://ethereum-rpc.publicnode.com",
-  "raw_dir": "findings/snapshots/watch-20261227T0104Z",
+  "raw_dir": "findings/snapshots/watch-20261227T0121Z",
   "impl_slots": "9/9 SAME",
-  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48/S49/S50",
+  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48/S49/S50/S51",
   "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical; WIRING GREEN",
   "pause": "24 paused / 52 not-paused of 76; storage==call AGREE 76/76, DISAGREE 0",
-  "freeze_margin": "stETH 96.5893% (30351631105700226918 wei @253), weETH 100.0000% (486320372188819783 wei); delta_vs_getter 0 both pins",
-  "stETH_drift_10blk": "LP -358,424,641,253 == NAV -358,424,641,253 (@243->@253); float/supply/fee buckets unchanged; unattributed 0",
-  "rate_lens": "M-175 stable bound |rate*S/1e18-LP|<=S/1e18(26 wei); dev +4 @243, exactly 0 @253 (rate*S//1e18==LP); weETH dev 0; non-payable",
-  "at": "2026-12-27T01:07:00Z"
+  "freeze_margin": "stETH 96.5893% (30351628094933240392 wei @337, 30351628453357881645 @327), weETH 100.0000% (486320372188819783); delta_vs_getter 0 both pins",
+  "stETH_drift_10blk": "LP -358,424,641,253 == NAV -358,424,641,253 (@327->@337); float/supply/fee buckets unchanged; unattributed 0; THIRD identical-magnitude window",
+  "rate_lens": "M-175 stable bound |rate*S/1e18-LP|<=S/1e18(26 wei): -7 @337, -3 @327; weETH dev 0; non-payable",
+  "at": "2026-12-27T01:23:00Z"
  },
  "legacy_generations": {
   "AM": [
@@ -1358,5 +1358,33 @@
   "stETH_maxWithdraw_over_idle": 13.939988,
   "stETH_exit_wall_ipToken": "1.961585879325866698 = 6.4665% of LP (gross 2.280042 stETH = 7.516%)",
   "stETH_rate_drift": "1.162708172014290174 -> 1.162346439639687650 (-0.0311%) at unchanged supply+float"
+ },
+ "watch_tick_26718337": {
+  "block_upgrade_wiring_pause": 26718337,
+  "block_freeze_stakeflow": 26718327,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "raw_dir": "findings/snapshots/watch-20261227T0121Z",
+  "impl_slots": "9/9 SAME",
+  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48/S49/S50/S51",
+  "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical; WIRING GREEN",
+  "pause": "24 paused / 52 not-paused of 76; storage==call AGREE 76/76, DISAGREE 0",
+  "freeze_margin": "stETH 96.5893% (30351628094933240392 wei @337, 30351628453357881645 @327), weETH 100.0000% (486320372188819783); delta_vs_getter 0 both pins",
+  "stETH_drift_10blk": "LP -358,424,641,253 == NAV -358,424,641,253 (@327->@337); float/supply/fee buckets unchanged; unattributed 0; THIRD identical-magnitude window",
+  "rate_lens": "M-175 stable bound |rate*S/1e18-LP|<=S/1e18(26 wei): -7 @337, -3 @327; weETH dev 0; non-payable",
+  "at": "2026-12-27T01:23:00Z"
+ },
+ "measurements": {
+  "M-174_reconfirm_s52": {
+   "at": "2026-12-27T01:23:00Z",
+   "pin": 26718337,
+   "claim": "LP = float+NAV-pub-tre to 0 wei at 26718327 and 26718337; 10-block delta LP -358,424,641,253 == NAV -358,424,641,253; unattributed 0 wei; third identical-magnitude window",
+   "kind": "OBSERVED"
+  },
+  "M-175_reconfirm_s52": {
+   "at": "2026-12-27T01:23:00Z",
+   "pin": 26718337,
+   "claim": "|rate*S/1e18-LP| <= S/1e18 (26 wei) held; dev -7 @337, -3 @327; weETH dev 0; non-payable",
+   "kind": "OBSERVED"
+  }
  }
 }
