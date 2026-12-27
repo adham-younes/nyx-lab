@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T05:35:00Z",
+ "updated": "2026-12-27T06:00:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -318,6 +318,11 @@
    "status": "done",
    "note": "findings/S59-SCOPE-FULL-LIFE-EVENT-CENSUS.md (ids M-190..M-192; M-187 was taken by the 04:40Z cross-check tick). M-190: 12-address no-topic-filter census [15,000,000..26,719,253], 1,172 windows, 0 errors, 0 gaps, 19,801 logs, 26 named classes + 1 unnamed (0x8534de2e.., 172 stETH opens = openSwap*StEth). M-190a: exact reproduction of the four ipToken ledgers and 0 differing windows vs the S57 ipUSDC per-window file. M-190b: 1,878 OpenSwap / 2,053 CloseSwap / 932 Redeem* / 453 ProvideLiquidity* / 28 SwapUnwind; last protocol op Redeem @26,506,246; last log Transfer @26,625,218 => shutdown, not disuse. M-191: 165 privileged logs / 118 txs / 4 EOA senders; owner() 0xD92E is a 6,558 B contract reached by Gnosis Safe proxy 0xf6a9 (execTransaction -> 0xD92E) and MultiSend 0x40a2accb; no privileged event from outside the operator path. M-191b: 45 Upgraded events, 8/8 proxies' last logged impl == EIP-1967 slot at head. M-192: USDC/USDT maxLP 500,000,000 (=> cfgMax 5e26), stETH/weETH uint32 max, stETH threshold 1 / ratio 10 since 24,598,196. No finding.",
    "at": "2026-12-27T05:10:00Z"
+  },
+  "s3c_rounding_book": {
+   "status": "done",
+   "note": "M-199..M-201 (findings/S63): legacy 6-decimal rounding/fee book measured end-to-end on an anvil fork at pin 26,719,736 (foundry 1.11.0 rebuilt). provide(x)+redeem(minted) for USDC/USDT: LP debit == payout exactly (S24 bookkeeping confirmed); half-up delta = payout_wad-net_wad measured +5e9..+3e10 wad sub-unit, 0 at 1/100 USDC; round-trip net 0 for x<=100 units (fee exactly cancelled), -0.5% above. Bound from source (IporMath.convertWadToAssetDecimals: 18-dec identity) => delta < 5e11 wad = 5e-7 USDC/redeem, whole class confined to USDC/USDT. Gas 4.3e5/cycle >= 4.3e-4 ETH vs max gain 5e-7 USDC => NOT PAYABLE. Harness findings/harness/legacy-rounding-book.sh, raw findings/snapshots/20261227T0555Z/",
+   "at": "2026-12-27T06:00:00Z"
   }
  },
  "next": "Resume the standing watch at a fresh pin (last 26,719,554): upgrade-watch-pin.py + owner-watch-pin.py + swap-pause-census.py (HEX block!) + stranded-balance-pin.py + pools-am-nav-probe.py (mint-side delta), ~6 min. Do NOT re-open M-055/M-059/cap probe, M-074, the ledgers M-182..M-187, the reconciliations M-174/175/177/178, the fee-book attribution M-190..M-195 or this watch (M-197/M-198). Only unmeasured value class left = 6-dec fee/truncation book on BaseV1, bounded by M-021. Renewal is operator-held.",

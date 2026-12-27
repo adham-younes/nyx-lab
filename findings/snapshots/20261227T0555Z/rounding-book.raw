@@ -1,0 +1,79 @@
+# fork block 26719736  rpc https://ethereum-rpc.publicnode.com  (local anvil pid 19046)
+
+## USDC (6 decimals) — provide then redeem the exact minted amount, same fork
+# USDC funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=758021964676 asset0=1000000000000000 asset1=999999999999999 lp0=91357971575726717683080 lp1=91357971576726717683080
+USDC x=1 units
+   minted=758021964676 wad  rate_at_redeem=1319222986403923036
+   gross=999999999999 wad  fee=4999999999 wad  net=995000000000 wad
+   payout=1 units (payout_wad=1000000000000)  lp_debit=1000000000000 wad  treasury_debit=1 units
+   delta = payout_wad - net_wad = 5000000000 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = 0 units  (0.5% of x = 0 units)
+   gas: provide=222800 redeem=207322
+# USDC funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=1516043930302 asset0=1000000000000000 asset1=999999999999998 lp0=91357971575726717683080 lp1=91357971577726717683080
+USDC x=2 units
+   minted=1516043930302 wad  rate_at_redeem=1319222985577670781
+   gross=1999999999999 wad  fee=9999999999 wad  net=1990000000000 wad
+   payout=2 units (payout_wad=2000000000000)  lp_debit=2000000000000 wad  treasury_debit=2 units
+   delta = payout_wad - net_wad = 10000000000 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = 0 units  (0.5% of x = 0 units)
+   gas: provide=222954 redeem=207334
+# USDC funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=2274065896853 asset0=1000000000000000 asset1=999999999999997 lp0=91357971575726717683080 lp1=91357971578726717683080
+USDC x=3 units
+   minted=2274065896853 wad  rate_at_redeem=1319222984765664254
+   gross=3000000000000 wad  fee=15000000000 wad  net=2985000000000 wad
+   payout=3 units (payout_wad=3000000000000)  lp_debit=3000000000000 wad  treasury_debit=3 units
+   delta = payout_wad - net_wad = 15000000000 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = 0 units  (0.5% of x = 0 units)
+   gas: provide=222744 redeem=207306
+# USDC funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=4548131796554 asset0=1000000000000000 asset1=999999999999994 lp0=91357971575726717683080 lp1=91357971581726717683080
+USDC x=6 units
+   minted=4548131796554 wad  rate_at_redeem=1319222983939411999
+   gross=5999999999999 wad  fee=29999999999 wad  net=5970000000000 wad
+   payout=6 units (payout_wad=6000000000000)  lp_debit=6000000000000 wad  treasury_debit=6 units
+   delta = payout_wad - net_wad = 30000000000 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = 0 units  (0.5% of x = 0 units)
+   gas: provide=222758 redeem=207292
+# USDC funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=758021966558949689 asset0=1000000000000000 asset1=999999999000000 lp0=91357971575726717683080 lp1=91358971575726717683080
+USDC x=1000000 units
+   minted=758021966558949689 wad  rate_at_redeem=1319222983127405472
+   gross=1000000000000000000 wad  fee=5000000000000000 wad  net=995000000000000000 wad
+   payout=995000 units (payout_wad=995000000000000000)  lp_debit=995000000000000000 wad  treasury_debit=995000 units
+   delta = payout_wad - net_wad = 0 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = -5000 units  (0.5% of x = 5000 units)
+   gas: provide=222894 redeem=207400
+# USDC funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=75802192610592825963 asset0=1000000000000000 asset1=999999900000000 lp0=91357976575726717683080 lp1=91457976575726717683080
+USDC x=100000000 units
+   minted=75802192610592825963 wad  rate_at_redeem=1319223053529795915
+   gross=99999999999999999999 wad  fee=499999999999999999 wad  net=99500000000000000000 wad
+   payout=99500000 units (payout_wad=99500000000000000000)  lp_debit=99500000000000000000 wad  treasury_debit=99500000 units
+   delta = payout_wad - net_wad = 0 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = -500000 units  (0.5% of x = 500000 units)
+   gas: provide=222824 redeem=207454
+
+## USDT (6 decimals) — same book on the second legacy pool
+# USDT funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=752882388025 asset0=1000000000000000 asset1=999999999999999 lp0=16872119761555879086551 lp1=16872119762555879086551
+USDT x=1 units
+   minted=752882388025 wad  rate_at_redeem=1328228705977116751
+   gross=999999999999 wad  fee=4999999999 wad  net=995000000000 wad
+   payout=1 units (payout_wad=1000000000000)  lp_debit=1000000000000 wad  treasury_debit=1 units
+   delta = payout_wad - net_wad = 5000000000 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = 0 units  (0.5% of x = 0 units)
+   gas: provide=217554 redeem=201600
+# USDT funded balance = 1000000000000000 [1e15]
+#   raw ip0=0 ip1=752882388511063637 asset0=1000000000000000 asset1=999999999000000 lp0=16872119761555879086551 lp1=16873119761555879086551
+USDT x=1000000 units
+   minted=752882388511063637 wad  rate_at_redeem=1328228705120394723
+   gross=999999999999999999 wad  fee=4999999999999999 wad  net=995000000000000000 wad
+   payout=995000 units (payout_wad=995000000000000000)  lp_debit=995000000000000000 wad  treasury_debit=995000 units
+   delta = payout_wad - net_wad = 0 wad  (half-up => 0 <= delta < 5e11)
+   round-trip net = payout - x = -5000 units  (0.5% of x = 5000 units)
+   gas: provide=217368 redeem=201678
+
+# done
