@@ -1,36 +1,31 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-27T00:22Z  (POST-WINDOW read-only. s23_watch_tick_26718043 DONE:
-            findings/S49-WATCH-TICK-26718043.md; five standing probes at 26,718,043 (+ a second
-            freeze pin at 26,718,033). no fork, no tx, no gate op, no wrapper, no archive RPC.)
-            (1) TRIGGER SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,718,043 (head 26,718,063):
-            impl slots 9/9 SAME; ipToken keccaks 4/4 SAME; wiring 18/18 + AssetServices 12/12 +
-            governance 36/36 SAME, WIRING GREEN with 19/19 wired-target code identical; pause
-            24/76 with storage==routed paused(bytes4) AGREE 76/76 (DISAGREE 0); freeze margin
-            stETH 96.5893 % / weETH 100.0000 % (recomputed LP == getter at 0 wei); stake/flow
-            12/12 live (PT_706 / PT_721 / PT_722), router still MAX allowance from LiquidityMining;
-            no new routed frame; no new generation. No new surface.
-            (2) M-174 (OBSERVED): 73-block stETH drift fully attributed to the wei -- LP
-            -2,652,342,345,273 == NAV -2,652,342,345,273; float unchanged to the wei; supply
-            unchanged (no LP mint/burn); fee buckets unchanged => unattributed 0 wei. Rate
-            1.162904371988646838 -> 1.162904270365789717 (-8.739e-8 rel), = the vault NAV drift.
-            (3) M-173 re-confirmed at a 3rd pin: getIpTokenExchangeRate == ceil(LP*1e18/supply)
-            EXACTLY, over-report 3 wei (<= supply/1e18 ~ 26) => lens LIVE, soap = 0 at this pin.
-            (4) USDC/USDT surpluses unchanged to 6 dp (708.639481 / 898.585890, = S44/M-161);
-            AM moved 90,560.510983 -> 90,560.485476 / 17,201.454141 -> 17,201.449297, LP tracks,
-            coverage 1.007653x / 1.052690x. weETH rate/float/supply identical (zero activity).
-            (5) METHOD TRAPS -> decisions.md: (a) upgrade-watch-pin.py part B prints LP as
-            rate*supply/1e18 (Decimal, 18 dp), NOT the getter -- a 4-wei gap vs getLiquidityPoolBalance
-            is the M-173 ceil over-report, not a finding; use freeze-margin delta_vs_getter for exact
-            identity. (b) freeze-margin formats the float Decimal losing a digit -- trust the integer.
-            (c) pycryptodome absent on fresh sandbox -> pip install before any probe. (d) no archive
-            pin needed this tick; publicnode served head-era blocks.
-            (6) S28 verdict unchanged: no payable candidate. stETH exit wall REAL but not payable
-            (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 / 3.025005) still
-            OPEN-bounded and protocol-favourable; v1 balance sheet stays fully decomposed (M-158 +
-            M-171) -- do not re-derive.
-Next: (a) s24 at a fresh pin -> the five standing probes only (the last dimensions with any chance
-      of a NEW signal): upgrade-watch-pin.py / wiring-watch-pin.py / full-pause-census.py at head-20,
-      freeze-margin at two pins, BLOCK=<pin> stake-flow-privilege-probe.py; (b) static review ONLY on
-      scoreboard trigger (i)-(ix); (c) do not re-derive the v1 balance sheet, the LP drift attribution
-      (M-172/M-174, 0 wei), or the drift-pin LP display artefact; (d) renewal is operator-held
-      (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+updated   : tick 2026-12-27T00:46Z  (POST-WINDOW read-only. s24_watch_tick_26718142 DONE:
+            findings/S50-WATCH-TICK-26718142.md; five standing probes at 26,718,142 (+ freeze cross-read
+            26,718,132) + a NEW rate-lens four-pin correction. no fork, no tx, no gate op, no wrapper.)
+            (1) TRIGGER SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,718,142 (head 26,718,179): impl slots
+            9/9 SAME; ipToken keccaks 4/4 SAME; wiring 18/18+12/12+36/36 SAME, WIRING GREEN, 19/19 target
+            code identical; pause 24/76 with storage==routed paused(bytes4) AGREE 76/76 (DISAGREE 0);
+            freeze margin stETH 96.5893% / weETH 100.0000% (recomputed LP == getter at 0 wei); stake/flow
+            12/12 live (PT_706/PT_721/PT_722), router still MAX allowance from LiquidityMining; no new
+            routed frame; no new generation. No new surface.
+            (2) M-174 re-confirmed: 10-block stETH drift LP -358,424,641,253 == NAV -358,424,641,253;
+            99-block -3,584,246,412,531 == NAV same; float/supply/fee buckets unchanged => unattributed
+            0 wei. USDC/USDT surpluses unchanged to 6dp (708.639481 / 898.585890); weETH zero activity.
+            (3) M-175 (NEW, OBSERVED, corrects M-173): the rate lens is NOT always ceil(LP*1e18/supply).
+            Same-pin triples: rate == FLOOR at 26,718,132 (-6 wei) and 26,718,142 (-10 wei); == CEIL at
+            26,718,043 (+3 wei) and 26,718,155 (+11 wei) -- supply (26099860015917816652) and float
+            (25625193793031604) IDENTICAL at all four pins. Deviation always sub-unit:
+            |rate*S/1e18 - LP| <= S/1e18 ~ 26 wei (2.6e-17 stETH). Repro: rate-lens-four-pin.txt.
+            storage.getSoapIndicators() 0xcab41820 is byte-identical at the CEIL and FLOOR pins => soap is
+            NOT the differentiator; mechanism = lens numerator rounding path (HYPOTHESIS, lens src not read).
+            NOT payable, not a state change. Do NOT use "rate==ceil" as a soap=0 proof anymore.
+            (4) METHOD TRAPS -> decisions.md: (a) publicnode -32602 "Archive requests..." for a pin only
+            ~130 blocks behind head (S49 called 131-behind "head-era"; wrong) -- use drpc; (b) drpc HTTP 403
+            to bare urllib -> set User-Agent: Mozilla/5.0; (c) pycryptodome absent -> pip install first.
+            (5) S28 verdict unchanged: no payable candidate. stETH exit wall REAL but not payable
+            (out-of-scope vault); S2/M-011 delta (5.015318/3.025005) OPEN-bounded, protocol-favourable;
+            v1 balance sheet stays fully decomposed (M-158+M-171) -- do not re-derive.
+Next: (a) s25 at a fresh pin -> the five standing probes only; (b) static review ONLY on a scoreboard
+      trigger (i)-(ix); (c) do NOT re-derive the v1 balance sheet, the LP drift attribution (M-172/M-174,
+      0 wei), or the rate-lens ceil/floor wobble (M-175, closed as rounding <= 26 wei); (d) renewal is
+      operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

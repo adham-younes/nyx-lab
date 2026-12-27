@@ -763,3 +763,37 @@
   (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
   protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
   (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
+
+- 2026-12-27T00:46Z | s24_watch_tick_26718142 DONE as **no-finding, one method correction**:
+  `findings/S50-WATCH-TICK-26718142.md`; five standing probes at pin `26,718,142` (+ freeze cross-read
+  `26,718,132`) and a new rate-lens four-pin scan. No fork, no tx, no gate op, no wrapper.
+- 2026-12-27T00:46Z | SCOREBOARD (i)-(ix) ALL NEGATIVE at `26,718,142` (head `26,718,179`): impl slots
+  **9/9 SAME**; ipToken keccaks **4/4 SAME**; wiring **18/18 + 12/12 + 36/36 SAME** (`WIRING GREEN`,
+  19/19 target code identical); pause **24/76** with storage==routed `paused(bytes4)` **AGREE 76/76**
+  (DISAGREE 0); freeze margin stETH **96.5893 %** / weETH **100.0000 %** with recomputed LP == getter at
+  **0 wei**; stake/flow **12/12 live** (`PT_706`/`PT_721`/`PT_722`), router still `MAX` allowance from
+  LiquidityMining; no new routed frame; no new generation. **No new surface.**
+- 2026-12-27T00:46Z | M-174 re-confirmed: `LP −358,424,641,253 = NAV −358,424,641,253` over 10 blocks and
+  `LP −3,584,246,412,531 = NAV` over 99 blocks (`26718043→26718142`); float/supply/fee buckets unchanged
+  ⇒ **unattributed 0 wei**. USDC/USDT surpluses unchanged to 6 dp (`708.639481` / `898.585890`); weETH zero
+  activity. **Do not re-derive LP drift.**
+- 2026-12-27T00:46Z | **M-175 (OBSERVED, corrects M-173)**: the rate lens is **not** always
+  `ceil(LP·1e18/supply)`. Same-pin triples (rate+LP+supply one block): rate == **FLOOR** at `26,718,132`
+  (−6 wei) and `26,718,142` (−10 wei); == **CEIL** at `26,718,043` (+3 wei) and `26,718,155` (+11 wei) —
+  with `supply=26099860015917816652` and `float=25625193793031604` **identical at all four pins** (no LP
+  mint/burn), reproduced on publicnode (freeze) and drpc (triples). Deviation always sub-unit:
+  `|rate·S/1e18 − LP| <= S/1e18 ≈ 26 wei` (2.6e-17 stETH). `storage.getSoapIndicators()` (`0xcab41820`) is
+  **byte-identical** at the CEIL and FLOOR pins ⇒ `soap` is **not** the differentiator; the cause is the
+  lens's numerator rounding path (HYPOTHESIS; lens source not read this tick). **NOT payable, not a state
+  change.** Binding method update: never use `rate == ceil` as proof `soap=0` or as a signal; the stable
+  statement is `|rate·S/1e18 − LP| <= S/1e18` (≤1 rate unit). Supersedes the M-173/S49 "always ceil" reading.
+- 2026-12-27T00:46Z | METHOD TRAPS (binding): (a) publicnode returns `-32602 "Archive requests require a
+  personal token"` for a pin only **~130 blocks behind head** — S49 treated 131-behind as "head-era", which
+  is wrong; use **drpc** for anything beyond a few blocks. (b) `eth.drpc.org` returns **HTTP 403 to bare
+  `urllib`** (no User-Agent); set `User-Agent: Mozilla/5.0`. Neither 403 nor -32602 is a chain fact.
+  (c) pycryptodome absent on every fresh sandbox — `pip install pycryptodome` first. (d) `freeze-margin`
+  renders the `float` Decimal losing a digit — trust the integer.
+- 2026-12-27T00:46Z | S28 VERDICT UNCHANGED: no payable candidate. stETH exit wall REAL but not payable
+  (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
+  protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
+  (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
