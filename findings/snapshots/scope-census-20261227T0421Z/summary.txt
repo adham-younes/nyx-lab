@@ -1,0 +1,116 @@
+windows_ok=1120 logs=19777 gaps=0
+
+per-address:
+  ipUSDC                       0x7c0e72f431fd69560d951e4c04a4de3657621a88 7602
+  ipUSDT                       0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6 4449
+  AmmTreasuryUsdcProxy         0x137000352b4ed784e8fa8815d225c713ab2e7dc9 2593
+  IporProtocolRouterProxy      0x16d104009964e694761c0bf09d7be49b7e3c26fd 2219
+  ipstETH                      0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c 1717
+  AmmTreasuryUsdtProxy         0x28bc58e600ef718b9e97d294098abecb8c96b687 804
+  ipweETH                      0xac5b04988bc71bee96f8d93040777db3ef166125 351
+  AmmStorageUsdtProxy          0x364f116352eb95033d73822ba81257b8c1f5b1ce 11
+  AmmStorageUsdcProxy          0xb3d1c1ab4d30800162da40eb18b3024154924ba5 11
+  AmmTreasuryEthProxy          0x63395edaf74a80aa1155db7cd9bba976a88dee4e 8
+  AmmTreasuryWeEthProxy        0xcc2ff2d38666723ea56c122097f6215b90d74196 7
+  AmmStorageWeEthProxy         0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5 5
+
+event                                                address                        logs   txs      first       last abi
+AppointedToTransferOwnership(address)                ipUSDT                            1     1   15346919   15346919 ipweETH
+AppointedToTransferOwnership(address)                ipUSDC                            1     1   15346920   15346920 ipweETH
+AppointedToTransferOwnership(address)                AmmStorageUsdtProxy               1     1   15346929   15346929 ipweETH
+AppointedToTransferOwnership(address)                AmmStorageUsdcProxy               1     1   15346932   15346932 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryUsdtProxy              1     1   15346948   15346948 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryUsdcProxy              1     1   15346949   15346949 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryEthProxy               1     1   18307275   18307275 ipweETH
+AppointedToTransferOwnership(address)                ipstETH                           1     1   18307278   18307278 ipweETH
+AppointedToTransferOwnership(address)                IporProtocolRouterProxy           1     1   18307311   18307311 ipweETH
+AppointedToTransferOwnership(address)                ipweETH                           1     1   19339074   19339074 ipweETH
+AppointedToTransferOwnership(address)                AmmStorageWeEthProxy              1     1   19339075   19339075 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryWeEthProxy             1     1   19339076   19339076 ipweETH
+Approval(address,address,uint256)                    ipUSDC                          775   761   16176182   26156350 ipweETH
+Approval(address,address,uint256)                    ipUSDT                          575   559   16325392   25281809 ipweETH
+Approval(address,address,uint256)                    ipstETH                         421   346   18333744   24605321 ipweETH
+Approval(address,address,uint256)                    ipweETH                          80    63   19342313   24605334 ipweETH
+Burn(address,uint256)                                ipUSDC                         1224  1224   15357436   26004229 ipweETH
+Burn(address,uint256)                                ipUSDT                          679   679   15437879   25856160 ipweETH
+Burn(address,uint256)                                ipstETH                         219   219   18359941   26033404 ipweETH
+Burn(address,uint256)                                ipweETH                          47    47   19483191   26068709 ipweETH
+Initialized(uint8)                                   AmmStorageUsdtProxy               1     1   15346571   15346571 AmmStorageWeEthProxy
+Initialized(uint8)                                   AmmStorageUsdcProxy               1     1   15346575   15346575 AmmStorageWeEthProxy
+Initialized(uint8)                                   AmmTreasuryUsdtProxy              1     1   15346639   15346639 AmmStorageWeEthProxy
+Initialized(uint8)                                   AmmTreasuryUsdcProxy              1     1   15346642   15346642 AmmStorageWeEthProxy
+Initialized(uint8)                                   IporProtocolRouterProxy           1     1   18307251   18307251 AmmStorageWeEthProxy
+Initialized(uint8)                                   AmmTreasuryEthProxy               1     1   18307271   18307271 AmmStorageWeEthProxy
+Initialized(uint8)                                   AmmStorageWeEthProxy              1     1   19339057   19339057 AmmStorageWeEthProxy
+Initialized(uint8)                                   AmmTreasuryWeEthProxy             1     1   19339061   19339061 AmmStorageWeEthProxy
+JosephChanged(address,address,address)               ipUSDT                            2     2   15346846   18333744 ipUSDT
+JosephChanged(address,address,address)               ipUSDC                            2     2   15346848   18333744 ipUSDT
+JosephChanged(address,address,address)               AmmTreasuryUsdtProxy              1     1   15346860   15346860 ipUSDT
+JosephChanged(address,address,address)               AmmTreasuryUsdcProxy              1     1   15346866   15346866 ipUSDT
+JosephChanged(address,address,address)               AmmStorageUsdtProxy               1     1   15346878   15346878 ipUSDT
+JosephChanged(address,address,address)               AmmStorageUsdcProxy               1     1   15346879   15346879 ipUSDT
+Mint(address,uint256)                                ipUSDC                         1417  1417   15352447   24771128 ipweETH
+Mint(address,uint256)                                ipUSDT                          676   676   15352412   24865997 ipweETH
+Mint(address,uint256)                                ipstETH                         247   247   18326414   25049470 ipweETH
+Mint(address,uint256)                                ipweETH                          46    46   19342935   25092385 ipweETH
+OwnershipTransferred(address,address)                ipUSDT                            2     2   15346522   15588426 ipweETH
+OwnershipTransferred(address,address)                ipUSDC                            2     2   15346526   15588435 ipweETH
+OwnershipTransferred(address,address)                AmmStorageUsdtProxy               2     2   15346571   15351951 ipweETH
+OwnershipTransferred(address,address)                AmmStorageUsdcProxy               2     2   15346575   15351916 ipweETH
+OwnershipTransferred(address,address)                AmmTreasuryUsdtProxy              2     2   15346639   15351877 ipweETH
+OwnershipTransferred(address,address)                AmmTreasuryUsdcProxy              2     2   15346642   15351884 ipweETH
+OwnershipTransferred(address,address)                IporProtocolRouterProxy           2     2   18307251   18333744 ipweETH
+OwnershipTransferred(address,address)                AmmTreasuryEthProxy               2     2   18307271   18333744 ipweETH
+OwnershipTransferred(address,address)                ipstETH                           2     2   18307277   18333744 ipweETH
+OwnershipTransferred(address,address)                ipweETH                           2     2   19339047   19341501 ipweETH
+OwnershipTransferred(address,address)                AmmStorageWeEthProxy              2     2   19339057   19341716 ipweETH
+OwnershipTransferred(address,address)                AmmTreasuryWeEthProxy             2     2   19339061   19341732 ipweETH
+PauseGuardiansAdded(address[])                       AmmTreasuryEthProxy               1     1   18307273   18307273 AmmTreasuryWeEthProxy
+PauseGuardiansAdded(address[])                       IporProtocolRouterProxy           1     1   18307359   18307359 AmmTreasuryWeEthProxy
+PauseGuardiansAdded(address[])                       AmmTreasuryUsdtProxy              1     1   18333744   18333744 AmmTreasuryWeEthProxy
+PauseGuardiansAdded(address[])                       AmmTreasuryUsdcProxy              1     1   18333744   18333744 AmmTreasuryWeEthProxy
+PauseGuardiansAdded(address[])                       AmmStorageUsdtProxy               1     1   18333744   18333744 AmmTreasuryWeEthProxy
+PauseGuardiansAdded(address[])                       AmmStorageUsdcProxy               1     1   18333744   18333744 AmmTreasuryWeEthProxy
+PauseGuardiansAdded(address[])                       AmmTreasuryWeEthProxy             1     1   19339072   19339072 AmmTreasuryWeEthProxy
+Paused(address)                                      AmmTreasuryUsdtProxy              4     4   15346639   17810874 AmmTreasuryWeEthProxy
+Paused(address)                                      AmmTreasuryUsdcProxy              3     3   15346642   17810879 AmmTreasuryWeEthProxy
+TokenManagerChanged(address)                         ipstETH                           1     1   18307280   18307280 ipweETH
+TokenManagerChanged(address)                         ipweETH                           1     1   19339073   19339073 ipweETH
+Transfer(address,address,uint256)                    ipUSDC                         4181  4166   15352447   26025801 ipweETH
+Transfer(address,address,uint256)                    ipUSDT                         2514  2497   15352412   25856160 ipweETH
+Transfer(address,address,uint256)                    ipstETH                         826   750   18326414   26033404 ipweETH
+Transfer(address,address,uint256)                    ipweETH                         174   157   19342935   26068709 ipweETH
+UNKNOWN(0x06c86fb85e554055a79eabbdd7da1e584695137e95dc46cebde99f2f5c56b1b2) IporProtocolRouterProxy         159   159   18333817   24931584 ?
+UNKNOWN(0x29267df9e90ec6126925ee936b6dc88a7da741b06bcd364f02acf9d38a7b97f7) AmmTreasuryUsdcProxy           1286  1286   15353142   18175096 ?
+UNKNOWN(0x29267df9e90ec6126925ee936b6dc88a7da741b06bcd364f02acf9d38a7b97f7) AmmTreasuryUsdtProxy            388   388   15353152   18269776 ?
+UNKNOWN(0x29267df9e90ec6126925ee936b6dc88a7da741b06bcd364f02acf9d38a7b97f7) IporProtocolRouterProxy         204   204   18339805   24238880 ?
+UNKNOWN(0x36c5100b7bed672426a8973419cd3adfcc7469f201ed5fe0a1f7d0604a207c81) IporProtocolRouterProxy           5     5   18307365   23876361 ?
+UNKNOWN(0x3905344fec84f7e69e300efa5cfe63336584ef52e8259130d507509e7f7506b3) IporProtocolRouterProxy          47    47   19342935   25092385 ?
+UNKNOWN(0x419c5630beff01fc1dac4344c91200ab09a9c8883e550a75e31a391e4142dcc1) AmmTreasuryUsdcProxy           1284  1228   15356004   18310010 ?
+UNKNOWN(0x419c5630beff01fc1dac4344c91200ab09a9c8883e550a75e31a391e4142dcc1) AmmTreasuryUsdtProxy            385   369   15356016   18269505 ?
+UNKNOWN(0x53b7132cab31a3cf1d75c4f9cedc543fc085b65a8933263a0c65d7506066cda0) AmmStorageUsdtProxy               1     1   15346881   15346881 ?
+UNKNOWN(0x53b7132cab31a3cf1d75c4f9cedc543fc085b65a8933263a0c65d7506066cda0) AmmStorageUsdcProxy               1     1   15346883   15346883 ?
+UNKNOWN(0x6bd66bee42a819239bfcefbfe68db1cdc94d5a5180a69f3c4a4c705ed2b9d3b6) IporProtocolRouterProxy         151   151   18334162   24848559 ?
+UNKNOWN(0x763738e69f35d8ce631f3a2000de9f22d51697f6c960f23799eaa2caecb5d947) IporProtocolRouterProxy         219   219   18359941   26033404 ?
+UNKNOWN(0x7bae95463a9494049d3271305e230aed2031c5bacd1b9b4b69dec83981959d30) IporProtocolRouterProxy          17    11   18307313   24598196 ?
+UNKNOWN(0x8534de2e250e111b80b34e6e91e687d99262e65a434f09c1433f9a9a21335beb) IporProtocolRouterProxy         172   172   18812271   24647780 ?
+UNKNOWN(0x994d9b9ed9c599cc539f17d2791304046289b78f49ceaa3c53796f08dfd66490) IporProtocolRouterProxy          15    15   18307370   18307384 ?
+UNKNOWN(0xa9b0ec2cc51e5de0842e7860ced772c2d6f9426f0b72841595548d3557aeabf8) IporProtocolRouterProxy          28    28   18497888   23463900 ?
+UNKNOWN(0xb77c021b46110556ca13430eefaeae489db543717b5cfdb4893a4eff05095555) AmmTreasuryUsdtProxy              2     2   16469310   16790931 ?
+UNKNOWN(0xb77c021b46110556ca13430eefaeae489db543717b5cfdb4893a4eff05095555) AmmTreasuryUsdcProxy              2     2   16469359   16790911 ?
+UNKNOWN(0xb7debb5296f100d248b04d5797aa5c2bec5a0f4df0fb2322d89200d186876fee) AmmTreasuryUsdtProxy              1     1   15977014   15977014 ?
+UNKNOWN(0xb7debb5296f100d248b04d5797aa5c2bec5a0f4df0fb2322d89200d186876fee) AmmTreasuryUsdcProxy              1     1   16232041   16232041 ?
+UNKNOWN(0xcd7ebdef472c4ce9dbf864cb7899699bfe02be375bf3f1ea93f620f48c07aac7) IporProtocolRouterProxy          96    96   18326414   25049470 ?
+UNKNOWN(0xce32d7ddca5b1d67776de259bd551dd18ed3ae4da75b77b8374e63d371fd01a0) IporProtocolRouterProxy         384   360   18361334   24848568 ?
+UNKNOWN(0xdb6c8641ebebe4c6a89c09ecc5b2300a63b73f925bb79eb5daf2bfef21b25ce0) IporProtocolRouterProxy         661   657   18334661   26004229 ?
+UNKNOWN(0xe021269cd0664c981c25db606d4d8f46d794d2b8736acba138aa18f99ad4ae72) IporProtocolRouterProxy          47    47   19483191   26068709 ?
+Unpaused(address)                                    AmmTreasuryUsdtProxy              4     4   15346859   17864576 AmmTreasuryWeEthProxy
+Unpaused(address)                                    AmmTreasuryUsdcProxy              3     3   15346865   17864565 AmmTreasuryWeEthProxy
+Upgraded(address)                                    AmmTreasuryUsdtProxy             14    14   15346639   20884395 AmmStorageWeEthProxy
+Upgraded(address)                                    IporProtocolRouterProxy           9     9   18307251   23876361 AmmStorageWeEthProxy
+Upgraded(address)                                    AmmTreasuryUsdcProxy              8     8   15346642   20884395 AmmStorageWeEthProxy
+Upgraded(address)                                    AmmStorageUsdtProxy               4     4   15346571   20884395 AmmStorageWeEthProxy
+Upgraded(address)                                    AmmStorageUsdcProxy               4     4   15346575   20884395 AmmStorageWeEthProxy
+Upgraded(address)                                    AmmTreasuryEthProxy               3     3   18307271   23876361 AmmStorageWeEthProxy
+Upgraded(address)                                    AmmTreasuryWeEthProxy             2     2   19339061   23876361 AmmStorageWeEthProxy
+Upgraded(address)                                    AmmStorageWeEthProxy              1     1   19339057   19339057 AmmStorageWeEthProxy

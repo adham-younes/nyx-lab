@@ -1,0 +1,41 @@
+windows_ok=1172 logs=19801 gaps=0
+
+per-address:
+  ipUSDC                       0x7c0e72f431fd69560d951e4c04a4de3657621a88 7616
+  ipUSDT                       0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6 4452
+  AmmTreasuryUsdcProxy         0x137000352b4ed784e8fa8815d225c713ab2e7dc9 2593
+  IporProtocolRouterProxy      0x16d104009964e694761c0bf09d7be49b7e3c26fd 2224
+  ipstETH                      0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c 1718
+  AmmTreasuryUsdtProxy         0x28bc58e600ef718b9e97d294098abecb8c96b687 804
+  ipweETH                      0xac5b04988bc71bee96f8d93040777db3ef166125 352
+  AmmStorageUsdtProxy          0x364f116352eb95033d73822ba81257b8c1f5b1ce 11
+  AmmStorageUsdcProxy          0xb3d1c1ab4d30800162da40eb18b3024154924ba5 11
+  AmmTreasuryEthProxy          0x63395edaf74a80aa1155db7cd9bba976a88dee4e 8
+  AmmTreasuryWeEthProxy        0xcc2ff2d38666723ea56c122097f6215b90d74196 7
+  AmmStorageWeEthProxy         0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5 5
+
+event                                                address                        logs   txs      first       last abi
+AppointedToTransferOwnership(address)                ipUSDT                            1     1   15346919   15346919 ipweETH
+AppointedToTransferOwnership(address)                ipUSDC                            1     1   15346920   15346920 ipweETH
+AppointedToTransferOwnership(address)                AmmStorageUsdtProxy               1     1   15346929   15346929 ipweETH
+AppointedToTransferOwnership(address)                AmmStorageUsdcProxy               1     1   15346932   15346932 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryUsdtProxy              1     1   15346948   15346948 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryUsdcProxy              1     1   15346949   15346949 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryEthProxy               1     1   18307275   18307275 ipweETH
+AppointedToTransferOwnership(address)                ipstETH                           1     1   18307278   18307278 ipweETH
+AppointedToTransferOwnership(address)                IporProtocolRouterProxy           1     1   18307311   18307311 ipweETH
+AppointedToTransferOwnership(address)                ipweETH                           1     1   19339074   19339074 ipweETH
+AppointedToTransferOwnership(address)                AmmStorageWeEthProxy              1     1   19339075   19339075 ipweETH
+AppointedToTransferOwnership(address)                AmmTreasuryWeEthProxy             1     1   19339076   19339076 ipweETH
+Approval(address,address,uint256)                    ipUSDC                          777   763   16176182   26536887 ipweETH
+Approval(address,address,uint256)                    ipUSDT                          575   559   16325392   25281809 ipweETH
+Approval(address,address,uint256)                    ipstETH                         421   346   18333744   24605321 ipweETH
+Approval(address,address,uint256)                    ipweETH                          80    63   19342313   24605334 ipweETH
+AutoUpdateIporIndexThresholdChanged(address,uint256,uint256) AmmTreasuryUsdtProxy              2     2   16469310   16790931 4byte:verified
+AutoUpdateIporIndexThresholdChanged(address,uint256,uint256) AmmTreasuryUsdcProxy              2     2   16469359   16790911 4byte:verified
+Burn(address,uint256)                                ipUSDC                         1227  1227   15357436   26506246 ipweETH
+Burn(address,uint256)                                ipUSDT                          680   680   15437879   26210905 ipweETH
+Burn(address,uint256)                                ipstETH                         219   219   18359941   26033404 ipweETH
+Burn(address,uint256)                                ipweETH                          47    47   19483191   26068709 ipweETH
+CloseSwap(uint256,address,uint256,address,uint256,uint256,uint256) AmmTreasuryUsdcProxy           1284  1228   15356004   18310010 4byte:verified
+CloseSwap(uint256,address,uint256,address,uint256,uint256,uint256) 

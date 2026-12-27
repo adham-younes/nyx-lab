@@ -1,0 +1,30 @@
+total logs=19801
+event class                                logs   txs #proxy      first       last
+Transfer                                   7708  7571      4   15352412   26625218
+Mint                                       2386  2385      4   15352412   25092385
+Burn                                       2173  2171      4   15357436   26506246
+CloseSwap                                  2053  1957      3   15356004   24848568
+OpenSwap                                   1878  1878      3   15353142   24238880
+Approval                                   1853  1728      4   16176182   26536887
+Redeem                                      713   709      1   18334661   26506246
+RedeemStEth                                 219   219      1   18359941   26033404
+ProvideLiquidity                            206   206      1   18333817   25092385
+UNKNOWN 0x8534de2e250e111b80b34e6e91e687d99262e65a434f09c1433f9a9a21335beb    172   172      1   18812271   24647780
+ProvideLiquidityStEth                       151   151      1   18334162   24848559
+ProvideLiquidityEth                          96    96      1   18326414   25049470
+Upgraded                                     45    35      8   15346571   23876361
+SwapUnwind                                   28    28      1   18497888   23463900
+OwnershipTransferred                         24    22     12   15346522   19341732
+AmmPoolsParamsChanged                        17    11      1   18307313   24598196
+AmmAppointedToRebalanceChanged               15    15      1   18307370   18307384
+AppointedToTransferOwnership                 12    12     12   15346919   19339076
+Initialized                                   8     8      8   15346571   19339061
+JosephChanged                                 8     7      6   15346846   18333744
+Paused                                        7     7      2   15346639   17810879
+Unpaused                                      7     7      2   15346859   17864576
+PauseGuardiansAdded                           7     4      7   18307273   19339072
+AmmSwapsLiquidatorChanged                     5     5      1   18307365   23876361
+AutoUpdateIporIndexThresholdChanged           4     4      2   16469310   16790931
+MiltonChanged                                 2     2      2   15346881   15346883
+MiltonSpreadModelChanged                      2     2      2   15977014   16232041
+TokenManagerChanged                           2     2      2   18307280   19339073

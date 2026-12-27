@@ -1072,3 +1072,66 @@
 - 2026-12-27T04:40Z | OBSERVED: on both legacy tokens the last Transfer of any kind is block 26,625,218
   (the M-180 Balancer V3 exit tx); none in the ~94k blocks since -> consistent with M-012 (deposits closed)
   + freeze. No live supply surface on the legacy layer.
+
+- 2026-12-27T05:10Z | s32_scope_full_life_census DONE as **no-finding**: `findings/S59-SCOPE-FULL-LIFE-EVENT-CENSUS.md`
+  (measurement ids are M-190..M-192; the 04:40Z cross-check tick already claimed M-187). Read-only throughout
+  (`eth_blockNumber`/`eth_getLogs`/`eth_getCode`/`eth_call`/`eth_getStorageAt`/`eth_getTransactionByHash`/
+  `eth_getTransactionReceipt`); no fork, no tx, no gate op, no wrapper.
+- 2026-12-27T05:10Z | **M-190 (OBSERVED): first full-life event census of the whole scope.** 12-address filter, NO
+  topic filter, `[15,000,000..26,719,253]`, 1,172 contiguous windows, **0 errors, 0 gaps, 19,801 logs**, 26 resolved
+  event classes + 1 unnamed. Harness `findings/harness/scope-full-life-event-census.py` (keccak-256 implemented
+  locally; self-test on Transfer/Approval/empty passes — this sandbox has no crypto wheels). Event names verified by
+  recomputing keccak (`topics.json`, 33 signatures: 16 from Sourcify v2 ABIs, 14 from 4byte.directory, 2 from the
+  public IPOR repo).
+- 2026-12-27T05:10Z | **M-190a (OBSERVED): the 12-address multi-filter is LOSSLESS.** It reproduces all four ipToken
+  ledgers exactly — Transfers 4,190 / 2,516 / 827 / 175 and mint-burn 1,417-1,227 / 676-680 / 247-219 / 46-47
+  (M-182/M-183/M-184/M-185, and the 04:40Z cross-check) — and the ipUSDC per-window counts match the S57 ledger file
+  window for window (**1,172 windows compared, 0 differing**, 4,190 = 4,190). Any future scope-wide census can use ONE
+  multi-address filter instead of per-token runs. (M-179's 10-address cap is a publicnode artifact, not mevblocker's.)
+- 2026-12-27T05:10Z | **M-190b (OBSERVED): the scope was an actively used protocol, now SHUT DOWN.** Full life:
+  1,878 `OpenSwap` + 2,053 `CloseSwap` + 932 `Redeem*` + 453 `ProvideLiquidity*` + 28 `SwapUnwind` + 172 stETH opens.
+  Last protocol operation = `Redeem` @**26,506,246**; `Mint` stops @25,092,385; last scope log of any kind = the
+  third-party Balancer exit `Transfer` @26,625,218; `Paused/Unpaused` stop @17.8M; `Upgraded` stops @23,876,361.
+  => M-177/M-180's "no activity" reading dates the *shutdown* (~207k blocks ~29 d before head), not disuse. This kills
+  any hypothesis that needs an active user base (live griefing/ordering/front-running) — those are now dead by state,
+  not by argument.
+- 2026-12-27T05:10Z | **M-191 (OBSERVED): complete privileged-op attribution — 165 logs / 118 txs, exactly 4 EOA
+  senders** (`0xf2c6a222..6694` deployer, `0xaf7ccc20..f306`, `0xa21603c2..b40a`, `0x1d682c7e..5645`). `owner()`
+  `0xD92E..D248` is a **contract (6,558 B)**; the operator path is EOA -> Gnosis Safe proxy `0xf6a9..5569` (171 B,
+  `masterCopy()=0xff51a589..`, `execTransaction` selector `0x6a761202` whose first argument is `0xD92E`) and MultiSend
+  `0x40a2accb..` (`0x8d80ff0a`) -> `0xD92E` -> proxies. `0xaf7c`, `0xa216`, `0x1d68` (+`0xcd6f95..`, `0x7e8d62..`) are
+  also the `AmmAppointedToRebalance` accounts. **No privileged event in the scope's history was produced on behalf of
+  any address outside this operator set.**
+- 2026-12-27T05:10Z | **CORRECTION to M-009 wording (OBSERVED):** "single owner 0xD92E.." is correct, but the owner is
+  a *contract governed by an operator multisig path*, not "a single owner key". Any sentence of the form "only
+  owner-key compromise remains" must read "only the operator/owner governance path remains" — still out of scope.
+- 2026-12-27T05:10Z | **M-191b (OBSERVED): upgrade lineage closes 8/8.** 45 `Upgraded` events / 35 upgrade txs; for
+  every proxy the LAST logged implementation equals the EIP-1967 slot at head (Router `0xcc735caf..`, USDC/USDT
+  treasuries `0x866d6c95../0xabcb3ad4..`, USDC/USDT storages `0x91c35e8e../0x622827f7..`, ETH treasury `0x30ae182c..`,
+  weETH treasury `0xb1c0ccb1..`, weETH storage `0x4f4f1613..`). No event-less code replacement, no foreign upgrade, ever.
+  Upgrade counts: USDT treasury 14, router 9, USDC treasury 8, storages 4+4, ETH treasury 3, weETH treasury 2,
+  weETH storage 1.
+- 2026-12-27T05:10Z | **M-192 (OBSERVED): governance parameter history decoded.**
+  `AmmPoolsParamsChanged(address,uint32,uint32,uint16)` = (asset, maxLiquidityPoolBalance, autoRebalanceThreshold,
+  ratio). USDC/USDT/DAI maxLP **500,000,000** => `cfgMax 5e26` wad, independently confirming S21/M-058's `IPOR_304`
+  ceiling from the log that set it; stETH/weETH maxLP **4,294,967,295** (uint32 max, confirms M-015); stETH threshold
+  **1** / ratio **10** since block **24,598,196** (confirms M-016 and dates the change). That 24,598,196 tx is the LAST
+  governance action in the entire scope. `AmmSwapsLiquidatorChanged` = `0x907ae230e3e6c15831ab52db1abb684bd2b5c49f`
+  (USDT/USDC/DAI @18.307M; stETH @18.812M and re-affirmed @23.876M).
+- 2026-12-27T05:10Z | **UNKNOWN left open (honest gap):** event `0x8534de2e..21335beb` — 172 logs, router only,
+  18,812,271..24,647,780. Not in 4byte, not in any in-scope ABI (7 historical router impls tested), not among repo HEAD's
+  34 event declarations. Functionally attributed: its emitting txs carry `0xa9c659c3`
+  (`openSwapPayFixed28daysStEth`) or `0xa8e36d85` (`openSwapReceiveFixed28daysStEth`) => it is the stETH open-swap event.
+- 2026-12-27T05:10Z | METHOD TRAPS (binding, NEW): (a) `Upgraded(address)`'s implementation is **indexed** — read
+  `topics[1]`; `data` is `0x` (two earlier ticks read `data` and would have printed zero-ish garbage); (b)
+  `eth_getTransactionReceipt` returns sender AND all log payloads in one batch — attribution needs no second round trip;
+  (c) a single JSON-RPC batch can hang server-side for minutes: kill and re-run with `batch=10`, the harness resumes by
+  window (it finished 52 windows in 4 s); (d) 4byte.directory needs a `User-Agent` from python (else HTTP 403);
+  (e) Sourcify v2 `?fields=abi` is the only working ABI endpoint (the compat path 403s) and returns only the *contract's
+  own* ABI, so service-emitted events must be resolved from 4byte or the repo source.
+- 2026-12-27T05:10Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal is
+  operator-held (`findings/RENEWAL-REQUEST.md`); the agent never issues/edits/extends a grant.
+- 2026-12-27T05:10Z | Queued next (s33): (a) name/close the `0x8534de2e..` stETH-open class by matching the emitting
+  tx's `openSwap*StEth` calldata to the log layout; (b) **per-position stETH open->close pairing** (172 opens vs 384
+  `CloseSwap(6-arg)` vs 219 `RedeemStEth`) — the accounting identity is closed (M-174/M-175/M-182) but whether every
+  position closed exactly once is not measured. Do NOT re-derive the four ledgers, M-174/175/177/178/180/182-192.

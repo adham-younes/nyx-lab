@@ -1,0 +1,134 @@
+{
+ "0x06c86fb85e554055a79eabbdd7da1e584695137e95dc46cebde99f2f5c56b1b2": {
+  "sig": "ProvideLiquidity(address,address,address,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x06ea73dbb4731e0e49efac50d8fc99a6c33ba25502ad309407268874309fc959": {
+  "sig": "JosephChanged(address,address,address)",
+  "src": "ipUSDT"
+ },
+ "0x0f6798a560793a54c3bcfe86a93cde1e73087d944c0ea20544137d4121396885": {
+  "sig": "Mint(address,uint256)",
+  "src": "ipweETH"
+ },
+ "0x1cf3b03a6cf19fa2baba4df148e9dcabedea7f8a5c07840e207e5c089be95d3e": {
+  "sig": "BeaconUpgraded(address)",
+  "src": "AmmStorageWeEthProxy"
+ },
+ "0x29267df9e90ec6126925ee936b6dc88a7da741b06bcd364f02acf9d38a7b97f7": {
+  "sig": "OpenSwap(uint256,address,address,uint8,(uint256,uint256,uint256,uint256,uint256,uint256,uint256),uint256,uint256,(uint256,uint256,uint256,uint256))",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x331ea0c3b6547bb3d7c5798698a5f25c7b9f5484af90723a847eba9e885a3d7f": {
+  "sig": "TokenManagerChanged(address)",
+  "src": "ipweETH"
+ },
+ "0x36c5100b7bed672426a8973419cd3adfcc7469f201ed5fe0a1f7d0604a207c81": {
+  "sig": "AmmSwapsLiquidatorChanged(address,address,bool)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x3905344fec84f7e69e300efa5cfe63336584ef52e8259130d507509e7f7506b3": {
+  "sig": "ProvideLiquidity(address,address,address,address,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x3ec7bb1d452f3c36260fa8ef678a597fd97574d8ec42f6dc98ffce3dbc91228f": {
+  "sig": "AppointedToTransferOwnership(address)",
+  "src": "ipweETH"
+ },
+ "0x419c5630beff01fc1dac4344c91200ab09a9c8883e550a75e31a391e4142dcc1": {
+  "sig": "CloseSwap(uint256,address,uint256,address,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x53b7132cab31a3cf1d75c4f9cedc543fc085b65a8933263a0c65d7506066cda0": {
+  "sig": "MiltonChanged(address,address,address)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x5db9ee0a495bf2e6ff9c91a7834c1ba4fdd244a5e8aa4e537bd38aeae4b073aa": {
+  "sig": "Unpaused(address)",
+  "src": "AmmTreasuryWeEthProxy"
+ },
+ "0x62e78cea01bee320cd4e420270b5ea74000d11b0c9f74754ebdbfc544b05a258": {
+  "sig": "Paused(address)",
+  "src": "AmmTreasuryWeEthProxy"
+ },
+ "0x6bd66bee42a819239bfcefbfe68db1cdc94d5a5180a69f3c4a4c705ed2b9d3b6": {
+  "sig": "ProvideLiquidityStEth(address,address,address,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x763738e69f35d8ce631f3a2000de9f22d51697f6c960f23799eaa2caecb5d947": {
+  "sig": "RedeemStEth(address,address,address,uint256,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x7802196382882a6ea8cc8c8a1d5f53efe52da8a8d8a0e6f6ce86662996f181df": {
+  "sig": "PauseGuardiansAdded(address[])",
+  "src": "AmmTreasuryWeEthProxy"
+ },
+ "0x7bae95463a9494049d3271305e230aed2031c5bacd1b9b4b69dec83981959d30": {
+  "sig": "AmmPoolsParamsChanged(address,uint32,uint32,uint16)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0x7e644d79422f17c01e4894b5f4f588d331ebfa28653d42ae832dc59e38c9798f": {
+  "sig": "AdminChanged(address,address)",
+  "src": "AmmStorageWeEthProxy"
+ },
+ "0x7f26b83ff96e1f2b6a682f133852f6798a09c465da95921460cefb3847402498": {
+  "sig": "Initialized(uint8)",
+  "src": "AmmStorageWeEthProxy"
+ },
+ "0x8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e0": {
+  "sig": "OwnershipTransferred(address,address)",
+  "src": "ipweETH"
+ },
+ "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925": {
+  "sig": "Approval(address,address,uint256)",
+  "src": "ipweETH"
+ },
+ "0x994d9b9ed9c599cc539f17d2791304046289b78f49ceaa3c53796f08dfd66490": {
+  "sig": "AmmAppointedToRebalanceChanged(address,address,bool)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xa9b0ec2cc51e5de0842e7860ced772c2d6f9426f0b72841595548d3557aeabf8": {
+  "sig": "SwapUnwind(address,uint256,int256,int256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xb77c021b46110556ca13430eefaeae489db543717b5cfdb4893a4eff05095555": {
+  "sig": "AutoUpdateIporIndexThresholdChanged(address,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xb7debb5296f100d248b04d5797aa5c2bec5a0f4df0fb2322d89200d186876fee": {
+  "sig": "MiltonSpreadModelChanged(address,address,address)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b": {
+  "sig": "Upgraded(address)",
+  "src": "AmmStorageWeEthProxy"
+ },
+ "0xcc16f5dbb4873280815c1ee09dbd06736cffcc184412cf7a71a0fdb75d397ca5": {
+  "sig": "Burn(address,uint256)",
+  "src": "ipweETH"
+ },
+ "0xcd7ebdef472c4ce9dbf864cb7899699bfe02be375bf3f1ea93f620f48c07aac7": {
+  "sig": "ProvideLiquidityEth(address,address,address,uint256,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xce32d7ddca5b1d67776de259bd551dd18ed3ae4da75b77b8374e63d371fd01a0": {
+  "sig": "CloseSwap(uint256,address,uint256,address,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xdb6c8641ebebe4c6a89c09ecc5b2300a63b73f925bb79eb5daf2bfef21b25ce0": {
+  "sig": "Redeem(address,address,address,uint256,uint256,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef": {
+  "sig": "Transfer(address,address,uint256)",
+  "src": "ipweETH"
+ },
+ "0xe021269cd0664c981c25db606d4d8f46d794d2b8736acba138aa18f99ad4ae72": {
+  "sig": "Redeem(address,address,address,address,uint256,uint256,uint256,uint256)",
+  "src": "4byte/repo:keccak-verified"
+ },
+ "0xe36d877f5755caee7e117ab1005d1acd030211e8a7ad495316fcaf980d0d054c": {
+  "sig": "PauseGuardiansRemoved(address[])",
+  "src": "AmmTreasuryWeEthProxy"
+ }
+}

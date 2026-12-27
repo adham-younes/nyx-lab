@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T04:40:00Z",
+ "updated": "2026-12-27T05:10:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -90,8 +90,8 @@
   },
   "post_window_readonly": {
    "status": "in_progress",
-   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Read-only chain access only; no fork, no tx, no gate op. s30 (03:30Z) closed ipstETH; s30b (03:44Z) repeated ipstETH identically and closed ipweETH (M-183). THIS TICK (s31, 03:45Z) closed the two LEGACY ipTokens: ipUSDC M-184 and ipUSDT M-185, full-life mint/burn ledger, 0 wei at 7 pins each. Mint/burn-accounting class CLOSED for 4/4 ipTokens. Renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant. This tick's s58 is an INDEPENDENT cross-check of that closure (M-187, findings/S58-LEGACY-IPTOKEN-LEDGER-CROSSCHECK.md): deploy-anchored 1,138-window grid, 12 pins each, every number identical; also measured the deploy dates (ipUSDC 15,346,526 / ipUSDT 15,346,522, both 2022-08-15) and the non-upgradeability of both tokens (EIP-1967 impl+admin slots zero, eth_getCode byte-identical at 18,000,000 and head).",
-   "at": "2026-12-27T04:40:00Z"
+   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Read-only chain access only; no fork, no tx, no gate op. 04:40Z tick: independent deploy-anchored cross-check of the legacy ipToken ledgers (M-187). 05:10Z tick (s32): FIRST scope-wide full-life event census (M-190, 1,172 windows, 19,801 logs, 0 gaps; reproduces all four ipToken ledgers exactly => 12-address filter is lossless), scope-wide privileged-op attribution (M-191: 118 txs, 4 operator EOAs; owner 0xD92E is a contract reached via Gnosis Safe 0xf6a9), upgrade lineage == EIP-1967 slot 8/8 (M-191b), governance parameter history decoded (M-192). The scope was actively used then shut down ~26.5M. S28 verdict unchanged: no payable candidate. Renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.",
+   "at": "2026-12-27T05:10:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",
@@ -313,6 +313,11 @@
    "status": "done",
    "note": "S54 watch tick at pin 26,718,639 (head 26,718,659; freeze cross 26,718,629). read-only eth_call/eth_getLogs only; no fork/tx/gate/wrapper. Scoreboard (i)-(x) ALL NEGATIVE: impl 9/9 SAME, ipToken keccaks 4/4 SAME, wiring 18/18+12/12+36/36 WIRING GREEN 19/19 code identical, pause 24/52 of 76 AGREE 76/76, freeze stETH 96.5893%/weETH 100.0000% delta_vs_getter 0 both pins, stake-flow 12/12 routed-live. Dimension (x) first BASELINE COMPARISON: 8/8 impl keccaks == S53 baseline, drift=0. NEW (xi) M-177: log/flow census -> 0 in-scope events in 5000 blocks (positive control USDC 361,848 logs), 10 AM-leg flows only (MetaMorpho USDC vault<->Morpho Blue 3 txs, Fusion vault->wstETH 1 tx), no treasury leg. NEW (xii) M-178: legacy AM NAV-maxWithdraw = 0 wei USDC/USDT (no exit cap). M-174 unattributed 0 wei (LP -358,424,641,253 == NAV). M-175 CEIL -9/-5 wei <=26.",
    "at": "2026-12-27T02:36:00Z"
+  },
+  "s32_scope_full_life_census": {
+   "status": "done",
+   "note": "findings/S59-SCOPE-FULL-LIFE-EVENT-CENSUS.md (ids M-190..M-192; M-187 was taken by the 04:40Z cross-check tick). M-190: 12-address no-topic-filter census [15,000,000..26,719,253], 1,172 windows, 0 errors, 0 gaps, 19,801 logs, 26 named classes + 1 unnamed (0x8534de2e.., 172 stETH opens = openSwap*StEth). M-190a: exact reproduction of the four ipToken ledgers and 0 differing windows vs the S57 ipUSDC per-window file. M-190b: 1,878 OpenSwap / 2,053 CloseSwap / 932 Redeem* / 453 ProvideLiquidity* / 28 SwapUnwind; last protocol op Redeem @26,506,246; last log Transfer @26,625,218 => shutdown, not disuse. M-191: 165 privileged logs / 118 txs / 4 EOA senders; owner() 0xD92E is a 6,558 B contract reached by Gnosis Safe proxy 0xf6a9 (execTransaction -> 0xD92E) and MultiSend 0x40a2accb; no privileged event from outside the operator path. M-191b: 45 Upgraded events, 8/8 proxies' last logged impl == EIP-1967 slot at head. M-192: USDC/USDT maxLP 500,000,000 (=> cfgMax 5e26), stETH/weETH uint32 max, stETH threshold 1 / ratio 10 since 24,598,196. No finding.",
+   "at": "2026-12-27T05:10:00Z"
   }
  },
  "next": "s29_watch_tick at a fresh pin: six standing probes (i)-(x) PLUS dimension (xi) log/flow census (log-activity-census.py, <=10 addresses per getLogs filter, head~5000 blocks) and (xii) legacy AM liquidity split (pools-am-nav-probe.py). Static review only on a scoreboard trigger (i)-(xii). Do NOT re-derive M-174/M-175/M-177/M-178, the v1 balance sheet (M-158/M-171) or the surplus decomposition. Renewal is operator-held (findings/RENEWAL-REQUEST.md).",

@@ -1,0 +1,195 @@
+privileged logs=165 unique_txs=118
+
+event                                  proxy                        sender                                          n      first       last
+AmmAppointedToRebalanceChanged         IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694     15   18307370   18307384
+AmmPoolsParamsChanged                  IporProtocolRouterProxy      0x1d682c7edc203b8a17dc9b8b96cbf1e2ef5b5645      1   24598196   24598196
+AmmPoolsParamsChanged                  IporProtocolRouterProxy      0xaf7ccc20ac512780b6245ff16ab60174ddedf306     12   18812221   23876361
+AmmPoolsParamsChanged                  IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      4   18307313   18307316
+AmmSwapsLiquidatorChanged              IporProtocolRouterProxy      0xaf7ccc20ac512780b6245ff16ab60174ddedf306      2   18812221   23876361
+AmmSwapsLiquidatorChanged              IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      3   18307365   18307368
+AppointedToTransferOwnership           AmmStorageUsdcProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346932   15346932
+AppointedToTransferOwnership           AmmStorageUsdtProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346929   15346929
+AppointedToTransferOwnership           AmmStorageWeEthProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339075   19339075
+AppointedToTransferOwnership           AmmTreasuryEthProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307275   18307275
+AppointedToTransferOwnership           AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346949   15346949
+AppointedToTransferOwnership           AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346948   15346948
+AppointedToTransferOwnership           AmmTreasuryWeEthProxy        0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339076   19339076
+AppointedToTransferOwnership           IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307311   18307311
+AppointedToTransferOwnership           ipUSDC                       0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346920   15346920
+AppointedToTransferOwnership           ipUSDT                       0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346919   15346919
+AppointedToTransferOwnership           ipstETH                      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307278   18307278
+AppointedToTransferOwnership           ipweETH                      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339074   19339074
+AutoUpdateIporIndexThresholdChanged    AmmTreasuryUsdcProxy         0xa21603c271c6f41cdc83e70a0691171ebb7db40a      1   16469359   16469359
+AutoUpdateIporIndexThresholdChanged    AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   16790911   16790911
+AutoUpdateIporIndexThresholdChanged    AmmTreasuryUsdtProxy         0xa21603c271c6f41cdc83e70a0691171ebb7db40a      1   16469310   16469310
+AutoUpdateIporIndexThresholdChanged    AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   16790931   16790931
+Initialized                            AmmStorageUsdcProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346575   15346575
+Initialized                            AmmStorageUsdtProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346571   15346571
+Initialized                            AmmStorageWeEthProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339057   19339057
+Initialized                            AmmTreasuryEthProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307271   18307271
+Initialized                            AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346642   15346642
+Initialized                            AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346639   15346639
+Initialized                            AmmTreasuryWeEthProxy        0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339061   19339061
+Initialized                            IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307251   18307251
+JosephChanged                          AmmStorageUsdcProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346879   15346879
+JosephChanged                          AmmStorageUsdtProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346878   15346878
+JosephChanged                          AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346866   15346866
+JosephChanged                          AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346860   15346860
+JosephChanged                          ipUSDC                       0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+JosephChanged                          ipUSDC                       0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346848   15346848
+JosephChanged                          ipUSDT                       0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+JosephChanged                          ipUSDT                       0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346846   15346846
+MiltonChanged                          AmmStorageUsdcProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346883   15346883
+MiltonChanged                          AmmStorageUsdtProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346881   15346881
+MiltonSpreadModelChanged               AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   16232041   16232041
+MiltonSpreadModelChanged               AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15977014   15977014
+OwnershipTransferred                   AmmStorageUsdcProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15351916   15351916
+OwnershipTransferred                   AmmStorageUsdcProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346575   15346575
+OwnershipTransferred                   AmmStorageUsdtProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15351951   15351951
+OwnershipTransferred                   AmmStorageUsdtProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346571   15346571
+OwnershipTransferred                   AmmStorageWeEthProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   19341716   19341716
+OwnershipTransferred                   AmmStorageWeEthProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339057   19339057
+OwnershipTransferred                   AmmTreasuryEthProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+OwnershipTransferred                   AmmTreasuryEthProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307271   18307271
+OwnershipTransferred                   AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15351884   15351884
+OwnershipTransferred                   AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346642   15346642
+OwnershipTransferred                   AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15351877   15351877
+OwnershipTransferred                   AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346639   15346639
+OwnershipTransferred                   AmmTreasuryWeEthProxy        0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   19341732   19341732
+OwnershipTransferred                   AmmTreasuryWeEthProxy        0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339061   19339061
+OwnershipTransferred                   IporProtocolRouterProxy      0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+OwnershipTransferred                   IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307251   18307251
+OwnershipTransferred                   ipUSDC                       0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15588435   15588435
+OwnershipTransferred                   ipUSDC                       0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346526   15346526
+OwnershipTransferred                   ipUSDT                       0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15588426   15588426
+OwnershipTransferred                   ipUSDT                       0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346522   15346522
+OwnershipTransferred                   ipstETH                      0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+OwnershipTransferred                   ipstETH                      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307277   18307277
+OwnershipTransferred                   ipweETH                      0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   19341501   19341501
+OwnershipTransferred                   ipweETH                      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339047   19339047
+PauseGuardiansAdded                    AmmStorageUsdcProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+PauseGuardiansAdded                    AmmStorageUsdtProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+PauseGuardiansAdded                    AmmTreasuryEthProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307273   18307273
+PauseGuardiansAdded                    AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+PauseGuardiansAdded                    AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   18333744   18333744
+PauseGuardiansAdded                    AmmTreasuryWeEthProxy        0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339072   19339072
+PauseGuardiansAdded                    IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307359   18307359
+Paused                                 AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   17810879   17810879
+Paused                                 AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      2   15346642   15346869
+Paused                                 AmmTreasuryUsdtProxy         0xa21603c271c6f41cdc83e70a0691171ebb7db40a      1   16542165   16542165
+Paused                                 AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   17810874   17810874
+Paused                                 AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      2   15346639   15346863
+TokenManagerChanged                    ipstETH                      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307280   18307280
+TokenManagerChanged                    ipweETH                      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339073   19339073
+Unpaused                               AmmTreasuryUsdcProxy         0xa21603c271c6f41cdc83e70a0691171ebb7db40a      1   17864565   17864565
+Unpaused                               AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15353042   15353042
+Unpaused                               AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346865   15346865
+Unpaused                               AmmTreasuryUsdtProxy         0xa21603c271c6f41cdc83e70a0691171ebb7db40a      2   16542231   17864576
+Unpaused                               AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   15353029   15353029
+Unpaused                               AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346859   15346859
+Upgraded                               AmmStorageUsdcProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      3   16542936   20884395
+Upgraded                               AmmStorageUsdcProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346575   15346575
+Upgraded                               AmmStorageUsdtProxy          0xa21603c271c6f41cdc83e70a0691171ebb7db40a      1   16542138   16542138
+Upgraded                               AmmStorageUsdtProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      2   18333744   20884395
+Upgraded                               AmmStorageUsdtProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346571   15346571
+Upgraded                               AmmStorageWeEthProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339057   19339057
+Upgraded                               AmmTreasuryEthProxy          0xaf7ccc20ac512780b6245ff16ab60174ddedf306      2   18812221   23876361
+Upgraded                               AmmTreasuryEthProxy          0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   18307271   18307271
+Upgraded                               AmmTreasuryUsdcProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306      7   15897580   20884395
+Upgraded                               AmmTreasuryUsdcProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346642   15346642
+Upgraded                               AmmTreasuryUsdtProxy         0xa21603c271c6f41cdc83e70a0691171ebb7db40a      2   16542141   17864563
+Upgraded                               AmmTreasuryUsdtProxy         0xaf7ccc20ac512780b6245ff16ab60174ddedf306     11   15897561   20884395
+Upgraded                               AmmTreasuryUsdtProxy         0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   15346639   15346639
+Upgraded                               AmmTreasuryWeEthProxy        0xaf7ccc20ac512780b6245ff16ab60174ddedf306      1   23876361   23876361
+Upgraded                               AmmTreasuryWeEthProxy        0xf2c6a2225be9829ed77263b032e3d92c52ae6694      1   19339061   19339061
+Upgraded                               IporProtocolRouterProxy      0xaf7ccc20ac512780b6245ff16ab60174ddedf306      7   18627718   23876361
+Upgraded                               IporProtocolRouterProxy      0xf2c6a2225be9829ed77263b032e3d92c52ae6694      2   18307251   18307309
+
+(sender -> tx.to) pairs, with tx counts:
+  0xaf7ccc20ac512780b6245ff16ab60174ddedf306 -> 0xd92e9f039e4189c342b4067cc61f5d063960d248  txs=38
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x16d104009964e694761c0bf09d7be49b7e3c26fd  txs=25
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> (create)  txs=12
+  0xa21603c271c6f41cdc83e70a0691171ebb7db40a -> 0xd92e9f039e4189c342b4067cc61f5d063960d248  txs=9
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  txs=4
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x28bc58e600ef718b9e97d294098abecb8c96b687  txs=4
+  0xaf7ccc20ac512780b6245ff16ab60174ddedf306 -> 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569  txs=4
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x364f116352eb95033d73822ba81257b8c1f5b1ce  txs=3
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0xb3d1c1ab4d30800162da40eb18b3024154924ba5  txs=3
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x7c0e72f431fd69560d951e4c04a4de3657621a88  txs=2
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6  txs=2
+  0xaf7ccc20ac512780b6245ff16ab60174ddedf306 -> 0x40a2accbd92bca938b02010e17a5b8929b49130d  txs=2
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x63395edaf74a80aa1155db7cd9bba976a88dee4e  txs=2
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0xcc2ff2d38666723ea56c122097f6215b90d74196  txs=2
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c  txs=2
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0xac5b04988bc71bee96f8d93040777db3ef166125  txs=2
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694 -> 0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5  txs=1
+  0x1d682c7edc203b8a17dc9b8b96cbf1e2ef5b5645 -> 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569  txs=1
+
+distinct senders:
+  0xf2c6a2225be9829ed77263b032e3d92c52ae6694  txs=64
+  0xaf7ccc20ac512780b6245ff16ab60174ddedf306  txs=44
+  0xa21603c271c6f41cdc83e70a0691171ebb7db40a  txs=9
+  0x1d682c7edc203b8a17dc9b8b96cbf1e2ef5b5645  txs=1
+
+Upgraded(newImpl) lineage vs EIP-1967 slot at head=26719299:
+
+  AmmTreasuryUsdcProxy 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  slot=0x866d6c951c4b29120e5a545440280ad8d4a0eb49
+      15346642 -> 0x72f8561b41fade563be5ca245545e9bacb906283 by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0xebf59132d98ea891abe5b2fd5a6929157f1748f09f76a7e63bb73dfce6f76bef  
+      15897580 -> 0x6a259c315c7c7c0a00c57768c3beb99502e7eb48 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x01ebd1391d9df1415938a8721367f5f5ee31f2f50c1d1fd46d6796fc5880f8fb  
+      16441368 -> 0x8fcd17e8c7496beea8e470935b610b2e43ba8fcb by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xe5ca8be1cbe7a3b08434220ab2b421cdd20706f9ddfc4fa674b34eab32e188c4  
+      16542953 -> 0x473285a1ead29ee13ba33c67f937ffea39a197b0 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf0fd834425cd4082b342995f77dbe2e4083c742a019a3125776cd25f948331b6  
+      16599559 -> 0xdb75be5ae2c9d2f75322d0731fc7b18574974579 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x12ea697959c01d4815129f97a50dffdb334f092733e3d8f0f39d3af251511f27  
+      16686552 -> 0x371f6eb514eb8de60f29e4c246bfba1108159d29 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x4cdde59aab8f284c15be30fede9ef04d52c7b7dec4d4d2d493b0cc64e8d238e9  
+      18333744 -> 0xeb011b34b0089eb8e22eb40a6edcadc66ff88a0c by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x60f43c7fae24b54c7db3b2267825394ada2b6d38f92464e708721d8c9554a43f  
+      20884395 -> 0x866d6c951c4b29120e5a545440280ad8d4a0eb49 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf49e5b3fdcde64ffe547b01597616895f3a52bb757321f271d7f61626c5758b8  == slot
+
+  IporProtocolRouterProxy 0x16d104009964e694761c0bf09d7be49b7e3c26fd  slot=0xcc735caf5354415308dbd826e9734a70b69461d6
+      18307251 -> 0xf4d0028ae2d3fd215f8077755df898b4591cffbd by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0x574ca98f40d9ad305558721806e75d12b036b04e9bc2429ffb4f12adf764b237  
+      18307309 -> 0x695264d984a5e45c2d89f261c8668d6c1f7d214c by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0x2e4aaaa3d9916e819af1f017f24ad6b3c77b6367a893847b09023ffe5108208e  
+      18627718 -> 0x38a40966ab05af4c8c9996253b36b4ac0adaaee2 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xd3e170c0cb42bcb032d6d2869981e48799a830e36ab8d719d32e56e12df1957e  
+      18812221 -> 0x1c26abf07c13600819be93fa4499ab796037a28d by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xe520326b79bdf6e208b43dfe92c8a28c6bb1001f922f873355d8cb410440cad3  
+      18969739 -> 0x114f331f424ed559a0a7c73c041198f2a3130132 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf23e831c32046518fe3a6dc54dbe5c9d44763db2a67f81d6317d4e6243db43ba  
+      19342358 -> 0xf9f58002c6659399dea4c2f42018028f03eec3de by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x4b4d18d581c35ca273881a2ad3724825c990b50d196a8f6cdfc72a5038d47610  
+      19575071 -> 0x47f13dad7e81489c053c15c9f34963b2414635d9 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x8d86d1f7902cb67925dd5f9f59c7012117f241a433b8aa59232873b06ead1cbc  
+      20884395 -> 0xc1754849f48b0143359a95b9a2e24e90ec82b838 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf49e5b3fdcde64ffe547b01597616895f3a52bb757321f271d7f61626c5758b8  
+      23876361 -> 0xcc735caf5354415308dbd826e9734a70b69461d6 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xd2ed1671ebbef7f239b31b778b0ecb6f085acd006ff479edadebe6456c9138c3  == slot
+
+  AmmTreasuryUsdtProxy 0x28bc58e600ef718b9e97d294098abecb8c96b687  slot=0xabcb3ad4f5ec4f662c4e253916d952244049a82b
+      15346639 -> 0x72f8561b41fade563be5ca245545e9bacb906283 by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0x3956272306cbc8880e374531358c9904c7f71f4fde1f6c644dd1360604564269  
+      15897561 -> 0x0d55221929cf67c8ca060f799a6bb1d0d9dc59b2 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x61043749cb6294275d64258d498095d75675a927969b4e6b592a6c7c4614ae8f  
+      15969972 -> 0xe3c67a3be126b6f41d66eabb89f1e346cd099195 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x8e3fd8c3938537b956a3f3e6cce09ee9171c655b14f23123afc0c1b8555ae08d  
+      15977204 -> 0x0d55221929cf67c8ca060f799a6bb1d0d9dc59b2 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x389661f26927daae934f3a39b038d80b88f4ed22bee68d716d684fa95810ba32  
+      16441360 -> 0x8fcd17e8c7496beea8e470935b610b2e43ba8fcb by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x52daee2ea5ff5ae894b641a28b61c417be06430962aa532cdccf7fbc4bbcddaf  
+      16541297 -> 0xf739f3c3cf12a3097541eedb7c0c324dcbf2c4db by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x362a11bdccae59a8ea7cc391c87bce071474ff6fc674b8d47c51a8009cc93fbd  
+      16542141 -> 0x80def4b6c7097904d2fa3a54f76d38aec04fa53e by 0xa21603c271c6f41cdc83e70a0691171ebb7db40a  tx=0x967cb02d85f08e763e4fa52c4a51300e0dde6a80017c0d0afce9e897851a2fc3  
+      16542956 -> 0x473285a1ead29ee13ba33c67f937ffea39a197b0 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xc9b63b28bedf02ffbeacb26fc3089a86b736a2f428f5b9f49ab6d2abe4b8a446  
+      16805476 -> 0xccadc4e6c1624cd49e52d1224d326783baa905e3 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x7cef4d1e7ac4b26165bfacced655ec10a0a353c9e5ba28352a342b0c307d9921  
+      17038213 -> 0xb92635dd7636160c2863a47dc1193adad1328b21 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xd32c3c6f269684e8aede2054a2e9b5f544c20dc8149fbee228de5e24453004fb  
+      17864563 -> 0xccadc4e6c1624cd49e52d1224d326783baa905e3 by 0xa21603c271c6f41cdc83e70a0691171ebb7db40a  tx=0x325345da39e547b24eacba949ddb9f098ecebd9f590c214a209a31493de67769  
+      18055510 -> 0xe37cfefd1588bdb37b0908f6241102841fef922b by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x3ad2ff343726df346ce764785bdde6695aa0910966a1e8dcb5c7ecdded7502d1  
+      18333744 -> 0x6f4506e47277ed3a816422a17b7f7d697edc5944 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x60f43c7fae24b54c7db3b2267825394ada2b6d38f92464e708721d8c9554a43f  
+      20884395 -> 0xabcb3ad4f5ec4f662c4e253916d952244049a82b by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf49e5b3fdcde64ffe547b01597616895f3a52bb757321f271d7f61626c5758b8  == slot
+
+  AmmStorageUsdtProxy 0x364f116352eb95033d73822ba81257b8c1f5b1ce  slot=0x622827f76a106aa9f4399d8e2f5ff9822a593f2e
+      15346571 -> 0x644149b80028622d02a25d4825188c7e1e831069 by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0x4b17ae06ba3254f4e704b8f8055d5b8a8dca6f3bb2a1e5175711b7275a7be260  
+      16542138 -> 0x5f4829b14a27e73dcbd1c9238d8c4fc9a594c1d2 by 0xa21603c271c6f41cdc83e70a0691171ebb7db40a  tx=0x1f0586c34bc0b7bef38b2d8ce33f04867621cba5189ccca5e69fd689599a5633  
+      18333744 -> 0x98123c13af94bf49b5338d780551c45295de36da by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x60f43c7fae24b54c7db3b2267825394ada2b6d38f92464e708721d8c9554a43f  
+      20884395 -> 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf49e5b3fdcde64ffe547b01597616895f3a52bb757321f271d7f61626c5758b8  == slot
+
+  AmmTreasuryEthProxy 0x63395edaf74a80aa1155db7cd9bba976a88dee4e  slot=0x30ae182cc30d312dd4f2824c635b8dc5f805153c
+      18307271 -> 0xe7193cac850f0cfaa50c64bb69950cc3bd50dc22 by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0x085803191307c791345e651644504ceee41b8427a35c83d4b5fd8081a6104480  
+      18812221 -> 0xa19b16a40be04744c20bcdab0aad4e330b1bfaad by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xe520326b79bdf6e208b43dfe92c8a28c6bb1001f922f873355d8cb410440cad3  
+      23876361 -> 0x30ae182cc30d312dd4f2824c635b8dc5f805153c by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xd2ed1671ebbef7f239b31b778b0ecb6f085acd006ff479edadebe6456c9138c3  == slot
+
+  AmmStorageWeEthProxy 0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5  slot=0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c
+      19339057 -> 0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0x0caa8588fdcbed3fc02ccd157247a4839dc13fddff2aadbd8adfaea2c8ef2c80  == slot
+
+  AmmStorageUsdcProxy 0xb3d1c1ab4d30800162da40eb18b3024154924ba5  slot=0x91c35e8edc103468692d2394b48b0b3d228f6ab1
+      15346575 -> 0x644149b80028622d02a25d4825188c7e1e831069 by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0xa88b5edcb17fbcbbec29b25f097c5345f8b5a5f8c72f96d3c788b34212319938  
+      16542936 -> 0x5f4829b14a27e73dcbd1c9238d8c4fc9a594c1d2 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x1e8394a9590999c10faf1f82048ea1c266c9da6c16904ded36518c42cdb3120a  
+      18333744 -> 0x229e0b9443b1f31d5cd0df69d50b9171667411fe by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0x60f43c7fae24b54c7db3b2267825394ada2b6d38f92464e708721d8c9554a43f  
+      20884395 -> 0x91c35e8edc103468692d2394b48b0b3d228f6ab1 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xf49e5b3fdcde64ffe547b01597616895f3a52bb757321f271d7f61626c5758b8  == slot
+
+  AmmTreasuryWeEthProxy 0xcc2ff2d38666723ea56c122097f6215b90d74196  slot=0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0
+      19339061 -> 0x060bf70ae6ec15121c819a081e56456d5f40556a by 0xf2c6a2225be9829ed77263b032e3d92c52ae6694  tx=0xd20037fd1e5d7cbb110198b16700fbe46b1b5a41e2c8ec75c616f5bd1ba0bc23  
+      23876361 -> 0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0 by 0xaf7ccc20ac512780b6245ff16ab60174ddedf306  tx=0xd2ed1671ebbef7f239b31b778b0ecb6f085acd006ff479edadebe6456c9138c3  == slot

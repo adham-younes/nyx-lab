@@ -2,7 +2,7 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T04:40Z  (POST-WINDOW read-only. s58 DONE: independent CROSS-CHECK of the legacy
+updated   : tick 2026-12-27T05:10Z  (POST-WINDOW read-only. s58+s32 DONE: legacy cross-check + scope-wide census
             ipToken ledgers. No fork, no tx, no gate op, no wrapper.)
 
             (0) The legacy-ledger question was answered TWICE in parallel and both answers are identical.
@@ -27,14 +27,41 @@ updated   : tick 2026-12-27T04:40Z  (POST-WINDOW read-only. s58 DONE: independen
             did) or filter the straddling window's events by blk<=pin (the harness `verify` now does).
             (6) S28/S55/S57 VERDICT UNCHANGED: no payable candidate. The ipToken layer is fully measured.
 
-Next: (a) the four ipToken ledgers are CLOSED - do NOT redo them; do NOT re-derive M-174/175/177/178, the v1
-      balance sheet, the surplus decomposition or the fee book. Cheapest remaining NEW surfaces:
-      (i) static review of the deployed-era legacy AmmTreasury/AmmPoolsService for one unreviewed bug class:
-      integer truncation in convertToWad/convertFromWad on 6-decimal assets at the deposit ceiling
-      (M-058/M-063 partially cover it - re-read those first, do not re-measure);
-      (ii) the router _returnBackRemainingEth stranded-balance HYPOTHESIS is not manufactureable read-only;
-      (iii) the legacy withdraw path under a collateral-short state is unreachable (collat=0, M-013);
-      (b) resume the standing watch (i)-(xii) at a fresh pin (last measured 26,718,639) - upgrade-watch-pin.py
-      + wiring + freeze margins, ~5 min, and note that mevblocker rate-limits historical eth_call under
-      sustained load (retry with backoff; publicnode serves `latest` only);
+
+            === 05:10Z tick (s32) — SCOPE-WIDE EVENT CENSUS + ATTRIBUTION (findings/S59, ids M-190..M-192) ===
+            (7) M-190 (OBSERVED): FIRST full-life census of all 12 in-scope addresses with NO topic filter — 1,172
+            contiguous windows [15,000,000..26,719,253], 0 errors, 0 gaps, 19,801 logs, 26 named event classes + 1
+            unnamed. Completeness proof: reproduces all four ipToken ledgers exactly (4,190/2,516/827/175 Transfers;
+            mint-burn 1417-1227/676-680/247-219/46-47) and the ipUSDC per-window counts vs S57 (1,172 windows, 0
+            differing). => the 12-address filter is LOSSLESS: one filter replaces per-token runs.
+            (8) M-190b (OBSERVED): the scope was actively used, then SHUT DOWN: 1,878 OpenSwap + 2,053 CloseSwap +
+            932 Redeem* + 453 ProvideLiquidity* + 28 SwapUnwind + 172 stETH opens. Last protocol op = Redeem
+            @26,506,246; Mint stops @25,092,385; last log of any kind = Balancer exit Transfer @26,625,218. Any
+            hypothesis needing a live user base (griefing/ordering/front-running) is dead by state.
+            (9) M-191 (OBSERVED): privileged-op attribution over the ENTIRE history — 165 logs / 118 txs, exactly 4
+            EOA senders (0xf2c6 deployer, 0xaf7c, 0xa216, 0x1d68). owner() 0xD92E..D248 is a CONTRACT (6,558 B),
+            reached via Gnosis Safe proxy 0xf6a9..5569 (execTransaction 0x6a761202 -> 0xD92E) and MultiSend
+            0x40a2accb.. (0x8d80ff0a). 0xaf7c/0xa216/0x1d68 are also the AmmAppointedToRebalance accounts. No
+            privileged event ever came from outside the operator path. CORRECTION to M-009 wording: owner is a
+            contract/multisig path, not "a single owner key".
+            (10) M-191b (OBSERVED): 45 Upgraded events, 35 upgrade txs; LAST logged impl == EIP-1967 slot at head for
+            8/8 proxies (impl is in topics[1], NOT data). USDT treasury 14 upgrades, router 9, USDC treasury 8,
+            storages 4+4, ETH treasury 3, weETH treasury 2, weETH storage 1.
+            (11) M-192 (OBSERVED): governance param history decoded. USDC/USDT/DAI maxLP 500,000,000 (=> cfgMax 5e26,
+            confirms S21/M-058); stETH/weETH maxLP 4,294,967,295 (uint32 max, confirms M-015); stETH threshold 1 /
+            ratio 10 since block 24,598,196 (confirms M-016). That tx is the LAST governance action in the scope.
+            (12) STILL UNKNOWN: the name of event 0x8534de2e.. (172 stETH opens, functionally = openSwap*StEth).
+            (13) S28 VERDICT UNCHANGED: no payable candidate.
+
+Next: (0) closest open item is the ONE unnamed event class 0x8534de2e.. (172 stETH opens; emitting txs carry
+      0xa9c659c3 openSwapPayFixed28daysStEth / 0xa8e36d85 openSwapReceiveFixed28daysStEth): name it from calldata or
+      accept it as unnamed-but-attributed;
+      (0b) queued falsifiable measurement: per-position stETH open->close pairing (172 opens vs 384 CloseSwap(6-arg)
+      vs 219 RedeemStEth) — accounting identity closed (M-174/175/182), per-position pairing is NOT measured;
+      (a) the four ipToken ledgers are CLOSED - do NOT redo them; do NOT re-derive M-174/175/177/178/180/182-192, the
+      v1 balance sheet, the surplus decomposition or the fee book. Remaining classes: integer truncation in
+      convertToWad/convertFromWad on 6-decimal assets at the deposit ceiling (re-read M-058/M-063 first);
+      (b) resume the standing watch (i)-(xii) at a fresh pin (last measured 26,718,639) — upgrade-watch-pin.py +
+      wiring + freeze margins, ~5 min; mevblocker rate-limits historical eth_call under sustained load (retry with
+      backoff; publicnode serves `latest` only);
       (c) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
