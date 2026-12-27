@@ -2,34 +2,36 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T03:30Z  (POST-WINDOW read-only. s30 DONE:
-            findings/S56-IPTOKEN-MINTBURN-RECONCILE.md. No fork, no tx, no gate op, no wrapper.)
+updated   : tick 2026-12-27T03:44Z  (POST-WINDOW read-only. s30b DONE: ipstETH CROSS-CHECK + ipweETH CLOSED.
+            No fork, no tx, no gate op, no wrapper.)
 
-            (1) M-182 (OBSERVED): ipstETH FULL-LIFE mint/burn reconciliation PASSES to 0 wei.
-            Harness findings/harness/iptoken-mintburn-reconcile.py; head pinned 26,718,864; deploy block
-            18,307,277 (first code; totalSupply 0 at deploy). Scan [18,307,277..26,718,864] = 842 windows:
-            827 Transfer logs = 247 mint (from 0x0, sum 2,494,048,967,586,431,985,263) + 219 burn (to 0x0,
-            sum 2,467,949,107,570,514,168,611) + 361 plain transfer. Net 26,099,860,015,917,816,652 ==
-            totalSupply(head) 26,099,860,015,917,816,652. RESIDUAL 0. MATCH. => no non-event supply change,
-            no hidden mint/burn path. IpToken mint/burn accounting class CLOSED for ipstETH (S11/M-018 surface).
+            (0) TWO TICKS RAN CONCURRENTLY. The 03:30Z tick closed ipstETH (findings/S56-IPTOKEN-MINTBURN-RECONCILE.md,
+            pin 26,718,864). This tick independently re-derived the same ipstETH ledger at pin 26,718,956 with a
+            different harness and got the SAME numbers - cross-validation, not a duplicate claim.
 
-            (2) M-182b (OBSERVED): independent dSupply cross-check, 15 windows spread across life; observed
-            totalSupply change (archive eth_call at w0-1 and w1) == event net in window, 15/15 OK to 0 wei.
-
-            (3) CORRECTION to S55 (OBSERVED): rpc.mevblocker.io serves archive STATE too, not logs only.
-            totalSupply(ipstETH)@head-2M = 183,826,608,326,167,181,763; eth_getCode empty@18,000,000,
-            present@18,600,000. => per-block historical eth_call/eth_getCode keyless (enables dSupply tests,
-            no fork needed).
-
-            (4) COST (binding): full-life scan of a quiet emitter = 842 windows x 10k at 6 workers took ~19m35s
-            (some windows slow server-side). Budget ONE token per tick; do not run two full-life reconciles
-            in a tick.
-
-            (5) INFERRED (not measured): ipUSDC / ipUSDT / ipweETH share the same stock-OZ ERC20 mint/burn
-            code per S11/M-018, so the identity is EXPECTED to hold, but each still needs its own full-life
-            reconcile to be OBSERVED. S28/S55 VERDICT UNCHANGED: no payable candidate.
-Next: (a) full-life mint/burn reconcile for ipUSDC (0x7c0e..1a88) — next token, one tick; then ipUSDT
-      (0x9Bd2..edC6), then ipweETH (0xaC5B..6125); each converts INFERRED->OBSERVED; (b) standing watch
-      (i)-(xii) at a fresh pin when not reconciling; (c) do NOT re-derive M-174/175/177/178, the v1 balance
-      sheet, or the surplus decomposition; (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never
-      issue/extend a grant.
+            (1) M-182 CROSS-CHECK (OBSERVED, second independent run): ipstETH 842 windows 18,307,277..26,718,956,
+            0 errors, 0 gaps, 827 logs (247 mint / 219 burn / 361 move); net 26,099,860,015,917,816,652 ==
+            totalSupply; diff 0 WEI at NINE pins (19/20/21/22/23/24/25/26M + head).
+            (2) M-183 (OBSERVED, NEW): ipweETH FULL-LIFE ledger closes. Deployment binary-searched at 19,339,047
+            (2024-03-01T08:11:11Z, 5,577 B, prev_block_code=0). 738 contiguous windows (19,339,047..26,718,956),
+            0 errors, 0 gaps, 175 logs (46 mint / 47 burn / 82 move); Sigma(mint)-Sigma(burn) == totalSupply to
+            0 WEI at five pins (20/22/24/26M + head).
+            => mint/burn-accounting class CLOSED (measured, negative) for 2 of 4 ipTokens.
+            (3) Structure: full LP exits are exactly-paired mint/burn (ipstETH 199.963329185741018040 @18,335,125 ->
+            burn @18,812,028; ipweETH 52.357197586191417344 @19,453,517 -> burn @21,170,084). Supply never rebased.
+            (4) METHOD (binding, SUPERSEDES the 03:30Z "~20 min / one token per tick" rule): the lever is JSON-RPC
+            BATCHING, not concurrency. 20 eth_getLogs per POST = 0.5 s; 811 windows finished in <300 s with 0 errors.
+            A 4-THREAD POOL STALLED (10 windows / 2.5 min then nothing); sequential degrades after ~10 calls
+            (2.8 s/window vs 0.2 s cold). Keep census runs RESUMABLE (a 260 s timeout at 620/738 windows was
+            finished by a resume run). publicnode 403s on historical eth_call at 19-26M pins; mevblocker serves
+            historical eth_call/eth_getCode/eth_getBlockByNumber at 18.3M depth.
+            (5) S28/S55 VERDICT UNCHANGED: no payable candidate. No new state measured; accounting proof only.
+Next: (a) ledger test on the two LEGACY ipTokens — ipUSDC 0x7c0e72f431FD69560D951e4C04A4de3657621a88 and
+      ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6 (~2023-04 era, ~970 windows each, batched: expect
+      ~3-4 min each) => closes the class on 4/4 ipTokens. The legacy build's mint path is Joseph-gated
+      (IPOR_327) and is the only place a NONZERO deviation would be interesting: if ipUSDC/ipUSDT reconcile to
+      0 wei too, the class is closed with no finding and the remaining surface is the AMM/vault accounting
+      already decomposed in M-158/M-171/M-174/M-175;
+      (b) keep the standing watch (i)-(xii) at a fresh pin; (c) do NOT re-derive M-174/175/177/178, the v1
+      balance sheet, or the surplus decomposition, and do not redo ipstETH/ipweETH ledgers;
+      (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

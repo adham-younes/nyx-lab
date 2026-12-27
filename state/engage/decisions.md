@@ -997,3 +997,31 @@
   full-life reconcile to become OBSERVED. Queued one-per-tick.
 - 2026-12-27T03:30Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal is
   operator-held (`findings/RENEWAL-REQUEST.md`); the agent never issues/edits/extends a grant.
+
+- 2026-12-27T03:44Z | s30_ipToken_ledger DONE as **no-finding**: `findings/S56-IPTOKEN-MINTBURN-LEDGER.md`.
+  Read-only throughout (`eth_getCode`/`eth_getBlockByNumber`/`eth_getLogs`/`eth_call`); no fork, no tx,
+  no gate op, no wrapper.
+- 2026-12-27T03:44Z | **Deployment pins measured by binary search on `eth_getCode` (OBSERVED):** ipstETH
+  first block with code **18,307,277** (2023-10-08T14:54:47Z, 4,027 B, `prev_block_code=0`); ipweETH
+  **19,339,047** (2024-03-01T08:11:11Z, 5,577 B, `prev_block_code=0`). Corrects the reading of S1: those
+  are the *tokens*, dated ~7 weeks / ~13 days before the 2023-11-27 / 2024-03-14 *pool* deployments.
+- 2026-12-27T03:44Z | **M-182 (OBSERVED): ipstETH full-life mint/burn ledger closes to 0 wei.** 842
+  contiguous windows (18,307,277..26,718,956), **0 errors, 0 gaps**, 827 `Transfer` logs (247 mint / 219
+  burn / 361 holder move). `Σmint − Σburn == totalSupply()` at **nine pins** (19/20/21/22/23/24/25/26 M +
+  head), diff **0 wei** every time.
+- 2026-12-27T03:44Z | **M-183 (OBSERVED): ipweETH same test, same result.** 738 contiguous windows
+  (19,339,047..26,718,956), 0 errors, 0 gaps, 175 logs (46/47/82); diff **0 wei** at five pins
+  (20/22/24/26 M + head).
+- 2026-12-27T03:44Z | ⇒ HYPOTHESIS "event-less/hidden supply change (mint-by-bypass, rebase, direct
+  storage write)" is **CLOSED (measured, negative) for 2 of 4 ipTokens**. The paired full exits are exact
+  (ipstETH 199.963329185741018040 @18,335,125 → identical burn @18,812,028; ipweETH 52.357197586191417344
+  @19,453,517 → identical burn @21,170,084), and supply is monotone-with-exits (never rebased).
+- 2026-12-27T03:44Z | METHOD TRAPS (binding, NEW): on `rpc.mevblocker.io`, **threads are the wrong lever**
+  (4-thread pool stalled: 10 windows/2.5 min then no progress; sequential degrades after ~10 calls to
+  2.8 s/window vs 0.2 s cold). **JSON-RPC batching is the lever** — 20 `eth_getLogs` per POST = 0.5 s;
+  811 windows in <300 s, 0 errors. Keep census runs **resumable** (a 260 s timeout at 620/738 windows was
+  finished by a resume run). `ethereum-rpc.publicnode.com` returns **HTTP 403 on historical `eth_call`** at
+  19–26 M pins; mevblocker serves historical `eth_call`/`eth_getCode`/`eth_getBlockByNumber` at 18.3 M depth.
+- 2026-12-27T03:44Z | S28/S55 VERDICT UNCHANGED: no payable candidate. Queued next: the same ledger test on
+  the two **legacy** ipTokens (ipUSDC `0x7c0e…1a88`, ipUSDT `0x9Bd2…edC6`), whose mint path is
+  Joseph-gated (`IPOR_327`) and therefore the only place a nonzero deviation would be interesting.
