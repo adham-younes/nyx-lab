@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T03:05:00Z",
+ "updated": "2026-12-27T03:30:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -90,8 +90,8 @@
   },
   "post_window_readonly": {
    "status": "in_progress",
-   "note": "grant G-5c3e21e6a836 documented expiry 2026-12-25T04:45Z elapsed. Execution on gate-bound targets not authorised; read-only chain access, source review and state-keeping continue. Renewal command (operator-held code) is in findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant.",
-   "at": "2026-12-27T01:07:00Z"
+   "note": "grant expired 2026-12-25T04:45Z elapsed; read-only. s30 DONE: ipstETH full-life mint/burn reconcile (findings/S56), residual 0 wei, class CLOSED for ipstETH. CORRECTION: mevblocker serves archive eth_call/eth_getCode too (not logs only). Queued: full-life reconcile ipUSDC/ipUSDT/ipweETH (one per tick) + standing watch at fresh pin. Renewal operator-held.",
+   "at": "2026-12-27T03:30:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",
@@ -1451,6 +1451,19 @@
    ],
    "claim": "0 stETH left the stETH treasury 0x6339..eE4E in 50,000 blk (~7 days), 0 errors; float 2.2506 stETH untouched; consistent with M-177 (AM-vault-only outflow) and M-174 float delta 0.",
    "kind": "OBSERVED"
+  },
+  "M-182_ipsteth_mintburn_s56": {
+   "at": "2026-12-27T03:30:00Z",
+   "pin": 26718864,
+   "token": "ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c",
+   "claim": "full-life Transfer scan [18307277,26718864] (842 windows): 247 mint sum 2494048967586431985263, 219 burn sum 2467949107570514168611, 361 plain transfer; net 26099860015917816652 == totalSupply(head) 26099860015917816652, residual 0 wei; dSupply cross-check 15/15 sampled windows OK. Mint/burn accounting class CLOSED for ipstETH.",
+   "kind": "OBSERVED"
+  },
+  "M-182b_ipsteth_dsupply_xcheck": {
+   "at": "2026-12-27T03:30:00Z",
+   "pin": 26718864,
+   "claim": "15 sampled windows across full life: observed totalSupply change (archive eth_call at w0-1,w1) == net of mint/burn events inside window, all OK to 0 wei.",
+   "kind": "OBSERVED"
   }
  },
  "watch_tick_26718543": {
@@ -1538,6 +1551,7 @@
   "address_cap": "none (12-addr filter OK)",
   "caveat": "topic-filtered scans of busy tokens (stETH) time out on free tier; census quiet emitters; busy-token flow = one direction x one holder, >=55s timeout",
   "unblocks": "M-008 for activity/flow log censuses (not historical eth_call/state)",
-  "at": "2026-12-27T03:05:00Z"
+  "at": "2026-12-27T03:05:00Z",
+  "state_correction": "mevblocker ALSO serves archive eth_call/eth_getCode deep (totalSupply@head-2M=183826608326167181763; code empty@18.0M, present@18.6M) - corrects S55 'logs only' inference"
  }
 }

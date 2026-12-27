@@ -972,3 +972,28 @@
 - 2026-12-27T03:05Z | Queued next (s30): with M-179, run an **ipToken mint/burn ledger reconciliation**
   (Sum(mint) - Sum(burn) == totalSupply) over a token's FULL life — the definitive mint/burn-accounting test,
   impossible before archive logs. Start with ipstETH (~2.3M blk => ~230 windows of 10k on the quiet emitter).
+
+- 2026-12-27T03:30Z | s30_iptoken_mintburn DONE as **no-finding**: `findings/S56-IPTOKEN-MINTBURN-RECONCILE.md`.
+  Read-only throughout (`eth_blockNumber`/`eth_getCode`/`eth_call`/`eth_getLogs`); no fork, no tx, no gate op, no wrapper.
+- 2026-12-27T03:30Z | **M-182 (OBSERVED): ipstETH full-life mint/burn reconciliation = 0 wei.** Harness
+  `findings/harness/iptoken-mintburn-reconcile.py` (new). Head pinned `26,718,864`; deploy (first code) `18,307,277`
+  (supply 0 at deploy). Scan `[18,307,277..26,718,864]` = 842 windows of 10k, 6 workers, ~19m35s. 827 Transfer logs:
+  **247 mint** (from 0x0) Σ `2,494,048,967,586,431,985,263`, **219 burn** (to 0x0) Σ `2,467,949,107,570,514,168,611`,
+  361 plain transfer. **Σmint−Σburn = `26,099,860,015,917,816,652` == totalSupply(head)**, residual **0**, MATCH.
+  ⇒ no non-event supply change, no hidden mint/burn path. **IpToken mint/burn accounting class CLOSED for ipstETH**
+  (the S11/M-018 review surface, now measured empirically over the full life rather than argued structurally).
+- 2026-12-27T03:30Z | **M-182b (OBSERVED): independent Δsupply cross-check, 15/15 windows OK to 0 wei** — observed
+  totalSupply change (archive `eth_call` at `w0−1` and `w1`) equals the net of mint/burn events inside each sampled
+  window (windows sampled by stride over the token's life). Rules out an event-stream gap independent of the global sum.
+- 2026-12-27T03:30Z | **CORRECTION to S55 §1 (OBSERVED): `rpc.mevblocker.io` serves archive STATE, not logs only.**
+  `totalSupply(ipstETH)@head−2M = 183,826,608,326,167,181,763` (real historical value); `eth_getCode` empty @18,000,000,
+  present @18,600,000. ⇒ per-block historical `eth_call`/`eth_getCode` is keyless — Δsupply reconciliation needs no fork.
+  (S55's "restores HISTORICAL LOG censuses only" is superseded for state reads.)
+- 2026-12-27T03:30Z | METHOD (binding, NEW): a full-life reconcile of a **quiet emitter** costs ~20 min (842 windows ×
+  10k at 6 workers, some windows slow server-side). **Budget ONE token per tick; never two full-life reconciles in a
+  tick.** `getLogs` range 10,000; `>10000 results` error carries the admissible sub-range (harness subdivides).
+- 2026-12-27T03:30Z | **INFERRED (not measured):** ipUSDC `0x7c0e..1a88`, ipUSDT `0x9Bd2..edC6`, ipweETH `0xaC5B..6125`
+  share the stock-OZ ERC20 mint/burn path (S11/M-018), so the identity is *expected* to hold, but each needs its own
+  full-life reconcile to become OBSERVED. Queued one-per-tick.
+- 2026-12-27T03:30Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal is
+  operator-held (`findings/RENEWAL-REQUEST.md`); the agent never issues/edits/extends a grant.

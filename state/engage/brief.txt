@@ -2,43 +2,34 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T03:05Z  (POST-WINDOW read-only. s29_archive_unblock DONE:
-            findings/S55-ARCHIVE-UNBLOCK-M008.md. No fork, no tx, no gate op, no wrapper.)
+updated   : tick 2026-12-27T03:30Z  (POST-WINDOW read-only. s30 DONE:
+            findings/S56-IPTOKEN-MINTBURN-RECONCILE.md. No fork, no tx, no gate op, no wrapper.)
 
-            (1) M-008 UNBLOCKED (M-179, OBSERVED). Found the FIRST keyless ARCHIVE eth_getLogs endpoint:
-            `https://rpc.mevblocker.io` — depth >= 2,000,000 blocks (USDC Transfer overflow >10,000 at
-            head-500k/-1M/-2M; router window @head-2M returns 2 logs), 10,000-block range, 10,000-result cap,
-            NO 10-address cap. Every other endpoint tested failed (llamarpc 525, flashbots/merkle/drpc/blast
-            400, 1rpc 50-blk, blxrbdn/tenderly/zan/blockrazor/gateway.fm refused, blockscout 403). This
-            restores historical LOG censuses (not historical eth_call/state). M-008 "no archive RPC" is now
-            FALSE for log work.
+            (1) M-182 (OBSERVED): ipstETH FULL-LIFE mint/burn reconciliation PASSES to 0 wei.
+            Harness findings/harness/iptoken-mintburn-reconcile.py; head pinned 26,718,864; deploy block
+            18,307,277 (first code; totalSupply 0 at deploy). Scan [18,307,277..26,718,864] = 842 windows:
+            827 Transfer logs = 247 mint (from 0x0, sum 2,494,048,967,586,431,985,263) + 219 burn (to 0x0,
+            sum 2,467,949,107,570,514,168,611) + 361 plain transfer. Net 26,099,860,015,917,816,652 ==
+            totalSupply(head) 26,099,860,015,917,816,652. RESIDUAL 0. MATCH. => no non-event supply change,
+            no hidden mint/burn path. IpToken mint/burn accounting class CLOSED for ipstETH (S11/M-018 surface).
 
-            (2) M-180 (OBSERVED): 14-day in-scope activity census. All 12 in-scope addresses, blocks
-            26,618,766..26,718,766 (100,000 blk ~14 days, 6x S54's reach) = 4 logs total, ALL ERC-20 Transfer
-            on the 4 ipTokens in ONE tx 0x465b85e7..@26,625,218: Balancer V3 router 0x000000000004444c..08A90
-            -> EOA 0x3d403fae..709d (ipUSDC 28.375725634717047390, ipUSDT 0.003487908713077724, ipstETH
-            0.000004874314217664, ipweETH 0.000003249299115696) — a proportional exit from a THIRD-PARTY
-            Balancer pool that holds ipTokens. NO IPOR function invoked in 14 days. Positive control:
-            unfiltered USDC in a 100-blk window = 5,163 logs (sensor works). => pools protocol-inert at 14
-            days (extends M-177), no finding.
+            (2) M-182b (OBSERVED): independent dSupply cross-check, 15 windows spread across life; observed
+            totalSupply change (archive eth_call at w0-1 and w1) == event net in window, 15/15 OK to 0 wei.
 
-            (3) M-181 (OBSERVED): stETH treasury outflow = 0 over 50,000 blk (~7 days), 0 errors. Filter
-            address=stETH, topics=[Transfer, treasury 0x6339..eE4E], 5 windows; float 2.2506 stETH untouched
-            (matches M-177 AM-vault-only outflow and M-174 float delta 0). No finding.
+            (3) CORRECTION to S55 (OBSERVED): rpc.mevblocker.io serves archive STATE too, not logs only.
+            totalSupply(ipstETH)@head-2M = 183,826,608,326,167,181,763; eth_getCode empty@18,000,000,
+            present@18,600,000. => per-block historical eth_call/eth_getCode keyless (enables dSupply tests,
+            no fork needed).
 
-            (4) METHOD TRAPS (NEW, binding): mevblocker >10,000-result error carries the max admissible
-            sub-range (read it). Topic-filtered scans of BUSY tokens (stETH) TIME OUT server-side on the free
-            tier (3/10 windows @20s, 2/5 @55s in the aborted flow-100k); census QUIET emitters (the 12
-            addresses) freely, but busy-token flow census must be one direction x one holder with >=55s/call.
-            eth.blockscout.com/api/v2 -> HTTP 403 from this sandbox. (Reconfirmed: publicnode 10-address cap,
-            ~5,000-blk depth on that endpoint.)
+            (4) COST (binding): full-life scan of a quiet emitter = 842 windows x 10k at 6 workers took ~19m35s
+            (some windows slow server-side). Budget ONE token per tick; do not run two full-life reconciles
+            in a tick.
 
-            (5) S28/S55 VERDICT UNCHANGED: no payable candidate. v1 balance sheet decomposed (M-158+M-171);
-            S2/M-011 delta (5.015318/3.025005) OPEN-bounded, protocol-favourable. The archive path opens
-            HISTORICAL censuses, not new state.
-Next: (a) use M-179 for an ipToken mint/burn ledger reconciliation (Sum(mint) - Sum(burn) == totalSupply) over
-      a token's FULL life — the definitive mint/burn-accounting test, previously impossible without archive
-      logs (do ipstETH first: ~2.3M blk => ~230 windows of 10k on the quiet ipstETH emitter); (b) keep the
-      standing watch (i)-(xii) at a fresh pin; (c) do NOT re-derive M-174/175/177/178, the v1 balance sheet,
-      or the surplus decomposition; (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never
+            (5) INFERRED (not measured): ipUSDC / ipUSDT / ipweETH share the same stock-OZ ERC20 mint/burn
+            code per S11/M-018, so the identity is EXPECTED to hold, but each still needs its own full-life
+            reconcile to be OBSERVED. S28/S55 VERDICT UNCHANGED: no payable candidate.
+Next: (a) full-life mint/burn reconcile for ipUSDC (0x7c0e..1a88) — next token, one tick; then ipUSDT
+      (0x9Bd2..edC6), then ipweETH (0xaC5B..6125); each converts INFERRED->OBSERVED; (b) standing watch
+      (i)-(xii) at a fresh pin when not reconciling; (c) do NOT re-derive M-174/175/177/178, the v1 balance
+      sheet, or the surplus decomposition; (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never
       issue/extend a grant.
