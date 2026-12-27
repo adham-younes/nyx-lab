@@ -1170,3 +1170,19 @@
   stETH/weETH BaseV1 path at 6-decimal boundaries** — but M-021 bounded it at ≤0.5 asset unit and M-063/M-058 fixed
   the ceiling, so re-read those before spending a tick; do NOT redo the four ipToken ledgers, M-174/175/177/178/180..195,
   or this pairing.
+- 2026-12-27T05:20Z | S61/M-196: standing watch at pin 26,719,474 — 8/8 proxy impl `SAME`, 4/4 ipToken keccak
+  `SAME` (S30 baseline), pause matrix 10/10 `SAME` (S23: openSwap*=1, closeSwaps*=0), router reentrancy slot
+  unlocked. Drift since S52 (1,137 blocks): all supplies and floats unchanged to the wei (zero user flow); LP moves
+  exactly with the AM leg (stETH -4.082456663873e13 wei, USDC +2.951241, USDT -0.074557) => pure out-of-scope vault
+  accrual, 0 wei unattributed; legacy surplus byte-identical. stETH vault idle 2.250628424053240233 identical to the
+  wei at S53/S54. No payable candidate.
+- 2026-12-27T05:20Z | METHOD CORRECTION (binding): `harness/ipor304-cap-probe.py` mis-reads the M-059
+  empty-delegatecall wrapper as a ceiling pass and prints a false "ceiling >= 1e24". Patched to probe 1 wad first
+  and record `INCONCLUSIVE`. Consequence: the task-brief line "USDC and USDT pools are at their liquidity cap
+  (IPOR_304 on any deposit)" is SUPERSEDED by M-055/M-059 — router-lens cfgMax 5e26 wad, stored LP 91,357.97 /
+  16,872.12, and the legacy route reverts empty at 249 gas before any cap check. Never quote that line again.
+- 2026-12-27T05:20Z | METHOD: `swap-pause-census.py` takes a HEX block (`0x197b4eb`); a decimal block is rejected
+  by publicnode with -32602. Older-state eth_call (e.g. 26,703,000) is archive-gated (HTTP 403) — recent pins only.
+- 2026-12-27T05:20Z | Stranded-value check at 26,719,474: router ETH=0, stETH=1 wei; storages/ipTokens hold no ETH
+  or tokens; treasuries hold exactly their measured floats. The `_returnBackRemainingEth` sweep stays
+  non-actionable — no stranded balance exists to sweep.

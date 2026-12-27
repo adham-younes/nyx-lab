@@ -109,6 +109,23 @@ def main():
             e = err(ROUTER, PROVIDE[name] + "0" * 24 + BENEFICIARY + enc_u256(v), block)
             return "IPOR_304" not in e, e
 
+        # M-059: the legacy route reverts empty inside the 249-gas pools-service
+        # delegatecall, so the router surfaces OZ Address.functionDelegateCall's
+        # wrapper message for EVERY amount.  That is not a ceiling pass.
+        _probe = err(ROUTER, PROVIDE[name] + "0" * 24 + BENEFICIARY + enc_u256(1), block)
+        if "low-level delegate call failed" in _probe:
+            rec["ceiling"] = "INCONCLUSIVE (M-059: route reverts inside pools-service delegatecall)"
+            out[name] = rec
+            print(f"\n## {name}")
+            print(f"  pools-service params {ps}")
+            print(f"  router        params {rt}")
+            print(f"  stored liquidityPool (wad) {lp}  ({lp/1e18:.12f})")
+            print(f"  cfgMax = max*1e18 = {ps['maxLiquidityPoolBalance']*10**18}"
+                  f"  (router lens: {rt['maxLiquidityPoolBalance']*10**18} wad)")
+            print(f"  measured ceiling (wad) = {rec['ceiling']}")
+            print(f"  err at 1 wad           = {_probe[:80]}")
+            continue
+
         lo, hi = 1, 10**24
         _, e_hi = passes(hi)
         if "IPOR_304" not in e_hi:

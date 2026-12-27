@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T06:05:00Z",
+ "updated": "2026-12-27T05:20:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -320,7 +320,7 @@
    "at": "2026-12-27T05:10:00Z"
   }
  },
- "next": "s29_watch_tick at a fresh pin: six standing probes (i)-(x) PLUS dimension (xi) log/flow census (log-activity-census.py, <=10 addresses per getLogs filter, head~5000 blocks) and (xii) legacy AM liquidity split (pools-am-nav-probe.py). Static review only on a scoreboard trigger (i)-(xii). Do NOT re-derive M-174/M-175/M-177/M-178, the v1 balance sheet (M-158/M-171) or the surplus decomposition. Renewal is operator-held (findings/RENEWAL-REQUEST.md).",
+ "next": "Resume the standing watch at a fresh pin (last pin 26,719,474): upgrade-watch-pin.py + swap-pause-census.py (HEX block!) + stranded-balance probe, ~5 min. Do NOT re-open M-055/M-059 or ipor304-cap-probe (patched to INCONCLUSIVE). Only unmeasured value class left = 6-dec fee/truncation book on BaseV1 (bounded by M-021). Renewal is operator-held.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1648,5 +1648,18 @@
   "kind": "OBSERVED+INFERRED",
   "claim": "OBSERVED: DAI swapIds 321,322,323 have a CloseSwap (router, asset=DAI) and no OpenSwap on any in-scope address; lowest in-scope DAI open id is 324. INFERRED (not proven): DAI opens are emitted by the DAI AmmTreasury, which is not one of the 12 in-scope addresses (same split measured for USDC/USDT: 1286/385 opens on treasury proxies vs 92/75 on the router). Scope artefact, not a finding.",
   "artifact": "findings/S60-SWAP-POSITION-LEDGER.md"
+ },
+ "watch_tick_26719474": {
+  "at": "2026-12-27T05:20:00Z",
+  "kind": "OBSERVED",
+  "pin": 26719474,
+  "claim": "8/8 EIP-1967 impl SAME; 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1, closes=0); reentrancy slot unlocked; four-pool drift over 1,137 blocks fully attributed to out-of-scope vault NAV (stETH -4.0824566638730e13 wei, USDC AM/LP +2.951241, USDT -0.074557) with 0 wei unattributed; legacy surplus byte-identical 708.639481 USDC / 898.585890 USDT; stETH vault idle 2.250628424053240233 identical to the wei at S53/S54; router ETH=0, stETH=1 wei, no stranded value.",
+  "artifact": "findings/S61-WATCH-TICK-26719474.md"
+ },
+ "M-196_cap_probe_misread": {
+  "at": "2026-12-27T05:20:00Z",
+  "kind": "OBSERVED+INFERRED",
+  "claim": "ipor304-cap-probe.py at modern pins reports 'ceiling >= 1e24' because its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Patched: 1-wad probe first, INCONCLUSIVE on 'low-level delegate call failed'. BINDING: the brief line 'USDC/USDT at liquidity cap (IPOR_304)' is superseded \u2014 router-lens cfgMax = 5e26 wad, stored LP 91,357.97/16,872.12, and deposits never reach the cap check.",
+  "artifact": "findings/S61-WATCH-TICK-26719474.md"
  }
 }

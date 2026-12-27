@@ -1,0 +1,13 @@
+# pin 26719474
+router      ETH=0  stETH=1
+treasEth    ETH=0  stETH=25625193793031604
+treasWeEth  ETH=0  weETH=486320372188819783
+treasUsdc   ETH=0  USDC=2750208094
+treasUsdt   ETH=0  USDT=751222950
+storUsdc    ETH=0
+storUsdt    ETH=0
+storWeEth   ETH=0
+ipUSDC      ETH=0
+ipUSDT      ETH=0
+ipweETH     ETH=0
+ipstETH     ETH=0

@@ -1,0 +1,19 @@
+# pin block 26719474  rpc https://ethereum-rpc.publicnode.com
+
+## USDC
+  pools-service params {'maxLiquidityPoolBalance': 0, 'autoRebalanceThreshold': 0, 'ammTreasuryAndAssetManagementRatio': 0}
+  router        params {'maxLiquidityPoolBalance': 500000000, 'autoRebalanceThreshold': 50, 'ammTreasuryAndAssetManagementRatio': 500}
+  stored liquidityPool (wad) 91357971575726717683080  (91357.971575726726)
+  cfgMax = max*1e18 = 0  (router lens: 500000000000000000000000000 wad)
+  measured ceiling (wad) = INCONCLUSIVE (M-059: route reverts inside pools-service delegatecall)
+  err at 1 wad           = : Address: low-level delegate call failed', 'data': '0x08c379a000000000000000000
+
+## USDT
+  pools-service params {'maxLiquidityPoolBalance': 0, 'autoRebalanceThreshold': 0, 'ammTreasuryAndAssetManagementRatio': 0}
+  router        params {'maxLiquidityPoolBalance': 500000000, 'autoRebalanceThreshold': 50, 'ammTreasuryAndAssetManagementRatio': 500}
+  stored liquidityPool (wad) 16872119761555879086551  (16872.119761555878)
+  cfgMax = max*1e18 = 0  (router lens: 500000000000000000000000000 wad)
+  measured ceiling (wad) = INCONCLUSIVE (M-059: route reverts inside pools-service delegatecall)
+  err at 1 wad           = : Address: low-level delegate call failed', 'data': '0x08c379a000000000000000000
+
+# raw -> /workspace/project/nyx-lab/findings/snapshots/ipor304-cap-26719474.json
