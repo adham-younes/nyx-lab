@@ -797,3 +797,30 @@
   (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
   protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
   (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
+
+- 2026-12-27T01:07Z | s25_watch_tick_26718253 DONE as **no-finding**: `findings/S51-WATCH-TICK-26718253.md`;
+  five standing probes at pin `26,718,253` (+ freeze cross-read `26,718,243`), publicnode head-era only.
+  No fork, no tx, no gate op, no wrapper.
+- 2026-12-27T01:07Z | SCOREBOARD (i)-(ix) ALL NEGATIVE at `26,718,253` (head `26,718,283`): impl slots
+  **9/9 SAME** (8 proxies + storStETH `0x95257efe…a281`); ipToken keccaks **4/4 SAME**; wiring
+  **18/18 + 12/12 + 36/36 SAME** (`WIRING GREEN`, 19/19 target code identical); pause **24/76** with
+  storage==routed `paused(bytes4)` **AGREE 76/76** (DISAGREE 0); freeze margin stETH **96.5893 %** /
+  weETH **100.0000 %** with recomputed LP == getter at **0 wei** (both pins); stake/flow **12/12 live**
+  (`PT_706`/`PT_721`/`PT_722`), router still `MAX` allowance from LiquidityMining; no new routed frame;
+  no new generation. **No new surface.**
+- 2026-12-27T01:07Z | M-174 re-confirmed at a NEW pin pair with the EXACT identity: `LP = float + NAV −
+  iporPublicationFee − treasuryBucket` reproduces `getLiquidityPoolBalance()` to **0 wei** at `26,718,243`
+  and `26,718,253`; 10-block delta `LP −358,424,641,253 = NAV −358,424,641,253` (same magnitude as S50's
+  window), float/supply/fee buckets unchanged ⇒ **unattributed 0 wei**. **Do not re-derive LP drift.**
+- 2026-12-27T01:07Z | M-175 stable-bound re-confirmed (fresh data point): `|rate·S/1e18 − LP| ≤ S/1e18`
+  (≤ 26 wei) held; deviation was **+4 wei** at `26,718,243` and **exactly 0** at `26,718,253`
+  (`rate·S//1e18 == LP`). The residual can be 0/+/- by pin — do NOT expect a nonzero wobble. weETH identity
+  dev 0. **Not payable, not a state change.** Do not re-open M-175.
+- 2026-12-27T01:07Z | METHOD (binding, reconfirmed): pycryptodome absent on every fresh sandbox
+  (`pip install pycryptodome` first); `stake-flow-privilege-probe.py` reads `BLOCK` from env not argv;
+  `freeze-margin` renders the `float` Decimal losing a trailing digit — trust the integer; publicnode served
+  head−20/−30 cleanly this tick (no drpc fallback needed).
+- 2026-12-27T01:07Z | S28 VERDICT UNCHANGED: no payable candidate. stETH exit wall REAL but not payable
+  (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
+  protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
+  (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
