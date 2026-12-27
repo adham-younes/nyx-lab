@@ -1,45 +1,40 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-26T06:05Z  (POST-WINDOW read-only. s21_residual_closeout DONE:
-            findings/S47-RESIDUAL-CLOSE-OUT.md; archive eth_call/eth_getStorageAt on drpc +
-            Sourcify v2 layout/source of the runtime-matched impls; pins 15.9M / 16.25M / 16.75M / 17.0M.
-            no fork, no tx, no gate op, no wrapper.)
-            (1) M-171 DECISIVE (OBSERVED): the 25-token `resid` of S44/M-160 is FULLY COMPOSED:
-            `resid == 25 * (# ACTIVE swaps)` = the unrefunded liquidation deposits
-            (`_LIQUIDATION_DEPOSIT_AMOUNT = 25` units per swap, source-matched). Measured by a new
-            harness that walks every swap id and keys each row on its own `id` field:
-              USDC @16.75M: 526 ACTIVE -> 13,150.000000 vs resid 13,149.999999556949612663
-              USDT @16.75M:  37 ACTIVE ->    925.000000 vs resid    924.999992783112471781
-            OUT OF SAMPLE @17.0M (prediction registered first, 21 / 0): USDC 21 -> 525.000000 vs
-            524.999993293107775864; USDT 0 -> 0 vs -0.000004854886862023. 4/4 pool-pins exact.
-            => the head residual (5.015318 USDC / 3.025005 USDT) is NOT on the lattice because the
-            swap books are empty at head (S23/M-071). The v1 balance sheet is now fully decomposed:
-            R = iporPublicationFee + treasury + 25*ACTIVE + (S2/M-011 delta). Nothing extractable.
-            (2) M-168 (OBSERVED): the six `_balances` words are now SOURCE-verified (Sourcify
-            storageLayout, impl 0x5f4829b1 `MiltonStorage.sol`, full match): slot 254 = cPF|cRF,
-            255 = LP|vault, 256 = iporPublicationFee|treasury; raw slots at 16.75M reproduce
-            getExtendedBalance() to the wei in both pools. Closes S44 §7's "named by position" caveat.
-            (3) M-169 (OBSERVED): `_IPOR_PUBLICATION_FEE = 10 * 1e18` is a CONSTANT, so S44's "live
-            10-token publication fee" read on the treasury proxy is not an accumulator;
-            `_OPENING_FEE_RATE = 1e16`; `_OPENING_FEE_FOR_TREASURY_PORTION_RATE = 0` in BOTH builds
-            (the treasury bucket accrues only `incomeFeeValue` on close). TRAP: `25 * 1e15` (max LP
-            utilization per leg) and `25e18` (the deposit) are two scales of the same number in one file.
-            (4) M-170 (OBSERVED, 8/8): `resid > 0` at every pin with outstanding notional
-            (`getTotalOutstandingNotional() = 0x5842f994`); `resid = 0` at the only empty-books pin.
-            (5) S28 residual list re-read as a whole: resid COMPOSITION CLOSED; word naming CLOSED;
-            "live fee" CLOSED; archive-RPC blocker PARTIALLY LIFTED (drpc serves 2022-2023 archive at
-            head; batch <= 3; 429s under load); S2/M-011 delta stays OPEN-bounded (5.02/3.03 tokens,
-            protocol-favourable, not extractable). S28 verdict unchanged.
-            (6) METHOD TRAPS -> decisions.md: the swap getters return a ZERO STRUCT (id=0) for an id
-            that lives in the other container - key each row on its `id` field, never on "the call
-            returned data" (a first pass that skipped this gave 345/24 ACTIVE and 8,625/600 tokens: a
-            plausible-looking 25-multiple that was wrong); drpc free plan rejects batches > 3
-            (`error.code 31`); publicnode 403s on archive-era pins (not a chain fact).
-            Previous tick (s20_watch_tick, S46): five standing probes green at 26,712,500 / 26,712,490;
-            M-167 liquid coverage 7.505 % (vault over-report 13.94x); rate drift = out-of-scope vault NAV.
-Next: (a) run the five standing read-only probes at a fresh pin (S46 baseline: impl slot, ipToken
-      keccak, wiring, pause map, freeze margin, stake/flow) - the only dimensions with a chance of a
-      NEW signal;
-      (b) do NOT re-derive the v1 balance sheet - fully decomposed (M-158 + M-171), nothing left in it;
-      (c) static review only on a scoreboard trigger (i)-(ix): new impl slot, new ipToken code, changed
-      wiring, changed pause map, new routed frame, or a new generation;
+updated   : tick 2026-12-27T00:10Z  (POST-WINDOW read-only. s22_watch_tick_26717970 DONE:
+            findings/S48-WATCH-TICK-26717970.md; five standing probes + a second freeze pin;
+            archive triple on drpc at 26,712,490. no fork, no tx, no gate op, no wrapper.)
+            (1) TRIGGER SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,717,970 (head 26,717,988):
+            impl slots 9/9 SAME (8 proxies + storStETH), ipToken keccaks 4/4 SAME, wiring
+            18/18 + AssetServices 12/12 + governance 36/36 SAME with 19/19 wired-target code
+            identical, pause 24/76 with storage==call AGREE 76/76, freeze margin stETH 96.5893 %
+            / weETH 100.0000 % (recomputed LP == getter at 0 wei), stake/flow 12/12 live
+            (PT_706 / PT_721 / PT_722), no new routed frame, no new generation. No new surface.
+            (2) M-172 DECISIVE (OBSERVED): the whole 18 h stETH LP drift is attributed to the wei.
+            LP +14,562,314,462,353,816 = float rebase +1,594,305,086,697 + vault NAV
+            +14,560,720,157,267,119 => unattributed 0 wei. ipToken.supply unchanged to the wei
+            (no LP mint/burn in 17,470 blocks); fee buckets (pubFee 0.36 / treasury 0.7117702)
+            unchanged; weETH: rate, float, supply identical (zero activity). USDC/USDT AM +4.94 /
+            +0.75, LP tracks, surplus unchanged to 6 dp (708.639481 / 898.585890, = S44/M-161).
+            (3) M-173 (OBSERVED): getIpTokenExchangeRate == ceil(LP*1e18/supply) EXACTLY (integer
+            equality) at 26,712,490 and 26,717,970, over-report 8 / 6 wei (bound supply/1e18 = 26).
+            => the lens is LIVE (no stored/stale rate) and the `soap` term is 0 at both pins --
+            now a positive measurement, not the assumption S7/M-015 carried.
+            (4) METHOD TRAPS -> decisions.md: (a) never mix pins inside one attribution -- a first
+            pass paired a 26,712,500 rate with a 26,712,490 NAV and manufactured a 3.58e-7 stETH
+            "unattributed" residual (the vault NAV genuinely moves ~3.6e11 wei per 10 blocks, so a
+            10-block mismatch mimics a 1e-8 finding); (b) pycryptodome was MISSING in this sandbox
+            (probe exit 1, ModuleNotFoundError: No module named 'Crypto') -> pip install
+            pycryptodome before any probe; (c) publicnode still refuses archive (eth_call at
+            26,712,490 -> -32602 "personal token"), drpc served the archive pin fine this tick
+            (no 403) -- archive eth_call/eth_getStorageAt on drpc is the working path, eth_getLogs
+            still unusable; (d) a float delta of ~1.59e12 wei between ticks is Lido rebase, not a
+            pool event.
+            (5) S28 verdict unchanged: no payable candidate. stETH exit wall still REAL but not
+            payable (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 / 3.025005)
+            still OPEN-bounded and protocol-favourable; v1 balance sheet stays fully decomposed
+            (M-158 + M-171) -- do not re-derive.
+Next: (a) s23 at a fresh pin -> the five standing probes only (the last dimensions with any chance
+      of a NEW signal): upgrade-watch-pin.py / wiring-watch-pin.py / full-pause-census.py at
+      head-20, freeze-margin at two pins, BLOCK=<pin> stake-flow-privilege-probe.py;
+      (b) static review ONLY on scoreboard trigger (i)-(ix);
+      (c) do not re-derive the v1 balance sheet or the LP drift attribution (M-172 closed, 0 wei);
       (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

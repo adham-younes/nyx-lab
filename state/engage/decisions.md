@@ -698,3 +698,39 @@
 - 2026-12-26T06:05Z | Do NOT re-derive the v1 balance sheet in later ticks: it is fully decomposed and
   there is nothing left in it to measure. Next productive unit is the five standing probes at a fresh pin,
   then static review only on a scoreboard trigger (i)-(ix).
+
+- 2026-12-27T00:10Z | s22_watch_tick_26717970 DONE as **no-finding, one decisive closure**:
+  `findings/S48-WATCH-TICK-26717970.md`; five standing probes at `26,717,970` (+ a second freeze pin at
+  `26,717,960`) and one archive triple on `eth.drpc.org` at `26,712,490`. No fork, no tx, no gate op.
+- 2026-12-27T00:10Z | Scoreboard (i)-(ix) ALL NEGATIVE at `26,717,970` (head `26,717,988`): impl slots
+  **9/9 SAME** (8 proxies + storStETH `0x95257efe…a281`); ipToken keccaks **4/4 SAME**; wiring
+  **18/18 + 12/12 + 36/36 SAME**, `WIRING GREEN` with 19/19 wired-target code identical; pause
+  **24/76**, storage==routed `paused(bytes4)` **AGREE 76/76**; freeze margin stETH **96.5893 %** /
+  weETH **100.0000 %** with recomputed LP == getter at **0 wei**; stake/flow **12/12 live**
+  (`PT_706` / `PT_721` / `PT_722`), router still holds `MAX` allowance from LiquidityMining;
+  no new routed frame; no new generation. **No new surface.**
+- 2026-12-27T00:10Z | M-172 (OBSERVED, decisive): the whole 18 h stETH LP drift is attributed to the wei.
+  `LP +14,562,314,462,353,816 = float rebase +1,594,305,086,697 + vault NAV +14,560,720,157,267,119`
+  ⇒ **unattributed 0 wei**. `ipToken.supply` unchanged to the wei over 17,470 blocks ⇒ **no LP mint/burn**;
+  fee buckets (`pubFee 360000000000000000`, `treasury 711770259375914196`) unchanged; weETH rate/float/
+  supply identical (zero activity); USDC/USDT AM +4.940184 / +0.751771 with the **surplus unchanged to the
+  printed 6 dp** (`708.639481` / `898.585890`, = S38/S44/M-161). **Do not re-derive LP drift.**
+- 2026-12-27T00:10Z | M-173 (OBSERVED): `getIpTokenExchangeRate` == **`ceil(LP·1e18/supply)` exactly**
+  (integer equality) at `26,712,490` and `26,717,970`; the lens over-reports `rate·supply/1e18 − LP` by
+  **8 / 6 wei**, bounded by `supply/1e18 ≈ 26`. ⇒ the rate is **LIVE** (no stored/stale rate) and the
+  `soap` term is **0** at both pins — a positive measurement, upgrading S7/M-015's formula-level reading.
+  Reproduce with three calls (`0x4fcf9f71` treasury, `0x18160ddd` ipstETH, `0x07b540e8`+stETH router).
+- 2026-12-27T00:10Z | METHOD TRAPS (binding): (a) **never mix pins inside one attribution** — a first pass
+  paired the `26,712,500` rate with the `26,712,490` NAV from `state.json` and manufactured a spurious
+  `358,256,166,810 wei` (3.58e-7 stETH, 1.2e-8 relative) "unattributed" residual; the vault NAV really does
+  move ~3.6e11 wei per 10 blocks, so a 10-block mismatch mimics an 1e-8 finding. Every row gets a block tag.
+  (b) **pycryptodome is absent in this sandbox** — probes die at `ModuleNotFoundError: No module named
+  'Crypto'` (exit 1); `pip install pycryptodome` is a prerequisite. (c) publicnode still refuses archive
+  (`eth_call` @26,712,490 → `-32602 "Archive requests require a personal token"`); **drpc served that pin on
+  the first attempt this tick** (no 403) — archive `eth_call`/`eth_getStorageAt` on drpc is the working path,
+  `eth_getLogs` still unusable. (d) a `float` delta of ~1.59e12 wei between ticks is **Lido rebase**, not a
+  pool event.
+- 2026-12-27T00:10Z | S28 VERDICT UNCHANGED: no payable candidate. stETH exit wall REAL but not payable
+  (out-of-scope vault, liveness only, attacker gain 0); S2/M-011 delta (5.015318 USDC / 3.025005 USDT)
+  OPEN-bounded and protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171).
+  Execution stays paused (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).

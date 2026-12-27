@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-26T06:05:00Z",
+ "updated": "2026-12-27T00:10:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -288,9 +288,14 @@
    "status": "done",
    "note": "S47: M-171 DECISIVE - resid (25-token lattice, S44/M-160) == 25 x #ACTIVE swaps == liquidation deposits (USDC 526->13,150.000000 vs 13,149.999999556949612663; USDT 37->925.000000 vs 924.999992783112471781; out-of-sample 17.0M 21->525.000000/0->0). M-168 source-verified _balances word naming (slot 254/255/256). M-169 deployed constants (publication fee 10e18 is a constant; opening-fee treasury portion 0 in both builds; liquidation deposit 25). M-170 resid>0 iff outstanding notional>0 (8/8). v1 balance sheet fully decomposed: R = pubFee + treasury + 25*ACTIVE + M-011 delta. No payable candidate; S28 stands.",
    "at": "2026-12-26T06:05:00Z"
+  },
+  "s22_watch_tick_26717970": {
+   "status": "done",
+   "note": "S48 (read-only): five standing probes + 2 extra freeze pins; triggers (i)-(ix) all NEGATIVE at 26,717,970 (impl 9/9 SAME, ipToken 4/4 SAME, wiring 18/18+12/12+36/36 SAME + 19/19 code, pause 24/76 AGREE 76/76, freeze margin stETH 96.5893% / weETH 100.0000%, stake-flow 12/12 live PT_706/PT_721/PT_722, no new frame/generation). M-172: 18h stETH LP drift +14,562,314,462,353,816 wei = float rebase +1,594,305,086,697 + vault NAV +14,560,720,157,267,119 = SAME, unattributed 0 wei; supply unchanged (no LP op); weETH zero activity. M-173: getIpTokenExchangeRate == ceil(LP*1e18/supply) EXACTLY at 26,712,490 and 26,717,970 (over-report 8 / 6 wei; soap=0 measured, not assumed). Method trap: mixing pins inside one attribution created a spurious 3.58e-7 stETH residual (vault NAV moves ~3.6e11 wei per 10 blocks); pycryptodome had to be installed for keccak.",
+   "at": "2026-12-27T00:10:00Z"
   }
  },
- "next": "s17_stored_rate_vs_realised_yield: decompose the surplus trend into fee-accrued-into-rate vs yield-realised-into-assets using the rows already produced by findings/harness/legacy-am-valuation.py (pins 15,346,642..17,100,000) so S40/M-142's mechanism is a number, not a narrative. Then the five standing read-only probes (freeze-margin-mechanism-probe.py, upgrade-watch-pin.py, full-pause-census.py, wiring-watch-pin.py, stake-flow-privilege-probe.py). Static review re-opens only on a scoreboard trigger (i)-(ix); (ix) = a treasury/AM/strategy pointer whose GENERATION differs on re-read, observed 18x (16 pre-v2 impl changes 2022-08-15..17.1M, 18,333,744 v1->v2, 20,884,395 ->AmmPoolsAssetManagement). Renewal is operator-held (findings/RENEWAL-REQUEST.md); keep ticking read-only, never issue/extend a grant.",
+ "next": "s23_watch_tick: run the five standing probes at a fresh pin (they are the only remaining dimensions with a chance of a new signal); static review re-opens only on a scoreboard trigger (i)-(ix). Do NOT re-derive the v1 balance sheet (fully decomposed, M-158/M-171) and do NOT re-derive LP drift attribution (M-172, 0 wei residual). Every attribution row must carry its own block tag (method trap: a 10-block pin mismatch looks like a 1e-8 finding). Renewal is operator-held (findings/RENEWAL-REQUEST.md); execution stays paused, read-only continues.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1181,12 +1186,19 @@
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction"
  },
  "standing_watch_head": {
-  "block": null,
-  "impl_slots": "8/8 SAME",
-  "ipToken_keccaks": "4/4 SAME",
-  "four_pool": "stETH coverage 1.035318x rate 1.162707879552910391; weETH 1.000000x rate 1.108586957762390199; USDC surplus 708,639,481; USDT 898,585,890",
-  "stETH_exit_wall": "end-to-end redeem 1.960227489471435546 ipstETH = 7.510% of LP",
-  "at": "2026-12-26T04:05:00Z"
+  "block_upgrade_wiring_pause": 26717970,
+  "block_freeze_stakeflow": 26717960,
+  "rpc": "https://ethereum-rpc.publicnode.com (+ eth.drpc.org for archive eth_call)",
+  "raw_dir": "findings/snapshots/watch-20261227T0006Z",
+  "impl_slots": "9/9 SAME",
+  "ipToken_keccaks": "4/4 SAME vs S38/S46",
+  "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical",
+  "pause": "24 paused / 52 not-paused of 76; storage==call AGREE 76/76",
+  "freeze_margin": "stETH 96.5893% (30351641320802502632 wei), weETH 100.0000% (486320372188819783 wei)",
+  "stETH_rate": "1.162346425913324114 -> 1.162904371988646838 (+0.0480017%)",
+  "stETH_LP_drift": "+14,562,314,462,353,816 wei = rebase +1,594,305,086,697 + vault NAV +14,560,720,157,267,119; unattributed 0",
+  "rate_lens": "== ceil(LP*1e18/supply) exactly at 26,712,490 and 26,717,970 (over-report 8 / 6 wei)",
+  "at": "2026-12-27T00:10:00Z"
  },
  "legacy_generations": {
   "AM": [
