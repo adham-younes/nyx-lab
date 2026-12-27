@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T01:23:00Z",
+ "updated": "2026-12-27T02:20:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -1385,6 +1385,83 @@
    "pin": 26718337,
    "claim": "|rate*S/1e18-LP| <= S/1e18 (26 wei) held; dev -7 @337, -3 @327; weETH dev 0; non-payable",
    "kind": "OBSERVED"
+  },
+  "M-176": {
+   "at": "2026-12-27T02:20:00Z",
+   "pin": 26718543,
+   "claim": "dimension (x) negative: 8/8 proxies EIP-1967 admin slot empty, owner()==0xD92E..D248, slot0==1 (init flag), slot1==0; impl code keccaks baselined for 8/8; router impl keccak matches the older state.json record",
+   "kind": "OBSERVED"
+  },
+  "M-174_reconfirm_s53": {
+   "at": "2026-12-27T02:20:00Z",
+   "pin": 26718543,
+   "claim": "LP -358,424,641,254 == NAV -358,424,641,254 (@533->@543); float/supply/fee buckets unchanged; unattributed 0 wei; window magnitude 254 wei (prior windows 253) - not a constant",
+   "kind": "OBSERVED"
+  },
+  "M-175_reconfirm_s53": {
+   "at": "2026-12-27T02:20:00Z",
+   "pin": 26718543,
+   "claim": "rate == floor(LP*1e18/supply) at 26718533 and 26718543; residual LP-rate*S/1e18 = +6 / +9 wei, inside one unit (26 wei); non-payable",
+   "kind": "OBSERVED"
   }
+ },
+ "watch_tick_26718543": {
+  "block_upgrade_wiring_pause": 26718543,
+  "block_freeze_stakeflow": 26718533,
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "raw_dir": "findings/snapshots/watch-20261227T0205Z",
+  "impl_slots": "9/9 SAME",
+  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48..S52",
+  "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical; WIRING GREEN",
+  "pause": "24 paused / 52 not-paused of 76; storage==routed paused(bytes4) AGREE 76/76, DISAGREE 0",
+  "freeze_margin": "stETH 96.5893% (30351620675543166452 wei @543, 30351621033967807706 @533), weETH 100.0000% (486320372188819783); delta_vs_getter 0 both pins",
+  "stETH_drift_10blk": "LP -358,424,641,254 == NAV -358,424,641,254 (@533->@543); float/supply/fee buckets unchanged; unattributed 0; magnitude 254 wei this window (not a constant)",
+  "rate_lens": "rate == floor(LP*1e18/supply) at BOTH pins; LP-rate*S/1e18 = +6 @533, +9 @543, inside one unit (S/1e18=26 wei); non-payable",
+  "dimension_x_owner_admin": "NEW: 8/8 EIP-1967 admin slot empty; owner()==0xD92E9F039E4189c342b4067CC61f5d063960D248 on 8/8; slot0==0x01 (initializer); slot1==0 (no appointedOwner); impl code keccaks baselined (M-176)",
+  "stETH_exit_wall": "maxWithdraw==NAV==31.397765741126049044; idle 2.250628424053240233 (13.95x over-report); withdraw bisect max 2.271752499404962609; end-to-end redeem 1.960282921791076659 ipstETH = 7.511% of LP; unchanged shape",
+  "at": "2026-12-27T02:20:00Z"
+ },
+ "impl_code_baseline_26718543": {
+  "note": "first measurement of code identity at the pinned impl addresses (dimension x); compare on every later tick",
+  "router": [
+   "0xcc735caf5354415308dbd826e9734a70b69461d6",
+   20089,
+   "0x8e260cd5a0cc0663f69f512c7c077d4f11054bb6bf9fec38334bd7eb7a4c85ce"
+  ],
+  "treasEth": [
+   "0x30ae182cc30d312dd4f2824c635b8dc5f805153c",
+   12812,
+   "0x5e6d6744b16c91f9f91bef2f9a630a8e84e63dec75ca2dd3709c1dfe5909e11e"
+  ],
+  "treasWeEth": [
+   "0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0",
+   12812,
+   "0x0d45315ab22d429499b47e20837e6a34baa5e7b3277542c0cb02ea09a98e9217"
+  ],
+  "treasUsdc": [
+   "0x866d6c951c4b29120e5a545440280ad8d4a0eb49",
+   13027,
+   "0x861fe84ffe0504f4e69f9e1a28024fd33c13b06e97fb6f3065ccb4f940fe7658"
+  ],
+  "treasUsdt": [
+   "0xabcb3ad4f5ec4f662c4e253916d952244049a82b",
+   13027,
+   "0xf11ec428c7ae3fbb8cdf405d95c638beb65eaa5d5d9cdab7e531082ad6157ca3"
+  ],
+  "storUsdc": [
+   "0x91c35e8edc103468692d2394b48b0b3d228f6ab1",
+   24312,
+   "0xa3d09f1d7a083531b90b7ca6fd4a0934fac4c434e0cc773c4f1b3ec14499cd0a"
+  ],
+  "storUsdt": [
+   "0x622827f76a106aa9f4399d8e2f5ff9822a593f2e",
+   24312,
+   "0x7a9c49d1c72447b763f24d50ce4a4a10789cc2e94fa5e3b87cd0bc6c0f8bc612"
+  ],
+  "storWeEth": [
+   "0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c",
+   24117,
+   "0x219a9264a8104e594c5d390e053d4ec24f655d893bc01c028f94c5e26432e0a9"
+  ]
  }
 }

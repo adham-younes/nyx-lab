@@ -851,3 +851,47 @@
   (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
   protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
   (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).
+
+- 2026-12-27T02:20Z | s27_watch_tick_26718543 DONE as **no-finding**: `findings/S53-WATCH-TICK-26718543.md`;
+  SIX probes at pin `26,718,543` (+ freeze cross-read `26,718,533`), publicnode head-era only.
+  No fork, no tx, no gate op, no wrapper.
+- 2026-12-27T02:20Z | SCOREBOARD (i)-(ix) ALL NEGATIVE at `26,718,543` (head `26,718,563`): impl slots
+  **9/9 SAME**; ipToken keccaks **4/4 SAME**; wiring **18/18 + 12/12 + 36/36 SAME** (`WIRING GREEN`,
+  19/19 wired target code identical); pause **24/76** with storage==routed `paused(bytes4)` **AGREE 76/76**
+  (DISAGREE 0); freeze margin stETH **96.5893 %** / weETH **100.0000 %** with recomputed LP == getter at
+  **0 wei** (both pins); stake/flow **12/12 routed-live** (`PT_706`/`PT_721`/`PT_722`), router still `MAX`
+  allowance from LiquidityMining over the 4 ipTokens + IPOR + pwIPOR; no new routed frame; no new
+  generation. **No new surface.**
+- 2026-12-27T02:20Z | **DECISION: the standing watch gains dimension (x)** — upgrade authority + executed
+  impl code (`findings/harness/owner-watch-pin.py`, M-176). Rationale: (i) only proves the impl pointer
+  did not move *after* an upgrade and (iv) only covers the 19 wired lenses/services, so neither can see the
+  pre-upgrade event (ownership transfer, ProxyAdmin insertion) nor the code at the pinned impl address.
+  Result at `26,718,543`: **8/8 admin slot empty (UUPS), 8/8 `owner()` ==
+  `0xD92E9F039E4189c342b4067CC61f5d063960D248`** (the same key as S2e @26,703,192), slot0 == `0x01` (the
+  initializer flag — `owner()` is **not** at slot 0 in these builds), slot1 == 0 (no `_appointedOwner`).
+  The eight impl-code keccaks are recorded as a **first baseline** (`state.json impl_code_baseline_26718543`);
+  the router keccak `0x8e260cd5…c85ce` agrees with the older `state.json` record. All negative.
+- 2026-12-27T02:20Z | M-174 re-confirmed at a NEW pin pair: `LP −358,424,641,254 = NAV −358,424,641,254`
+  (`26,718,533→26,718,543`); float/supply/fee buckets unchanged ⇒ **unattributed 0 wei**. **CORRECTION:**
+  this window is **254 wei**, not 253 — the three earlier "identical-magnitude" windows were a coincidence
+  of the vault's decay, not a constant. Attribute per window; never expect a fixed number. **Do not
+  re-derive LP drift.**
+- 2026-12-27T02:20Z | M-175 re-confirmed (fresh, both pins on the FLOOR side): `rate ==
+  floor(LP·1e18/supply)` at `26,718,533` and `26,718,543`; residual `LP − rate·S/1e18` = **+6 wei** and
+  **+9 wei**, inside the one-unit bound `S/1e18 = 26 wei`. Not payable, not a state change. **Do not
+  re-open M-175.**
+- 2026-12-27T02:20Z | stETH exit wall unchanged in shape (OBSERVED @543): idle `2.250628424053240233`
+  (over-report `maxWithdraw/idle` = **13.95×** against NAV `31.397765741126049044`), direct `withdraw()`
+  bisect max `2.271752499404962609`, end-to-end `redeemFromAmmPoolStEth` max `1.960282921791076659`
+  ipstETH = **7.511 % of LP**. Root cause out of scope; **NOT PAYABLE** (S26/S28 §4).
+- 2026-12-27T02:20Z | METHOD (binding): **NEW TRAP — a hex-string truthiness test is a false-positive
+  generator.** `set("0x000…0") == {"0"}` is never true (the `0x` prefix contributes `'x'`), which made the
+  first run of `owner-watch-pin.py` report `drift=8` and "admin slot NOT EMPTY" on all eight proxies.
+  Compare `int(h,16)`. Also reconfirmed: pycryptodome absent on a fresh sandbox (`pip install
+  pycryptodome` first); `stake-flow-privilege-probe.py` reads `BLOCK` from env not argv;
+  `freeze-margin-mechanism-probe.py` renders the `float` Decimal losing a trailing digit — trust the
+  integer; publicnode served head−20/−30 cleanly this tick.
+- 2026-12-27T02:20Z | S28 VERDICT UNCHANGED: no payable candidate. stETH exit wall REAL but not payable
+  (out-of-scope vault, liveness only); S2/M-011 delta (5.015318 USDC / 3.025005 USDT) OPEN-bounded and
+  protocol-favourable; v1 balance sheet fully decomposed (M-158 + M-171). Execution stays paused
+  (post-window); renewal is operator-held (`findings/RENEWAL-REQUEST.md`).

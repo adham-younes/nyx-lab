@@ -1,27 +1,32 @@
 objective : bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)
-updated   : tick 2026-12-27T01:23Z  (POST-WINDOW read-only. s26_watch_tick_26718337 DONE:
-            findings/S52-WATCH-TICK-26718337.md; five standing probes at 26,718,337 (+ freeze cross-read
-            26,718,327). no fork, no tx, no gate op, no wrapper.)
-            (1) TRIGGER SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,718,337 (head 26,718,365): impl slots
-            9/9 SAME; ipToken keccaks 4/4 SAME; wiring 18/18+12/12+36/36 SAME, WIRING GREEN, 19/19 target
-            code identical; pause 24/76 with storage==routed paused(bytes4) AGREE 76/76 (DISAGREE 0);
-            freeze margin stETH 96.5893% / weETH 100.0000% (recomputed LP == getter at 0 wei, both pins);
-            stake/flow 12/12 live (PT_706/PT_721/PT_722), router still MAX allowance from LiquidityMining;
-            no new routed frame; no new generation. No new surface.
-            (2) M-174 re-confirmed at a NEW pin pair: LP = float+NAV-pub-tre to 0 wei at 26,718,327 and
-            26,718,337; 10-block delta LP -358,424,641,253 == NAV -358,424,641,253 (THIRD identical-
-            magnitude window; S51->S52 84-block gap LP -3,010,766,986,526 == NAV same); float/supply/fee
-            buckets unchanged => unattributed 0 wei. Do NOT re-derive M-174.
-            (3) M-175 stable-bound re-confirmed: |rate*S/1e18 - LP| <= S/1e18 (26 wei) holds; deviation
-            -7 wei @337 and -3 wei @327 (negative residuals, sign wobbles by pin); weETH identity dev 0.
-            NOT a finding. Do NOT re-derive M-175.
-            (4) METHOD: pycryptodome absent again (pip install first); stake-flow reads BLOCK from env not
-            argv; freeze-margin loses a trailing digit on the float Decimal -> trust the integer; publicnode
-            served head-20/-30 clean this tick (no drpc fallback needed).
-            (5) S28 verdict unchanged: no payable candidate. stETH exit wall REAL but not payable
-            (out-of-scope vault); S2/M-011 delta (5.015318/3.025005) OPEN-bounded, protocol-favourable;
-            v1 balance sheet stays fully decomposed (M-158+M-171) -- do not re-derive.
-Next: (a) s27 at a fresh pin -> the five standing probes only; (b) static review ONLY on a scoreboard
-      trigger (i)-(ix); (c) do NOT re-derive the v1 balance sheet, the LP drift attribution (M-174, 0 wei),
-      or the rate-lens floor/ceil wobble (M-175, closed as rounding <= 26 wei); (d) renewal is
-      operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+updated   : tick 2026-12-27T02:20Z  (POST-WINDOW read-only. s27_watch_tick_26718543 DONE:
+            findings/S53-WATCH-TICK-26718543.md; six probes at 26,718,543 (+ freeze cross-read 26,718,533).
+            no fork, no tx, no gate op, no wrapper.)
+            (1) SCOREBOARD (i)-(ix) ALL NEGATIVE at pin 26,718,543 (head 26,718,563): impl slots 9/9 SAME;
+            ipToken keccaks 4/4 SAME; wiring 18/18+12/12+36/36 SAME (WIRING GREEN, 19/19 wired code identical);
+            pause 24/76 AGREE 76/76 (DISAGREE 0); freeze margin stETH 96.5893% / weETH 100.0000% (recomputed
+            LP == getter at 0 wei, both pins); stake/flow 12/12 routed-live (PT_706/PT_721/PT_722); router
+            still MAX allowance from LiquidityMining; no new routed frame; no new generation. No new surface.
+            (2) NEW DIMENSION (x) = M-176: upgrade authority + executed impl code. 8/8 EIP-1967 admin slot
+            EMPTY (UUPS), 8/8 owner() == 0xD92E9F039E4189c342b4067CC61f5d063960D248 (same key as S2e), slot0
+            == 0x01 (initializer, NOT owner), slot1 == 0 (no _appointedOwner). Impl-code keccaks recorded for
+            all 8 as a first baseline (state.json impl_code_baseline_26718543); router keccak agrees with the
+            older state.json record. Harness: findings/harness/owner-watch-pin.py. All negative.
+            (3) M-174 re-confirmed at a NEW pin pair: @533->@543 LP -358,424,641,254 == NAV -358,424,641,254;
+            float/supply/fee buckets unchanged => unattributed 0 wei. CORRECTION: window magnitude is 254 wei,
+            the three earlier 253-wei windows were coincidence (vault decay is not a constant). Do NOT
+            re-derive M-174.
+            (4) M-175 re-confirmed: rate == floor(LP*1e18/supply) at BOTH pins; residual = +6 wei @533 and
+            +9 wei @543, inside the one-unit bound S/1e18 = 26 wei. Not payable. Do NOT re-open M-175.
+            (5) stETH exit wall unchanged in shape: idle 2.250628424053240233 (13.95x over-report vs NAV
+            31.397765741126049044), withdraw bisect max 2.271752499404962609, end-to-end redeem max
+            1.960282921791076659 ipstETH = 7.511% of LP. Out-of-scope vault, NOT payable (S26/S28 §4).
+            (6) METHOD: pycryptodome absent again (pip install first); stake-flow reads BLOCK from env; NEW
+            TRAP (my own bug): set(hexstr) == {"0"} is never true - the "0x" prefix adds 'x'; a hex
+            truthiness test faked drift=8. Always compare int(h,16). publicnode served head-20/-30 cleanly.
+            (7) S28 verdict unchanged: no payable candidate. v1 balance sheet stays decomposed (M-158+M-171);
+            S2/M-011 delta (5.015318/3.025005) OPEN-bounded, protocol-favourable.
+Next: (a) s28 at a fresh pin -> the SIX standing probes (upgrade, wiring, pause, freeze x2, stake-flow,
+      owner-watch); (b) static review ONLY on a scoreboard trigger (i)-(x); (c) do NOT re-derive the v1
+      balance sheet, the LP drift attribution (M-174), the rate-lens rounding (M-175), or the surplus
+      decomposition; (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
