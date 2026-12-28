@@ -1375,3 +1375,50 @@
   ipToken keccak changes. Do NOT re-open the approval class (M-205/M-206/M-210..M-213/M-232), the
   transfer/ledger census (M-214..M-217/M-233), the rebase-vs-flow question (M-207), the rounding book or the
   lens formula (M-227..M-230/M-234), the identities, or the freeze class.
+
+- 2026-12-28T02:52Z | s45_multirpc_watch CLOSED as no-finding (S72/M-235..M-240,
+  findings/S72-MULTIRPC-WATCH.md, pin 26,725,910 `0x63def46a..cb4b9c`; new harness
+  findings/harness/multi-rpc-pin.py + NYX_RPC/NYX_RPC_TIMEOUT patch on upgrade-watch-pin.py; read-only
+  eth_call/getBlockByNumber/getCode/getStorageAt; NO fork, NO tx, NO gate op).
+- 2026-12-28T02:52Z | **M-235 (OBSERVED)**: cross-provider byte-equality PASS — publicnode, drpc and
+  cloudflare return the identical block identity (26,725,910, parent `0xdf538f47..`, ts 1,798,425,743) and an
+  identical full payload (4 pools × supply/LP/rate/`getBalance()` words + 4 × `getBalancesForOpenSwap()`),
+  sha256[:16]=`3771eb84acb00e48`. mevblocker 504 at a 120 s timeout; 1rpc answers `eth_blockNumber` but
+  returns "This endpoint has been discontinued" for `eth_getBlockByNumber`. ⇒ prior ticks' numbers are state,
+  not one RPC's artifact.
+- 2026-12-28T02:52Z | METHOD (binding): the default `Python-urllib` User-Agent is answered 403 by drpc,
+  mevblocker and cloudflare; the harness now sends `user-agent: nyx-readonly/1.0`. A 403 is a transport fact,
+  not a measurement — do not log it as a pool value (first run of s45 did, and was discarded).
+- 2026-12-28T02:52Z | **M-236 (OBSERVED)**: watch — 8/8 impl slots SAME; 4/4 ipToken keccaks == S30/S53/S71
+  baseline (ipUSDC `0xd0b52fed..5d6cfb` 4,412 B · ipUSDT `0x3d745ef0..beaa3db` 4,412 B · ipweETH
+  `0x4c10088b..7bd9098` 5,577 B · ipstETH `0x882e759c..794b0f9a` 4,027 B); out-of-scope stETH storage impl
+  `0x95257efe..a281` unchanged; weETH supply 438,684,912,160,995,870 and LP 486,320,372,188,819,783
+  BYTE-IDENTICAL to M-223/M-228 ⇒ zero weETH flow 21,379 blocks (99 beyond M-231's pin).
+- 2026-12-28T02:52Z | **M-237 (OBSERVED)**: `getBalancesForOpenSwap()` = (0,0,0,0) on ALL FOUR AmmStorages
+  (stETH, weETH, USDC, USDT) at the pin ⇒ the LP used by the exit-gap test carries no live swap liability.
+- 2026-12-28T02:52Z | **M-238 (OBSERVED, new)**: legacy `storage.getBalance()` = [collatPF, collatRF,
+  liquidityPool, vault]; the stored `liquidityPool` on USDC (91,357.971575726717683080) and USDT
+  (16,872.119761555879086551) is BYTE-IDENTICAL to S6/M-010 at block 26,703,288 ⇒ zero legacy bucket writes
+  over 22,622 blocks. And lens `getAmmBalance(asset)` word[2] = stored LP + (AM.maxWithdraw − stored vault)
+  TO THE WEI: USDC 92,612.544121726717683080 − 91,357.971575726717683080 = 1,254.572546 = 90,570.975509 −
+  89,316.402963; USDT 182.562826 = 182.562826. ⇒ the legacy exit-gap input is the ACCRUED claim (the quantity
+  S17/M-036 proved the redeemer is paid on), not the stale bucket; trigger 3's legacy lane is the right test.
+- 2026-12-28T02:52Z | **M-239 (OBSERVED)**: BaseV1 identity delta 0 at the pin — stETH float 0.025626723819231582
+  + AM 31.400490968800396408 − buckets (pubFee 0.36 + treasury 0.711770259375914196) = 30.354347433243713793
+  = getter; weETH 0.486320372188819783 + 0 − 0 = getter. Freeze mechanism reproduced at head via a call-scoped
+  `stateDiff` on the stETH collat word (`lhs+1` ⇒ `SafeCast: value must be positive` through treasury, router
+  lens and lens-config; un-overridden control returns 1163008055013749683; exact-bound override returns 0).
+  Reachability unchanged (needs a signer/owner bucket write; S11/S12/S32) ⇒ not an attacker path.
+- 2026-12-28T02:52Z | **M-240 (OBSERVED)**: trigger 3 ok on 4/4 lanes at the pin — stETH +7 ≤ 14, weETH 0 ≤ 1,
+  USDC −2,702 wad ≤ 35,099, USDT −4,162 wad ≤ 6,420 (gross = half_up(supply·rate/1e18), bound = supply/2e18+1).
+  stETH exit wall shape unchanged: vault idle 2.250764415184753447, maxWithdraw 31.400490968800396408
+  over-reports idle 13.95×, withdraw() max 2.272047673458996541, end-to-end redeem max 1.960361599922180175
+  ipstETH = 2.279916 stETH = 7.511 % of LP (third-party Fusion vault, out of scope ⇒ not payable).
+- 2026-12-28T02:52Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window);
+  renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T02:52Z | Queued next (s46): (a) fresh-pin standing watch + `multi-rpc-pin.py` (3 providers) +
+  four-pool exit gap at that pin; (b) re-run the M-228 boundary test only if a weETH lp/supply delta appears;
+  (c) static review only if an impl slot or an ipToken keccak changes. Do NOT re-open the approval class
+  (M-205/206/210..213/232), the transfer/ledger census (M-214..217/M-233), rebase-vs-flow (M-207),
+  rounding/lens formula (M-227..230/M-234), the legacy bucket-vs-lens relation (M-238), the identities, or the
+  freeze class.

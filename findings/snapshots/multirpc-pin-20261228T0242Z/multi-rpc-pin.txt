@@ -1,0 +1,20 @@
+pin=0x197ce16  providers_ok=3/4
+  https://ethereum-rpc.publicnode.com        ok  7776c15fb8cb4010
+  https://eth.drpc.org                       ok  7776c15fb8cb4010
+  https://rpc.mevblocker.io                  FAIL The read operation timed out
+  https://cloudflare-eth.com                 ok  7776c15fb8cb4010
+
+cross-provider byte-equality: PASS
+block 26725910 hash 0x63def46af7a39b5068bc3f81cf060ae1725bb1e1aa3139170b4ca02736cb4b9c ts 1798425743
+
+pool                      supply                        lp                  rate   gap(lp-gross)   bound  trigger3
+stETH       26099860015917816652      30354347433243713793   1163008055013749683               7      14  ok
+weETH         438684912160995870        486320372188819783   1108586957762390199               0       1  ok
+USDC     70196480103912275467038   92612544121726717683080   1319333162925431683           -2702   35099  ok
+USDT     12839637170776289259984   17054682587555879086551   1328283841725158859           -4162    6420  ok
+
+pool         open swaps (cpf/npf/crf/nrf) — all zero => lp carries no swap liability
+stETH  0 / 0 / 0 / 0
+weETH  0 / 0 / 0 / 0
+USDC   0 / 0 / 0 / 0
+USDT   0 / 0 / 0 / 0

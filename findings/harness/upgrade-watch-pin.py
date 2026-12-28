@@ -13,6 +13,7 @@ Parts
 eth_call / eth_getStorageAt / eth_getCode only.  No transaction, no fork, no gate op.
 """
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -20,7 +21,7 @@ from decimal import Decimal as D
 
 from Crypto.Hash import keccak
 
-RPC = "https://ethereum-rpc.publicnode.com"
+RPC = os.environ.get("NYX_RPC", "https://ethereum-rpc.publicnode.com")
 
 # ---- in-scope set (12 contracts) -------------------------------------------------
 PROXIES = {

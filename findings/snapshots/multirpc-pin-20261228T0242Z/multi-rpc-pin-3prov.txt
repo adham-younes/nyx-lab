@@ -1,0 +1,25 @@
+pin=0x197ce16  providers_ok=3/3
+  https://ethereum-rpc.publicnode.com        ok  3771eb84acb00e48
+  https://eth.drpc.org                       ok  3771eb84acb00e48
+  https://cloudflare-eth.com                 ok  3771eb84acb00e48
+
+cross-provider byte-equality: PASS
+block 26725910 hash 0x63def46af7a39b5068bc3f81cf060ae1725bb1e1aa3139170b4ca02736cb4b9c ts 1798425743
+
+pool                      supply                        lp                  rate   gap(lp-gross)   bound  trigger3
+stETH       26099860015917816652      30354347433243713793   1163008055013749683               7      14  ok
+weETH         438684912160995870        486320372188819783   1108586957762390199               0       1  ok
+USDC     70196480103912275467038   92612544121726717683080   1319333162925431683           -2702   35099  ok
+USDT     12839637170776289259984   17054682587555879086551   1328283841725158859           -4162    6420  ok
+
+pool         open swaps (cpf/npf/crf/nrf) — all zero => lp carries no swap liability
+stETH  0 / 0 / 0 / 0
+weETH  0 / 0 / 0 / 0
+USDC   0 / 0 / 0 / 0
+USDT   0 / 0 / 0 / 0
+
+pool               storage.getBalance() words [0..4]  lp-in-buckets
+stETH  [0, 0, 360000000000000000, 711770259375914196, 0]  not a raw bucket
+weETH                                 [0, 0, 0, 0, 0]  not a raw bucket
+USDC   [0, 0, 91357971575726717683080, 89316402963000000000000]  not a raw bucket
+USDT   [0, 0, 16872119761555879086551, 17019482702000000000000]  not a raw bucket
