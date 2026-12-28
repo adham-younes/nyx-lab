@@ -1513,3 +1513,57 @@
   detector reports >1 distinct (supply,lp) pair; (d) static review ONLY if an impl slot or ipToken keccak changes.
   Do NOT re-open: approval class, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy
   bucket-vs-lens relation, identities, or the freeze class.
+
+- 2026-12-28T05:10Z | s48_third_term CLOSED as structure (S75/M-253..M-258, findings/S75-THIRD-TERM-SAWTOOTH.md,
+  head pin 26,726,332 `0x197cfbc` drpc=publicnode=tenderly; new harness findings/harness/steth-rate-third-term.py
+  + findings/harness/steth-gap-profile.py; read-only eth_call/eth_getLogs/eth_blockNumber; NO fork, NO tx, NO gate
+  op). Chosen by procedure rank (a): the one open UNKNOWN S74/M-250 named.
+- 2026-12-28T05:10Z | **M-253 (OBSERVED)**: the 24.4M-24.8M era state is NOT the head configuration — at
+  24,726,190 two open swaps are LIVE (`getBalancesForOpenSwap()` = collat/notional 0.45/450 and 0.8/400 stETH;
+  head = (0,0,0,0), M-237) and AmmLib `getAccruedBalance()` is ABSENT (empty revert, data 0x) on BOTH the stETH
+  AmmStorage 0x08a8Ec03…97c6 and the treasury 0x6339…eE4E (S32 quirk now reproduced at a historical pin). The era
+  rate therefore cannot be rebuilt from the AmmLib accrued model; it has to be measured.
+- 2026-12-28T05:10Z | **M-254 (OBSERVED, answers M-250)**: over blocks 24,725,990..24,726,300 `ipstETH.totalSupply`
+  is BYTE-IDENTICAL while the lens rate RISES monotonically (~1.17e-12 relative/block) and
+  `treasury.getLiquidityPoolBalance()` FALLS (~1.16e-12 relative/block); the gap `supply·rate/1e18 − GLPB` grows
+  +4.75e11 wad/block (+54,036,221,360,972,506 → +54,183,441,820,915,279). A constant stored rate cannot rise every
+  block and a live balance-derived numerator cannot rise while the balance falls ⇒ **the era's mint/redeem rate is
+  an independently ACCRUING quantity, not GLPB.** That is the "third term" — an accrual channel, not a hidden
+  bucket and not an AM NAV term.
+- 2026-12-28T05:10Z | **M-255 (OBSERVED)**: `eth_getLogs` (ipstETH Transfer, zero legs; mevblocker, 10k windows)
+  over 24.70M-24.84M finds exactly 6 events (mint 24,702,432 / burn 24,721,662 / mint 24,743,740 / burn 24,749,160
+  / mint 24,752,908 / mint 24,776,159) and the divergence is CONTINUOUS across each (gap moves only +4.71e11 wad,
+  its ordinary per-block drift) ⇒ provide/redeem neither resets nor recomputes the rate; it is carried through the
+  trade. Bonus cross-check: the 24,721,662 burn removed 197.828 stETH for 179.169 ipstETH = 198.821 gross × 0.995
+  fee ⇒ S63/M-199's 0.5 % fee reproduced at an era pin.
+- 2026-12-28T05:10Z | **M-256 (OBSERVED)**: 70-pin gap profile, 24,426,190 step 7,200 (504,000 blocks ≈ 20 days):
+  the divergence is a **SAWTOOTH** — monotone drift of −7e8..+4.9e8 wad/block between resets, and at 24,598,990 /
+  24,850,990 the gap returns to −11 / +46 wei (identity EXACT); a partial reset at 24,822,190 (−5.65e16 step).
+  Peak divergence +9.75e16 wad = **0.048 % of LP** (positive = the rate pays MORE than GLPB). The reset points do
+  not coincide with the six trades and their spacing is irregular (24.60M→24.85M = 250k blocks, then 43.2k) and
+  GLPB shows no daily +step ⇒ the reset is NOT the Lido rebase. Reset TRIGGER remains **UNKNOWN**.
+- 2026-12-28T05:10Z | **M-256 → payability (INFERRED)**: a peak-gap full-supply exit pays 0.995 × N < GLPB, i.e.
+  the 0.5 % redeem fee absorbs a 0.048 % deviation with ~10× margin ⇒ bounded, not payable. This is the same
+  two-sided drift S74/M-252 called an artifact, now measured with its structure and bound.
+- 2026-12-28T05:10Z | **M-257 (OBSERVED)**: watch @26,726,332 — 8/8 EIP-1967 impl slots SAME, 4/4 ipToken runtime
+  keccaks == S30/S53/S71 baseline, `paused()` → IPOR_012, reentrancy slot 1, four-lane coverage
+  1.0353/1.0000/1.0077/1.0527, stETH AM `maxWithdraw == convertToAssets` (NAV gap 0), exit wall unchanged
+  (end-to-end redeem max 1.960362195968627929 ipstETH = 7.511 % of LP, third-party Fusion vault ⇒ not payable).
+- 2026-12-28T05:10Z | **M-258 (OBSERVED)**: 20-pin exit-gap sweep ending at head — 0 violations / 80 lane-trials;
+  worst gaps stETH −9/14, weETH 0/1, USDC −33,145/35,099, USDT −6,111/6,420. Flow detector: stETH/USDC/USDT 20
+  distinct (supply,lp) pairs (positive control), **weETH 1** ⇒ zero weETH flow; M-228 boundary test NOT re-run.
+- 2026-12-28T05:10Z | METHOD (binding, two rules): (1) **a zero-result `eth_getLogs` is not evidence of absence** —
+  the first M-255 pass "found" 0 mint/burn events in 50,000 blocks because the zero-address filter compared a
+  40-hex-char decoded topic against a 32-byte (`0x`+64 zeros) constant; with the filter fixed the same windows
+  returned six events. Positive-control every log filter. (2) When a numerator moves in the OPPOSITE direction from
+  the balance it is supposed to equal, it is not that balance — sample adjacent blocks before concluding.
+- 2026-12-28T05:10Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal
+  operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T05:10Z | Queued next (s49): (a) routine watch inside the valid window (`exit-gap-sweep.py`, pin >=
+  24,926,190, step 7,200 x 20, `eth_blockNumber` re-read first) — and in the 24.4M-24.8M era report a pin's
+  distance-from-last-reset instead of calling a non-zero gap a violation (M-256); (b) the one residual UNKNOWN: the
+  era's reset/write path (static read of the deployed-era source of treasury impl 0x30ae182c / storage base
+  0x4f4f1613, or the tx behind 24,598,989 / 24,850,989); (c) M-228 weETH boundary test ONLY if the flow detector
+  reports >1 distinct (supply,lp) pair; (d) static review ONLY if an impl slot or ipToken keccak changes. Do NOT
+  re-open: approval class, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy
+  bucket-vs-lens relation, identities, freeze class, or "does the era rate equal GLPB".

@@ -1,0 +1,21 @@
+RPC=https://eth.drpc.org
+
+=== block 0x1794aae ===
+supply          = 183647439105612988562
+rate            = 1109461288924439752
+numerator       = 203749724497785947381
+GLPB            = 203695593185533788045
+lens getAmmBalance words = []
+storage.getBalance words = [450000000000000000, 800000000000000000, 360000000000000000, 711770259375914196, 3000000000000000]   5 words
+treasury.getBalance words= []   0 words
+getBalancesForOpenSwap   = [450000000000000000, 450000000000000000000, 800000000000000000, 400000000000000000000]
+getAccruedBalance(storage)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+getAccruedBalance(treasury)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+float(stETH@treasury)    = 682141667380364076
+AM.maxWithdraw           = 205338221777529338165
+  (collatPF=450000000000000000 collatRF=800000000000000000 lp_bucket=360000000000000000 vault=711770259375914196)
+  candidate A GLPB                           =                    203695593185533788045  delta=-54131312252159336  
+  candidate B lp_bucket                      =                       360000000000000000  delta=-203389724497785947381  
+  candidate C lp_bucket+maxWd-vault          =                    204986451518153423969  delta=+1236727020367476588  
+  candidate D lp_bucket+maxWd                =                    205698221777529338165  delta=+1948497279743390784  
+  candidate G lp_bucket-collatPF-collatRF    =                      -890000000000000000  delta=-204639724497785947381  

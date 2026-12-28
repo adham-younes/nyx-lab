@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T04:45:00Z",
+ "updated": "2026-12-28T05:10:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -350,7 +350,7 @@
    "at": "2026-12-28T04:45:00Z"
   }
  },
- "next": "s47: (1) run exit-gap-sweep.py as the per-tick watch and extend the window backwards until the archive endpoint refuses, recording where; (2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair; (3) static review ONLY if an impl slot or ipToken keccak changes; (4) do not re-open the closed classes (approval, transfer/ledger census, rebase-vs-flow, rounding/lens formula, legacy bucket-vs-lens, identities, freeze).",
+ "next": "s49: (1) routine watch inside the valid window: exit-gap-sweep.py at a fresh pin >= 24,926,190 step 7,200 x 20, re-reading eth_blockNumber first; in the 24.4M-24.8M era a non-reset pin shows a non-zero gap by construction (S75/M-256) - report distance-from-reset, not 'violation'; (2) residual UNKNOWN from S75: which write path sets the era's stored rate / what a reset block (24,598,989 or 24,850,989) contains - static read of deployed-era source or the reset tx; ranked below any new reachable surface; (3) M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair; (4) static review ONLY if an impl slot or ipToken keccak changes; (5) do not re-open the closed classes (approval, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy bucket-vs-lens, identities, freeze, 'era rate == GLPB').",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -2028,5 +2028,35 @@
    "M-244",
    "M-245"
   ]
+ },
+ "s48_third_term": {
+  "tick": "2026-12-28T04:00Z-05:10Z",
+  "pin": 26726332,
+  "block_hash": "0x197cfbc (3/3 providers)",
+  "verdict": "no payable candidate; the era 'third term' is an independently accruing rate (measured sawtooth, peak 0.048% of LP, 10x inside the 0.5% fee); watch clean; 20-pin sweep 0 violations/80 lane-trials",
+  "M-253": {
+   "era_state": "24,726,190: open swaps LIVE (collat/notional 0.45/450 and 0.8/400 stETH) vs head all-zero; getAccruedBalance() absent (empty revert) on stETH storage AND treasury"
+  },
+  "M-254": {
+   "finding": "24,725,990..24,726,300 supply byte-identical; rate RISES ~1.17e-12/block; GLPB FALLS ~1.16e-12/block; gap +4.75e11 wad/block => numerator is an accrual, not GLPB"
+  },
+  "M-255": {
+   "finding": "gap continuous across 6 mints/burns in 24.70M-24.84M; burn 24,721,662: 179.169 ipstETH -> 197.828 stETH removed = 198.821 gross x 0.995 fee (S63 reproduced)"
+  },
+  "M-256": {
+   "finding": "70-pin profile 24,426,190 step 7,200: sawtooth, drift -7e8..+4.9e8 wad/block between resets; identity EXACT (-11 wei @24,598,990, +46 wei @24,850,990); peak +9.75e16 wad = 0.048% of LP; reset trigger UNKNOWN"
+  },
+  "M-257": {
+   "watch": "8/8 impl SAME, 4/4 ipToken keccaks == baseline, IPOR_012, slot1=1, coverage 1.0353/1.0000/1.0077/1.0527, NAV gap 0, exit wall 1.960362195968627929 ipstETH = 7.511% LP"
+  },
+  "M-258": {
+   "sweep": "20 pins ending 26,726,332: 0 violations/80 lane-trials; worst stETH -9/14, weETH 0/1, USDC -33,145/35,099, USDT -6,111/6,420; weETH 1 distinct (supply,lp) pair => zero flow, M-228 not re-run"
+  },
+  "findings": "S75-THIRD-TERM-SAWTOOTH.md",
+  "harness": [
+   "findings/harness/steth-rate-third-term.py",
+   "findings/harness/steth-gap-profile.py"
+  ],
+  "raw": "findings/snapshots/third-term-20261228T0400Z/"
  }
 }
