@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T05:26:00Z",
+ "updated": "2026-12-28T05:40:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -355,7 +355,7 @@
    "at": "2026-12-28T06:40:00Z"
   }
  },
- "next": "s53: (1) routine watch: re-read eth_blockNumber, exit-gap-sweep.py <head> 7200 20 + upgrade-watch-pin.py <head>, and ALWAYS read getBalancesForOpenSwap() from the AmmStorage 0x08a8Ec03..97c6 alongside the gap (live book => 1e16 stale gap is normal; empty book => gap must be <= ~100 wei). (2) cheap extension: enumerate pre-23.88M stETH closes with close-pool-classify.py + the two-column book/identity test to add events to the 7-close sample. (3) do NOT re-open the close-write rule (ANSWERED s52), the approval class, the ledger census, rebase-vs-flow, the rounding/lens formula, the freeze class or the close-driven exit gap.",
+ "next": "s54: (1) recover the LEGACY-ERA rate numerator N by slot discovery on the storage proxy 0x08a8Ec03 (dump eth_getStorageAt slots 0-48 at 23,000,000 and 23,000,001; the rate slot moves at drift scale ~1e10-1e12 wad/block while supply is constant; validate by requiring N == GLPB at an EMPTY-book legacy pin to <=100 wei, positive control = the same slot reproduces the head-era lens rate). (2) then run the two-column book(b-1)/book(b) + identity-band test over the 156 legacy stETH closes (S80/M-279). (3) attribute the 21 unknown-selector legacy rows and the Safe/ERC-20-nested rows. (4) finish the per-window census retry so 156 becomes exact. Do NOT re-open: close-write rule (answered s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens, identities, freeze class, close-driven exit gap.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -2334,5 +2334,120 @@
    "steth_exit_wall": "1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable)",
    "weeth_flow": "1 distinct (supply,lp) pair => M-228 boundary test not re-run"
   }
+ },
+ "s53_pre_era_upgrade": {
+  "tick": "s53",
+  "stage": "post_window_readonly",
+  "head_block": 26726814,
+  "head_hex": "0x197d19e",
+  "head_at_start": 26726803,
+  "rpc": {
+   "call": "https://eth.drpc.org",
+   "logs": "https://rpc.mevblocker.io",
+   "cross": "https://ethereum-rpc.publicnode.com"
+  },
+  "finding": "findings/S80-PRE-ERA-UPGRADE-AND-LEGACY-CLOSES.md",
+  "harness": [
+   "findings/harness/pre-era-close-census.py"
+  ],
+  "raw": [
+   "findings/snapshots/pre-era-close-20261228T0540Z/",
+   "findings/snapshots/watch-20261228T0540Z/"
+  ],
+  "verdict": "no payable candidate; S28 verdict unchanged; new in-scope surface = 156 legacy stETH closes (band UNKNOWN, legacy N missing)",
+  "M-279_legacy_close_census": {
+   "kind": "OBSERVED",
+   "claim": "router birth 18,307,251 (eth_getCode binary search; last empty 18,307,250). Batched eth_getLogs 18,307,251-23,799,999 => 331 CloseSwap rows, 35 failed windows (7 chunks, 504) => LOWER BOUND: closeSwapsStEth 156 (18,838,568..23,782,123), closeSwapsUsdc 69, closeSwapsUsdt 69, closeSwapsDai 31, unknown legacy selectors 0x1b3fbad4/0xf41ee124/0x6d19dd64 = 12/5/4, one Safe execTransaction and one ERC-20 transfer row (close nested deeper, unclassified)",
+   "window_23800000_23966778": "3 logs, all Usdc/Usdt, ZERO stETH",
+   "first_current_era_steth_close": 23966779
+  },
+  "M-280_boundary_is_upgrade": {
+   "kind": "OBSERVED",
+   "claim": "in-scope proxies (177 B) have code back to 18,838,568; at 23,876,361 router impl 0xc1754849->0xcc735caf, treasury impl 0xa19b16a4->0x30ae182c, storage impl unchanged 0x95257efe; getAmmGovernancePoolConfiguration(stETH) answers in both eras with the same asset/ipToken/storage/treasury, differing only in word4 (0 -> 0xb8a451107a9f87fde481d4d686247d6e43ed715e)",
+   "lens": "getIpTokenExchangeRate(stETH) reverts IPOR_017 at every pin <= 23,876,360 incl. 23,800,000 where a close exists; 1.086010475553977821e18 at 23,876,361",
+   "cause_of_revert": "UNKNOWN (pool config exists; word4=0 is an unproven candidate)"
+  },
+  "M-281_legacy_state_readable": {
+   "kind": "OBSERVED",
+   "book": [
+    {
+     "pin": 18838568,
+     "book": [
+      10718067204301075000,
+      5224033602150538000000,
+      17601465053763440000,
+      8800732526881720000000
+     ],
+     "glpb": 1869485867212579298577,
+     "supply": 1852.67
+    },
+    {
+     "pin": 23000000,
+     "book": [
+      0,
+      0,
+      600000000000000000,
+      480000000000000000000
+     ],
+     "glpb": 265662145277302566262,
+     "supply": 247.325
+    },
+    {
+     "pin": 23782000,
+     "book": [
+      0,
+      0,
+      1944686933850546600,
+      1944686933850546600000
+     ],
+     "glpb": 225514937055999475065,
+     "supply": 207.666
+    }
+   ],
+   "rate_getters_revert": [
+    "getAccruedBalance()",
+    "getExchangeRate()",
+    "getCurrentExchangeRate()",
+    "getIpTokenExchangeRate()",
+    "getLiquidityPoolBalance() on storage",
+    "all on legacy AM 0x75dc10597861b687ea1c6f955cdda0c913e2299f (171 B proxy)"
+   ],
+   "consequence": "legacy N not obtainable => identity band and payability UNKNOWN for the legacy era"
+  },
+  "M-282_state_rule_out_of_sample": {
+   "kind": "OBSERVED",
+   "pins": "23,880,000..23,966,000 step 10,000 (9 pins, no close at any)",
+   "book": "(0,0,1.48187,1154.72) at all 9",
+   "gaps": [
+    -15069139610343707,
+    -13461304060041042,
+    -12602257126487402,
+    -10297234572600749,
+    -8136202100962341,
+    -9036813222712525,
+    -7083295219136847,
+    648494236727616,
+    4843902896396803
+   ],
+   "band": "all STALE; |gap| 6.48e14..1.51e16 => live-book band [6.5e14,4.4e16] (M-276's [3.88e16,4.39e16] was a 4-pin artefact); separation from empty-book band (<=95 wei) survives at 12 orders",
+   "sign": "mostly NEGATIVE gap (rate stale high) while live - opposite sign to the 24.5M-24.85M live pins"
+  },
+  "M-283_watch": {
+   "kind": "OBSERVED",
+   "exit_gap_sweep": "20 pins step 7,200, 0 violations / 80 lane-trials; worst stETH -10/14, weETH 0/1, USDC -34,523/35,099, USDT -5,933/6,420",
+   "impl_slots": "8/8 SAME",
+   "ipToken_keccaks": "4/4 == S30/S36 baseline",
+   "pause": "IPOR_012",
+   "reentrancy_slot": 1,
+   "coverage": {
+    "stETH": 1.035309,
+    "weETH": 1.0,
+    "USDC": 1.007652,
+    "USDT": 1.052689
+   },
+   "steth_exit_wall": "1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable)",
+   "weeth_flow": "1 distinct (supply,lp) pair => M-228 boundary test not re-run"
+  },
+  "census_status": "retry run (per-window fallback) still in progress at commit time; 156 stETH closes is a LOWER BOUND until it finishes clean"
  }
 }

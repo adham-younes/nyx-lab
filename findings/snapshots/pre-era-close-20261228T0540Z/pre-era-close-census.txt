@@ -1,0 +1,17 @@
+head=26726806 (0x197d196)  scan 23800000..23966778  router=0x16d104009964e694761C0bf09d7Be49B7E3C26fd
+control 24,590,000-24,599,999 -> 1 log(s) [(24598197, '0xcd629d3f27cdd1090b1e8dc012b5b56e6e127cc5f23b0ea88a01c708baccc1ed')]
+
+scan result: 3 CloseSwap log(s), 0 failed window(s)
+  23840865 0x05bc9510decd78a9b4c4520ac871666db2614c213adc6214d43fec048e1b9cd4
+  23846121 0x3d517e280e992b28dc107ce2c3cdcb2470e09e4a8f673e2e47735d7a9b8dca07
+  23846130 0xf03e2a9bc90af364e2138324220dd70b21caa22ddebc5fe09f0fc9842a6b03eb
+
+--- classification ---
+  23840865 0x05bc9510decd78a9b4c4520ac871666db2614c213adc6214d43fec048e1b9cd4 -> ['closeSwapsUsdc']
+  23846121 0x3d517e280e992b28dc107ce2c3cdcb2470e09e4a8f673e2e47735d7a9b8dca07 -> ['closeSwapsUsdc']
+  23846130 0xf03e2a9bc90af364e2138324220dd70b21caa22ddebc5fe09f0fc9842a6b03eb -> ['closeSwapsUsdt']
+
+--- two-column table (stETH closes only) ---
+block      | book(b-1)                  | book(b)                    | gap(b-1)        | gap(b)          | band(b)
+
+no stETH close in range -> rule not testable here (censored window)

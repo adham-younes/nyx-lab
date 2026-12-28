@@ -1,0 +1,9 @@
+nohup: ignoring input
+head=26726862 (0x197d1ce)  batched census 18307251..23799999  router=0x16d104009964e694761C0bf09d7Be49B7E3C26fd
+  chunk 18857251-18907250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
+    window 18867251-18877250 FAILED again: HTTP Error 504: Gateway Timeout
+  chunk 19007251-19057250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
+    window 19047251-19057250 FAILED again: HTTP Error 504: Gateway Timeout
+  chunk 19057251-19107250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
+    window 19057251-19067250 FAILED again: HTTP Error 504: Gateway Timeout
+  chunk 19107251-19157250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window

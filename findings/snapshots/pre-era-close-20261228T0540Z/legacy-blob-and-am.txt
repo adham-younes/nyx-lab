@@ -1,0 +1,15 @@
+storage.getBalancesForOpenSwap() @23000000: 4 words
+  w0=0  (0 if 18dec)
+  w1=0  (0 if 18dec)
+  w2=600000000000000000  (0.6 if 18dec)
+  w3=480000000000000000000  (480 if 18dec)
+
+AM getAccruedBalance(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+AM getCurrentExchangeRate(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+AM getExchangeRate(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+AM getLiquidityPoolBalance(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+AM getBalancesForOpenSwap(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+AM code bytes @23,000,000: 171
+@18838568: book_words=4 [10.718067204301075, 5224.033602150538, 17.60146505376344, 8800.73252688172] ipstETH.supply=1852.67
+@23000000: book_words=4 [0.0, 0.0, 0.6, 480.0] ipstETH.supply=247.325
+@23782000: book_words=4 [0.0, 0.0, 1.9446869338505466, 1944.6869338505467] ipstETH.supply=207.666

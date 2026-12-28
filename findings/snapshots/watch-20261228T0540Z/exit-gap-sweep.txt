@@ -1,0 +1,35 @@
+rpc=https://eth.drpc.org pins=26726814..26590014 step=7200 n=20
+26726814  stETH:gap=-10/14  weETH:gap=0/1  USDC:gap=28988/35099  USDT:gap=2860/6420
+26719614  stETH:gap=10/14  weETH:gap=0/1  USDC:gap=14881/35099  USDT:gap=-4920/6420
+26712414  stETH:gap=12/14  weETH:gap=0/1  USDC:gap=-34523/35099  USDT:gap=3389/6420
+26705214  stETH:gap=3/14  weETH:gap=0/1  USDC:gap=28123/35099  USDT:gap=5406/6420
+26698014  stETH:gap=5/14  weETH:gap=0/1  USDC:gap=1633/35099  USDT:gap=-158/6420
+26690814  stETH:gap=9/14  weETH:gap=0/1  USDC:gap=-14767/35099  USDT:gap=3022/6420
+26683614  stETH:gap=13/14  weETH:gap=0/1  USDC:gap=6428/35099  USDT:gap=4443/6420
+26676414  stETH:gap=-9/14  weETH:gap=0/1  USDC:gap=8661/35099  USDT:gap=-1644/6420
+26669214  stETH:gap=-8/14  weETH:gap=0/1  USDC:gap=-23659/35099  USDT:gap=6266/6420
+26662014  stETH:gap=10/14  weETH:gap=0/1  USDC:gap=-30600/35099  USDT:gap=3239/6420
+26654814  stETH:gap=-7/14  weETH:gap=0/1  USDC:gap=8247/35099  USDT:gap=2401/6420
+26647614  stETH:gap=3/14  weETH:gap=0/1  USDC:gap=-25316/35099  USDT:gap=3607/6420
+26640414  stETH:gap=-8/14  weETH:gap=0/1  USDC:gap=3117/35099  USDT:gap=-5933/6420
+26633214  stETH:gap=10/14  weETH:gap=0/1  USDC:gap=8268/35099  USDT:gap=4331/6420
+26626014  stETH:gap=-1/14  weETH:gap=0/1  USDC:gap=7147/35099  USDT:gap=-1629/6420
+26618814  stETH:gap=-1/14  weETH:gap=0/1  USDC:gap=33157/35099  USDT:gap=-1636/6420
+26611614  stETH:gap=11/14  weETH:gap=0/1  USDC:gap=-8177/35099  USDT:gap=-3092/6420
+26604414  stETH:gap=4/14  weETH:gap=0/1  USDC:gap=27450/35099  USDT:gap=249/6420
+26597214  stETH:gap=10/14  weETH:gap=0/1  USDC:gap=33555/35099  USDT:gap=6318/6420
+26590014  stETH:gap=10/14  weETH:gap=0/1  USDC:gap=-21705/35099  USDT:gap=3863/6420
+
+--- worst (minimum) gap per lane over the sweep ---
+stETH  min gap          -10 at block 26726814 (bound 14) -> ok  supply=26099860015917816652 lp=30354314885508266120 rate=1163006807967388982
+weETH  min gap            0 at block 26726814 (bound 1) -> ok  supply=438684912160995870 lp=486320372188819783 rate=1108586957762390199
+USDC   min gap       -34523 at block 26712414 (bound 35099) -> ok  supply=70196480103912275467038 lp=92597169052726717683080 rate=1319114133866179137
+USDT   min gap        -5933 at block 26640414 (bound 6420) -> ok  supply=12839637170776289259984 lp=17047853288555879086551 rate=1327751949825943525
+
+violations: 0
+
+--- flow detector: distinct (supply, lp) per lane ---
+stETH  distinct supply/lp pairs: 20
+weETH  distinct supply/lp pairs: 1
+USDC   distinct supply/lp pairs: 20
+USDT   distinct supply/lp pairs: 20

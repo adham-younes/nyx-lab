@@ -1764,3 +1764,55 @@
   (ANSWERED s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens,
   identities, freeze class, "era rate = GLPB" (NO — accrual, and s52 says when it snaps), close-driven exit gap.
   (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+
+- 2026-12-28T05:40Z (tick s53) | s53_pre_era_upgrade MEASURED (S80/M-279..M-283,
+  findings/S80-PRE-ERA-UPGRADE-AND-LEGACY-CLOSES.md, head 26,726,803 `0x197d193` → 26,726,814 `0x197d19e`,
+  drpc = publicnode = mevblocker; new harness findings/harness/pre-era-close-census.py; read-only
+  eth_call/eth_getLogs/eth_getTransactionByHash/eth_getCode/eth_getStorageAt/eth_blockNumber; NO fork, NO tx,
+  NO gate op). Chosen by procedure rank (b)→(a): the S79 open item ("pre-23.88M closes unenumerated").
+- 2026-12-28T05:40Z (tick s53) | **M-279 (OBSERVED, lower bound)**: router birth = **18,307,251**
+  (`eth_getCode` binary search; last empty 18,307,250). Batched `eth_getLogs` 18,307,251–23,799,999 ⇒ 331
+  CloseSwap rows, **35 failed windows** (7 chunks, HTTP 504; harness now retries per-window) ⇒ **lower-bound**
+  tally: `closeSwapsStEth` **156** (first 18,838,568, last 23,782,123), Usdc 69, Usdt 69, Dai 31, unknown
+  legacy selectors `0x1b3fbad4`/`0xf41ee124`/`0x6d19dd64` = 12/5/4 (NOT attributed), 1 Safe
+  `execTransaction` and 1 ERC-20 `transfer` row (close nested deeper, unclassified). 23,800,000–23,966,778 ⇒
+  3 logs, all Usdc/Usdt, **zero stETH**; first current-era stETH close = 23,966,779 (swap 166).
+- 2026-12-28T05:40Z (tick s53) | **M-280 (OBSERVED)**: 23,876,361 is an **implementation upgrade of the
+  in-scope proxies**, not the AMM's birth — router impl `0xc1754849`→`0xcc735caf`, treasury impl
+  `0xa19b16a4`→`0x30ae182c`, storage impl unchanged `0x95257efe`; the three proxies (177 B) carry code back
+  to 18,838,568; `getAmmGovernancePoolConfiguration(stETH)` answers in **both** eras with the same
+  asset/ipToken/storage/treasury, differing only in word 4 (`0` → `0xb8a45110…715e`). The lens reverts
+  `IPOR_017` at every pin ≤ 23,876,360 (incl. 23,800,000, where a close exists). ⇒ **S74/M-248 is a LENS
+  boundary**; the 156 legacy closes ran on the **in-scope** router/storage/treasury. Cause of the revert
+  **UNKNOWN** (config exists; word 4 = 0 is an unproven candidate).
+- 2026-12-28T05:40Z (tick s53) | **M-281 (OBSERVED)**: legacy-era state **is** readable — `getBalancesForOpenSwap()`
+  returns the same 4 words in the same order on the same storage proxy (`(10.718067, 5224.0336, 17.601465,
+  8800.7325)` @18,838,568; `(0,0,0.6,480)` @23,000,000; `(0,0,1.9446869,1944.6869)` @23,782,000), `GLPB`
+  1,869.4859 / 265.6621 / 225.5149 stETH, ipstETH supply 1,852.67 / 247.325 / 207.666. At 18.84M the book
+  carries **14,024 stETH notional on a 1,869 stETH pool (7.5×)**, versus 0.25–1.8 stETH at head. **Every rate
+  getter reverts** in that era (storage, treasury, legacy AM proxy `0x75dc1059…2299f`, 171 B) ⇒ **legacy `N`
+  is unobtainable**, so the identity band — and therefore payability — is **UNKNOWN** for the legacy era.
+- 2026-12-28T05:40Z (tick s53) | **M-282 (OBSERVED)**: the M-276 state rule extends out of sample — 9 pins
+  23,880,000..23,966,000 step 10k, **all live book** `(0,0,1.48187,1154.72)`, **all STALE**, |gap|
+  6.48e14..1.51e16. The live-book band is **[6.5e14, 4.4e16]**, not `[3.88e16, 4.39e16]` (that was a 4-pin
+  artefact); the 12-order separation from the empty-book band (≤ 95 wei) survives. Gap sign here is mostly
+  **negative** (rate stale high) while the book is live — opposite to the 24.5M–24.85M live pins.
+- 2026-12-28T05:40Z (tick s53) | **M-283 (OBSERVED)**: watch @26,726,814 — exit-gap sweep 20 pins step 7,200
+  ⇒ 0 violations / 80 lane-trials (stETH −10/14, weETH 0/1, USDC −34,523/35,099, USDT −5,933/6,420); 8/8 impl
+  slots SAME; 4/4 ipToken keccaks == S30/S36 baseline; `router.paused()` `IPOR_012`; reentrancy slot 1;
+  coverage 1.035309/1.000000/1.007652/1.052689; stETH exit wall 1.960363388061523437 ipstETH = 7.511 % of LP
+  (third-party vault ⇒ not payable); weETH flow detector 1 distinct (supply,lp) pair ⇒ M-228 not re-run.
+  **No payable candidate; S28 verdict unchanged.**
+- 2026-12-28T05:40Z (tick s53) | METHOD (binding): (5) a lens revert is **not** an era boundary — read the
+  EIP-1967 impl slots of the in-scope proxies before declaring a lane "undefined"; an upgrade reproduces a
+  hard boundary exactly while the state underneath (book, `GLPB`, supply) usually stays readable. (6) bound a
+  "full-life" census by the router's **birth block** (`eth_getCode` binary search = 18,307,251), not by
+  convenience. (7) batched `eth_getLogs` (5/POST) returns HTTP 504 on some 50k-block chunks — retry per-window
+  and report residual failures; `failed_windows > 0` ⇒ the census is a **lower bound** and must be labelled so.
+- 2026-12-28T05:40Z (tick s53) | Queued next (s54): (a) slot-discovery of the legacy rate numerator on
+  `0x08a8Ec03` (slots 0–48 at 23,000,000 vs 23,000,001; drift-scale Δ, supply constant; validate `N == GLPB`
+  at an EMPTY-book legacy pin to ≤ 100 wei; positive control = reproduce the head-era lens rate). (b) then the
+  two-column book/identity test over the **156** legacy closes. (c) attribute the 21 unknown-selector rows and
+  the Safe/ERC-20-nested rows. (d) finish the per-window census retry so 156 becomes exact. Do NOT re-open:
+  close-write rule (answered s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens,
+  legacy bucket-vs-lens, identities, freeze class, close-driven exit gap.

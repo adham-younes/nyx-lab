@@ -2,40 +2,48 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick s52 2026-12-28T05:26Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s52 = THE CLOSE-WRITE
-            RULE FOUND + A POOL-CONTAMINATION CORRECTION OF THE 13-CLOSE SAMPLE (S79/M-273..M-278), head
-            26,726,702 (0x197d12e, hash 0x2a418f1b..d4fa, ts 1,798,435,295 = 05:21:35Z; drpc = publicnode).
-            (1) M-273: S78/M-272.1 RESOLVED as a TARGET error - getBalancesForOpenSwap() (0x6c2c986e) lives on
-            the AmmStorage 0x08a8Ec03..97c6 and answers at EVERY pin tested (24,598,196 = (0,0,1.8e18,1800e18);
-            24,598,197 = (0,0,0,0); 24,726,190 = (0.45,450,0.8,400)e18, reproducing S77/M-253; head = (0,0,0,0)),
-            while the AmmTreasuryEth 0x63395EDA..eE4E reverts 0x at all four INCLUDING HEAD => the selector is
-            simply not on that contract. "The book is unreadable at era pins" is WITHDRAWN; R-book was never
-            untestable. (2) M-274: the 13-close sample was POOL-CONTAMINATED - the router emits the same
-            CloseSwap topic (0xce32d7dd..f01a0) for every AMM. Unwrapping batchExecutor (0x8adc2cfd) and
-            reading the inner selector splits the 13 into 7 stETH closes (166/167/168/169/170/171/172 =
-            0x9606f781) and 6 others (1375 Usdc, 461 Usdt, 1376+462 = Usdc+Usdt in ONE tx, 1377 Usdc,
-            1378 Usdc, 463 Usdt). (3) M-275: on the corrected 7-close sample R-book-after (write <=>
-            book(b) == (0,0,0,0)) HOLDS 7/7 - 168/169/172 empty the book and land tight (-10/+80/+89 wei),
-            166/167/170/171 leave it live and stay stale (+2.67e16/+1.27e16/-4.02e16/-2.95e16); R-book-before
-            is REFUTED 0/3. The 3 "false positives" that made S78 score the rule 10/13 are exactly the
-            non-stETH closes. (4) M-276: the rule is a STATE property, not an event property - 10 arbitrary
-            pins (no close) separate 6/6 EMPTY => |gap| <= 95 wei from 4/4 LIVE => |gap| 3.88e16..4.39e16,
-            a 14-order margin. S74/M-250's "third term" and S75/M-256's sawtooth are the same fact: the rate
-            accrues while a swap is open and snaps to GLPB when the book empties. (5) M-277 RECORD DEFECT:
-            S78's "head 26,727,629 (0x197d0cd)" is a hand-conversion slip - 0x197d0cd = 26,726,605, so its
-            24,900,000-26,727,700 window over-ran the head by ~1,095 blocks (harmless: no logs above head) and
-            the dormant span is 1,878,133 blocks, not 1,879,131. (6) M-278: payability unchanged and slightly
-            tighter - worst over-claim (N > GLPB) is 214.2 ppm at 24,830,000 (4.3875e16 wad) vs the 5,000 ppm
-            fee, 23x margin; the stale-low direction is the one that coincides with an open liability
-            (0.25-1.8 stETH collateral on a 183-204k stETH pool). (7) Standing watch at the pin: 20-pin
-            exit-gap sweep step 7,200 = 0 violations/80 lane-trials (worst stETH -12/14, USDC -33,246/35,099,
-            USDT -5,960/6,420, weETH 0/1); 8/8 impl SAME, 4/4 ipToken keccaks == baseline, router.paused()
-            IPOR_012, reentrancy slot 1, coverage 1.035309/1.000000/1.007652/1.052689, stETH exit wall
-            1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable), weETH flow
-            detector still 1 distinct (supply,lp) pair => M-228 boundary test NOT re-run.
-            No payable candidate; S28 verdict unchanged.)
+next      : s54 - (1) recover the LEGACY-ERA rate numerator N by slot discovery on the storage proxy
+            0x08a8Ec03 (dump slots 0-48 at 23,000,000 and 23,000,001, pick the slot moving at drift scale
+            ~1e10-1e12/block with supply constant; validate against GLPB/supply at an EMPTY-book legacy pin,
+            positive control = the same slot reproduces the head-era lens rate). (2) then run the two-column
+            book/identity test over the 156 legacy closes (22x S79's sample). (3) attribute the 21 unknown-
+            selector legacy closes + the Safe/transfer-nested rows. Do NOT re-open: close-write rule
+            (answered s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, legacy
+            bucket-vs-lens, identities, freeze class, close-driven exit gap.
+updated   : tick s53 2026-12-28T05:40Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s53 = PRE-23.88M SPAN SCANNED: it is an
+            IMPLEMENTATION UPGRADE, not the AMM's birth, and it holds 156 IN-SCOPE stETH closes (S80).
+            Head 26,726,803 (0x197d193, 3 providers) -> 26,726,814 (0x197d19e) during the census.
+            (1) M-279: full-life batched census 18,307,251-23,799,999 (router birth by eth_getCode binary
+            search = 18,307,251) => 331 CloseSwap rows, 35 failed windows => LOWER BOUND: closeSwapsStEth
+            156 (first 18,838,568, last 23,782,123), Usdc 69, Usdt 69, Dai 31, 3 unknown legacy selectors
+            (12/5/4), 1 Safe + 1 ERC-20-nested. 23,800,000-23,966,778 = 3 logs, ZERO stETH; first current-era
+            stETH close 23,966,779 (swap 166). (2) M-280: 23,876,361 is an UPGRADE of the in-scope proxies -
+            router 0xc1754849->0xcc735caf, treasury 0xa19b16a4->0x30ae182c, storage UNCHANGED 0x95257efe;
+            getAmmGovernancePoolConfiguration(stETH) answers in both eras with the same asset/ipToken/storage/
+            treasury (only word4 0->0xb8a45110...715e) => the 156 legacy closes ran on the IN-SCOPE proxies.
+            The lens reverts IPOR_017 at every pin <= 23,876,360 => S74/M-248 is a LENS boundary; cause UNKNOWN.
+            (3) M-281: legacy state readable - same 4-word book on the same storage ((10.718067,5224.0336,
+            17.601465,8800.7325) @18.84M; (0,0,0.6,480) @23.00M; (0,0,1.9446869,1944.6869) @23.78M), GLPB
+            1,869.4859/265.6621/225.5149 stETH, supply 1,852.67/247.325/207.666 => book 7.5x the current era
+            (14,024 stETH notional vs 1,869 stETH LP). EVERY rate getter reverts there (storage, treasury,
+            legacy AM 0x75dc1059...2299f) => legacy N UNOBTAINABLE, identity band/payability UNKNOWN.
+            (4) M-282: 9 pins 23,880,000..23,966,000 all LIVE book + STALE, |gap| 6.48e14..1.51e16 => the
+            live-book band is [6.5e14, 4.4e16], not [3.88e16, 4.39e16] (4-pin artefact); 12-order separation
+            from the empty-book band survives. (5) M-283 watch @26,726,814: 0 violations/80 lane-trials
+            (stETH -10/14, weETH 0/1, USDC -34,523/35,099, USDT -5,933/6,420); 8/8 impl SAME, 4/4 keccaks ==
+            baseline, paused IPOR_012, slot 1, coverage 1.035309/1.000000/1.007652/1.052689, stETH wall
+            1.960363388061523437 ipstETH = 7.511% of LP (third-party vault), weETH 1 pair.
+            No payable candidate; S28 verdict unchanged.
 
+prev      : tick s53 2026-12-28T05:40Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s53 = the S79 open item
+            "pre-23.88M closes unenumerated" measured: 156 in-scope stETH closes under a predecessor impl set,
+            legacy book readable, legacy N missing. Detail in findings/S80-PRE-ERA-UPGRADE-AND-LEGACY-CLOSES.md
+            (M-279..M-283) and the s53 block in decisions.md. Harness: findings/harness/pre-era-close-census.py;
+            raw: findings/snapshots/pre-era-close-20261228T0540Z/ + findings/snapshots/watch-20261228T0540Z/.
+            Next (s54): slot-discovery of the legacy rate numerator on 0x08a8Ec03, then the two-column
+            book/identity test over the 156 closes; attribute the 21 unknown-selector rows.
 prev      : tick s51 2026-12-28T05:03Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
             file position, see the clock note in decisions.md). (POST-WINDOW read-only. s51 = CLOSE-WRITE RULE
             TESTED OUT OF SAMPLE + CLOSE CENSUS EXTENDED (S78/M-267..M-272), head 26,727,629 (0x197d0cd, drpc =
