@@ -98,7 +98,7 @@ def rpc(method, params):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     for attempt in range(4):
         try:
-            req = urllib.request.Request(RPC, data=body, headers={"content-type": "application/json"})
+            req = urllib.request.Request(RPC, data=body, headers={"content-type": "application/json", "user-agent": "nyx-readonly/1.0"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 j = json.loads(r.read())
             if "error" in j:

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T02:52:00Z",
+ "updated": "2026-12-28T03:20:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -345,7 +345,7 @@
    "at": "2026-12-28T02:52:00Z"
   }
  },
- "next": "s45: (a) standing watch at a fresh pin (six probes) + re-run four-pool-exit-gap.py at the same pin to keep the trigger-3 test on a moving state; (b) if any weETH lp/supply delta appears, re-run the M-228 boundary test; (c) otherwise a static review only if an impl slot or ipToken keccak changes. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
+ "next": "s47: (1) run exit-gap-sweep.py as the per-tick watch and extend the window backwards until the archive endpoint refuses, recording where; (2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair; (3) static review ONLY if an impl slot or ipToken keccak changes; (4) do not re-open the closed classes (approval, transfer/ledger census, rebase-vs-flow, rounding/lens formula, legacy bucket-vs-lens, identities, freeze).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1982,5 +1982,46 @@
   "M-233_ipsteth_supply_exact": "totalSupply == slot4 storage == sum(mint)-sum(burn) = 26099860015917816652 at 11 pins; the 2,915-wei 'gap' was float v/1e18 display artifact (also in S68 sec.4 table) => M-215 stands; S68 table corrected",
   "M-234_four_lane_lens_and_exit_gap": "at block 26,725,829 lens == half_up(lp*1e18/supply) 4/4 incl legacy USDC/USDT (lp = getAmmBalance word[2]); full-supply gap stETH -2 wei, weETH 0, USDC -7282 wad, USDT -1156 wad, all within half-up bound (14/1/35099/6420) => S70 trigger 3 not violated; fee absorbs",
   "verdict": "no finding; S28 verdict unchanged; post_window_readonly"
+ },
+ "s45_multirpc_watch": {
+  "tick": "2026-12-28T02:41Z-02:52Z",
+  "pin": 26725910,
+  "verdict": "no payable candidate; cross-RPC byte-equality PASS (3 providers); no upgrade; no weETH flow; trigger 3 ok 4/4",
+  "findings": "S72-MULTIRPC-WATCH.md",
+  "measurements": [
+   "M-235",
+   "M-236",
+   "M-237",
+   "M-238",
+   "M-239",
+   "M-240"
+  ]
+ },
+ "s46_exit_gap_sweep": {
+  "tick": "2026-12-28T03:04Z-03:20Z",
+  "pin": 26725904,
+  "block_hash": "0xc2ced89db4311d86a02762de2b138c6fb4e7c6b6ea6b71f4d46b59d4f2baa71a",
+  "verdict": "no payable candidate; 20-pin sweep 0 trigger-3 violations in 60 lane-trials; rate==half_up 80/80; weETH zero-flow >=136,800 blocks",
+  "worst_gaps": {
+   "stETH": -11,
+   "weETH": 0,
+   "USDC": -33763,
+   "USDT": -5953
+  },
+  "bounds": {
+   "stETH": 14,
+   "weETH": 1,
+   "USDC": 35099,
+   "USDT": 6420
+  },
+  "head_anomaly": "S72 pin 26,725,910 is 6 blocks ABOVE the head both providers serve (26,725,904) - reorg or lagging upstream, UNKNOWN",
+  "findings": "S73-EXIT-GAP-SWEEP.md",
+  "measurements": [
+   "M-241",
+   "M-242",
+   "M-243",
+   "M-244",
+   "M-245"
+  ]
  }
 }

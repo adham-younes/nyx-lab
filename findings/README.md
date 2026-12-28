@@ -40,6 +40,7 @@
 - `S9-STETH-LP-ROUNDTRIP.md` — S9 — stETH LP round-trip measured on fork: −0.505%, no value leak
 
 - `S71-IPTOKEN-SIGNATURE-AND-SUPPLY-AUDIT.md` — S71 — ipToken signature surface (EMPTY: no permit/EIP-712 on any of the 4 tokens) + ipstETH supply audit (totalSupply == slot-4 storage == event ledger; the 2,915-wei "gap" was a float display artifact, S68 table corrected) + four-lane half-up lens and full-supply exit gap at one block (trigger 3 not violated) — no candidate
+- `S73-EXIT-GAP-SWEEP.md` — S73 — multi-pin exit-gap sweep (20 pins / 20 days, 0 trigger-3 violations in 60 lane-trials; rate==half_up 80/80; weETH zero-flow >=136,800 blocks) + watch at 26,725,904 + the S72-pin-above-head anomaly — no candidate
 
 ## Zest V2 (Stacks/Clarity) — pivot track
 

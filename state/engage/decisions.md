@@ -1422,3 +1422,46 @@
   (M-205/206/210..213/232), the transfer/ledger census (M-214..217/M-233), rebase-vs-flow (M-207),
   rounding/lens formula (M-227..230/M-234), the legacy bucket-vs-lens relation (M-238), the identities, or the
   freeze class.
+
+- 2026-12-28T03:20Z | s46_exit_gap_sweep CLOSED as no-finding (S73/M-241..M-245,
+  findings/S73-EXIT-GAP-SWEEP.md, pin 26,725,904 `0xc2ced89d..f2baa71a`; new harness
+  findings/harness/exit-gap-sweep.py + user-agent patch on upgrade-watch-pin.py; read-only
+  eth_call/getStorageAt/getCode/getBlockByNumber; NO fork, NO tx, NO gate op). Chosen by procedure rank (a)+watch:
+  the S72 loop item, executed as a MULTI-PIN test instead of the single pin every prior tick used.
+- 2026-12-28T03:20Z | **M-241 (OBSERVED)**: cross-provider byte-equality at 26,725,904 PASS on 2/3 —
+  drpc and cloudflare return sha256[:16]=`287a51eb1cfe33f7`; publicnode answered HTTP 403 on eth_call
+  (transport fact, excluded, NOT a pool value).
+- 2026-12-28T03:20Z | **M-242 (OBSERVED, new anomaly)**: the S72 pin 26,725,910 is **6 blocks ABOVE the head
+  both providers serve** at 03:06Z (publicnode + drpc = 0x197ce90 = 26,725,904, ts 1798425671 vs S72's
+  ts 1798425743) ⇒ the S72 block is not on the chain currently served as head. Cause UNKNOWN (≥6-block reorg
+  or lagging/simulated upstream) — no claim made. HANDLED: all material S72 numbers re-measured here and its
+  conclusions hold, so nothing depends on the orphaned pin. Future ticks: always re-read `eth_blockNumber`
+  before pinning and never pin a block above it.
+- 2026-12-28T03:20Z | **M-243 (OBSERVED)**: watch @26,725,904 — 8/8 impl slots SAME, 4/4 ipToken keccaks ==
+  S30/S53/S71 baseline, router `paused()` reverts `IPOR_012`, reentrancy slot 1, stETH AM `maxWithdraw ==
+  convertToAssets` (NAV gap 0), vault idle 2.250764415184753447, `withdraw()` max 2.272047673456633642,
+  end-to-end redeem max 1.960361599922180175 ipstETH = 7.511 % of LP (unchanged; third-party vault ⇒ not payable).
+- 2026-12-28T03:20Z | **M-244 (OBSERVED, new)**: 20-pin exit-gap sweep, step 7,200 blocks (one Lido rebase),
+  blocks 26,589,104..26,725,904 (136,800 blocks ≈ 20 days): **0 trigger-3 violations in 60 lane-trials**, and
+  `rate == half_up(lp*1e18/supply)` on **80/80** (pool,pin) pairs. Worst gaps: stETH −11 (bound 14, 78.6 %),
+  weETH 0 (1), USDC −33,763 (35,099, **96.2 %**), USDT −5,953 (6,420, 92.7 %). ⇒ the `supply/2e18+1` bound is
+  TIGHT, not slack: legacy-lane payability rests on the composed half-up arithmetic (S70/M-230), and a
+  hypothetical 1-block over-payout would have shown as `gap < −bound` — none in 20 samples.
+- 2026-12-28T03:20Z | **M-245 (OBSERVED)**: weETH supply 438,684,912,160,995,870 and LP 486,320,372,188,819,783
+  are BYTE-IDENTICAL at all 20 pins ⇒ zero weETH flow over **≥136,800 blocks** (extends M-223/M-228/M-236:
+  21,086 → 50,511 → 136,800). The M-228 boundary test was NOT re-run (its trigger condition, a weETH lp/supply
+  delta, did not occur). Flow-detector positive control: stETH/USDC/USDT each show 20 distinct (supply,lp)
+  pairs, weETH 1 ⇒ the detector distinguishes a moving lane from a static one.
+- 2026-12-28T03:20Z | METHOD (binding, two rules): (1) a single-pin solvency check is not a solvency test —
+  sample many pins and report the WORST gap, with a lane that is known to move as a positive control, or a
+  broken probe looks exactly like a static pool. (2) Check `eth_blockNumber` against the pin before reading:
+  the archive endpoint will happily serve a block above the public head, and a reorg then silently orphans
+  every number in the tick.
+- 2026-12-28T03:20Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window);
+  renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T03:20Z | Queued next (s47): (a) run `exit-gap-sweep.py` as the per-tick watch and extend the
+  window backwards until the archive endpoint refuses, recording where it refuses; (b) re-run the M-228 weETH
+  boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair; (c) static review ONLY if an
+  impl slot or ipToken keccak changes. Do NOT re-open: approval class (M-205/206/210..213/232), transfer/ledger
+  census (M-214..217/M-233), rebase-vs-flow (M-207), rounding/lens formula (M-227..230/M-234/M-244), legacy
+  bucket-vs-lens relation (M-238), identities, or the freeze class.

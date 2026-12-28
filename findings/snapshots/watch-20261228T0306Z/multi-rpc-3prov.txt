@@ -1,0 +1,25 @@
+pin=0x197ce10  providers_ok=2/3
+  https://ethereum-rpc.publicnode.com        FAIL HTTP Error 403: Forbidden
+  https://eth.drpc.org                       ok  287a51eb1cfe33f7
+  https://cloudflare-eth.com                 ok  287a51eb1cfe33f7
+
+cross-provider byte-equality: PASS
+block 26725904 hash 0xc2ced89db4311d86a02762de2b138c6fb4e7c6b6ea6b71f4d46b59d4f2baa71a ts 1798425671
+
+pool                      supply                        lp                  rate   gap(lp-gross)   bound  trigger3
+stETH       26099860015917816652      30354347648316855518   1163008063254144137               7      14  ok
+weETH         438684912160995870        486320372188819783   1108586957762390199               0       1  ok
+USDC     70196480103912275467038   92612546189726717683080   1319333192385598303           -1472   35099  ok
+USDT     12839637170776289259984   17054682979555879086551   1328283872255616596           -4961    6420  ok
+
+pool         open swaps (cpf/npf/crf/nrf) — all zero => lp carries no swap liability
+stETH  0 / 0 / 0 / 0
+weETH  0 / 0 / 0 / 0
+USDC   0 / 0 / 0 / 0
+USDT   0 / 0 / 0 / 0
+
+pool               storage.getBalance() words [0..4]  lp-in-buckets
+stETH  [0, 0, 360000000000000000, 711770259375914196, 0]  not a raw bucket
+weETH                                 [0, 0, 0, 0, 0]  not a raw bucket
+USDC   [0, 0, 91357971575726717683080, 89316402963000000000000]  not a raw bucket
+USDT   [0, 0, 16872119761555879086551, 17019482702000000000000]  not a raw bucket

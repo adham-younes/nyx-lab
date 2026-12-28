@@ -2,7 +2,24 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T02:52Z  (POST-WINDOW read-only. s45 02:52Z = CROSS-RPC REPRODUCIBILITY +
+updated   : tick 2026-12-28T03:20Z  (POST-WINDOW read-only. s46 03:20Z = MULTI-PIN EXIT-GAP SWEEP +
+            STANDING WATCH (S73/M-241..M-245), pin 26,725,904 (0xc2ced89d..f2baa71a, ts 1798425671).
+            (1) M-241: cross-provider byte-equality PASS on drpc+cloudflare (sha256[:16]=287a51eb1cfe33f7);
+            publicnode answered 403 on eth_call (transport fact, excluded). (2) M-242 NEW ANOMALY: the S72
+            pin 26,725,910 is 6 blocks ABOVE the head both providers serve (26,725,904, ts 72 s earlier) =>
+            reorg or lagging upstream, UNKNOWN; every S72 number that matters was re-measured at this pin and
+            all its conclusions hold. (3) M-243 watch: 8/8 impl slots SAME, 4/4 ipToken keccaks == baseline,
+            paused() IPOR_012, stETH AM NAV gap 0, exit wall unchanged (1.960361599922180175 ipstETH =
+            7.511% of LP, third-party vault => not payable). (4) M-244 NEW: 20-pin sweep (step 7,200 blocks =
+            one Lido rebase, 26,589,104..26,725,904, 136,800 blocks) => 0 trigger-3 violations in 60
+            lane-trials and rate==half_up(lp*1e18/supply) on 80/80 (pool,pin) pairs; worst gaps stETH -11/14,
+            weETH 0/1, USDC -33,763/35,099 (96.2% of bound), USDT -5,953/6,420 (92.7%) => the half-up bound
+            is TIGHT, so full-supply payability rests on the arithmetic (S70/M-230), not on state slack; no
+            1-block over-payout exists in 20 samples. (5) M-245: weETH supply/lp byte-identical at all 20 pins
+            => zero weETH flow over >=136,800 blocks (21,086 -> 50,511 -> 136,800); M-228 boundary test not
+            re-run (its trigger, a weETH delta, did not occur). Flow detector positive control: stETH/USDC/
+            USDT 20 distinct (supply,lp) pairs, weETH 1. No payable candidate; S28 verdict unchanged.)
+prev      : tick 2026-12-28T02:52Z  (POST-WINDOW read-only. s45 02:52Z = CROSS-RPC REPRODUCIBILITY +
             STANDING WATCH + LEGACY-BUCKET/LENS IDENTITY (S72/M-235..M-240), pin 26,725,910
             (0x63def46a..cb4b9c). (1) M-235: the full payload (4 pools x supply/LP/rate/getBalance words +
             4x getBalancesForOpenSwap + block identity) is BYTE-IDENTICAL on 3 independent providers

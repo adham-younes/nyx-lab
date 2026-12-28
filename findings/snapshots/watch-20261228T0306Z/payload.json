@@ -1,0 +1,98 @@
+{
+ "block": {
+  "hash": "0xc2ced89db4311d86a02762de2b138c6fb4e7c6b6ea6b71f4d46b59d4f2baa71a",
+  "number": 26725904,
+  "parentHash": "0x156cf053d9c4d91d95a2222bfcd2b01be84ee5f522cf575fb5f2b9e993b3dee4",
+  "timestamp": 1798425671
+ },
+ "openSwap": {
+  "USDC": {
+   "collateralPayFixed": 0,
+   "collateralReceiveFixed": 0,
+   "notionalPayFixed": 0,
+   "notionalReceiveFixed": 0
+  },
+  "USDT": {
+   "collateralPayFixed": 0,
+   "collateralReceiveFixed": 0,
+   "notionalPayFixed": 0,
+   "notionalReceiveFixed": 0
+  },
+  "stETH": {
+   "collateralPayFixed": 0,
+   "collateralReceiveFixed": 0,
+   "notionalPayFixed": 0,
+   "notionalReceiveFixed": 0
+  },
+  "weETH": {
+   "collateralPayFixed": 0,
+   "collateralReceiveFixed": 0,
+   "notionalPayFixed": 0,
+   "notionalReceiveFixed": 0
+  }
+ },
+ "pools": {
+  "USDC": {
+   "bound": 35099,
+   "gap_hu": -1472,
+   "gross_hu": 92612546189726717684552,
+   "lp": 92612546189726717683080,
+   "lp_src": "router.getAmmBalance().word[2]",
+   "rate": 1319333192385598303,
+   "storage_getBalance": [
+    0,
+    0,
+    91357971575726717683080,
+    89316402963000000000000
+   ],
+   "supply": 70196480103912275467038
+  },
+  "USDT": {
+   "bound": 6420,
+   "gap_hu": -4961,
+   "gross_hu": 17054682979555879091512,
+   "lp": 17054682979555879086551,
+   "lp_src": "router.getAmmBalance().word[2]",
+   "rate": 1328283872255616596,
+   "storage_getBalance": [
+    0,
+    0,
+    16872119761555879086551,
+    17019482702000000000000
+   ],
+   "supply": 12839637170776289259984
+  },
+  "stETH": {
+   "bound": 14,
+   "gap_hu": 7,
+   "gross_hu": 30354347648316855511,
+   "lp": 30354347648316855518,
+   "lp_src": "treasury.getLiquidityPoolBalance()",
+   "rate": 1163008063254144137,
+   "storage_getBalance": [
+    0,
+    0,
+    360000000000000000,
+    711770259375914196,
+    0
+   ],
+   "supply": 26099860015917816652
+  },
+  "weETH": {
+   "bound": 1,
+   "gap_hu": 0,
+   "gross_hu": 486320372188819783,
+   "lp": 486320372188819783,
+   "lp_src": "treasury.getLiquidityPoolBalance()",
+   "rate": 1108586957762390199,
+   "storage_getBalance": [
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "supply": 438684912160995870
+  }
+ }
+}
