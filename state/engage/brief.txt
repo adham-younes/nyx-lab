@@ -2,7 +2,18 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T01:55Z  (POST-WINDOW read-only. s43 01:55Z = weETH BACKING CLOSED
+updated   : tick 2026-12-28T02:12Z  (POST-WINDOW read-only. s44 02:12Z = LENS ROUNDING MODE
+            IDENTIFIED (S70/M-227..M-230): the S69 1-wei UNKNOWN is CLOSED. 8 pins 7,200 blocks apart on
+            stETH (8 distinct remainders): lens == half_up(LP*1e18/supply) 8/8, floor refuted at the 5 pins
+            where rem>S/2, ceil refuted at the 3 pins where rem<S/2 => IporMath.division (x+y/2)/y, exactly
+            the formula S25 read in source; no ceiling, no lens-wide rule. weETH at the same 8 pins:
+            LP/supply BYTE-IDENTICAL (extends M-223 zero-flow 21,086 -> 50,400 blocks) and the boundary test
+            half_up(LP-1)/LP/(LP+1) = ...197/...199/...201 vs lens ...199 REFUTES the "LP is 1 wei larger"
+            explanation => the lens reads treasury.getLiquidityPoolBalance() to the wei. CORRECTION to S69
+            sec.4: with the deployed half-up the full-supply weETH gross == LP exactly (exit gap 0, not +1;
+            the +1 was floor-division of the gross); stETH worst-case gross = LP+13 wei = supply/2e18, eaten
+            by the 0.5% fee => not payable. No payable candidate.)
+            prev      : tick 2026-12-28T01:55Z  (POST-WINDOW read-only. s43 01:55Z = weETH BACKING CLOSED
             (S69/M-219..M-226): read through the weETH lane's own route (service immutables -> treasury
             proxy 0xcc2f..4196 -> storage proxy 0x77fe..e3b5 -> weETH), NOT the reverting legacy lens.
             LP 0.486320372188819783 == float, buckets 0 (delta 0); AM vault 0x087b..a860 EMPTY
@@ -183,19 +194,18 @@ updated   : tick 2026-12-28T01:55Z  (POST-WINDOW read-only. s43 01:55Z = weETH B
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) DONE this tick = weETH backing measured on the weETH lane (S69/M-219..M-226): 100% float, AM
-      empty, backed 1.108587, exit gap +1 wei, zero flow over 21,086 blocks, no hidden leg, no upgrade.
-      (a0) THREE candidate next units, ranked:
-      (a0-1) the 1-wei lens-vs-floor anomaly on weETH (UNKNOWN, benign-sized): discriminate in ONE cheap probe
-      by recomputing the rate from each candidate LP source the lens could read (treasury.getLiquidityPoolBalance
-      vs float+maxWithdraw-buckets vs the lens's own getter) at a single pin, plus a multi-pin sweep via tenderly
-      archive to see if the +1 appears on any pool with a different remainder. Close as rounding artefact or
-      name the source; do not re-open as a finding either way (1e-18 weETH).
-      (a0-2) NEW SURFACE not yet measured: the ipToken *mint* leg rounding on BaseV1 (provide mints
-      amount*1e18/rate floor, redeem pays ipTokenAmount*rate/1e18 floor then *(1-fee)) — build the exact
-      per-cycle gain/loss table for weETH/stETH at the measured rates WITHOUT a fork (pure arithmetic from the
-      pinned numbers + S33/M-110 source), then state whether any cycle is positive. This is the last cheap
-      "rounding book" cell that S63 only did for the 6-decimal legacy pools.
+Next: (a) DONE this tick = LENS ROUNDING MODE (S70/M-227..M-230): half-up, 8/8 stETH pins with 8 distinct
+      remainders (floor refuted 5x, ceil refuted 3x), weETH boundary test refutes a 1-wei LP offset =>
+      the S69 UNKNOWN is closed as IporMath.division (x+y/2)/y on LP=treasury.getLiquidityPoolBalance();
+      S69 sec.4 exit gap corrected to 0 wei (the +1 was floor-division of the gross).
+      (a0) TWO candidate next units, ranked:
+      (a0-1) [was a0-2, now top] the ipToken *MINT/REDEEM* leg rounding book on BaseV1, computed WITHOUT a
+      fork from the pinned numbers + S33/M-110 source: mint = division(asset*1e18, rate) half-up (S25), redeem
+      gross = division(ip*rate,1e18) half-up, net = division(gross*(1e18-fee),1e18) half-up. Build the exact
+      per-cycle table for stETH + weETH at the measured rates (1.163008318706372211 / 1.108586957762390199)
+      and state whether ANY deposit->redeem cycle is positive after the 0.5% fee; bound the half-up advantage
+      per call. This is the last cheap rounding-book cell (S63 did only the 6-decimal legacy pools; S70/M-230
+      already bounded the full-supply over-shoot at supply/2e18 wei).
       (a0-3) out-of-scope dependency the in-scope code trusts (the last class in decisions.md): ether.fi
       LiquidityPool `getTotalEtherClaimOf` accounting — read the deployed ether.fi source for the claim formula
       and decide whether a gift of eETH to the in-scope router can be re-claimed through the weETH ETH branch

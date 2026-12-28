@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T01:52:00Z",
+ "updated": "2026-12-28T02:12:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -340,7 +340,7 @@
    "at": "2026-12-28T01:52:00Z"
   }
  },
- "next": "s43: (a) weETH backing via treasury/pools-service route (lens reverts IPOR_017); (b) standing watch at a fresh pin, SIX probes, FIVE falsification triggers",
+ "next": "s44b: (a) ipToken mint/redeem rounding book on BaseV1 (pure arithmetic, no fork) for stETH+weETH at the S70-measured rates; (b) ether.fi getTotalEtherClaimOf claim-consumption invariant; (c) standing watch at a fresh pin, SIX probes, FIVE falsification triggers. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1525,6 +1525,29 @@
    "claim": "independent re-derivation of M-184/M-185 with a DIFFERENT harness (iptoken-mintburn-ledger.py, windows anchored at each token's own deploy block: ipUSDC 15,346,526 / ipUSDT 15,346,522, 1,138 windows each, 12 pins 16..26M+head). All quantities identical to S57/pin 26,719,054: ipUSDC 4,190 logs (1,417/1,227/1,546), net 70,196,480,103,912,275,467,038 == supply; ipUSDT 2,516 logs (676/680/1,160), net 12,839,637,170,776,289,259,984 == supply; 12/12 pins 0 wei each. Combined the two runs cover 19 distinct pins.",
    "kind": "OBSERVED",
    "artifact": "findings/S58-LEGACY-IPTOKEN-LEDGER-CROSSCHECK.md"
+  },
+  "M-227_lens_steth_8pins_halfup": {
+   "at": "2026-12-28T02:08:00Z",
+   "pin": 26725718,
+   "claim": "8 stETH BaseV1 pins 7,200 blocks apart (26,675,318..26,725,718, supply constant 26099860015917816652): router.getIpTokenExchangeRate(stETH) == half_up(LP*1e18/supply) at 8/8 pins with 8 DISTINCT remainders; 5 pins rem>S/2 give lens=floor+1 (floor refuted), 3 pins rem<S/2 give lens=floor (ceil refuted).",
+   "raw": "findings/snapshots/rate-rounding-sweep-20261228T0204Z/sweep.json"
+  },
+  "M-228_lens_weeth_lp_boundary": {
+   "at": "2026-12-28T02:08:00Z",
+   "pin": 26725718,
+   "claim": "weETH at the same 8 pins (26,675,318..26,725,718 = 50,400 blocks): LP 486320372188819783 and supply 438684912160995870 BYTE-IDENTICAL (extends M-223 zero-flow 21,086->50,400 blocks); lens 1108586957762390199 == half_up(LP) at every pin. Boundary test: half_up(LP-1)=...197, half_up(LP)=...199, half_up(LP+1)=...201, so a lens reading LP+1 wei would return ...201 => the 'LP is 1 wei larger' explanation is REFUTED.",
+   "raw": "findings/snapshots/rate-rounding-sweep-20261228T0204Z/sweep.json"
+  },
+  "M-229_lens_formula_halfup": {
+   "at": "2026-12-28T02:08:00Z",
+   "claim": "INFERRED: deployed lens rate = IporMath.division(LP*1e18, totalSupply) half-up (x+y/2)/y with LP=treasury.getLiquidityPoolBalance() to the wei; matches S25's deployed-source read and S63's half-up delta. The S69/M-222 1-wei UNKNOWN is CLOSED as a rounding mode (weETH remainder was above half, stETH's below) - no ceiling, no lens-wide rule, no LP discrepancy.",
+   "raw": "findings/S70-RATE-ROUNDING-MODE.md"
+  },
+  "M-230_exit_gap_correction": {
+   "at": "2026-12-28T02:10:00Z",
+   "pin": 26725718,
+   "claim": "OBSERVED correction to S69 sec.4: with the deployed half-up _redeem, full-supply gross = division(supply*rate,1e18) = 486320372188819783 == treasury LP EXACTLY (exit gap 0 wei, not +1); S69's ...782 is the floor of the product. stETH at head: gross = 30354354315584248997 = LP+13 wei; general bound supply/2e18 wei (13 for stETH, 0 for weETH), absorbed by the 0.5% redeem fee (weETH fee retained 2431601860944099 wei) => NOT PAYABLE.",
+   "raw": "findings/S70-RATE-ROUNDING-MODE.md"
   }
  },
  "watch_tick_26718543": {
@@ -1924,5 +1947,17 @@
    "claim": "S68/M-217's weETH-backing UNKNOWN is CLOSED: backed 1.108587 by the pool's own LP claim (excess = accrued yield), exit covered to the wei, 100% float, no hidden leg, zero flow. S32 freeze margin reproduces (100%). No finding; S28 verdict unchanged."
   },
   "method_note": "S68's 'backing' stage used the LEGACY pools-service config getter, which answers IPOR_017 for BaseV1 assets. Correct route for stETH/weETH = the pools service immutables."
+ },
+ "s44_rate_rounding": {
+  "finding": "findings/S70-RATE-ROUNDING-MODE.md",
+  "harness": "findings/harness/exchange-rate-rounding-sweep.py",
+  "head_block": 26725718,
+  "raw": "findings/snapshots/rate-rounding-sweep-20261228T0204Z/sweep.json",
+  "rpc": "head https://ethereum-rpc.publicnode.com ; historical https://gateway.tenderly.co/public/mainnet (archive)",
+  "M-227_lens_steth_8pins_halfup": "8/8 half_up, 5x floor refuted, 3x ceil refuted, 8 distinct remainders",
+  "M-228_lens_weeth_lp_boundary": "LP/supply byte-identical across 50,400 blocks; lens==half_up(LP); LP\u00b11 => lens\u00b12",
+  "M-229_lens_formula_halfup": "IporMath.division half-up on treasury LP; S69 UNKNOWN CLOSED as rounding mode",
+  "M-230_exit_gap_correction": "full-supply weETH gross == LP exactly (gap 0 not +1); stETH over-shoot 13 wei = supply/2e18; not payable",
+  "verdict": "no finding; S69 UNKNOWN closed; S28 verdict unchanged"
  }
 }
