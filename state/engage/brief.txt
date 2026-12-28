@@ -2,7 +2,41 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick s51 2026-12-28T05:03Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+updated   : tick s52 2026-12-28T05:26Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s52 = THE CLOSE-WRITE
+            RULE FOUND + A POOL-CONTAMINATION CORRECTION OF THE 13-CLOSE SAMPLE (S79/M-273..M-278), head
+            26,726,702 (0x197d12e, hash 0x2a418f1b..d4fa, ts 1,798,435,295 = 05:21:35Z; drpc = publicnode).
+            (1) M-273: S78/M-272.1 RESOLVED as a TARGET error - getBalancesForOpenSwap() (0x6c2c986e) lives on
+            the AmmStorage 0x08a8Ec03..97c6 and answers at EVERY pin tested (24,598,196 = (0,0,1.8e18,1800e18);
+            24,598,197 = (0,0,0,0); 24,726,190 = (0.45,450,0.8,400)e18, reproducing S77/M-253; head = (0,0,0,0)),
+            while the AmmTreasuryEth 0x63395EDA..eE4E reverts 0x at all four INCLUDING HEAD => the selector is
+            simply not on that contract. "The book is unreadable at era pins" is WITHDRAWN; R-book was never
+            untestable. (2) M-274: the 13-close sample was POOL-CONTAMINATED - the router emits the same
+            CloseSwap topic (0xce32d7dd..f01a0) for every AMM. Unwrapping batchExecutor (0x8adc2cfd) and
+            reading the inner selector splits the 13 into 7 stETH closes (166/167/168/169/170/171/172 =
+            0x9606f781) and 6 others (1375 Usdc, 461 Usdt, 1376+462 = Usdc+Usdt in ONE tx, 1377 Usdc,
+            1378 Usdc, 463 Usdt). (3) M-275: on the corrected 7-close sample R-book-after (write <=>
+            book(b) == (0,0,0,0)) HOLDS 7/7 - 168/169/172 empty the book and land tight (-10/+80/+89 wei),
+            166/167/170/171 leave it live and stay stale (+2.67e16/+1.27e16/-4.02e16/-2.95e16); R-book-before
+            is REFUTED 0/3. The 3 "false positives" that made S78 score the rule 10/13 are exactly the
+            non-stETH closes. (4) M-276: the rule is a STATE property, not an event property - 10 arbitrary
+            pins (no close) separate 6/6 EMPTY => |gap| <= 95 wei from 4/4 LIVE => |gap| 3.88e16..4.39e16,
+            a 14-order margin. S74/M-250's "third term" and S75/M-256's sawtooth are the same fact: the rate
+            accrues while a swap is open and snaps to GLPB when the book empties. (5) M-277 RECORD DEFECT:
+            S78's "head 26,727,629 (0x197d0cd)" is a hand-conversion slip - 0x197d0cd = 26,726,605, so its
+            24,900,000-26,727,700 window over-ran the head by ~1,095 blocks (harmless: no logs above head) and
+            the dormant span is 1,878,133 blocks, not 1,879,131. (6) M-278: payability unchanged and slightly
+            tighter - worst over-claim (N > GLPB) is 214.2 ppm at 24,830,000 (4.3875e16 wad) vs the 5,000 ppm
+            fee, 23x margin; the stale-low direction is the one that coincides with an open liability
+            (0.25-1.8 stETH collateral on a 183-204k stETH pool). (7) Standing watch at the pin: 20-pin
+            exit-gap sweep step 7,200 = 0 violations/80 lane-trials (worst stETH -12/14, USDC -33,246/35,099,
+            USDT -5,960/6,420, weETH 0/1); 8/8 impl SAME, 4/4 ipToken keccaks == baseline, router.paused()
+            IPOR_012, reentrancy slot 1, coverage 1.035309/1.000000/1.007652/1.052689, stETH exit wall
+            1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable), weETH flow
+            detector still 1 distinct (supply,lp) pair => M-228 boundary test NOT re-run.
+            No payable candidate; S28 verdict unchanged.)
+
+prev      : tick s51 2026-12-28T05:03Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
             file position, see the clock note in decisions.md). (POST-WINDOW read-only. s51 = CLOSE-WRITE RULE
             TESTED OUT OF SAMPLE + CLOSE CENSUS EXTENDED (S78/M-267..M-272), head 26,727,629 (0x197d0cd, drpc =
             publicnode = mevblocker).
@@ -355,33 +389,34 @@ prev      : tick 2026-12-28T02:50Z  (POST-WINDOW read-only. s44b 02:50Z = WATCH 
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) DONE this tick = THE S76 RESIDUAL FORMULA (S77/M-263..M-266). Answer: N is CARRIED across a
-      close (5/6), the gap absorbs dGLPB, and there is no "book empty => write" rule (swap 172 refutes it).
-      The class is bounded: era max 489 ppm vs 5,000 ppm fee, and a payable close needs ~1,023 stETH of GLPB
-      movement vs 0.106 stETH observed. The close-driven exit-gap class is CLOSED for 24.4M-24.9M.
-      (a1) routine = per-tick watch INSIDE the valid window: `exit-gap-sweep.py` at a fresh pin >= 24,926,190,
-      step 7,200 x 20 (subsumes the single-pin drift check); re-read `eth_blockNumber` BEFORE pinning. In the
-      24.4M-24.9M era a non-zero gap is NORMAL (M-256 sawtooth) - report the pin's distance from the last
-      close (M-263 gives the 6 close blocks) instead of calling it a violation.
-      (a2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair.
+Next: (a) DONE this tick = THE S77/S78 RESIDUAL: the deciding condition for the stETH rate write is the
+      OPEN-SWAP BOOK (S79/M-273..M-278). N tracks GLPB while the book is empty and accrues while it is live;
+      the write happens at the close that empties it (7/7 events, 10/10 state pins). Two corrections stand:
+      the 13-close sample was 7 stETH + 6 other pools, and S78/M-272.1 was a wrong-target call, not state.
+      (a1) routine = per-tick watch: re-read eth_blockNumber, then `exit-gap-sweep.py <head> 7200 20` +
+      `upgrade-watch-pin.py <head>`; report the gap together with the BOOK state at the pin (S79: live book
+      => 1e16-scale stale gap is NORMAL; empty book => the gap must be <= ~100 wei, and any |gap| > 1e13 with
+      an EMPTY book is a NEW anomaly worth a tick).
+      (a2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair
+      (still 1 as of s52).
       (a3) re-open static review ONLY if an impl slot or an ipToken keccak changes.
-      (b) the only remaining open thread in the era is the CAUSE of the single N write at swap 169
-      (S77/M-265) - it changes no current claim and no payability number, so rank it BELOW any new reachable
-      surface. A cheaper candidate than static source review: enumerate the OTHER stETH closes outside this
-      era (pre-24.4M, where the pool was much larger: USDC-era supply 2.48M) with the same three-point test
-      and see whether an N write correlates with a pool returning to zero AM exposure rather than zero swaps.
-      (c) RPC ROUTING (re-measured 2026-12-28T04:05Z): head-state eth_call -> eth.drpc.org / publicnode /
-      gateway.tenderly.co/public/mainnet; ARCHIVE eth_call -> eth.drpc.org AND tenderly (verified again this
-      tick at 24,450,000); DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows, 5-20 per POST
-      (50 windows / 0 failures this tick).
+      (b) cheap extension if a tick needs work: enumerate pre-23,880,000 stETH closes (same filter, then
+      `close-pool-classify.py`) and run the two-column book/identity test on them - that is now the ONLY way
+      to add events to the 7-close sample. Do not score any per-pool rate rule on an unclassified sample.
+      (c) RPC ROUTING (re-measured 2026-12-28T05:26Z): head + ARCHIVE eth_call -> eth.drpc.org /
+      ethereum-rpc.publicnode.com (both answered archive calls at 24.598M this tick); DEEP eth_getLogs ->
+      rpc.mevblocker.io, 10,000-block windows. drpc rejects eth_call batches > 3 (S78/M-272.2). urllib needs
+      an explicit user-agent or drpc answers HTTP 403 on archive eth_call.
       (d) do NOT re-open: the approval class, the transfer/ledger census, rebase-vs-flow, the head-era
       rounding/lens formula, the legacy bucket-vs-lens relation, the identities, the freeze class, "does the
-      era rate equal GLPB" (NO - it is an accrual), or the close-driven exit gap (CLOSED this tick, S77).
-      (e) METHOD (binding, added S77): (1) bound a class by ENUMERATING its events, not by sampling windows;
-      (2) test a rule against the case that should break it - find the SECOND instance of the trigger before
-      promoting a mechanism; (3) carried-vs-written needs a three-point dN (neighbours), not one delta;
-      (4) convert ppm to absolute units before declaring "not payable" - the size argument is stronger.
+      era rate equal GLPB" (NO - it is an accrual, and S79 says when it snaps), the close-driven exit gap
+      (CLOSED s50), or "what decides the rate write" (ANSWERED s52).
+      (e) METHOD (binding, added S79): (1) a CloseSwap log is pool-agnostic - unwrap batchExecutor and read
+      the inner selector before any per-pool claim; (2) test a getter on the contract that owns the state,
+      and check a "selector reverts" claim at a pin where the answer is known; (3) prefer the STATE predicate
+      to the EVENT predicate (14-order margin instead of a 7-row table); (4) record head pins as int(hex,16).
       (f) FIVE falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
       collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured (rate-adjusted);
-      any non-zero allowance from an in-scope owner to a spender that is not the router.
+      any non-zero allowance from an in-scope owner to a spender that is not the router. PLUS (s52): an
+      EMPTY book with |gap| > 1e13 wei.
       (g) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

@@ -42,6 +42,7 @@
 - `S71-IPTOKEN-SIGNATURE-AND-SUPPLY-AUDIT.md` — S71 — ipToken signature surface (EMPTY: no permit/EIP-712 on any of the 4 tokens) + ipstETH supply audit (totalSupply == slot-4 storage == event ledger; the 2,915-wei "gap" was a float display artifact, S68 table corrected) + four-lane half-up lens and full-supply exit gap at one block (trigger 3 not violated) — no candidate
 - `S73-EXIT-GAP-SWEEP.md` — S73 — multi-pin exit-gap sweep (20 pins / 20 days, 0 trigger-3 violations in 60 lane-trials; rate==half_up 80/80; weETH zero-flow >=136,800 blocks) + watch at 26,725,904 + the S72-pin-above-head anomaly — no candidate
 - `S78-PRE-ERA-CLOSE-WRITE-TEST.md` — S78 — close-write rule tested OUT OF SAMPLE (13 closes, identity-band labels; 3 tight / 10 stale; every simple rule refuted) + close census extended (8 closes in 23.88M-24.4M, ZERO in 24.9M-head = dormant 1,879,131 blocks) + payability re-bounded at 489 ppm vs 5,000 ppm fee — no candidate, post-window read-only
+- `S79-BOOK-WRITE-RULE.md` — S79 — the close-write rule **found**: `N` is re-derived exactly when the stETH open-swap book empties (7/7 close events, 10/10 state pins, 14-order separation); corrects the pool-contaminated 13-close sample (7 stETH + 6 USDC/USDT closes) and resolves S78/M-272.1 as a wrong-target call (the book getter lives on the AmmStorage, not the treasury) — no candidate, post-window read-only
 
 ## Zest V2 (Stacks/Clarity) — pivot track
 

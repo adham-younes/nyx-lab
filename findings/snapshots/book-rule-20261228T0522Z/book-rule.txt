@@ -1,0 +1,30 @@
+23966779 swap 166       write=False book(b-1)=(0,0,1.48187,1154.72)              book(b)=(0,0,1.18187,854.722)              empty_before=False empty_after=False
+24066887 swap 167       write=False book(b-1)=(0,0,1.18187,854.722)              book(b)=(0,0,0.654286,327.143)             empty_before=False empty_after=False
+24066893 swap 1375      write=False book(b-1)=(0,0,0.654286,327.143)             book(b)=(0,0,0.654286,327.143)             empty_before=False empty_after=False
+24067059 swap 168       write=True  book(b-1)=(0,0,0.654286,327.143)             book(b)=(0,0,0,0)                          empty_before=False empty_after=True
+24167252 swap 461       write=False book(b-1)=(0,0,0,0)                          book(b)=(0,0,0,0)                          empty_before=True empty_after=True
+24178163 swap 1376+462  write=False book(b-1)=(0,0,0,0)                          book(b)=(0,0,0,0)                          empty_before=True empty_after=True
+24276406 swap 1377      write=False book(b-1)=(0,0,0,0)                          book(b)=(0,0,0,0)                          empty_before=True empty_after=True
+24439473 swap 1378      write=False book(b-1)=(0,0,1.8,1800)                     book(b)=(0,0,1.8,1800)                     empty_before=False empty_after=False
+24448850 swap 463       write=False book(b-1)=(0,0,1.8,1800)                     book(b)=(0,0,1.8,1800)                     empty_before=False empty_after=False
+24598197 swap 169       write=True  book(b-1)=(0,0,1.8,1800)                     book(b)=(0,0,0,0)                          empty_before=False empty_after=True
+24820225 swap 170       write=False book(b-1)=(0.45,450,0.8,400)                 book(b)=(0.45,450,0,0)                     empty_before=False empty_after=False
+24848437 swap 171       write=False book(b-1)=(0.45,450,0,0)                     book(b)=(0.25,250,0,0)                     empty_before=False empty_after=False
+24848568 swap 172       write=True  book(b-1)=(0.25,250,0,0)                     book(b)=(0,0,0,0)                          empty_before=False empty_after=True
+control 24726190 book=(0.45,450,0.8,400)
+control 26726702 book=(0,0,0,0)
+
+--- rule evaluation (n=13, writes=3) ---
+R-book-before: tp=0 fp=3 fn=3 tn=7 -> REFUTED  (7/13)
+    counterexample block 24067059 swap 168 write=True rule_fires=False
+    counterexample block 24167252 swap 461 write=False rule_fires=True
+    counterexample block 24178163 swap 1376+462 write=False rule_fires=True
+    counterexample block 24276406 swap 1377 write=False rule_fires=True
+    counterexample block 24598197 swap 169 write=True rule_fires=False
+    counterexample block 24848568 swap 172 write=True rule_fires=False
+R-book-after: tp=3 fp=3 fn=0 tn=7 -> REFUTED  (10/13)
+    counterexample block 24167252 swap 461 write=False rule_fires=True
+    counterexample block 24178163 swap 1376+462 write=False rule_fires=True
+    counterexample block 24276406 swap 1377 write=False rule_fires=True
+
+book after each close: 23966779:(0,0,1.18187,854.722), 24066887:(0,0,0.654286,327.143), 24066893:(0,0,0.654286,327.143), 24067059:(0,0,0,0), 24167252:(0,0,0,0), 24178163:(0,0,0,0), 24276406:(0,0,0,0), 24439473:(0,0,1.8,1800), 24448850:(0,0,1.8,1800), 24598197:(0,0,0,0), 24820225:(0.45,450,0,0), 24848437:(0.25,250,0,0), 24848568:(0,0,0,0)

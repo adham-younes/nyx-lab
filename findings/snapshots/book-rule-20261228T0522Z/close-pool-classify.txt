@@ -1,0 +1,17 @@
+closeSwap topic0 = 0xce32d7ddca5b1d67776de259bd551dd18ed3ae4da75b77b8374e63d371fd01a0
+selectors: 0x9606f781=closeSwapsStEth, 0x260c0142=emergencyCloseSwapsStEth, 0xa5450264=closeSwapsUsdc, 0x8d723b03=emergencyCloseSwapsUsdc, 0xef04a40e=closeSwapsUsdt, 0xc7f6ab8a=emergencyCloseSwapsUsdt, 0x00afa614=closeSwapsWeEth, 0xf466f1f6=emergencyCloseSwapsWeEth, 0xd0aa46b1=closeSwapsDai, 0xe3dc8314=emergencyCloseSwapsDai
+
+23966779  swap=166  tx=0x9218a29b22  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5
+24066887  swap=167  tx=0x2f3c29e73a  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5
+24066893  swap=1375  tx=0x05a6391a8c  outer=batchExecutor inner=['closeSwapsUsdc']  calldata=1220B  topics=2  data_words=5
+24067059  swap=168  tx=0xd7c627aff1  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5
+24167252  swap=461  tx=0x862efc258c  outer=batchExecutor inner=['closeSwapsUsdt']  calldata=1220B  topics=2  data_words=5
+24178163  swap=1376  tx=0x43b5aeaecc  outer=batchExecutor inner=['closeSwapsUsdc', 'closeSwapsUsdt']  calldata=2372B  topics=2  data_words=5
+24178163  swap=462  tx=0x43b5aeaecc  outer=batchExecutor inner=['closeSwapsUsdc', 'closeSwapsUsdt']  calldata=2372B  topics=2  data_words=5
+24276406  swap=1377  tx=0x2756373e47  outer=batchExecutor inner=['closeSwapsUsdc']  calldata=1220B  topics=2  data_words=5
+24439473  swap=1378  tx=0x1cf6617c33  outer=batchExecutor inner=['closeSwapsUsdc']  calldata=1220B  topics=2  data_words=5
+24448850  swap=463  tx=0x20d89ba7ed  outer=batchExecutor inner=['closeSwapsUsdt']  calldata=1220B  topics=2  data_words=5
+24598197  swap=169  tx=0xcd629d3f27  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5
+24820225  swap=170  tx=0x79a404bc6c  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5
+24848437  swap=171  tx=0x3bfdfbef3d  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5
+24848568  swap=172  tx=0x7d3ed20c43  outer=batchExecutor inner=['closeSwapsStEth']  calldata=1220B  topics=2  data_words=5

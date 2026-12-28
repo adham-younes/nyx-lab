@@ -1714,3 +1714,53 @@
   Do NOT re-open: approval class, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy
   bucket-vs-lens relation, identities, freeze class, "era rate = GLPB" (NO — accrual), the close-driven exit gap
   (CLOSED s50), or the close-write rule (REFUTED as a class, bounded s51).
+
+- 2026-12-28T05:26Z (tick s52) | s52_book_write_rule FOUND (S79/M-273..M-278,
+  findings/S79-BOOK-WRITE-RULE.md, head 26,726,702 `0x197d12e` hash `0x2a418f1b…d4fa` ts 1,798,435,295,
+  drpc = publicnode; new harnesses findings/harness/book-write-rule.py + close-pool-classify.py; read-only
+  eth_call/eth_getLogs/eth_getTransactionByHash/eth_getBlockByNumber; NO fork, NO tx, NO gate op).
+  Chosen by procedure rank (a): the residual UNKNOWN S77/S78 named, after resolving the infrastructure
+  contradiction that had been used to declare it untestable.
+- 2026-12-28T05:26Z (tick s52) | **M-273 (OBSERVED)**: S78/M-272.1 is a TARGET ERROR, not state.
+  `getBalancesForOpenSwap()` = `0x6c2c986e` is an **AmmStorage** view: `0x08a8Ec03…97c6` answers at every pin
+  (24,598,196 = (0,0,1.8e18,1800e18); 24,598,197 = (0,0,0,0); 24,726,190 = (0.45,450,0.8,400)e18 — S77/M-253
+  reproduced exactly; head = (0,0,0,0)), while `0x63395EDA…eE4E` (AmmTreasuryEth) reverts `0x` at all four
+  **including head** ⇒ the selector is not on that contract. "The book is unreadable at era pins" WITHDRAWN.
+- 2026-12-28T05:26Z (tick s52) | **M-274 (OBSERVED)**: the 13-close sample was **pool-contaminated**.
+  `CloseSwap(uint256,address,uint256,address,uint256,uint256)` = `0xce32d7dd…f01a0` is emitted by the router
+  for every AMM. Unwrapping `batchExecutor(bytes[])` (`0x8adc2cfd`) gives the inner entry point: **7 stETH**
+  (166/167/168/169/170/171/172 = `0x9606f781`) and **6 other pools** (1375 Usdc, 461 Usdt, 1376+462 =
+  Usdc+Usdt in ONE tx, 1377 Usdc, 1378 Usdc, 463 Usdt). Every per-stETH-rate claim must be restricted to the 7.
+- 2026-12-28T05:26Z (tick s52) | **M-275 (OBSERVED)**: on the corrected sample **R-book-after HOLDS 7/7** —
+  write ⇔ book(b) == (0,0,0,0). 168/169/172 empty the book and land tight (−10/+80/+89 wei, `gap = GLPB − N`);
+  166/167/170/171 leave it live and stay stale (+2.67e16/+1.27e16/−4.02e16/−2.95e16). `R-book-before` is
+  REFUTED 0/3. The three "false positives" that scored S78's version 10/13 are exactly the non-stETH closes.
+- 2026-12-28T05:26Z (tick s52) | **M-276 (OBSERVED)**: the rule is a **state** property — 10 arbitrary pins
+  (no close at any) separate 6/6 EMPTY ⇒ |gap| ≤ 95 wei from 4/4 LIVE ⇒ |gap| 3.88e16..4.39e16 (14-order
+  margin). S74/M-250's "third term" and S75/M-256's sawtooth are the same fact: the rate accrues while a swap
+  is open and snaps to `GLPB` when the book empties. **The S77/M-265 residual is ANSWERED.**
+- 2026-12-28T05:26Z (tick s52) | **M-277 (OBSERVED, record defect)**: S78's "head 26,727,629 (`0x197d0cd`)"
+  is a hand-conversion slip — `0x197d0cd` = **26,726,605**, so its `24,900,000–26,727,700` window over-ran the
+  head by ~1,095 blocks (no logs exist above head, so the zero-close conclusion is unaffected) and the dormant
+  span is **1,878,133** blocks, not 1,879,131. Same failure mode as s49's `0x197d005` slip.
+- 2026-12-28T05:26Z (tick s52) | **M-278 (OBSERVED)**: payability unchanged, slightly tighter — worst
+  over-claim (`N > GLPB`) **214.2 ppm** at 24,830,000 (4.3875e16 wad) vs the 5,000 ppm fee (23× margin); the
+  deviation is *stale-low* precisely while a liability is open (0.25–1.8 stETH collateral on a 183–204k stETH
+  pool), so the direction is unfavourable to an attacker. **S28 verdict unchanged: no payable candidate.**
+- 2026-12-28T05:26Z (tick s52) | Standing watch at the pin: exit-gap sweep 20 pins step 7,200 ⇒ 0 violations /
+  80 lane-trials (worst stETH −12/14, USDC −33,246/35,099, USDT −5,960/6,420, weETH 0/1); 8/8 impl SAME, 4/4
+  ipToken keccaks == baseline, `router.paused()` IPOR_012, reentrancy slot 1, coverage
+  1.035309/1.000000/1.007652/1.052689, stETH exit wall 1.960363388061523437 ipstETH = 7.511% of LP
+  (third-party vault ⇒ not payable), weETH flow detector still 1 distinct (supply,lp) pair.
+- 2026-12-28T05:26Z (tick s52) | METHOD (binding, four rules): (1) a `CloseSwap` log is **pool-agnostic** —
+  unwrap `batchExecutor` and read the inner selector before any per-pool claim; (2) test a getter on the
+  contract that **owns** the state, and validate a "selector reverts" claim at a pin where the answer is
+  known; (3) prefer the **state** predicate to the event predicate (14-order margin vs a 7-row table);
+  (4) record head pins as `int(hex,16)`, never by hand.
+- 2026-12-28T05:26Z (tick s52) | Queued next (s53): (a) routine watch **with the book** — live book ⇒ a 1e16
+  stale gap is NORMAL; empty book ⇒ |gap| must be ≤ ~100 wei, and an empty book with |gap| > 1e13 becomes a
+  SIXTH falsification trigger. (b) Only cheap extension left: enumerate pre-23.88M stETH closes with
+  `close-pool-classify.py` + the two-column book/identity test. (c) Do NOT re-open: the close-write rule
+  (ANSWERED s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens,
+  identities, freeze class, "era rate = GLPB" (NO — accrual, and s52 says when it snaps), close-driven exit gap.
+  (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

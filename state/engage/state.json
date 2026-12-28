@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T04:44:00Z",
+ "updated": "2026-12-28T05:26:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -355,7 +355,7 @@
    "at": "2026-12-28T06:40:00Z"
   }
  },
- "next": "s49: (1) routine watch inside the valid window: exit-gap-sweep.py at a fresh pin >= 24,926,190 step 7,200 x 20, re-reading eth_blockNumber first; in the 24.4M-24.8M era a non-reset pin shows a non-zero gap by construction (S75/M-256) - report distance-from-reset, not 'violation'; (2) residual UNKNOWN from S75: which write path sets the era's stored rate / what a reset block (24,598,989 or 24,850,989) contains - static read of deployed-era source or the reset tx; ranked below any new reachable surface; (3) M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair; (4) static review ONLY if an impl slot or ipToken keccak changes; (5) do not re-open the closed classes (approval, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy bucket-vs-lens, identities, freeze, 'era rate == GLPB').",
+ "next": "s53: (1) routine watch: re-read eth_blockNumber, exit-gap-sweep.py <head> 7200 20 + upgrade-watch-pin.py <head>, and ALWAYS read getBalancesForOpenSwap() from the AmmStorage 0x08a8Ec03..97c6 alongside the gap (live book => 1e16 stale gap is normal; empty book => gap must be <= ~100 wei). (2) cheap extension: enumerate pre-23.88M stETH closes with close-pool-classify.py + the two-column book/identity test to add events to the 7-close sample. (3) do NOT re-open the close-write rule (ANSWERED s52), the approval class, the ledger census, rebase-vs-flow, the rounding/lens formula, the freeze class or the close-driven exit gap.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -2128,6 +2128,211 @@
   "M-272_infra": {
    "kind": "OBSERVED",
    "claim": "(1) getBalancesForOpenSwap() on 0x63395EDA..eE4E returns empty revert (0x) at all 13 close pins (23,966,779..24,848,568), while S77/M-253 read (0,0,1.8e18,1800e18) at 24,726,190 => UNKNOWN, R-book untestable. (2) eth.drpc.org rejects eth_call JSON-RPC batches larger than 3 ({code:31 'Batch of more than 3 requests are not allowed on free plan'}); a 6-item POST surfaces as HTTP 400. mevblocker serves 10k-window eth_getLogs at 5 per POST (235 windows, 0 fails)."
+  }
+ },
+ "s52_book_write_rule": {
+  "tick": "s52",
+  "stage": "post_window_readonly",
+  "head_block": 26726702,
+  "head_hex": "0x197d12e",
+  "head_hash": "0x2a418f1b0e491b01e132d387c44798deed36a37620c8498694a06053d0a7d4fa",
+  "head_timestamp": 1798435295,
+  "rpc": {
+   "call": "https://eth.drpc.org",
+   "logs": "https://rpc.mevblocker.io",
+   "cross": "https://ethereum-rpc.publicnode.com"
+  },
+  "finding": "findings/S79-BOOK-WRITE-RULE.md",
+  "harness": [
+   "findings/harness/book-write-rule.py",
+   "findings/harness/close-pool-classify.py"
+  ],
+  "raw": "findings/snapshots/book-rule-20261228T0522Z/",
+  "verdict": "no payable candidate; S28 verdict unchanged",
+  "M-273_book_getter_target": {
+   "claim": "getBalancesForOpenSwap() (0x6c2c986e) is an AmmStorage view; the AmmTreasuryEth proxy has no such selector and reverts 0x at every pin INCLUDING head",
+   "storage_0x08a8Ec03_97c6": {
+    "24598196": [
+     0,
+     0,
+     1800000000000000000,
+     1800000000000000000000
+    ],
+    "24598197": [
+     0,
+     0,
+     0,
+     0
+    ],
+    "24726190": [
+     450000000000000000,
+     450000000000000000000,
+     800000000000000000,
+     400000000000000000000
+    ],
+    "26726702": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "treasury_0x63395EDA_eE4E": "revert 0x at all four pins",
+   "corrects": "S78/M-272.1 (\"book unreadable at era pins\") WITHDRAWN"
+  },
+  "M-274_pool_classification": {
+   "claim": "the CloseSwap topic 0xce32d7dd..f01a0 is pool-agnostic; the 13-close sample is 7 stETH + 6 other pools",
+   "stETH_closes": [
+    [
+     23966779,
+     166
+    ],
+    [
+     24066887,
+     167
+    ],
+    [
+     24067059,
+     168
+    ],
+    [
+     24598197,
+     169
+    ],
+    [
+     24820225,
+     170
+    ],
+    [
+     24848437,
+     171
+    ],
+    [
+     24848568,
+     172
+    ]
+   ],
+   "non_steth": [
+    [
+     24066893,
+     1375,
+     "closeSwapsUsdc"
+    ],
+    [
+     24167252,
+     461,
+     "closeSwapsUsdt"
+    ],
+    [
+     24178163,
+     "1376+462",
+     "closeSwapsUsdc+closeSwapsUsdt (one tx)"
+    ],
+    [
+     24276406,
+     1377,
+     "closeSwapsUsdc"
+    ],
+    [
+     24439473,
+     1378,
+     "closeSwapsUsdc"
+    ],
+    [
+     24448850,
+     463,
+     "closeSwapsUsdt"
+    ]
+   ],
+   "selector_proof": "keccak256(\"closeSwapsStEth(address,uint256[],uint256[],((uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes),(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes)))\")[:4] = 0x9606f781"
+  },
+  "M-275_rule_holds": {
+   "rule": "write <=> book(b) == (0,0,0,0)  [R-book-after]",
+   "score": "7/7 on the pool-corrected sample; 10/13 on the uncorrected one (the 3 misses are the non-stETH closes)",
+   "R-book-before": "REFUTED 0/3 (no write starts from an empty book)",
+   "gap_convention": "gap = GLPB - N (S78 used N - GLPB)",
+   "tight_closes": {
+    "24067059": -10,
+    "24598197": 80,
+    "24848568": 89
+   },
+   "stale_closes": {
+    "23966779": 26667953497565445,
+    "24066887": 12682311954320072,
+    "24820225": -40176341060056188,
+    "24848437": -29534690200532226
+   }
+  },
+  "M-276_state_rule": {
+   "claim": "empty book => |gap| <= 95 wei (6/6); live book => |gap| 3.88e16..4.39e16 (4/4)",
+   "pins": {
+    "24070000": [
+     "EMPTY",
+     34
+    ],
+    "24100000": [
+     "EMPTY",
+     95
+    ],
+    "24200000": [
+     "EMPTY",
+     39
+    ],
+    "24300000": [
+     "EMPTY",
+     82
+    ],
+    "24500000": [
+     "LIVE",
+     38843402610370278
+    ],
+    "24700000": [
+     "LIVE",
+     42083973884072222
+    ],
+    "24830000": [
+     "LIVE",
+     43875020232549855
+    ],
+    "24900000": [
+     "EMPTY",
+     6
+    ],
+    "26000000": [
+     "EMPTY",
+     7
+    ],
+    "26726702": [
+     "EMPTY",
+     4
+    ]
+   }
+  },
+  "M-277_record_defect": {
+   "claim": "S78 head \"26,727,629 (0x197d0cd)\" is a hand-conversion slip; 0x197d0cd = 26,726,605",
+   "consequence": "S78 window 24,900,000-26,727,700 over-ran the head by ~1,095 blocks (no logs above head, conclusion unaffected); dormant span is 1,878,133 blocks not 1,879,131"
+  },
+  "M-278_payability": {
+   "worst_overclaim_ppm": 214.2,
+   "at": 24830000,
+   "fee_ppm": 5000,
+   "margin_x": 23,
+   "verdict": "not payable; the stale direction is low while a liability is open"
+  },
+  "standing_watch": {
+   "exit_gap_sweep": "20 pins step 7,200, 0 violations / 80 lane-trials; worst stETH -12/14, USDC -33,246/35,099, USDT -5,960/6,420, weETH 0/1",
+   "impl_slots": "8/8 SAME",
+   "ipToken_keccaks": "4/4 == baseline",
+   "pause": "router.paused() IPOR_012 (openSwap* blocked)",
+   "reentrancy_slot": 1,
+   "coverage": {
+    "stETH": 1.035309,
+    "weETH": 1.0,
+    "USDC": 1.007652,
+    "USDT": 1.052689
+   },
+   "steth_exit_wall": "1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable)",
+   "weeth_flow": "1 distinct (supply,lp) pair => M-228 boundary test not re-run"
   }
  }
 }
