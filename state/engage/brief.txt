@@ -2,10 +2,33 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T00:40Z  (POST-WINDOW read-only. s39 00:40Z = APPROVAL SURFACE measured
-            (S65/M-204..M-206): the only live allowances an in-scope contract grants are the four
-            treasury->router MAX entries; everything else 0; class CLOSED. Archive eth_getLogs and
-            mevblocker eth_call are now 403 => RPC capability regression recorded. No mainnet tx, no gate op.)
+updated   : tick 2026-12-28T00:50Z  (POST-WINDOW read-only. s40 00:50Z = REBASE-vs-FLOW CLOSED
+            (S66/M-207..M-209): the stETH float step is a rebase (shares constant, balance==floor(shares*rate)
+            exact, 0 transfers vs a 1,556-transfer positive control); AND archive state + deep 1,500-block
+            eth_getLogs are available again via gateway.tenderly.co => M-204b narrowed, M-008/S44/S59 unblocked.
+            No mainnet tx, no gate op.)
+
+---
+
+--- s40 2026-12-28T00:50Z — REBASE vs FLOW closed + ARCHIVE-LOG UNBLOCK (S66/M-207..M-209) ---
+            Procedure rank (a): closed the only open HYPOTHESIS in the ledger (S65/M-206 method hazard) by
+            measurement. New harness findings/harness/rebase-vs-flow.py. Read-only eth_call/eth_getLogs.
+            (a) OBSERVED M-207: stETH treasury SHARES byte-identical at 26,719,752 / 26,725,120 / head
+            26,725,225 = 20,450,118,870,131,425; balance == floor(shares*rate) EXACTLY at both pins; the
+            +1,530,026,199,977 wei float step is fully explained by the rate drift (+0.0059707888 % over 5,368
+            blocks = one Lido daily rebase; residual 0.035 wei = floor); ZERO stETH Transfer logs with the
+            treasury as from OR to over the span (8 batches, 0 fails) while the POSITIVE CONTROL on the same
+            span/endpoint returns 1,556 transfers (0 fails). => the step is a REBASE, not user flow. S61/S62/
+            S64 "zero user flow" readings stand; no value moved; nothing becomes a finding.
+            (b) OBSERVED M-208: M-204b is NARROWED. https://gateway.tenderly.co/public/mainnet serves
+            ARCHIVE eth_call (26,719,752 -> 200) and DEEP eth_getLogs (block 20,000,000 -> 200, 492 logs) in
+            1,500-block batches (-32602 above that). Burst 40/40 OK @~23 calls/s; sustained 1,500-block getLogs
+            hits intermittent 429 (8/21) => retry+backoff. The other 15 endpoints still 403/429/402.
+            => M-008 flow attribution, the S44 resid lattice and the S59 stETH pairing are NO LONGER
+            infrastructure-blocked; only rate-limited.
+            (c) INFERRED M-209: full-life 12-address census = 7,591 batches = 7.5-11.5 min nominal,
+            budget 20-30 min with backoff => the S59 census CAN be re-run with topics[1..] + data persisted
+            (the exact M-204 defect) inside one tick.
 
 --- s39 2026-12-28T00:40Z — APPROVAL SURFACE (token-approval-abuse class) CLOSED (S65/M-204..M-206) ---
             New harness findings/harness/approval-surface-census.py (scan|offline|matrix|live), pin 26,725,120.
@@ -56,21 +79,26 @@ updated   : tick 2026-12-28T00:40Z  (POST-WINDOW read-only. s39 00:40Z = APPROVA
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) RPC CONSTRAINT (measured this tick): head-state eth_call -> ethereum-rpc.publicnode.com (mevblocker
-      now 403 on BOTH eth_getLogs and eth_call); deep eth_getCode -> eth.merkle.io (429 on logs); deep
-      eth_getLogs -> NOTHING (llamarpc/publicnode/drpc/1rpc/blastapi/flashblocks all 403/429). Any log-history
-      item (M-008 flow attribution, S44 25-token resid lattice, S59 stETH open<->close per-tx pairing) is BLOCKED
-      ON INFRASTRUCTURE, not method: record it, do not re-run failing scans.
-      (b) routine item = standing watch at a fresh pin, SIX probes, with RPC pointed at publicnode:
+Next: (a) HIGHEST VALUE, now unblocked = full-life event census WITH FULL TOPICS (replaces the topic0-only
+      S59 artifact, the exact M-204 defect): 1,500-block batches against gateway.tenderly.co/public/mainnet,
+      retry/backoff on 429, checkpoint file so a tick can resume, persist topics[0..3] + data + removed,
+      keep a known non-empty window as a positive control, and project 7,591 batches / 20-30 min.
+      First question it must answer: the 1,853 S59 Approval records — who approved whom, is any still live.
+      (b) RPC ROUTING (measured, supersedes M-204b's routing): head-state eth_call -> ethereum-rpc.publicnode.com;
+      ARCHIVE eth_call and DEEP eth_getLogs -> gateway.tenderly.co/public/mainnet (1,500-block cap, 429 under
+      load). Do not re-run the 15 dead endpoints.
+      (c) routine item = standing watch at a fresh pin, SIX probes, publicnode for head calls:
       `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/upgrade-watch-pin.py <dec block>` etc.
       (owner-watch-pin.py, swap-pause-census.py <hex block>, stranded-balance-pin.py, pools-am-nav-probe.py,
       freeze-margin-mechanism-probe.py); compare vs S30 (ipToken keccak), S23 (pause), S53 (impl keccak),
-      S52/S54/S61/S62/S63 (pools/idle), S32/S64 (freeze margin), S65 (allowance matrix).
-      (c) do NOT re-open: M-055/M-059 cap, M-074, the ipToken ledgers (M-182..M-187), the identity
+      S52/S54/S61/S62/S63 (pools/idle), S32/S64 (freeze margin), S65 (allowance matrix). stETH deltas MUST be
+      divided by the rate change (S66/M-207) — the harness does this.
+      (d) do NOT re-open: M-055/M-059 cap, M-074, the ipToken ledgers (M-182..M-187), the identity
       reconciliations (M-174/175/177/178/182), the census/attribution/params history (M-190..M-195), the
       swap-position ledger (M-194), the 6-decimal rounding book (M-199..M-201), the freeze class as discovery
-      (S32/S64), the approval matrix (M-205), or the standing watch itself (M-196..M-203, M-202);
-      (d) four falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
-      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured; NEW fifth trigger:
+      (S32/S64), the approval matrix (M-205), the rebase-vs-flow question (M-207), or the standing watch itself
+      (M-196..M-203, M-202);
+      (e) FIVE falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
+      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured (now rate-adjusted);
       any non-zero allowance from an in-scope owner to a spender that is not the router;
-      (e) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+      (f) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

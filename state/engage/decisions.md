@@ -1217,3 +1217,41 @@
 - 2026-12-28T00:40:00Z | NEW FIFTH FALSIFICATION TRIGGER for the standing watch: any non-zero allowance from an in-scope owner to a spender that is not the router.
 - 2026-12-28T00:40:00Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
 - 2026-12-28T00:40:00Z | Queued next (s40): the standing watch at a fresh pin with RPC pointed at publicnode (mevblocker is now 403 on eth_call), keeping the FIVE falsification triggers in view. Do NOT redo the ledgers/identities/census/pairing, the 6-decimal rounding book, the freeze class as discovery, or this allowance matrix; do NOT attempt log-history work until an archive log endpoint returns (M-204b).
+
+- 2026-12-28T00:50:00Z | s40_rebase_vs_flow CLOSED as no-finding (S66/M-207..M-209, head 26,725,225, read-only
+  eth_call/eth_getLogs via gateway.tenderly.co/public/mainnet; NO fork, NO tx, NO gate op). Chosen by procedure
+  rank (a): the only open HYPOTHESIS in the ledger was S65/M-206's method hazard, and rank (a) outranks the
+  routine standing watch. New harness findings/harness/rebase-vs-flow.py.
+- 2026-12-28T00:50:00Z | **M-207 (OBSERVED)**: the stETH float step IS A REBASE, hypothesis CLOSED.
+  `sharesOf(AmmTreasuryEth)` byte-identical at 26,719,752 / 26,725,120 / head 26,725,225 = 20,450,118,870,131,425;
+  `balanceOf == floor(shares * totalPooledEther / totalShares)` EXACTLY at both pins; the +1,530,026,199,977 wei
+  step equals shares x rate-drift to 0.035 wei (the floor); rate +7.4817472196294e-5 abs = +0.0059707888 % over
+  5,368 blocks (~17.9 h) = one Lido daily rebase. Log evidence: ZERO stETH Transfer logs with the treasury as
+  `from` (4 batches) or as `to` (4 batches) over the span, while the POSITIVE CONTROL on the same span/endpoint
+  returns 1,556 transfers with 0 failures. => S61/S62/S64 "zero user flow" readings stand; no value moved.
+- 2026-12-28T00:50:00Z | METHOD (binding, supersedes the S65 hazard note): a stETH balance delta is NEVER flow
+  until divided by the rate change. Always pair `sharesOf` + `totalShares`/`totalPooledEther` with any stETH
+  delta, and always run a positive control on the same span/endpoint before believing a zero-log result.
+- 2026-12-28T00:50:00Z | **M-208 (OBSERVED) M-204b NARROWED — archive state and deep logs are back**:
+  `https://gateway.tenderly.co/public/mainnet` returns 200 for `eth_call` at 26,719,752 (publicnode 403) and for
+  `eth_getLogs` at block 20,000,000 (492 stETH transfers). Range cap **1,500 blocks/call** without a key
+  (-32602 above that). Burst 40/40 light calls OK in 1.7 s (~23 calls/s); sustained 1,500-block getLogs hits
+  intermittent 429 (8/21 batches) => retry + backoff mandatory. The other 15 probed endpoints remain
+  403/429/402/unsupported. BINDING ROUTING: head `eth_call` -> ethereum-rpc.publicnode.com; archive `eth_call`
+  and deep `eth_getLogs` -> gateway.tenderly.co/public/mainnet. Consequence: M-008 flow attribution, the S44
+  25-token resid lattice and the S59 stETH open<->close pairing are NO LONGER infrastructure-blocked, only
+  rate-limited. Do not re-run the 15 dead endpoints.
+- 2026-12-28T00:50:00Z | **M-209 (OBSERVED + INFERRED projection)**: a 12-address `eth_getLogs` census over
+  [26,705,120, 26,735,120] returned 0 logs in 13 successful batches (protocol idle — consistent with every
+  zero-delta watch tick) with 8/21 batches failing (429s + "beyond head" on the projection past head). Full life
+  [15,340,000, 26,725,225] = 7,591 batches = 7.5-11.5 min nominal, budget 20-30 min with backoff => the S59
+  census CAN be re-run with topics[1..] + data persisted (the exact M-204 defect) inside a single tick.
+- 2026-12-28T00:50:00Z | S28 VERDICT UNCHANGED: no payable candidate. M-207 closes a method hazard, not a bug —
+  and it strengthens the negative results by removing the one ambiguity that could have hidden a real flow
+  inside a rebase. Execution stays paused (post-window); renewal operator-held (findings/RENEWAL-REQUEST.md);
+  the agent never issues/edits/extends a grant.
+- 2026-12-28T00:50:00Z | Queued next (s41): full-life event census WITH FULL TOPICS via the Tenderly gateway
+  (1,500-block batches, retry/backoff, resumable checkpoint, persist topics[0..3]+data+removed, positive control
+  in-run), answering first: the 1,853 S59 Approval records — who approved whom, is any still live (M-204).
+  Do NOT redo the rebase question, the ledgers/identities, the rounding book, the freeze class, or the allowance
+  matrix; do NOT re-probe the 15 dead log endpoints.

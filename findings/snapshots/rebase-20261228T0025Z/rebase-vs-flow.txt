@@ -1,0 +1,39 @@
+RPC https://gateway.tenderly.co/public/mainnet
+head 26725225 (0x197cb69)
+[pin0] block 0x197b608
+   total_shares   7672364278542901979472439
+   total_pooled   9613920717866784018411623
+   total_supply   9613920717866784018411623
+   rate_1e18      1253058427472452203
+   bal_treas      25625193793031604
+   shares_treas   20450118870131425
+[pin1] block 0x197cb00
+   total_shares   7673027552204135915917487
+   total_pooled   9615325915043262135326838
+   total_supply   9615325915043262135326838
+   rate_1e18      1253133244944648497
+   bal_treas      25626723819231581
+   shares_treas   20450118870131425
+[head] block latest
+   total_shares   7673027717737656274962738
+   total_pooled   9615326122478819649968251
+   total_supply   9615326122478819649968251
+   rate_1e18      1253133244944648497
+   bal_treas      25626723819231581
+   shares_treas   20450118870131425
+
+--- rate / implied balance (balance == shares * rate must hold exactly) ---
+ pin0: rate=1.253058427472452203 shares=20450118870131425 bal=0.025625193793031604 implied=0.025625193793031604 diff_wei=-0.405574
+ pin1: rate=1.253133244944648497 shares=20450118870131425 bal=0.025626723819231581 implied=0.025626723819231581 diff_wei=-0.370734
+ pin2: rate=1.253133244944648497 shares=20450118870131425 bal=0.025626723819231581 implied=0.025626723819231581 diff_wei=-0.370734
+
+--- step between consecutive pins ---
+ step 0->1: d_balance_wei=1530026199977.000000 d_shares=0 rate 1.253058427472452203 -> 1.253133244944648497 (drift 7.482E-5)
+   rebase_explains_wei=1530026199976.965160 residual_wei=0.034840
+ step 1->2: d_balance_wei=0.000000 d_shares=0 rate 1.253133244944648497 -> 1.253133244944648497 (drift 0.000E-15)
+   rebase_explains_wei=0.000000 residual_wei=0.000000
+
+--- Transfer census: stETH, treasury as from / as to ---
+ from_treasury: 0 transfers over [26719752,26725120] in 4 batches
+ to_treasury: 0 transfers over [26719752,26725120] in 4 batches
+ total treasury transfers in span: 0

@@ -1,0 +1,14 @@
+sample first batch: [('d2e34663..->0451c13c', 100000000000), ('0451c13c..->ba7e37a2', 100000000000), ('00000000..->aa3348d1', 2854782274163691674)]
+POSITIVE CONTROL all-stETH transfers [26719752,26725120]: 1556 logs, fails=0, calls=4, 0.4s
+deep 2023 [20,000,000..+1500]: 492 logs, first blk 0x1312d07
+burst: 40 ok before first failure in 1.7s; first=None
+FAIL 0x197c90c HTTP 429
+FAIL 0x197cee8 HTTP 429
+FAIL 0x197d4c4 {'id': 1, 'jsonrpc': '2.0', 'error': {'code': -32602, 'message': 'block range extends beyond current head block: request
+FAIL 0x197daa0 {'id': 1, 'jsonrpc': '2.0', 'error': {'code': -32602, 'message': 'block range extends beyond current head block: request
+FAIL 0x197e07c HTTP 429
+FAIL 0x197e658 HTTP 429
+FAIL 0x197ec34 {'id': 1, 'jsonrpc': '2.0', 'error': {'code': -32602, 'message': 'block range extends beyond current head block: request
+FAIL 0x197f210 HTTP 429
+12-address census: 21 batches, 0 logs, 8 fails, 1.2s => 16.8 calls/s
+projection full life [15,340,000..26,725,225] = 7591 batches => 7.5 min at this rate
