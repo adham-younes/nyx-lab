@@ -1,0 +1,47 @@
+# block=26725612 rpc=https://ethereum-rpc.publicnode.com
+#   head=0x197ccec
+   cfg.asset = 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee
+   cfg.ipToken = 0xac5b04988bc71bee96f8d93040777db3ef166125
+   cfg.ammTreasury = 0xcc2ff2d38666723ea56c122097f6215b90d74196
+   cfg.ammStorage = 0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5
+   cfg.ammAssetManagement = 0x087b40429637f5366175b1c9379613b01d00a860
+   cfg.wEth = 0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2
+   cfg.redeemFeeRate = 5000000000000000
+   treasury.asset() = 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee  (service.asset() = 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee) SAME
+   ipweETH.balanceOf(treasury) = 0
+
+== treasury / storage
+   storage.totalCollateralPayFixed      = 0
+   storage.totalCollateralReceiveFixed  = 0
+   storage.iporPublicationFee           = 0
+   storage.treasury                     = 0
+   storage.totalLiquidationDepositBalance = 0
+   storage.bucket_sum                 = 0
+   treasury.getLiquidityPoolBalance() = 486320372188819783 (0.486320372188819794 wad)
+   recomputed (float+maxWithdraw-buckets) = 486320372188819783 (delta 0)
+   treasury.getAccruedBalance() = REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+
+== asset leg
+   asset=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee decimals=18  am=0x087b40429637f5366175b1c9379613b01d00a860 am.asset()=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee
+   float 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee treasury = 486320372188819783 (0.486320372188819794)
+   float 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee router   = 0 (0.000000000000000000)
+   AM shares(treasury) = 0; convertToAssets = 0 (0.000000000000000000) ; maxWithdraw = 0 (0.000000000000000000)
+   AM totalAssets=0 totalSupply=0 idle 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee=0 maxDeposit=115792089237316195423570985008687907853269984665640564039457584007913129639935
+   NAV - maxWithdraw gap = 0 wei
+
+== liability leg
+   ipweETH.totalSupply = 438684912160995870 (0.438684912160995866 wad)
+   rate_gross = LP/supply         = 1108586957762390198 (1.108586957762390135)
+   rate_nav   = NAV-based         = 1108586957762390198 (1.108586957762390135)
+   redeemFeeRate = 5000000000000000 (0.005000000000000000)
+   full-supply redeem gross owed  = 486320372188819782 wad
+   full-supply redeem net  owed   = 483888770327875684 wad
+   exit_capacity (float+maxWithdraw)= 486320372188819783 wad
+   EXIT GAP (capacity - gross)     = 1 wad (COVERED)
+   backing ratio float+AM / supply = 1108586957762390144.000000000000000000
+
+== cross-checks
+   router.getIpTokenExchangeRate(asset) = 1108586957762390199 (DIFF)
+   ether.fi LP getTotalEtherClaimOf(treasury) = 0
+   weETH totalSupply                = 2035820942429315127592142
+   eETH  balanceOf(treasury)        = 0

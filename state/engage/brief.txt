@@ -2,12 +2,22 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T01:52Z  (POST-WINDOW read-only. s42 01:52Z = IPTOKEN TRANSFER/MINT/BURN
-            CENSUS (S68/M-214..M-218): 12,267 logs over 1,139 windows, 0 fails, EXACT match to S59's
+updated   : tick 2026-12-28T01:55Z  (POST-WINDOW read-only. s43 01:55Z = weETH BACKING CLOSED
+            (S69/M-219..M-226): read through the weETH lane's own route (service immutables -> treasury
+            proxy 0xcc2f..4196 -> storage proxy 0x77fe..e3b5 -> weETH), NOT the reverting legacy lens.
+            LP 0.486320372188819783 == float, buckets 0 (delta 0); AM vault 0x087b..a860 EMPTY
+            (totalSupply/totalAssets/maxWithdraw all 0) => 100% float, no AM coupling; supply
+            0.438684912160995870, rate 1.108586957762390198, exit gap +1 wei (zero surplus, unlike
+            USDC 708.64 / USDT 898.59); both supply and float BYTE-IDENTICAL to M-045 (pin 26,704,531)
+            => zero weETH flow over 21,086 blocks; no hidden leg (router/eETH-claim/treasury ipweETH all
+            0); impl keccaks == S53 baseline (no upgrade). 1-wei lens-vs-floor anomaly logged UNKNOWN
+            (stETH control is exact floor => not a rounding rule). No payable candidate.)
+            prev      : tick 2026-12-28T01:52Z  (s42 = IPTOKEN TRANSFER/MINT/BURN CENSUS
+            (S68/M-214..M-218): 12,267 logs / 1,139 windows / 0 fails, EXACT match to S59's
             7,708+2,386+2,173; mint-burn == totalSupply and per-owner ledger == balanceOf for ALL 1,445
-            addresses (0 mismatches) => event set COMPLETE, no hidden supply; 106 holders (77 EOA/29
-            contract), none in scope; backing lp/supply 1.3193 USDC / 1.3283 USDT / 1.1629 stETH, weETH
-            UNMEASURED (IPOR_017). No payable candidate.)
+            addresses (0 mismatches) => event set COMPLETE; 106 holders, none in scope; backing 1.3193
+            USDC / 1.3283 USDT / 1.1629 stETH, weETH UNMEASURED then, now closed by s43. No payable
+            candidate.)
             prev      : tick 2026-12-28T01:15Z  (s41 = APPROVAL FULL-LIFE CENSUS
             CLOSED (S67/M-210..M-213): 1,853 Approvals with full topics+data, 1,139 windows/0 fails,
             exactly matching S59's topic0 count; the spender universe is 12 (2 protocol: router +
@@ -16,6 +26,41 @@ updated   : tick 2026-12-28T01:52Z  (POST-WINDOW read-only. s42 01:52Z = IPTOKEN
             live allowance is pullable by a third party. No mainnet tx, no gate op.)
 
 ---
+
+--- s43 2026-12-28T01:55Z — weETH BACKING measured on the weETH LANE (S69/M-219..M-226) ---
+            Procedure rank (a): the ONE open UNKNOWN left by s42/S68. New harness
+            findings/harness/weeth-pools-nav-probe.py (read-only eth_call/getStorageAt/getCode; imports the
+            keccak/eth_call helpers from pools-am-nav-probe.py; no fork, no cast). Raw
+            findings/snapshots/weeth-backing-20261228T0142Z/probe.txt. Head pin 26,725,617.
+            (a) OBSERVED M-219: wiring read from AmmPoolsServiceWeEth 0x6966defb..a318 immutables: asset
+            weETH 0xcd5f..b7ee, ipToken 0xaC5B..6125, ammTreasury PROXY 0xcc2ff2d3..4196 (IN SCOPE, impl
+            0xb1c0ccb1), ammStorage PROXY 0x77fe3a8e..e3b5 (IN SCOPE, impl 0x4f4f1613), ammAM
+            0x087b4042..a860, redeemFeeRate 5e15. CORRECTION: the 0x0d45315a / 0x219a9264 identifiers used
+            in S32/S33 are IMPL CODE HASHES, not addresses; the in-scope objects are the proxies.
+            (b) OBSERVED M-220: treasury.getLiquidityPoolBalance() = 486320372188819783 == float + maxWithdraw
+            - buckets (delta 0), all five BaseV1 storage buckets 0; getAccruedBalance() reverts with EMPTY
+            data (S32 quirk reproduced at head).
+            (c) OBSERVED M-221: the weETH AM vault is EMPTY - totalSupply 0, totalAssets 0, shares 0,
+            maxWithdraw 0, idle 0, maxDeposit 2^256-1, am.asset()=weETH, NAV-maxWithdraw gap 0 => the pool
+            is 100% treasury float (stETH by contrast keeps 30.35 of 30.35 in the vault). S24/S25 H1 has no
+            object here; the rebalancer path has nothing to move; S32's "weETH margin 100%, AM empty" stands.
+            (d) OBSERVED M-222: rate 1108586957762390198 (1.108586957762390198) = LP/supply; full-supply
+            gross owed 486320372188819782 vs capacity 486320372188819783 => EXIT GAP +1 wei COVERED, i.e.
+            ZERO surplus (USDC 708.639481 / USDT 898.585890 by contrast). UNKNOWN logged: the router lens
+            returns ...199 (+1) on weETH while the SAME-BLOCK stETH control returns exact floor => not a
+            lens-wide rounding rule; floor((LP+1)*1e18/supply) excluded (+3). 1 wei = 1e-18 weETH.
+            (e) OBSERVED M-223: ipweETH supply and weETH float BYTE-IDENTICAL to M-045 (pin 26,704,531) =>
+            zero weETH provide/redeem/rebalance over 21,086 blocks (weETH is non-rebasing, so identical
+            float is a true zero-flow statement; the S65/M-204d stETH rebase hazard does not apply).
+            (f) OBSERVED M-224/M-225: no hidden leg (weETH.balanceOf(router)=0, eETH.balanceOf(treasury)=0,
+            ether.fi getTotalEtherClaimOf(treasury)=0, ipweETH.balanceOf(treasury)=0); impl runtime keccaks
+            at head == S53/M-197 baseline (router 0x8e260cd5/20,089B, treasEth 0x5e6d6744/12,812B,
+            treasWeEth 0x0d45315a/12,812B, storWeEth 0x219a9264/24,117B), admin slot empty => no upgrade.
+            (g) INFERRED M-226: weETH backed 1.108587 by its own LP claim (excess = accrued yield), exit
+            covered to the wei, 100% float, zero flow => S68's weETH UNKNOWN CLOSED; NOT PAYABLE.
+            (h) METHOD (binding): for BaseV1 pools read wiring from the POOLS SERVICE IMMUTABLES; S68's
+            "backing" stage used the LEGACY pools-service config getter, which answers IPOR_017 for
+            stETH/weETH and made a measurable pool look unreachable.
 
 --- s42 2026-12-28T01:52Z — IPTOKEN TRANSFER/MINT/BURN CENSUS (S68/M-214..M-218) ---
             Procedure rank (a)+(b): the brief's queued item and the last S59 artifact without payloads.
@@ -138,14 +183,24 @@ updated   : tick 2026-12-28T01:52Z  (POST-WINDOW read-only. s42 01:52Z = IPTOKEN
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) DONE this tick = ipToken Transfer/Mint/Burn census (S68/M-214..M-218) — ledger exact, event set
-      complete, supply backed. Next highest value = the ONE remaining UNKNOWN from it: weETH backing, read
-      through the weETH lane's own route (pools service / treasury float + AM maxWithdraw as in S26/S33),
-      not the reverting router lens.
-      (a0) previous approval census note kept below. (S67/M-210..M-213): 1,853 logs,
-      12 spenders, 663/1,064 live, no pull path in any deployed bundle. Next highest value = the same census
-      for Transfer on the 4 ipTokens (the only S59 artifact still missing payloads) — copy the harness pattern,
-      `census|live|report` -> pair every historical LP mint/burn/transfer with its owner.
+Next: (a) DONE this tick = weETH backing measured on the weETH lane (S69/M-219..M-226): 100% float, AM
+      empty, backed 1.108587, exit gap +1 wei, zero flow over 21,086 blocks, no hidden leg, no upgrade.
+      (a0) THREE candidate next units, ranked:
+      (a0-1) the 1-wei lens-vs-floor anomaly on weETH (UNKNOWN, benign-sized): discriminate in ONE cheap probe
+      by recomputing the rate from each candidate LP source the lens could read (treasury.getLiquidityPoolBalance
+      vs float+maxWithdraw-buckets vs the lens's own getter) at a single pin, plus a multi-pin sweep via tenderly
+      archive to see if the +1 appears on any pool with a different remainder. Close as rounding artefact or
+      name the source; do not re-open as a finding either way (1e-18 weETH).
+      (a0-2) NEW SURFACE not yet measured: the ipToken *mint* leg rounding on BaseV1 (provide mints
+      amount*1e18/rate floor, redeem pays ipTokenAmount*rate/1e18 floor then *(1-fee)) — build the exact
+      per-cycle gain/loss table for weETH/stETH at the measured rates WITHOUT a fork (pure arithmetic from the
+      pinned numbers + S33/M-110 source), then state whether any cycle is positive. This is the last cheap
+      "rounding book" cell that S63 only did for the 6-decimal legacy pools.
+      (a0-3) out-of-scope dependency the in-scope code trusts (the last class in decisions.md): ether.fi
+      LiquidityPool `getTotalEtherClaimOf` accounting — read the deployed ether.fi source for the claim formula
+      and decide whether a gift of eETH to the in-scope router can be re-claimed through the weETH ETH branch
+      (S33/M-111 left it inert at claim≈0; prove the read-only invariant "claim is consumed by the wrap").
+      Routine alternative = standing watch at a fresh pin (six probes, publicnode for head calls).
       (b) RPC ROUTING (re-measured 2026-12-28T01:10Z, supersedes M-208 for logs): head-state eth_call ->
       ethereum-rpc.publicnode.com; DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows, 20 per POST
       (1,139 windows / 158 s / 0 fails); archive eth_call -> gateway.tenderly.co/public/mainnet (1,500-block

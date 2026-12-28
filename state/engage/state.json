@@ -1726,6 +1726,54 @@
    "kind": "INFERRED",
    "claim": "token-approval-abuse class CLOSED at head for the in-scope owner direction: the only live allowances granted are the four treasury->router MAX entries, and the router's transferFrom of treasury assets happens only inside the delegatecalled pools service on provide*/redeem*/closeSwap*, crediting the caller (S24, S63/M-199). Limits: spender set is protocol-complete, not universe-complete (no allowance-mapping iteration on chain, logs unreachable). Not payable; S28 verdict unchanged.",
    "artifact": "findings/S65-APPROVAL-SURFACE.md"
+  },
+  "M-219_wiring": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED",
+   "claim": "service AmmPoolsServiceWeEth 0x6966defb..a318 immutable wiring: asset weETH 0xcd5fe23c..b7ee, ipToken 0xac5b0498..6125, ammTreasury PROXY 0xcc2ff2d3..4196 (in scope, impl 0xb1c0ccb1), ammStorage PROXY 0x77fe3a8e..e3b5 (in scope, impl 0x4f4f1613), ammAssetManagement 0x087b4042..a860, redeemFeeRate 5e15, wEth 0xc02aaa..56c2; treasury.asset() == service.asset(); ipweETH.balanceOf(treasury)=0. The 0x0d45315a/0x219a9264 ids quoted in S32/S33 are IMPL CODE HASHES, not addresses.",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-220_lp_reconciles": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED",
+   "claim": "weETH storage getBalance() five buckets all 0; treasury.getLiquidityPoolBalance()=486320372188819783 == float 486320372188819783 + maxWithdraw 0 - buckets 0 (delta 0); treasury.getAccruedBalance() reverts with EMPTY data (S32 quirk reproduced at head).",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-221_am_empty": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED",
+   "claim": "weETH AM vault 0x087b4042: totalSupply 0, totalAssets 0, balanceOf(treasury) 0 shares, maxWithdraw 0, idle 0, maxDeposit 2^256-1, am.asset()=weETH, NAV-maxWithdraw gap 0 => the weETH pool is 100% treasury float, no AM coupling (contrast stETH 30.35/30.35 in vault).",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-222_coverage_exact": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED+UNKNOWN",
+   "claim": "rate = LP/supply = 1108586957762390198 (1.108586957762390198); full-supply gross owed 486320372188819782 vs exit capacity float+maxWithdraw 486320372188819783 => EXIT GAP +1 wei (COVERED, zero surplus, unlike USDC 708.639481 / USDT 898.585890). Net-of-fee owed 483888770327875684. UNKNOWN: router lens returns 1108586957762390199 = floor+1 on weETH while the same-block stETH control equals floor exactly => not a lens-wide rounding rule; floor((LP+1)*1e18/supply) excluded (+3). 1 wei = 1e-18 weETH, not payable.",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-223_zero_flow": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED",
+   "claim": "ipweETH supply 438684912160995870 and weETH float 486320372188819783 are BYTE-IDENTICAL to M-045 at pin 26,704,531 => zero weETH provide/redeem/rebalance over 21,086 blocks (weETH is non-rebasing so identical float is a true zero-flow statement).",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-224_no_hidden_leg": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED",
+   "claim": "weETH.balanceOf(router)=0, eETH.balanceOf(treasury)=0, ether.fi LP getTotalEtherClaimOf(treasury)=0, ipweETH.balanceOf(treasury)=0, weETH totalSupply 2035820942429315127592142 => the weETH LP's only asset leg is the 0.48632 weETH float; S33/M-111 whole-claim eETH surface still inert.",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-225_impl_identity": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "OBSERVED",
+   "claim": "head 26,725,617 impl runtime keccaks equal the S53/M-197 baseline: router 0xcc735caf 20,089B 0x8e260cd5..4c85ce; treasEth 0x30ae182c 12,812B 0x5e6d6744..09e11e; treasWeEth 0xb1c0ccb1 12,812B 0x0d45315a..98e9217; storWeEth 0x4f4f1613 24,117B 0x219a9264..32e0a9; admin slot empty on all => no upgrade.",
+   "artifact": "findings/S69-WEETH-BACKING.md"
+  },
+  "M-226_weeth_backing_closed": {
+   "at": "2026-12-28T01:55:00Z",
+   "kind": "INFERRED",
+   "claim": "S68/M-217's weETH-backing UNKNOWN is CLOSED: backed 1.108587 by the pool's own LP claim (excess = accrued yield), exit covered to the wei, 100% float, no hidden leg, zero flow. S32 freeze margin reproduces (100%). No finding; S28 verdict unchanged.",
+   "artifact": "findings/S69-WEETH-BACKING.md"
   }
  },
  "s40_rebase_vs_flow": {
@@ -1836,5 +1884,45 @@
    "kind": "OBSERVED",
    "claim": "rpc.mevblocker.io serves deep eth_getLogs at 10,000-block windows, 20 per POST, 0 errors (1,139 windows/158 s) \u2014 contradicts M-204b's 403. Binding: deep logs -> mevblocker 10k windows; head calls -> publicnode; tenderly 1,500-block is fallback."
   }
+ },
+ "s43_weeth_backing": {
+  "finding": "findings/S69-WEETH-BACKING.md",
+  "harness": "findings/harness/weeth-pools-nav-probe.py",
+  "head_block": 26725617,
+  "raw": "findings/snapshots/weeth-backing-20261228T0142Z/probe.txt",
+  "rpc": "https://ethereum-rpc.publicnode.com",
+  "M-219_wiring": {
+   "kind": "OBSERVED",
+   "claim": "service AmmPoolsServiceWeEth 0x6966defb..a318 immutable wiring: asset weETH 0xcd5fe23c..b7ee, ipToken 0xac5b0498..6125, ammTreasury PROXY 0xcc2ff2d3..4196 (in scope, impl 0xb1c0ccb1), ammStorage PROXY 0x77fe3a8e..e3b5 (in scope, impl 0x4f4f1613), ammAssetManagement 0x087b4042..a860, redeemFeeRate 5e15, wEth 0xc02aaa..56c2; treasury.asset() == service.asset(); ipweETH.balanceOf(treasury)=0. The 0x0d45315a/0x219a9264 ids quoted in S32/S33 are IMPL CODE HASHES, not addresses."
+  },
+  "M-220_lp_reconciles": {
+   "kind": "OBSERVED",
+   "claim": "weETH storage getBalance() five buckets all 0; treasury.getLiquidityPoolBalance()=486320372188819783 == float 486320372188819783 + maxWithdraw 0 - buckets 0 (delta 0); treasury.getAccruedBalance() reverts with EMPTY data (S32 quirk reproduced at head)."
+  },
+  "M-221_am_empty": {
+   "kind": "OBSERVED",
+   "claim": "weETH AM vault 0x087b4042: totalSupply 0, totalAssets 0, balanceOf(treasury) 0 shares, maxWithdraw 0, idle 0, maxDeposit 2^256-1, am.asset()=weETH, NAV-maxWithdraw gap 0 => the weETH pool is 100% treasury float, no AM coupling (contrast stETH 30.35/30.35 in vault)."
+  },
+  "M-222_coverage_exact": {
+   "kind": "OBSERVED+UNKNOWN",
+   "claim": "rate = LP/supply = 1108586957762390198 (1.108586957762390198); full-supply gross owed 486320372188819782 vs exit capacity float+maxWithdraw 486320372188819783 => EXIT GAP +1 wei (COVERED, zero surplus, unlike USDC 708.639481 / USDT 898.585890). Net-of-fee owed 483888770327875684. UNKNOWN: router lens returns 1108586957762390199 = floor+1 on weETH while the same-block stETH control equals floor exactly => not a lens-wide rounding rule; floor((LP+1)*1e18/supply) excluded (+3). 1 wei = 1e-18 weETH, not payable."
+  },
+  "M-223_zero_flow": {
+   "kind": "OBSERVED",
+   "claim": "ipweETH supply 438684912160995870 and weETH float 486320372188819783 are BYTE-IDENTICAL to M-045 at pin 26,704,531 => zero weETH provide/redeem/rebalance over 21,086 blocks (weETH is non-rebasing so identical float is a true zero-flow statement)."
+  },
+  "M-224_no_hidden_leg": {
+   "kind": "OBSERVED",
+   "claim": "weETH.balanceOf(router)=0, eETH.balanceOf(treasury)=0, ether.fi LP getTotalEtherClaimOf(treasury)=0, ipweETH.balanceOf(treasury)=0, weETH totalSupply 2035820942429315127592142 => the weETH LP's only asset leg is the 0.48632 weETH float; S33/M-111 whole-claim eETH surface still inert."
+  },
+  "M-225_impl_identity": {
+   "kind": "OBSERVED",
+   "claim": "head 26,725,617 impl runtime keccaks equal the S53/M-197 baseline: router 0xcc735caf 20,089B 0x8e260cd5..4c85ce; treasEth 0x30ae182c 12,812B 0x5e6d6744..09e11e; treasWeEth 0xb1c0ccb1 12,812B 0x0d45315a..98e9217; storWeEth 0x4f4f1613 24,117B 0x219a9264..32e0a9; admin slot empty on all => no upgrade."
+  },
+  "M-226_weeth_backing_closed": {
+   "kind": "INFERRED",
+   "claim": "S68/M-217's weETH-backing UNKNOWN is CLOSED: backed 1.108587 by the pool's own LP claim (excess = accrued yield), exit covered to the wei, 100% float, no hidden leg, zero flow. S32 freeze margin reproduces (100%). No finding; S28 verdict unchanged."
+  },
+  "method_note": "S68's 'backing' stage used the LEGACY pools-service config getter, which answers IPOR_017 for BaseV1 assets. Correct route for stETH/weETH = the pools service immutables."
  }
 }
