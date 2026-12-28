@@ -111,6 +111,10 @@ weETH  UNMEASURED — router lens getAmmBalance(weETH) reverts IPOR_017; AmmStor
 - stETH: the stETH lane never books LP into `AmmStorage` (S25), so the lane's own claim is
   `treasury.getLiquidityPoolBalance()` = **30.351576983579398927 stETH** — byte-identical to the S32/S64
   freeze-margin figure, an independent confirmation of that read.
+- **CORRECTION (S71/M-233, 2026-12-28T02:50Z):** the stETH row's `totalSupply(wad)` above is
+  `26099860015917816652`, **not** `26099860015917819567`. The `…819567` figure is a float display artifact
+  (`v/1e18` in float64); the raw integer matches §2's reconciler exactly. Ratio/surplus are unaffected at the
+  quoted precision. Verified on three read paths (totalSupply(), storage slot 4, event ledger).
 - Head drift: the lp/totalSupply pairs above were read a few blocks apart (head 26,725,5xx) and ipstETH
   supply moves with rebase/deposit, so ratios are quoted to 6 dp and the wei-level surplus is exact only
   within a single block.

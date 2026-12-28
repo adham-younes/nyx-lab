@@ -39,6 +39,8 @@
 - `S9-REBALANCE-ORDERING.md` — S9 — s2k_rebalance_ordering: treasury↔AM rebalance path, third-party exit DoS
 - `S9-STETH-LP-ROUNDTRIP.md` — S9 — stETH LP round-trip measured on fork: −0.505%, no value leak
 
+- `S71-IPTOKEN-SIGNATURE-AND-SUPPLY-AUDIT.md` — S71 — ipToken signature surface (EMPTY: no permit/EIP-712 on any of the 4 tokens) + ipstETH supply audit (totalSupply == slot-4 storage == event ledger; the 2,915-wei "gap" was a float display artifact, S68 table corrected) + four-lane half-up lens and full-supply exit gap at one block (trigger 3 not violated) — no candidate
+
 ## Zest V2 (Stacks/Clarity) — pivot track
 
 - `Z1-ZEST-v2-FIRSTPASS.md` — first pass, clarinet check, panic surface, 3 ranked hypotheses

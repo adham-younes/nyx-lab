@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T02:12:00Z",
+ "updated": "2026-12-28T02:50:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -340,7 +340,7 @@
    "at": "2026-12-28T01:52:00Z"
   }
  },
- "next": "s44b: (a) ipToken mint/redeem rounding book on BaseV1 (pure arithmetic, no fork) for stETH+weETH at the S70-measured rates; (b) ether.fi getTotalEtherClaimOf claim-consumption invariant; (c) standing watch at a fresh pin, SIX probes, FIVE falsification triggers. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
+ "next": "s45: (a) standing watch at a fresh pin (six probes) + re-run four-pool-exit-gap.py at the same pin to keep the trigger-3 test on a moving state; (b) if any weETH lp/supply delta appears, re-run the M-228 boundary test; (c) otherwise a static review only if an impl slot or ipToken keccak changes. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -1959,5 +1959,23 @@
   "M-229_lens_formula_halfup": "IporMath.division half-up on treasury LP; S69 UNKNOWN CLOSED as rounding mode",
   "M-230_exit_gap_correction": "full-supply weETH gross == LP exactly (gap 0 not +1); stETH over-shoot 13 wei = supply/2e18; not payable",
   "verdict": "no finding; S69 UNKNOWN closed; S28 verdict unchanged"
+ },
+ "s44b_watch_signature_supply": {
+  "finding": "findings/S71-IPTOKEN-SIGNATURE-AND-SUPPLY-AUDIT.md",
+  "harnesses": [
+   "findings/harness/iptoken-supply-archive-pin.py",
+   "findings/harness/four-pool-exit-gap.py",
+   "findings/harness/upgrade-watch-pin.py"
+  ],
+  "head_block": 26725833,
+  "raw": [
+   "findings/snapshots/watch-20261228T0224Z/",
+   "findings/snapshots/s71-iptoken-supply-20261228T0231Z/"
+  ],
+  "M-231_watch_26725811": "8/8 impl slots SAME, 4/4 ipToken keccaks SAME, maxWithdraw==convertToAssets gap 0, weETH zero-flow 50,511 blocks (byte-identical lp+supply)",
+  "M-232_no_permit": "4/4 ipTokens: permit/DOMAIN_SEPARATOR/nonces/eip712Domain ABSENT from code + empty-revert from 0xdEaD (controls ok) => signature-approval class EMPTY",
+  "M-233_ipsteth_supply_exact": "totalSupply == slot4 storage == sum(mint)-sum(burn) = 26099860015917816652 at 11 pins; the 2,915-wei 'gap' was float v/1e18 display artifact (also in S68 sec.4 table) => M-215 stands; S68 table corrected",
+  "M-234_four_lane_lens_and_exit_gap": "at block 26,725,829 lens == half_up(lp*1e18/supply) 4/4 incl legacy USDC/USDT (lp = getAmmBalance word[2]); full-supply gap stETH -2 wei, weETH 0, USDC -7282 wad, USDT -1156 wad, all within half-up bound (14/1/35099/6420) => S70 trigger 3 not violated; fee absorbs",
+  "verdict": "no finding; S28 verdict unchanged; post_window_readonly"
  }
 }

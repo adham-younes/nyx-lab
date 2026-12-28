@@ -1,0 +1,89 @@
+ipToken ERC20-signature surface (code selector census + eth_call probes), head 26725833
+
+ipUSDC 0x7c0e72f431FD69560D951e4C04A4de3657621a88  4412 B
+   0xd505accf  ----  permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
+   0x3644e515  ----  DOMAIN_SEPARATOR()
+   0x7ecebe00  ----  nonces(address)
+   0x84b0196e  ----  eip712Domain()
+   0x23b872dd  CODE  transferFrom(address,address,uint256)
+   0x095ea7b3  CODE  approve(address,uint256)
+   0xdd62ed3e  CODE  allowance(address,address)
+   0x39509351  CODE  increaseAllowance(address,uint256)
+   0xa457c2d7  CODE  decreaseAllowance(address,uint256)
+   0x18160ddd  CODE  totalSupply()
+   0x06fdde03  CODE  name()
+   0x95d89b41  CODE  symbol()
+   0x313ce567  CODE  decimals()
+   0x54fd4d50  ----  version()
+   CALL permit(revert probe)                   -> REVERT data=0x
+   CALL DOMAIN_SEPARATOR()                     -> REVERT data=0x
+   CALL nonces(0)                              -> REVERT data=0x
+   CALL eip712Domain()                         -> REVERT data=0x
+   CALL version() (control: absent selector)   -> REVERT data=0x
+   CALL 0xdeadbeef (control: unknown selector) -> REVERT data=0x
+
+ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6  4412 B
+   0xd505accf  ----  permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
+   0x3644e515  ----  DOMAIN_SEPARATOR()
+   0x7ecebe00  ----  nonces(address)
+   0x84b0196e  ----  eip712Domain()
+   0x23b872dd  CODE  transferFrom(address,address,uint256)
+   0x095ea7b3  CODE  approve(address,uint256)
+   0xdd62ed3e  CODE  allowance(address,address)
+   0x39509351  CODE  increaseAllowance(address,uint256)
+   0xa457c2d7  CODE  decreaseAllowance(address,uint256)
+   0x18160ddd  CODE  totalSupply()
+   0x06fdde03  CODE  name()
+   0x95d89b41  CODE  symbol()
+   0x313ce567  CODE  decimals()
+   0x54fd4d50  ----  version()
+   CALL permit(revert probe)                   -> REVERT data=0x
+   CALL DOMAIN_SEPARATOR()                     -> REVERT data=0x
+   CALL nonces(0)                              -> REVERT data=0x
+   CALL eip712Domain()                         -> REVERT data=0x
+   CALL version() (control: absent selector)   -> REVERT data=0x
+   CALL 0xdeadbeef (control: unknown selector) -> REVERT data=0x
+
+ipweETH 0xaC5B04988BC71bEE96f8D93040777Db3ef166125  5577 B
+   0xd505accf  ----  permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
+   0x3644e515  ----  DOMAIN_SEPARATOR()
+   0x7ecebe00  ----  nonces(address)
+   0x84b0196e  ----  eip712Domain()
+   0x23b872dd  CODE  transferFrom(address,address,uint256)
+   0x095ea7b3  CODE  approve(address,uint256)
+   0xdd62ed3e  CODE  allowance(address,address)
+   0x39509351  CODE  increaseAllowance(address,uint256)
+   0xa457c2d7  CODE  decreaseAllowance(address,uint256)
+   0x18160ddd  CODE  totalSupply()
+   0x06fdde03  CODE  name()
+   0x95d89b41  CODE  symbol()
+   0x313ce567  CODE  decimals()
+   0x54fd4d50  ----  version()
+   CALL permit(revert probe)                   -> REVERT data=0x
+   CALL DOMAIN_SEPARATOR()                     -> REVERT data=0x
+   CALL nonces(0)                              -> REVERT data=0x
+   CALL eip712Domain()                         -> REVERT data=0x
+   CALL version() (control: absent selector)   -> REVERT data=0x
+   CALL 0xdeadbeef (control: unknown selector) -> REVERT data=0x
+
+ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c  4027 B
+   0xd505accf  ----  permit(address,address,uint256,uint256,uint8,bytes32,bytes32)
+   0x3644e515  ----  DOMAIN_SEPARATOR()
+   0x7ecebe00  ----  nonces(address)
+   0x84b0196e  ----  eip712Domain()
+   0x23b872dd  CODE  transferFrom(address,address,uint256)
+   0x095ea7b3  CODE  approve(address,uint256)
+   0xdd62ed3e  CODE  allowance(address,address)
+   0x39509351  CODE  increaseAllowance(address,uint256)
+   0xa457c2d7  CODE  decreaseAllowance(address,uint256)
+   0x18160ddd  CODE  totalSupply()
+   0x06fdde03  CODE  name()
+   0x95d89b41  CODE  symbol()
+   0x313ce567  CODE  decimals()
+   0x54fd4d50  ----  version()
+   CALL permit(revert probe)                   -> REVERT data=0x
+   CALL DOMAIN_SEPARATOR()                     -> REVERT data=0x
+   CALL nonces(0)                              -> REVERT data=0x
+   CALL eip712Domain()                         -> REVERT data=0x
+   CALL version() (control: absent selector)   -> REVERT data=0x
+   CALL 0xdeadbeef (control: unknown selector) -> REVERT data=0x

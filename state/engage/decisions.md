@@ -1329,3 +1329,49 @@
 - 2026-12-28T02:12:00Z | M-230 OBSERVED correction to S69 sec.4: with the deployed half-up, full-supply gross = division(supply*rate,1e18) = 486,320,372,188,819,783 == treasury LP exactly => exit gap 0 wei, not +1. S69's ...782 is the FLOOR of the product, i.e. not what the contract pays. stETH at head: gross = 30,354,354,315,584,248,997 = LP + 13 wei; the general over-shoot bound is supply/2e18 wei (13 for stETH's 26.1 supply, 0 for weETH) and the 0.5% redeem fee absorbs it (weETH net leaves 2,431,601,860,944,099 wei) => NOT PAYABLE.
 - 2026-12-28T02:12:00Z | METHOD (binding): when a measured rate disagrees with a recomputation, test the ROUNDING MODE before testing "which input does it read". This codebase uses half-up (IporMath.division) in the mint, both redeem legs, and the valuation lens; S69 burned its last candidates on LP-source variants and missed the mode. Also: pick sample pins where the discriminating statistic varies (stETH's daily rebase randomises the remainder; a zero-flow pool such as weETH yields one trial no matter how many pins are sampled).
 - 2026-12-28T02:12:00Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+
+- 2026-12-28T02:50Z | s44b_watch_signature_supply CLOSED as no-finding (S71/M-231..M-234,
+  findings/S71-IPTOKEN-SIGNATURE-AND-SUPPLY-AUDIT.md, head 26,725,811→26,725,833; new harnesses
+  findings/harness/iptoken-supply-archive-pin.py + findings/harness/four-pool-exit-gap.py; read-only
+  eth_call/getLogs/getStorageAt/getCode; NO fork, NO tx, NO gate op). Chosen by procedure rank (a)+(b)+watch:
+  the loop item from S28 sec.6, one never-measured scope-wide class, and one phantom value chased to ground.
+- 2026-12-28T02:50Z | **M-231 (OBSERVED)**: watch @26,725,811 — 8/8 impl slots SAME, 4/4 ipToken keccaks ==
+  S30/S53 baseline, `maxWithdraw == convertToAssets` gap 0, weETH lp/supply BYTE-IDENTICAL to M-223/M-228
+  (zero flow now 50,511 blocks), stETH exit wall unchanged (max redeem 1.959888339042663573 ipstETH =
+  7.509% of LP; vault idle 2.250764415184753447; maxWithdraw over-reports 13.95x). Triggers (i)(ii)(v) NO.
+- 2026-12-28T02:50Z | **M-232 (OBSERVED)**: the ipTokens have NO permit surface. 4/4 tokens: 0xd505accf
+  permit, 0x3644e515 DOMAIN_SEPARATOR, 0x7ecebe00 nonces, 0x84b0196e eip712Domain all ABSENT from runtime
+  code, and eth_call from 0x…dEaD reverts with EMPTY data exactly like the 0xdeadbeef + version() controls
+  (no fallback). Controls present: transferFrom/approve/allowance/increaseAllowance/decreaseAllowance/name/
+  symbol/decimals(18). ⇒ the "token approval abuse — off-chain signature" dimension has NO OBJECT in scope;
+  with S65/S67/M-210..M-213 (no third-party-pullable live allowance) and M-212 (no transferFrom from an
+  arbitrary `from`) the approval class is closed on both dimensions.
+- 2026-12-28T02:50Z | **M-233 (OBSERVED + CORRECTION)**: ipstETH totalSupply = 26,099,860,015,917,816,652 at
+  11 pins (deployment: supply 0 at 18,326,413, first mint 9,999,999,999,999,999 at 18,326,414 → head) via
+  three independent paths — eth_call totalSupply() (3 head samples + 5 archive pins), eth_getStorageAt slot 4
+  (`0x…016a355466c833db4c`; slots 5/6 = "ipstETH" short strings), and Σmint−Σburn re-summed from S68's raw
+  census (2,494,048,967,586,431,985,263 − 2,467,949,107,570,514,168,611). All agree to the wei ⇒ **M-215
+  stands**. The "2,915-wei discrepancy" (S68 sec.4 table 26099860015917819567 vs sec.2 26099860015917816652)
+  is a **float display artifact**: `v/1e18` in float64 prints …816652 as 26.099860015917819567. CORRECTION:
+  S68 sec.4's stETH `totalSupply(wad)` is 26099860015917816652; the ratio 1.162902/surplus are unaffected.
+- 2026-12-28T02:50Z | METHOD (binding, two rules): (1) NEVER decimalise wei with `v / 1e18` — float64 carries
+  15–16 significant digits and an 18-dec token needs 20+; use Decimal(v)/Decimal(10**18) or the integer.
+  This single artifact cost a phantom 2,915-wei "supply anomaly" and put a wrong number in S68's table.
+  (2) JSON-RPC block params are HEX QUANTITIES: passing "26675318" requests block 0x26675318 = 644,700,952,
+  not 26,675,318 — the first run of the new archive-pin harness had this defect (raw kept as
+  ipsteth-supply-pins-DECIMAL-BLOCK-BUG.txt).
+- 2026-12-28T02:50Z | **M-234 (OBSERVED)**: at one block (26,725,829) on ALL FOUR lanes
+  `lens == half_up(lp*1e18/supply)` exactly — stETH and weETH with lp = treasury.getLiquidityPoolBalance(),
+  USDC/USDT with lp = router.getAmmBalance(asset) word[2] — the first confirmation of the S70/M-229 formula
+  outside the BaseV1 lanes. Full-supply exit gap: stETH −2 wei, weETH 0, USDC −7,282 wad, USDT −1,156 wad;
+  the half-up bound (supply/2e18+1) is 14 / 1 / 35,099 / 6,420 ⇒ **S70 trigger 3 is NOT violated** on any
+  pool, and each shortfall is 10–11 orders of magnitude below the 0.5% redeem fee retained on the same exit.
+  NOT PAYABLE.
+- 2026-12-28T02:50Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window);
+  renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T02:50Z | Queued next (s45): (a) standing watch at a fresh pin AND `four-pool-exit-gap.py` at the
+  same pin, so trigger 3 keeps being tested on a moving state; (b) if any weETH lp/supply delta appears,
+  re-run the M-228 boundary test at the new remainder; (c) static re-review ONLY if an impl slot or an
+  ipToken keccak changes. Do NOT re-open the approval class (M-205/M-206/M-210..M-213/M-232), the
+  transfer/ledger census (M-214..M-217/M-233), the rebase-vs-flow question (M-207), the rounding book or the
+  lens formula (M-227..M-230/M-234), the identities, or the freeze class.

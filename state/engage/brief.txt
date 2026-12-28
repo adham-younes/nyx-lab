@@ -2,7 +2,23 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T02:12Z  (POST-WINDOW read-only. s44 02:12Z = LENS ROUNDING MODE
+updated   : tick 2026-12-28T02:50Z  (POST-WINDOW read-only. s44b 02:50Z = WATCH + SIGNATURE SURFACE +
+            SUPPLY AUDIT + FOUR-LANE EXIT GAP (S71/M-231..M-234). (1) M-231 watch @26,725,811: 8/8 impl slots
+            SAME, 4/4 ipToken keccaks SAME, maxWithdraw==convertToAssets gap 0, weETH zero-flow now 50,511
+            blocks (lp+supply byte-identical to M-223); stETH exit wall unchanged (max redeem 1.9599 ipstETH =
+            7.509% of LP, third-party vault => not payable). (2) M-232: the 4 ipTokens have NO permit/
+            DOMAIN_SEPARATOR/nonces/eip712Domain in code AND empty-revert from 0xdEaD with controls (0xdeadbeef,
+            version()) => the off-chain SIGNATURE approval dimension is EMPTY; with S65/S67/M-212 the approval
+            class is closed on both dimensions. (3) M-233: ipstETH totalSupply == raw slot-4 storage ==
+            sum(mint)-sum(burn) = 26,099,860,015,917,816,652 at 11 pins from deployment(18,326,413 supply 0) to
+            head => M-215 STANDS; the "2,915-wei discrepancy" (S68 sec.4 table vs sec.2) was a float v/1e18
+            DISPLAY artifact, reproduced, and S68's table is corrected. (4) M-234 @ single block 26,725,829:
+            lens == half_up(lp*1e18/supply) 4/4 INCLUDING the legacy USDC/USDT lanes (lp = getAmmBalance word[2])
+            — first confirmation outside BaseV1; full-supply gap stETH -2 wei / weETH 0 / USDC -7,282 wad /
+            USDT -1,156 wad, each inside the half-up bound 14/1/35,099/6,420 => S70 trigger 3 NOT violated, fee
+            absorbs. No payable candidate. METHOD (binding): never decimalise wei with v/1e18 (float64 = 15-16
+            sig digits; the 2,915 phantom); JSON-RPC block params are HEX quantities.)
+            prev      : tick 2026-12-28T02:12Z  (POST-WINDOW read-only. s44 02:12Z = LENS ROUNDING MODE
             IDENTIFIED (S70/M-227..M-230): the S69 1-wei UNKNOWN is CLOSED. 8 pins 7,200 blocks apart on
             stETH (8 distinct remainders): lens == half_up(LP*1e18/supply) 8/8, floor refuted at the 5 pins
             where rem>S/2, ceil refuted at the 3 pins where rem<S/2 => IporMath.division (x+y/2)/y, exactly

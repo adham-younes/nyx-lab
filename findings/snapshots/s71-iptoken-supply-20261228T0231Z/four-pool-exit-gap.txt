@@ -1,0 +1,14 @@
+block=0x197cdc5  (single-block read: every value below is at this block)
+pool                      supply                        lp            gross(half-up)  gap=lp-gross   bound  trigger3
+stETH       26099860015917816652      30354350336731127076      30354350336731127078            -2      14  ok
+weETH         438684912160995870        486320372188819783        486320372188819783             0       1  ok
+USDC     70196480103912275467038   92612572044726717683080   92612572044726717690362         -7282   35099  ok
+USDT     12839637170776289259984   17054687889555879086551   17054687889555879087707         -1156    6420  ok
+
+check: rate == half_up(lp*1e18/supply) ?
+  stETH  lens=     1163008166259074812 half_up(lp)=     1163008166259074812 MATCH
+  weETH  lens=     1108586957762390199 half_up(lp)=     1108586957762390199 MATCH
+  USDC   lens=     1319333560708909696 half_up(lp)=     1319333560708909696 MATCH
+  USDT   lens=     1328284254665176515 half_up(lp)=     1328284254665176515 MATCH
+
+json: [{"pool": "stETH", "supply": 26099860015917816652, "lp": 30354350336731127076, "rate": 1163008166259074812, "lp_src": "treasury.getLiquidityPoolBalance()", "gross_hu": 30354350336731127078, "gross_floor": 30354350336731127078, "gap_hu": -2, "gap_floor": -2, "bound": 14}, {"pool": "weETH", "supply": 438684912160995870, "lp": 486320372188819783, "rate": 1108586957762390199, "lp_src": "treasury.getLiquidityPoolBalance()", "gross_hu": 486320372188819783, "gross_floor": 486320372188819783, "gap_hu": 0, "gap_floor": 0, "bound": 1}, {"pool": "USDC", "supply": 70196480103912275467038, "lp": 92612572044726717683080, "rate": 1319333560708909696, "lp_src": "router.getAmmBalance().liquidityPool", "gross_hu": 92612572044726717690362, "gross_floor": 92612572044726717690362, "gap_hu": -7282, "gap_floor": -7282, "bound": 35099}, {"pool": "USDT", "supply": 12839637170776289259984, "lp": 17054687889555879086551, "rate": 1328284254665176515, "lp_src": "router.getAmmBalance().liquidityPool", "gross_hu": 17054687889555879087707, "gross_floor": 17054687889555879087707, "gap_hu": -1156, "gap_floor": -1156, "bound": 6420}]
