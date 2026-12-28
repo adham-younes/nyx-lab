@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T05:40:00Z",
+ "updated": "2026-12-28T06:30:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -2448,6 +2448,57 @@
    "steth_exit_wall": "1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable)",
    "weeth_flow": "1 distinct (supply,lp) pair => M-228 boundary test not re-run"
   },
-  "census_status": "per-window retry ABORTED at tick close - mevblocker kept returning HTTP 504 on several 50k chunks; 156 stETH closes remains a LOWER BOUND (331 rows, 35 failed windows in run 1); exact count queued for s54"
+  "census_status": "per-window retry ABORTED at tick close (mevblocker HTTP 504 on several 50k chunks); 156 stETH closes is a LOWER BOUND (331 rows, 35 failed windows in run 1). s54 measured all 156 of the recorded list; census exactness stays open for s55"
+ },
+ "s54_legacy_numerator": {
+  "tick": "s54",
+  "stage": "post_window_readonly",
+  "head_block": 26726922,
+  "head_hex": "0x197d20a",
+  "head_at_end": 26727236,
+  "rpc": {
+   "call": "https://eth.drpc.org",
+   "cross": "https://ethereum-rpc.publicnode.com",
+   "logs": "https://rpc.mevblocker.io"
+  },
+  "finding": "findings/S81-LEGACY-NUMERATOR-SOAP.md",
+  "harness": [
+   "findings/harness/legacy-numerator-soap.py",
+   "findings/harness/legacy-numerator-slot.py"
+  ],
+  "raw": "findings/snapshots/legacy-n-slot-20261228T0605Z/",
+  "verdict": "no payable candidate; S28 verdict unchanged; the 'third term' is SOAP and legacy N is measurable",
+  "M-284_lens_formula": {
+   "kind": "OBSERVED (source)",
+   "claim": "AmmPoolsLensBaseV1 0xce96800a16791d68ee96706915ead714d67db70d (Sourcify full match, solc 0.8.26): N = treasury.getLiquidityPoolBalance() - soap; rate = IporMath.division(N*1e18, ipToken.totalSupply()); soap = SoapIndicatorLogic over storage.getSoapIndicators() and oracle.calculateAccruedIbtPrice(asset,ts). => S79 gap == soap identically; the rate is derived, never stored.",
+   "consequence": "S76/M-265 'carried vs written' dissolves: 'N carried' = soap persisting; 'N written' = soap returning to ~0."
+  },
+  "M-285_port_control": {
+   "kind": "OBSERVED",
+   "claim": "ABDK quad port (mul/div/exp/pow_2 with the 126-entry table, fromUInt/toUInt) reproduces the deployed lens rate to the wei: 26,726,900 (empty book, soap 0) and 24,830,000 (live book, soap -43,875,020,232,549,938) both rate MATCH, dRate 0."
+  },
+  "M-286_label_set": {
+   "kind": "OBSERVED",
+   "claim": "S79's 7 era stETH closes: the 3 'tight' closes have an EMPTY book and soap == 0 exactly; the 4 'stale' closes have soap != 0 equal to the recorded gap within the 26-wei rate unit. The s52 book-empties rule is a consequence of soap = 0."
+  },
+  "M-287_legacy_n_recovered": {
+   "kind": "OBSERVED (correction)",
+   "claim": "S80/M-281 'legacy N unobtainable' WITHDRAWN. 13 of the 17 selectors in that battery are absent from the deployed AmmStorageBaseV1 ABI (26 functions) and revert at head too. Both lens inputs answer at legacy pins: getSoapIndicators 0xcab41820, calculateAccruedIbtPrice 0x0e5c7129. Legacy N measured at 18,838,568 / 23,000,000 / 23,782,000; soap drift -237,230,551,488/block at 23,000,000->23,000,001 with GLPB and supply byte-identical. IPOR_017 = ASSET_NOT_SUPPORTED (router-side registration), not missing state."
+  },
+  "M-288_two_column_156": {
+   "kind": "OBSERVED",
+   "claim": "All 156 legacy stETH closes measured (154 + 2 re-measured after HTTP 429). 0/156 empty the book after the close; 0/156 have soap == 0. Overpay direction 97, underpay 57. max overpay +5,350 ppm @19,468,269 (soap -2.6086 stETH, N 487.553 stETH); max underpay -17,342 ppm @19,305,610 (soap +11.9201 stETH, N 687.373 stETH). |ppm| p50 957 / p90 6,041 / p99 16,754. 16/156 exceed the 5,000 ppm fee, of which 1 in the overpay direction. N range 225.21..1,869.37 stETH."
+  },
+  "M-289_payability": {
+   "kind": "INFERRED",
+   "claim": "gap is the pool's own SOAP liability/receivable, not a lens defect (port is wei-exact), so >5,000 ppm closes are NAV accounting. The single overpay-direction case above the fee nets ~35 ppm after the 0.5% redeem fee, in a window that closed in 2023, with closes signer-gated and openSwap* paused. Correction: S79/M-278's 214 ppm / 23x margin holds only for [24,926,190 -> head]; era-wide 16/156 stETH closes exceed the fee. No payable candidate."
+  },
+  "method": [
+   "8. a derived quantity is not unobtainable because the exposing getter reverts - decompose it from verified source and call its inputs",
+   "9. test a 'selector reverts' claim against the impl ABI at a pin where the answer is known",
+   "10. a wei-exact reproduction is stronger proof than a label-set match: port the fixed-point library, reproduce at a pin that answers, then apply where it does not",
+   "11. eth_blockNumber is not a head pin - drpc reported 0x197d20a while its archive layer answered -32000 'header not found' for 0x197d1ff"
+  ],
+  "next": "s55: (1) re-run the 156-close test with soap deltas (dsoap vs dGLPB) to separate 'the close moved the balance' from 'the close moved the indicators'; (2) attribute the 21 unknown-selector legacy rows + Safe/ERC-20-nested rows; (3) idle liquidity vs SOAP receivable at 19,468,269 - the only payability question left in that era."
  }
 }

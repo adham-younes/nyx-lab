@@ -1,0 +1,12 @@
+closes parsed: 154
+positive ppm (rate stale HIGH / redeemer overpaid): 97 max 5350 at 19468269
+negative ppm (rate stale LOW): 57 min -17342 at 19305610
+|ppm| p50=957 p90=6041 p99=16754 max=17342
+closes with |ppm| > 5000: 16
+closes with ppm > 5000 (overpay direction): 1
+empty book after: 0
+soap_after == 0: 0
+N range: 225214781472394558525 .. 1869370918324102532588
+soap_after range: -2608595004912763437 .. 11920137075451972888
+top 6 overpay ppm: [(19468269, 5350), (19474862, 4888), (19477367, 4836), (19391144, 3970), (19354819, 3953), (19412025, 3689)]
+bottom 6 ppm: [(19305610, -17342), (19282935, -16274), (19276503, -15930), (19262865, -15211), (19260700, -15092), (19260685, -14972)]

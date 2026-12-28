@@ -1816,3 +1816,56 @@
   the Safe/ERC-20-nested rows. (d) finish the per-window census retry so 156 becomes exact. Do NOT re-open:
   close-write rule (answered s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens,
   legacy bucket-vs-lens, identities, freeze class, close-driven exit gap.
+
+- 2026-12-28T06:30Z (tick s54) | s54_legacy_numerator MEASURED (S81/M-284..M-289,
+  findings/S81-LEGACY-NUMERATOR-SOAP.md, head 26,726,922 `0x197d20a` → 26,727,236 `0x197d244`,
+  drpc = publicnode; new harness findings/harness/legacy-numerator-soap.py; read-only
+  eth_call/eth_getBlockByNumber/eth_getStorageAt/eth_getCode; NO fork, NO tx, NO gate op). Chosen by
+  procedure rank (a): close the M-281 HYPOTHESIS "legacy N unobtainable".
+- 2026-12-28T06:30Z (tick s54) | **M-284 (OBSERVED, source)**: the deployed lens is
+  `AmmPoolsLensBaseV1 0xce96800a` (Sourcify full match, solc 0.8.26) and computes
+  `N = treasury.getLiquidityPoolBalance() - soap`, `rate = IporMath.division(N*1e18, supply)`, with
+  `soap = SoapIndicatorLogic` over `storage.getSoapIndicators()` and
+  `oracle.calculateAccruedIbtPrice(asset, ts)`. ⇒ **S79's gap ≡ soap identically**, and the rate is
+  derived on every call, never stored. S76/M-265's "carried vs written" dichotomy **dissolves**: "N carried"
+  = soap persisting; "N written" = soap returning to ~0.
+- 2026-12-28T06:30Z (tick s54) | **M-285 (OBSERVED)**: an ABDK-quad port (mul/div/exp/pow_2 with the
+  126-entry table, fromUInt/toUInt) reproduces the deployed rate **to the wei** at 26,726,900 (empty book,
+  soap 0) and 24,830,000 (live book, soap −43,875,020,232,549,938): `rate MATCH`, Δrate 0.
+- 2026-12-28T06:30Z (tick s54) | **M-286 (OBSERVED)**: S79's 7 era closes re-derived — the 3 "tight" closes
+  have an **empty book and soap == 0 exactly**; the 4 "stale" closes have soap ≠ 0 equal to the recorded gap
+  within the 26-wei rate unit. ⇒ the s52 "rate snaps when the book empties" rule is a **consequence**
+  (empty book ⇒ indicators zeroed ⇒ soap = 0 ⇒ N = GLPB), not an independent mechanism.
+- 2026-12-28T06:30Z (tick s54) | **M-287 (OBSERVED, correction)**: **S80/M-281's "legacy N unobtainable" is
+  WITHDRAWN.** 13 of the 17 selectors in that battery (`getAccruedBalance`, `getExchangeRate`, `getAsset`,
+  `getIpToken`, `getTreasury`, `getLiquidityPool`, …) are **absent from the deployed
+  `AmmStorageBaseV1` ABI** (26 functions) and revert **at head too** — an ABI mismatch, never era evidence.
+  Both lens inputs answer at legacy pins (`getSoapIndicators` `0xcab41820`,
+  `calculateAccruedIbtPrice` `0x0e5c7129`). Legacy `N` measured: 1,869.3709 stETH @18,838,568 (soap
+  +1.1495e17), 265.7088 @23,000,000 (soap −4.6702e16), 225.2604 @23,782,000 (soap +2.5457e17); soap drifts
+  −237,230,551,488/block at 23,000,000→23,000,001 with GLPB and supply byte-identical (S77/M-254's drift
+  scale, reproduced in the legacy era). `IPOR_017` = `ASSET_NOT_SUPPORTED` — a router-side asset
+  registration gap, not missing state.
+- 2026-12-28T06:30Z (tick s54) | **M-288 (OBSERVED)**: two-column book/identity test over **all 156** legacy
+  stETH closes (S80/M-279 list; 154 first pass + 2 re-measured after HTTP 429). **0/156 empty the book after
+  the close**, **0/156 have soap == 0**. Overpay direction 97, underpay 57. **max overpay +5,350 ppm**
+  @19,468,269 (soap −2.6086 stETH, N 487.553 stETH); **max underpay −17,342 ppm** @19,305,610
+  (soap +11.9201 stETH, N 687.373 stETH). |ppm| p50 957 / p90 6,041 / p99 16,754; **16/156 exceed the
+  5,000 ppm fee, of which exactly 1 in the overpay direction**. N range 225.21…1,869.37 stETH.
+- 2026-12-28T06:30Z (tick s54) | **M-289 (INFERRED)**: the deviation is the pool's own SOAP
+  liability/receivable marked into the LP claim, not a lens defect (the port is wei-exact) ⇒ the >5,000 ppm
+  closes are NAV accounting. The single overpay-direction case above the fee nets ≈35 ppm after the 0.5 %
+  redeem fee, sits in a window that closed in 2023, and closes are signer-gated while `openSwap*` is paused.
+  **Correction:** S79/M-278's "214 ppm worst / 23× under the fee" holds only for `[24,926,190 → head]`;
+  era-wide 16/156 stETH closes exceed the fee. **No payable candidate; S28 verdict unchanged.**
+- 2026-12-28T06:30Z (tick s54) | METHOD (binding): (8) a derived quantity is not unobtainable because the
+  exposing getter reverts — read the verified source, decompose the getter, call its inputs; (9) test a
+  "selector reverts" claim against the implementation ABI at a pin where the answer is known; (10) a wei-exact
+  reproduction is stronger proof than a label-set match; (11) `eth_blockNumber` is not a head pin — drpc
+  answered `0x197d20a` while its archive layer returned `-32000 "header not found"` for `0x197d1ff`.
+- 2026-12-28T06:30Z (tick s54) | Queued next (s55): (a) re-run the 156-close test with **soap deltas**
+  (Δsoap vs ΔGLPB) — the legacy-era version of carried-vs-written, now unambiguous; (b) attribute the 21
+  unknown-selector legacy rows + the Safe/ERC-20-nested rows, and finish the per-window census retry;
+  (c) idle liquidity vs the SOAP receivable at 19,468,269 (the only payability question left in that era).
+  Do NOT re-open: close-write rule (now explained, M-284/M-286), approval class, ledger census,
+  rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens, identities, freeze class, close-driven gap.

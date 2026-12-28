@@ -1,0 +1,54 @@
+=== pin 26726900 ===
+  getBalance()                           0x12065fe0 words=5 [0, 0, 360000000000000000, 711770259375914196, 0]
+  getExtendedBalance()                   ERR execution reverted
+  getSoapIndicators()                    0xcab41820 words=10 [0, 0, 0, 0, 1775814983, 0, 0, 0, 0, 1775473595]
+  getAccruedBalance()                    ERR execution reverted
+  getAsset()                             ERR execution reverted
+  getIpToken()                           ERR execution reverted
+  getTreasury()                          ERR execution reverted
+  getLiquidityPool()                     ERR execution reverted
+  getTotalCollateralPayFixed()           ERR execution reverted
+  getTotalCollateralReceiveFixed()       ERR execution reverted
+  getVault()                             ERR execution reverted
+  getExchangeRate()                      ERR execution reverted
+  getCurrentExchangeRate()               ERR execution reverted
+  getLiquidityPoolBalance()              ERR execution reverted
+  getAccrual()                           ERR execution reverted
+  getLastUpdateTimestamp()               ERR execution reverted
+  getAccrualIndex()                      ERR execution reverted
+=== pin 24830000 ===
+  getBalance()                           0x12065fe0 words=5 [450000000000000000, 0, 360000000000000000, 711770259375914196, 2000000000000000]
+  getExtendedBalance()                   ERR execution reverted
+  getSoapIndicators()                    0xcab41820 words=10 [244404546097233, 450000000000000000000, 366091773575652601601, 26174203963776165, 1773395675, 0, 0, 0, 0, 1775473595]
+  getAccruedBalance()                    ERR execution reverted
+  getAsset()                             ERR execution reverted
+  getIpToken()                           ERR execution reverted
+  getTreasury()                          ERR execution reverted
+  getLiquidityPool()                     ERR execution reverted
+  getTotalCollateralPayFixed()           ERR execution reverted
+  getTotalCollateralReceiveFixed()       ERR execution reverted
+  getVault()                             ERR execution reverted
+  getExchangeRate()                      ERR execution reverted
+  getCurrentExchangeRate()               ERR execution reverted
+  getLiquidityPoolBalance()              ERR execution reverted
+  getAccrual()                           ERR execution reverted
+  getLastUpdateTimestamp()               ERR execution reverted
+  getAccrualIndex()                      ERR execution reverted
+=== pin 23000000 ===
+  getBalance()                           0x12065fe0 words=5 [0, 600000000000000000, 280000000000000000, 543973377181155459, 20000000000000000]
+  getExtendedBalance()                   ERR execution reverted
+  getSoapIndicators()                    0xcab41820 words=10 [0, 0, 0, 0, 1752937811, 614339049428519470, 480000000000000000000, 397887420348159042785, 26138828285413588, 1752309983]
+  getAccruedBalance()                    ERR execution reverted
+  getAsset()                             ERR execution reverted
+  getIpToken()                           ERR execution reverted
+  getTreasury()                          ERR execution reverted
+  getLiquidityPool()                     ERR execution reverted
+  getTotalCollateralPayFixed()           ERR execution reverted
+  getTotalCollateralReceiveFixed()       ERR execution reverted
+  getVault()                             ERR execution reverted
+  getExchangeRate()                      ERR execution reverted
+  getCurrentExchangeRate()               ERR execution reverted
+  getLiquidityPoolBalance()              ERR execution reverted
+  getAccrual()                           ERR execution reverted
+  getLastUpdateTimestamp()               ERR execution reverted
+  getAccrualIndex()                      ERR execution reverted

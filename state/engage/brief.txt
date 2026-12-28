@@ -2,39 +2,30 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s54 - (1) recover the LEGACY-ERA rate numerator N by slot discovery on the storage proxy
-            0x08a8Ec03 (dump slots 0-48 at 23,000,000 and 23,000,001, pick the slot moving at drift scale
-            ~1e10-1e12/block with supply constant; validate against GLPB/supply at an EMPTY-book legacy pin,
-            positive control = the same slot reproduces the head-era lens rate). (2) then run the two-column
-            book/identity test over the 156 legacy closes (22x S79's sample). (3) attribute the 21 unknown-
-            selector legacy closes + the Safe/transfer-nested rows. Do NOT re-open: close-write rule
-            (answered s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, legacy
-            bucket-vs-lens, identities, freeze class, close-driven exit gap.
-updated   : tick s53 2026-12-28T05:40Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s53 = PRE-23.88M SPAN SCANNED: it is an
-            IMPLEMENTATION UPGRADE, not the AMM's birth, and it holds 156 IN-SCOPE stETH closes (S80).
-            Head 26,726,803 (0x197d193, 3 providers) -> 26,726,814 (0x197d19e) during the census.
-            (1) M-279: full-life batched census 18,307,251-23,799,999 (router birth by eth_getCode binary
-            search = 18,307,251) => 331 CloseSwap rows, 35 failed windows => LOWER BOUND: closeSwapsStEth
-            156 (first 18,838,568, last 23,782,123), Usdc 69, Usdt 69, Dai 31, 3 unknown legacy selectors
-            (12/5/4), 1 Safe + 1 ERC-20-nested. 23,800,000-23,966,778 = 3 logs, ZERO stETH; first current-era
-            stETH close 23,966,779 (swap 166). (2) M-280: 23,876,361 is an UPGRADE of the in-scope proxies -
-            router 0xc1754849->0xcc735caf, treasury 0xa19b16a4->0x30ae182c, storage UNCHANGED 0x95257efe;
-            getAmmGovernancePoolConfiguration(stETH) answers in both eras with the same asset/ipToken/storage/
-            treasury (only word4 0->0xb8a45110...715e) => the 156 legacy closes ran on the IN-SCOPE proxies.
-            The lens reverts IPOR_017 at every pin <= 23,876,360 => S74/M-248 is a LENS boundary; cause UNKNOWN.
-            (3) M-281: legacy state readable - same 4-word book on the same storage ((10.718067,5224.0336,
-            17.601465,8800.7325) @18.84M; (0,0,0.6,480) @23.00M; (0,0,1.9446869,1944.6869) @23.78M), GLPB
-            1,869.4859/265.6621/225.5149 stETH, supply 1,852.67/247.325/207.666 => book 7.5x the current era
-            (14,024 stETH notional vs 1,869 stETH LP). EVERY rate getter reverts there (storage, treasury,
-            legacy AM 0x75dc1059...2299f) => legacy N UNOBTAINABLE, identity band/payability UNKNOWN.
-            (4) M-282: 9 pins 23,880,000..23,966,000 all LIVE book + STALE, |gap| 6.48e14..1.51e16 => the
-            live-book band is [6.5e14, 4.4e16], not [3.88e16, 4.39e16] (4-pin artefact); 12-order separation
-            from the empty-book band survives. (5) M-283 watch @26,726,814: 0 violations/80 lane-trials
-            (stETH -10/14, weETH 0/1, USDC -34,523/35,099, USDT -5,933/6,420); 8/8 impl SAME, 4/4 keccaks ==
-            baseline, paused IPOR_012, slot 1, coverage 1.035309/1.000000/1.007652/1.052689, stETH wall
-            1.960363388061523437 ipstETH = 7.511% of LP (third-party vault), weETH 1 pair.
-            No payable candidate; S28 verdict unchanged.
+next      : s55 - (1) re-run the 156-close two-column test WITH SOAP DELTAS (dsoap vs dGLPB) to separate
+            "the close moved the balance" from "the close moved the indicators" (legacy-era carried-vs-written,
+            now unambiguous because N = GLPB - soap is proven wei-exact). (2) idle treasury liquidity vs the
+            SOAP receivable at 19,468,269 (max overpay close, +5,350 ppm) - the only payability question left
+            in that era. (3) attribute the 21 unknown-selector legacy closes (0x1b3fbad4/0xf41ee124/0x6d19dd64)
+            + the Safe/transfer-nested rows; finish the per-window census retry so 156 is exact-and-closed.
+            Do NOT re-open: close-write rule (EXPLAINED s54: gap == soap), approval class, ledger census,
+            rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens, identities, freeze class,
+            close-driven exit gap, "legacy N unobtainable" (WITHDRAWN s54).
+updated   : tick s54 2026-12-28T06:30Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s54 = THE THIRD TERM IS SOAP: the deployed lens
+            (AmmPoolsLensBaseV1 0xce96800a, Sourcify full match) is N = GLPB - soap, rate = division(N*1e18,
+            supply); an ABDK-quad port reproduces the deployed rate TO THE WEI at 2 head pins, including a
+            live-book one (S81/M-284/M-285). S79's 7-close label set is exactly the soap term (tight <=> empty
+            book AND soap == 0) => the s52 "snaps when the book empties" rule is a CONSEQUENCE (M-286).
+            S80/M-281 "legacy N unobtainable" is WITHDRAWN: 13 of the 17 selectors in that battery are absent
+            from the deployed AmmStorageBaseV1 ABI and revert at HEAD too; both lens inputs (getSoapIndicators
+            0xcab41820, oracle.calculateAccruedIbtPrice 0x0e5c7129) answer at legacy pins, so legacy N is
+            measured (M-287). Two-column test over ALL 156 legacy stETH closes: 0/156 empty the book, 0/156
+            have soap == 0, max overpay +5,350 ppm @19,468,269, max underpay -17,342 ppm @19,305,610,
+            16/156 exceed the 5,000 ppm fee (1 in the overpay direction) (M-288). Payability: the deviation is
+            the pool's own SOAP liability/receivable, not a lens defect => NAV accounting; S79/M-278's
+            "214 ppm / 23x" is era-local ([24.926M -> head]) only. No payable candidate; S28 verdict unchanged
+            (M-289).
 
 prev      : tick s53 2026-12-28T05:40Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
             file position, see the clock note in decisions.md). (POST-WINDOW read-only. s53 = the S79 open item
