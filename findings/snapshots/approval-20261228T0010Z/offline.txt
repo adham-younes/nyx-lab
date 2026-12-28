@@ -1,0 +1,13 @@
+{
+ "census_file": "findings/snapshots/approval-20261228T0010Z/approval-scan.jsonl",
+ "windows": 57,
+ "gaps": 57,
+ "logs_total": 0,
+ "approval_topic0": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+ "approvals_total": 0,
+ "with_external_owner": 0,
+ "with_in_scope_owner": 0,
+ "per_token": {}
+}
+in_scope_owner_triples: 0
+user_approval_spenders: 0

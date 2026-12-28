@@ -1,0 +1,53 @@
+AM probe: {
+ "config:USDC": "0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2",
+ "config:USDT": "0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e",
+ "config:DAI": "0x20e934c725b6703f0ac696f1689008057db9ac44",
+ "config:stETH": "REVERT",
+ "config:weETH": "REVERT",
+ "IporProtocolRouterProxy ammAssetManagement()": "REVERT",
+ "IporProtocolRouterProxy getAssetManagement()": "REVERT",
+ "IporProtocolRouterProxy assetManagement()": "REVERT",
+ "AmmTreasuryUsdcProxy ammAssetManagement()": "REVERT",
+ "AmmTreasuryUsdcProxy getAssetManagement()": "REVERT",
+ "AmmTreasuryUsdcProxy assetManagement()": "REVERT",
+ "AmmTreasuryUsdtProxy ammAssetManagement()": "REVERT",
+ "AmmTreasuryUsdtProxy getAssetManagement()": "REVERT",
+ "AmmTreasuryUsdtProxy assetManagement()": "REVERT",
+ "AmmStorageUsdcProxy ammAssetManagement()": "REVERT",
+ "AmmStorageUsdcProxy getAssetManagement()": "REVERT",
+ "AmmStorageUsdcProxy assetManagement()": "REVERT",
+ "AmmStorageUsdtProxy ammAssetManagement()": "REVERT",
+ "AmmStorageUsdtProxy getAssetManagement()": "REVERT",
+ "AmmStorageUsdtProxy assetManagement()": "REVERT",
+ "AmmTreasuryEthProxy ammAssetManagement()": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
+ "AmmTreasuryEthProxy getAssetManagement()": "REVERT",
+ "AmmTreasuryEthProxy assetManagement()": "REVERT",
+ "AmmTreasuryWeEthProxy ammAssetManagement()": "0x087b40429637f5366175b1c9379613b01d00a860",
+ "AmmTreasuryWeEthProxy getAssetManagement()": "REVERT",
+ "AmmTreasuryWeEthProxy assetManagement()": "REVERT",
+ "AmmStorageWeEthProxy ammAssetManagement()": "REVERT",
+ "AmmStorageWeEthProxy getAssetManagement()": "REVERT",
+ "AmmStorageWeEthProxy assetManagement()": "REVERT",
+ "ipUSDC ammAssetManagement()": "REVERT",
+ "ipUSDC getAssetManagement()": "REVERT",
+ "ipUSDC assetManagement()": "REVERT",
+ "ipUSDT ammAssetManagement()": "REVERT",
+ "ipUSDT getAssetManagement()": "REVERT",
+ "ipUSDT assetManagement()": "REVERT",
+ "ipstETH ammAssetManagement()": "REVERT",
+ "ipstETH getAssetManagement()": "REVERT",
+ "ipstETH assetManagement()": "REVERT",
+ "ipweETH ammAssetManagement()": "REVERT",
+ "ipweETH getAssetManagement()": "REVERT",
+ "ipweETH assetManagement()": "REVERT"
+}
+USDC     AmmTreasuryUsdcProxy   -> 0x16d104009964e694761c0bf09d7be49b7e3c26fd   IporProtocolRouterProxy        allowance=115792089237316195423570985008687907853269984665640564039457584001703961853141 (MAX)  balance=2750208094
+USDT     AmmTreasuryUsdtProxy   -> 0x16d104009964e694761c0bf09d7be49b7e3c26fd   IporProtocolRouterProxy        allowance=115792089237316195423570985008687907853269984665640564039457584007913129639935 (MAX)  balance=751222950
+stETH    AmmTreasuryEthProxy    -> 0x16d104009964e694761c0bf09d7be49b7e3c26fd   IporProtocolRouterProxy        allowance=115792089237316195423570985008687907853269984665640564039457584007913129639935 (MAX)  balance=25626723819231581
+weETH    AmmTreasuryWeEthProxy  -> 0x16d104009964e694761c0bf09d7be49b7e3c26fd   IporProtocolRouterProxy        allowance=115792089237316195423570985008687907853269984665640564039457584007913129639935 (MAX)  balance=486320372188819783
+non-zero allowances: 4
+EXTRA eETH   0x16d104009964e694761c0bf09d7be49b7e3c26fd -> weETH.wrap spender allowance=0 balance=1
+EXTRA eETH   0xcc2ff2d38666723ea56c122097f6215b90d74196 -> weETH.wrap spender allowance=0 balance=0
+EXTRA stETH  0x16d104009964e694761c0bf09d7be49b7e3c26fd -> Curve stETH/ETH pool allowance=0 balance=1
+EXTRA stETH  0x16d104009964e694761c0bf09d7be49b7e3c26fd -> wstETH         allowance=0 balance=1
+EXTRA WETH   0x16d104009964e694761c0bf09d7be49b7e3c26fd -> Curve stETH/ETH pool allowance=0 balance=0

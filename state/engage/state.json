@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-27T06:04:00Z",
+ "updated": "2026-12-28T00:40:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -90,8 +90,8 @@
   },
   "post_window_readonly": {
    "status": "in_progress",
-   "note": "grant G-5c3e21e6a836 expired 2026-12-25T04:45Z. Read-only chain access only; no fork, no tx, no gate op. 06:05Z tick (s34): scope-wide swap-position ledger -> 2,050 opens vs 2,053 closes; USDC 1378/1378, USDT 463/463, stETH 172/172 exact bijections on contiguous ids 1..N, 0 duplicate ids, 0 unclosed; the only asymmetry is 3 DAI close-only ids explained by the out-of-scope DAI treasury emitter (M-195, INFERRED). S59's last UNKNOWN event NAMED by keccak: OpenSwap(uint256,address,address,address,uint8,(8),uint256,uint256,(4)) = 0x8534de2e.. (M-193); the six deployed stETH open entry points selector-verified from the Sourcify ABI of 0x0ccccdc5.. (M-193b). S28 verdict unchanged: no payable candidate. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
-   "at": "2026-12-27T06:05:00Z"
+   "note": "grant G-5c3e21e6a836 expired 2026-12-25T04:45Z. Read-only chain access only; no fork, no tx, no gate op. 00:40Z tick (s39): APPROVAL SURFACE measured at pin 26,725,120 (S65/M-204..M-206). The committed S59 census kept only {a,t0,n_topics,blk,tx} so the 1,853 approvals' parties were never persisted and a full-life Approval re-scan is now impossible (57/57 batches HTTP 403). Live allowance matrix (12 in-scope owners x 10 tokens x 18 spenders incl. AMs resolved from BOTH the treasury getter and the pools-service config): exactly 4 non-zero allowances, all treasury->router; everything else 0; class CLOSED at head, not payable. RPC capability REGRESSION: mevblocker 403 on eth_getLogs AND eth_call, publicnode 200 on head eth_call only, merkle 429 on logs but serves deep eth_getCode. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
+   "at": "2026-12-28T00:40:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",
@@ -1690,5 +1690,32 @@
   "kind": "OBSERVED+INFERRED",
   "claim": "pools-am-nav-probe.py at 26,719,554: maxWithdraw == convertToAssets exactly (gap 0 wei) on USDC 90563.305044, USDT 17201.349737 and (out of scope) DAI 6215.037688; 1.0 deposit mints an identical ipToken amount under measured and NAV rate (delta 0). USDC/USDT treasury shares are byte-identical to the M-074 pin 26,705,066 (8038834755073 / 1547652293674). => S24/M-074 H1 refuted again; the negative AM step this tick is underlying-vault NAV movement, not a liquidity/gap and not an LP-dilution path. lens getIpTokenExchangeRate == recomputed rate to 0 wei (1.319223891563268580 / 1.328229650863629985).",
   "artifact": "findings/S62-WATCH-TICK-26719554.md"
+ },
+ "marks": {
+  "M-204_census_topic0_only": {
+   "at": "2026-12-28T00:40:00Z",
+   "kind": "OBSERVED",
+   "claim": "every record of findings/snapshots/scope-census-20261227T0421Z/census.jsonl has exactly the keys {a,blk,n_topics,t0,tx} (19,801/19,801) => owner/spender/amount of the 1,853 Approval events were never persisted; the full-life Approval re-scan over [15,340,000,26,725,120] x 12 addresses failed 57/57 batches with HTTP 403 on rpc.mevblocker.io",
+   "artifact": "findings/S65-APPROVAL-SURFACE.md"
+  },
+  "M-204b_rpc_capability_regression": {
+   "at": "2026-12-28T00:40:00Z",
+   "kind": "OBSERVED",
+   "claim": "2026-12-28T00:10Z: rpc.mevblocker.io 403 on deep eth_getLogs AND on eth_call (both worked on 2026-12-27); llamarpc/publicnode/drpc/1rpc/blastapi 403 on deep getLogs; eth.merkle.io 429 on getLogs but 200 on deep eth_getCode (4413 B @15,346,530); publicnode 200 on head eth_call. Binding: head-state probes -> publicnode, deep state -> merkle, deep logs -> unavailable (log-history items blocked on infrastructure).",
+   "artifact": "findings/S65-APPROVAL-SURFACE.md"
+  },
+  "M-205_allowance_matrix": {
+   "at": "2026-12-28T00:40:00Z",
+   "pin": 26725120,
+   "kind": "OBSERVED",
+   "claim": "live allowance matrix, owner = each of the 12 in-scope addresses, tokens {USDC,USDT,DAI,stETH,weETH,WETH,ipUSDC,ipUSDT,ipstETH,ipweETH}, spenders = 12 in-scope + AM(stETH) 0xb8a45110.., AM(weETH) 0x087b4042.., AM(USDC) 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2, AM(USDT) 0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e, AM(DAI) 0x20e934c725b6703f0ac696f1689008057db9ac44, zero-address, + explicit wrap/swap pairs (eETH->weETH, stETH->Curve/wstETH, WETH->Curve). EXACTLY 4 non-zero rows: USDC treasury->router MAX-2,210,786,794; USDT/stETH/weETH treasury->router exactly MAX. All other rows 0, including both AM vaults (exact-amount approvals consumed). No in-scope owner holds any ipToken. Router residuals 1 wei eETH + 1 wei stETH + 0 WETH.",
+   "artifact": "findings/S65-APPROVAL-SURFACE.md"
+  },
+  "M-206_approval_class_closed": {
+   "at": "2026-12-28T00:40:00Z",
+   "kind": "INFERRED",
+   "claim": "token-approval-abuse class CLOSED at head for the in-scope owner direction: the only live allowances granted are the four treasury->router MAX entries, and the router's transferFrom of treasury assets happens only inside the delegatecalled pools service on provide*/redeem*/closeSwap*, crediting the caller (S24, S63/M-199). Limits: spender set is protocol-complete, not universe-complete (no allowance-mapping iteration on chain, logs unreachable). Not payable; S28 verdict unchanged.",
+   "artifact": "findings/S65-APPROVAL-SURFACE.md"
+  }
  }
 }

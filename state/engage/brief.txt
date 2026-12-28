@@ -2,9 +2,29 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-27T06:04Z  (POST-WINDOW read-only. Two ticks landed: s3c 06:00Z = legacy 6-decimal
-            rounding/fee book CLOSED on a fork (S63/M-199..M-201); s37 06:04Z = standing watch at pin
-            26,719,752 + freeze-margin re-measure (S64/M-202/M-203). No mainnet tx, no gate op.)
+updated   : tick 2026-12-28T00:40Z  (POST-WINDOW read-only. s39 00:40Z = APPROVAL SURFACE measured
+            (S65/M-204..M-206): the only live allowances an in-scope contract grants are the four
+            treasury->router MAX entries; everything else 0; class CLOSED. Archive eth_getLogs and
+            mevblocker eth_call are now 403 => RPC capability regression recorded. No mainnet tx, no gate op.)
+
+--- s39 2026-12-28T00:40Z — APPROVAL SURFACE (token-approval-abuse class) CLOSED (S65/M-204..M-206) ---
+            New harness findings/harness/approval-surface-census.py (scan|offline|matrix|live), pin 26,725,120.
+            (a) OBSERVED M-204: the committed S59 census kept only {a,t0,n_topics,blk,tx} => owner/spender/value
+            of the 1,853 approvals were never persisted; a full-life Approval re-scan is now IMPOSSIBLE
+            (57/57 batches 403).
+            (b) OBSERVED M-205: live allowance matrix over 12 in-scope owners x 10 tokens x 18 spenders
+            (12 in-scope + AMs from treasury getters AND from pools-service config + zero + wrap/swap pairs):
+            EXACTLY 4 non-zero rows, all treasury->router: USDC MAX-2,210,786,794 (2,210.786794 USDC pulled
+            since the last forceApprove(MAX)), USDT/stETH/weETH exactly MAX. Zero to both AM vaults (exact-amount
+            approvals consumed), zero to zero-address, zero to Curve/wstETH/weETH-wrap. No in-scope owner holds
+            any ipToken. Router residuals: 1 wei eETH + 1 wei stETH + 0 WETH (extends S61 stranded line).
+            NEW addresses: AM-USDC 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2, AM-USDT 0xabab980f0ecb232d52f
+            422c6b68d25c3d0c18e3e, AM-DAI 0x20e934c725b6703f0ac696f1689008057db9ac44 (pools-service config w5).
+            (c) INFERRED M-206: MAX-to-router is not a surface (transferFrom runs only inside the delegatecalled
+            pools service via provide*/redeem*/closeSwap*, amount credited to the caller; S24 + S63/M-199).
+            NOT PAYABLE. S28 verdict unchanged.
+            (d) METHOD HAZARD: stETH is rebasing — float moved +1.530e-6 between pins 26,719,752 and 26,725,120;
+            a stETH balanceOf delta across a rebase is NOT user flow. Qualify every "zero user flow" claim with it.
 
 --- s3c 2026-12-27T06:00Z — legacy 6-decimal rounding/fee book MEASURED ON A FORK (S63/M-199..M-201) ---
             Fork at pin 26,719,736 (foundry 1.11.0 from release tarball, sha256 verified). provideLiquidityUsdc/
@@ -36,19 +56,21 @@ updated   : tick 2026-12-27T06:04Z  (POST-WINDOW read-only. Two ticks landed: s3
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) the flagged unmeasured classes are now ALL closed (s3c/M-201 was the last one). The remaining
-      useful tick is the standing watch at a fresh pin, now SIX probes:
-      `python3 findings/harness/upgrade-watch-pin.py <dec block>` + `owner-watch-pin.py <dec block>` +
-      `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/swap-pause-census.py 0x<hex block>` +
-      `stranded-balance-pin.py <dec block>` + `pools-am-nav-probe.py <dec block>` +
-      `freeze-margin-mechanism-probe.py <dec block>`; compare against S30 (ipToken keccak), S23 (pause matrix),
-      S53 (impl code keccak), S52/S54/S61/S62/S63 (pools, idle), S32/S64 (freeze margin). publicnode serves
-      `latest` + recent state only; debug_traceCall is gone (drpc/mevblocker/flashbots 403) — fork or nothing.
-      Fresh sandbox needs `python3 -m pip install pycryptodome` for keccak; foundry only if a fork is needed.
-      (b) do NOT re-open M-055/M-059 or the cap probe, M-074, the ipToken ledgers (M-182..M-187), the identity
+Next: (a) RPC CONSTRAINT (measured this tick): head-state eth_call -> ethereum-rpc.publicnode.com (mevblocker
+      now 403 on BOTH eth_getLogs and eth_call); deep eth_getCode -> eth.merkle.io (429 on logs); deep
+      eth_getLogs -> NOTHING (llamarpc/publicnode/drpc/1rpc/blastapi/flashblocks all 403/429). Any log-history
+      item (M-008 flow attribution, S44 25-token resid lattice, S59 stETH open<->close per-tx pairing) is BLOCKED
+      ON INFRASTRUCTURE, not method: record it, do not re-run failing scans.
+      (b) routine item = standing watch at a fresh pin, SIX probes, with RPC pointed at publicnode:
+      `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/upgrade-watch-pin.py <dec block>` etc.
+      (owner-watch-pin.py, swap-pause-census.py <hex block>, stranded-balance-pin.py, pools-am-nav-probe.py,
+      freeze-margin-mechanism-probe.py); compare vs S30 (ipToken keccak), S23 (pause), S53 (impl keccak),
+      S52/S54/S61/S62/S63 (pools/idle), S32/S64 (freeze margin), S65 (allowance matrix).
+      (c) do NOT re-open: M-055/M-059 cap, M-074, the ipToken ledgers (M-182..M-187), the identity
       reconciliations (M-174/175/177/178/182), the census/attribution/params history (M-190..M-195), the
       swap-position ledger (M-194), the 6-decimal rounding book (M-199..M-201), the freeze class as discovery
-      (S32/S64), or this watch (M-196..M-203);
-      (c) four falsification triggers to keep in view: impl-slot/keccak change; any openSwap* unpaused or
-      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured;
-      (d) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+      (S32/S64), the approval matrix (M-205), or the standing watch itself (M-196..M-203, M-202);
+      (d) four falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
+      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured; NEW fifth trigger:
+      any non-zero allowance from an in-scope owner to a spender that is not the router;
+      (e) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
