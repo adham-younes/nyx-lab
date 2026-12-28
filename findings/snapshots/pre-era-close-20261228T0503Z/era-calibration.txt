@@ -1,0 +1,19 @@
+
+=== ERA 24.4M-24.9M (known ground truth: only 24,598,197 writes): 6 closes, snapshot blocks 24439471..24848569 ===
+block        swap_write  dN(centre)          dGLPB              sign  dAM_maxw           dAM_value          book->empty
+24439473  False             -512330797950       -237060888161  OUT      -237060888161      -237060888161  False  ratio_x1
+24448850  False            -1139500612397       -238200533180  OUT      -238200533180      -238200533180  False  ratio_x1
+24598197  True          -9642530422630147 -106077578731032135  OUT -2085592764536932818 -2085592764536932818  False  ratio_x12191
+24820225  False             +262356071989  +59953988430435111  in       -235039435166      -235039435166  False  ratio_x1
+24848437  False             +195636114831  +21655177191009624  in       -235185997072      -235185997072  False  ratio_x1
+24848568  False              +12323460469  +29566459892030261  in       -235182629377      -235182629377  False  ratio_x0
+
+--- candidate rules (fits = prediction == observed write) ---
+  R-book  empty=>write       fits 5/6
+  R-out   dGLPB<0=>write     fits 4/6
+  R-outbig dGLPB<0 & |dGLPB|>1e15 fits 6/6
+  R-am    |dAM_maxw|>1e15    fits 6/6
+  R-amany |dAM_maxw|>0       fits 1/6
+  R-val   |dAM_value|>1e15   fits 6/6
+
+max exit-gap ratio in this set: 196 ppm at block 24820225 (fee threshold 5000 ppm)

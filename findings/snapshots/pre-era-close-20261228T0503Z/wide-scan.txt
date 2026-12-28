@@ -1,0 +1,6 @@
+nohup: ignoring input
+RPC_LOGS=https://rpc.mevblocker.io
+RPC_CALL=https://eth.drpc.org
+close scan 25400000..26727700
+getLogs windows failed: 0
+CloseSwap logs: 0 in 0 distinct blocks

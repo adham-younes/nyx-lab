@@ -2,7 +2,37 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick s50 2026-12-28T04:44Z (sandbox clock; prior tick stamps run ~2h ahead of it - order by
+updated   : tick s51 2026-12-28T05:03Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s51 = CLOSE-WRITE RULE
+            TESTED OUT OF SAMPLE + CLOSE CENSUS EXTENDED (S78/M-267..M-272), head 26,727,629 (0x197d0cd, drpc =
+            publicnode = mevblocker).
+            (1) M-267: two new windows enumerated - 23,880,000-24,399,999 = 8 CloseSwap logs in 7 blocks
+            (swaps 166/167/1375/168/461/1376+462/1377 at 23,966,779 / 24,066,887 / 24,066,893 / 24,067,059 /
+            24,167,252 / 24,178,163 / 24,276,406), and 24,900,000-26,727,700 (183 x 10k windows) = ZERO closes
+            => the stETH close path is dormant for 1,879,131 blocks (~261 days). Positive control inside the run:
+            24,590,000-24,599,999 returns swap 169 tx 0xcd629d3f..c1ed (S77 reproduced).
+            (2) M-268: all 13 closes re-labelled with the IDENTITY BAND (lens = half_up(GLPB*1e18/supply) => a
+            balance-derived rate gives gap in [0, supply/2e18] <= 99 wei; a stale rate gives 1e15-1e17). Result:
+            3 closes land tight - 24,067,059 gap +10 (rate nudged up 2.619e13 = 160x drift AND GLPB down
+            1.2670441e16), 24,598,197 gap -80 (N written down 9.6425e15, AM burned 2.086 stETH of shares),
+            24,848,568 gap -89 (N pure drift 1.23e10, GLPB rose 2.9566e16 onto it) - and 10 stay stale. The two
+            tight SIGN classes are different code paths: [0,99] = numerator onto balance, [-99,-1] = balance onto
+            a carried numerator. S77/M-265's reading of swap 172 is CONFIRMED by an independent test.
+            (3) M-269: every simple rule is refuted out of sample - R-outbig (dGLPB<0 & |dGLPB|>1e15) 11/13
+            (false positive 24,066,887 dGLPB -4.2222e16; false negative 24,848,568 dGLPB +2.9566e16), R-am 11/13,
+            R-sign 8/13, R-time refuted by timestamps (writes at 08:49:35 / 11:44:11 / 09:56:23 UTC), R-events
+            refuted (writing txs have the identical topic multiset + identical 1220 B calldata). R-book remains
+            UNTESTABLE: getBalancesForOpenSwap() empty-reverts at all 13 close pins (M-272.1), contradicting
+            S77/M-253's successful read at 24,726,190 - UNKNOWN.
+            (4) M-270: payability re-bounded on the enlarged sample - worst positive ratio 489 ppm (era 24.82M)
+            and 63 ppm in the new window, vs the 5,000 ppm fee; every tight gap lands within +/-100 wei, so a
+            write can only move N by at most the stale gap that already exists => it cannot manufacture a payable
+            deviation. No close in 1.88M blocks => no attacker-timed path. (5) M-272.2 INFRA: eth.drpc.org
+            rejects eth_call JSON-RPC batches > 3 ({"code":31}), 6-item POST surfaces as HTTP 400 - harness
+            batches by 3; mevblocker still serves 10k-window eth_getLogs at 5 per POST (235 windows, 0 fails).
+            No payable candidate; S28 verdict unchanged.)
+
+prev      : tick s50 2026-12-28T04:44Z (sandbox clock; prior tick stamps run ~2h ahead of it - order by
             file position, see the clock note in decisions.md). (POST-WINDOW read-only. s50 = ERA CLOSE CENSUS
             COMPLETE + S76 FORMULA QUESTION CLOSED (S77/M-263..M-266), head 26,726,518 (0x197d076, drpc).
             (1) M-263: full-era enumeration eth_getLogs 24,400,000-24,900,000, address=ROUTER,

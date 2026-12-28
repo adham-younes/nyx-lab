@@ -2095,5 +2095,39 @@
    "kind": "INFERRED",
    "claim": "payable requires gap > 0.005*N; at era scale N~204,700 stETH so a single close must move GLPB by ~1,023 stETH. Largest observed |dGLPB| at a close = 0.1061 stETH (swap 169) => ~9,600x short. Total era open-swap collateral <= 1.8 stETH. Closes are signer-gated (CloseSwapRiskIndicatorsInput) and openSwap* is paused IPOR_012 => not attacker-triggerable. NOT PAYABLE."
   }
+ },
+ "s51_close_write_test": {
+  "tick": "2026-12-28T05:03Z (sandbox clock)",
+  "stage": "post_window_readonly",
+  "head_block": 26727629,
+  "head_hex": "0x197d0cd",
+  "rpc": {
+   "logs": "https://rpc.mevblocker.io",
+   "calls": "https://eth.drpc.org (archive verified at 23,880,000)"
+  },
+  "finding": "findings/S78-PRE-ERA-CLOSE-WRITE-TEST.md",
+  "harness": "findings/harness/pre-era-close-write-test.py",
+  "raw": "findings/snapshots/pre-era-close-20261228T0503Z/",
+  "verdict": "no payable candidate; close-write rule refuted out of sample; close census extended; stETH close path dormant 1,879,131 blocks",
+  "M-267_close_census_extension": {
+   "kind": "OBSERVED",
+   "claim": "eth_getLogs 23,880,000-24,399,999 address=ROUTER topic0=CloseSwap, 52x10k windows, 0 fails => 8 logs in 7 blocks: 23,966,779 (swap 166), 24,066,887 (167), 24,066,893 (1375), 24,067,059 (168), 24,167,252 (461), 24,178,163 (1376+462 same tx), 24,276,406 (1377). Windows 24,900,000-25,399,999 and 25,400,000-26,727,700 (183x10k windows, 0 fails) => ZERO closes. Positive control 24,590,000-24,599,999 => swap 169 tx 0xcd629d3f..c1ed (S77 reproduced). => no CloseSwap in 1,879,131 blocks (24,848,569..head)."
+  },
+  "M-268_identity_band_labels": {
+   "kind": "OBSERVED",
+   "claim": "All 13 closes labelled by the identity band (lens=half_up(GLPB*1e18/supply) => balance-derived rate gives gap in [0, supply/2e18]=[0,99] wei; stale rate gives 1e15-1e17). Tight: 24,067,059 gap +10 (dN +26,191,530,715,252 = 160x drift, dGLPB -12,670,441,046,448,994, AM shares unchanged), 24,598,197 gap -80 (dN -9,642,530,422,630,147, dGLPB -106,077,578,731,032,135, AM shares burned 2.086 stETH), 24,848,568 gap -89 (dN +12,323,460,469 = drift, dGLPB +29,566,459,892,030,261). Stale: the other 10. Sign split: [0,99] = numerator moved onto balance; [-99,-1] = balance moved onto a carried numerator => two different code paths. S77/M-265's swap-172 reading CONFIRMED independently."
+  },
+  "M-269_rules_refuted": {
+   "kind": "OBSERVED",
+   "claim": "Scored on 13 closes with identity labels: R-outbig (dGLPB<0 & |dGLPB|>1e15) 11/13 (FP 24,066,887 dGLPB -4.2222e16; FN 24,848,568 dGLPB +2.9566e16), R-am (|dAM|>1e15) 11/13, R-sign (dGLPB>0) 8/13, R-time refuted (writes 08:49:35/11:44:11/09:56:23 UTC vs non-writes spanning 08:04-20:56), R-events refuted (writing and non-writing txs share the identical topic multiset 0x9d9c9092x2/0xce32d7dd/0xddf252adx2 and identical 1220 B calldata). R-book UNTESTABLE: getBalancesForOpenSwap() empty-reverts at all 13 close pins."
+  },
+  "M-270_payability": {
+   "kind": "INFERRED",
+   "claim": "Max positive ratio over 13 closes = 489 ppm (era 24,820,224), 63 ppm in the new window, vs 5,000 ppm fee => 10.2x margin; every tight gap is within +/-100 wei of the balance so a write can only move N by the pre-existing stale gap; zero closes in 1.88M blocks => no attacker-timed path. S28 verdict unchanged."
+  },
+  "M-272_infra": {
+   "kind": "OBSERVED",
+   "claim": "(1) getBalancesForOpenSwap() on 0x63395EDA..eE4E returns empty revert (0x) at all 13 close pins (23,966,779..24,848,568), while S77/M-253 read (0,0,1.8e18,1800e18) at 24,726,190 => UNKNOWN, R-book untestable. (2) eth.drpc.org rejects eth_call JSON-RPC batches larger than 3 ({code:31 'Batch of more than 3 requests are not allowed on free plan'}); a 6-item POST surfaces as HTTP 400. mevblocker serves 10k-window eth_getLogs at 5 per POST (235 windows, 0 fails)."
+  }
  }
 }

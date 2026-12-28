@@ -1,0 +1,14 @@
+close       book(b-1)                            book(b)                              write  empty(b)
+23966779 REVERT                                 REVERT                                 False  False
+24066887 REVERT                                 REVERT                                 False  False
+24066893 REVERT                                 REVERT                                 False  False
+24067059 REVERT                                 REVERT                                 True   False
+24167252 REVERT                                 REVERT                                 False  False
+24178163 REVERT                                 REVERT                                 False  False
+24276406 REVERT                                 REVERT                                 False  False
+24439473 REVERT                                 REVERT                                 False  False
+24448850 REVERT                                 REVERT                                 False  False
+24598197 REVERT                                 REVERT                                 True   False
+24820225 REVERT                                 REVERT                                 False  False
+24848437 REVERT                                 REVERT                                 False  False
+24848568 REVERT                                 REVERT                                 True   False

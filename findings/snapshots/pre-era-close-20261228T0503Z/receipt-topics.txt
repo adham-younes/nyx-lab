@@ -1,0 +1,61 @@
+
+block 23966779 write=False tx=0x9218a29b22cb3d1075931f0b69323191eb99dfab786d54ac6532d91ef06d36d4 nlogs=5 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x2
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24066887 write=False tx=0x2f3c29e73ab8491d49e192d3e984008f34f55fd521135e81aa33ec90994311be nlogs=5 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x2
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24066893 write=False tx=0x05a6391a8c06a648f636ee1304be0fa27d647ea27eb88c89016b091cefff1f9b nlogs=3 input_len=1220 status=0x1
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24067059 write=True tx=0xd7c627aff156c80b7a73733a2c74bd313adf070d7b75fb454738c7d55b5fa519 nlogs=5 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x2
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24167252 write=False tx=0x862efc258c09a9b1d1d627cb9cde4d1cf3f36f8124c8cd2fe029b9e80cf41a8f nlogs=3 input_len=1220 status=0x1
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24178163 write=False tx=0x43b5aeaeccea54dbb821e89c6c0ad6f4406f2e3a543506e8f18cbd3098026805 nlogs=6 input_len=2372 status=0x1
+   topic0 0xce32d7dd x2
+   topic0 0xddf252ad x4
+
+block 24276406 write=False tx=0x2756373e474bee620b4fa0ed9f7e04f6f9ef8f59c78052f8c7cccdb825698ba2 nlogs=3 input_len=1220 status=0x1
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24439473 write=False tx=0x1cf6617c33487d66a6c165eab8898f883aab0c7e7434db7b166748009def15f4 nlogs=3 input_len=1220 status=0x1
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24448850 write=False tx=0x20d89ba7ed10043ae43298bdfd715b59622c87931ac13426c00ce2b9194662b2 nlogs=3 input_len=1220 status=0x1
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24598197 write=True tx=0xcd629d3f27cdd1090b1e8dc012b5b56e6e127cc5f23b0ea88a01c708baccc1ed nlogs=12 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x3
+   topic0 0xbb92eb75 x1
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x6
+   topic0 0xfbde797d x1
+
+block 24820225 write=False tx=0x79a404bc6ce2136d13593972b33515ad98d457ea2eafda06af5391c63fc83066 nlogs=5 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x2
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24848437 write=False tx=0x3bfdfbef3dd69f945a6c21c3c8adf62427a250fdd71d6b2ba172436127bf0d40 nlogs=5 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x2
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2
+
+block 24848568 write=True tx=0x7d3ed20c431f5016fe1bf02545e4e9a13257ff9197c18f0784035b4b4a3453cf nlogs=5 input_len=1220 status=0x1
+   topic0 0x9d9c9092 x2
+   topic0 0xce32d7dd x1
+   topic0 0xddf252ad x2

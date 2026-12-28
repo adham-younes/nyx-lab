@@ -1,0 +1,15 @@
+<stdin>:11: DeprecationWarning: datetime.datetime.utcfromtimestamp() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.fromtimestamp(timestamp, datetime.UTC).
+close block   utc time (from block header)      hh:mm:ss  write  day-phase(min past 00:00)
+23966779  2025-12-08T08:04:11Z  08:04:11  False  484
+24066887  2025-12-22T08:14:11Z  08:14:11  False  494
+24066893  2025-12-22T08:15:23Z  08:15:23  False  495
+24067059  2025-12-22T08:49:35Z  08:49:35  True   529
+24167252  2026-01-05T08:25:23Z  08:25:23  False  505
+24178163  2026-01-06T20:56:11Z  20:56:11  False  1256
+24276406  2026-01-20T13:52:11Z  13:52:11  False  832
+24439473  2026-02-12T08:22:23Z  08:22:23  False  502
+24448850  2026-02-13T15:47:23Z  15:47:23  False  947
+24598197  2026-03-06T11:44:11Z  11:44:11  True   704
+24820225  2026-04-06T11:06:35Z  11:06:35  False  666
+24848437  2026-04-10T09:30:11Z  09:30:11  False  570
+24848568  2026-04-10T09:56:23Z  09:56:23  True   596

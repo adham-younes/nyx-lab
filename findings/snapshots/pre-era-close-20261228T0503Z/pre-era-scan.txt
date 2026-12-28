@@ -1,0 +1,33 @@
+RPC_LOGS=https://rpc.mevblocker.io
+RPC_CALL=https://eth.drpc.org
+close scan 23880000..24399999
+getLogs windows failed: 0
+CloseSwap logs: 8 in 7 distinct blocks
+  block 23966779 swapId 166 amount 280247995095495757 fee 10000000000000000 tx 0x9218a29b22cb3d1075931f0b69323191eb99dfab786d54ac6532d91ef06d36d4
+  block 24066887 swapId 167 amount 569800567517330700 fee 10000000000000000 tx 0x2f3c29e73ab8491d49e192d3e984008f34f55fd521135e81aa33ec90994311be
+  block 24066893 swapId 1375 amount 607857341000000000000 fee 25000000000000000000 tx 0x05a6391a8c06a648f636ee1304be0fa27d647ea27eb88c89016b091cefff1f9b
+  block 24067059 swapId 168 amount 666956603491130794 fee 10000000000000000 tx 0xd7c627aff156c80b7a73733a2c74bd313adf070d7b75fb454738c7d55b5fa519
+  block 24167252 swapId 461 amount 245847126000000000000 fee 25000000000000000000 tx 0x862efc258c09a9b1d1d627cb9cde4d1cf3f36f8124c8cd2fe029b9e80cf41a8f
+  block 24178163 swapId 1376 amount 223892768000000000000 fee 25000000000000000000 tx 0x43b5aeaeccea54dbb821e89c6c0ad6f4406f2e3a543506e8f18cbd3098026805
+  block 24178163 swapId 462 amount 112891009000000000000 fee 25000000000000000000 tx 0x43b5aeaeccea54dbb821e89c6c0ad6f4406f2e3a543506e8f18cbd3098026805
+  block 24276406 swapId 1377 amount 134622625000000000000 fee 25000000000000000000 tx 0x2756373e474bee620b4fa0ed9f7e04f6f9ef8f59c78052f8c7cccdb825698ba2
+
+=== WINDOW 23880000..24399999: 7 closes, snapshot blocks 23966777..24276407 ===
+block        swap_write  dN(centre)          dGLPB              sign  dAM_maxw           dAM_value          book->empty
+23966779  False             -422585022175  +19751761669100611  in       -243235403634      -243235403634  False  ratio_x1
+24066887  False             -565235816431  -42222091842956976  OUT      -244367248333      -244367248333  False  ratio_x1
+24066893  False             -325734292096       -244367248333  OUT      -244367248333      -244367248333  False  ratio_x1
+24067059  False           +26191530715252  -12670441046448994  OUT      -244367248333      -244367248333  False  ratio_x80
+24167252  False             -243450804233       -243450804243  OUT      -243450804243      -243450804243  False  ratio_x1
+24178163  False             -243782435264       -243782435390  OUT      -243782435390      -243782435390  False  ratio_x1
+24276406  False             -244707646459       -244707646475  OUT      -244707646475      -244707646475  False  ratio_x1
+
+--- candidate rules (fits = prediction == observed write) ---
+  R-book  empty=>write       fits 7/7
+  R-out   dGLPB<0=>write     fits 1/7
+  R-outbig dGLPB<0 & |dGLPB|>1e15 fits 5/7
+  R-am    |dAM_maxw|>1e15    fits 7/7
+  R-amany |dAM_maxw|>0       fits 0/7
+  R-val   |dAM_value|>1e15   fits 7/7
+
+max exit-gap ratio in this set: 0 ppm at block 24067059 (fee threshold 5000 ppm)

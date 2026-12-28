@@ -1657,3 +1657,60 @@
   ONLY if an impl slot or ipToken keccak changes. Do NOT re-open: approval class, transfer/ledger census,
   rebase-vs-flow, head-era rounding/lens formula, legacy bucket-vs-lens relation, identities, freeze class,
   "does the era rate equal GLPB" (NO — it is an accrual), or the close-driven exit gap (CLOSED this tick).
+
+- 2026-12-28T05:03Z (tick s51) | s51_close_write_test CLOSED as bounded (S78/M-267..M-272,
+  findings/S78-PRE-ERA-CLOSE-WRITE-TEST.md, head 26,727,629 `0x197d0cd` = drpc = publicnode = mevblocker;
+  new harness findings/harness/pre-era-close-write-test.py; read-only eth_getLogs/eth_call/
+  eth_getBlockByNumber/eth_getTransactionByHash/eth_getTransactionReceipt/eth_blockNumber; NO fork, NO tx,
+  NO gate op). Chosen by procedure rank (a): the residual UNKNOWN S77 named, tested OUT OF SAMPLE as S77
+  itself queued.
+- 2026-12-28T05:03Z (tick s51) | **M-267 (OBSERVED)**: two further windows enumerated with 0 failed windows —
+  23,880,000–24,399,999 = **8** CloseSwap logs in 7 blocks (swaps 166/167/1375/168/461/1376+462/1377 at
+  23,966,779 / 24,066,887 / 24,066,893 / 24,067,059 / 24,167,252 / 24,178,163 / 24,276,406) and
+  24,900,000–26,727,700 (183 × 10 k windows) = **ZERO**. Positive control in the same run: 24,590,000–24,599,999
+  returns swap 169, tx `0xcd629d3f…c1ed` (S77 reproduced). ⇒ **no stETH close exists in 1,879,131 blocks**
+  (24,848,569 → head, ≈ 261 days), consistent with `openSwap*` = IPOR_012.
+- 2026-12-28T05:03Z (tick s51) | **M-268 (OBSERVED)**: re-labelled all 13 closes with the IDENTITY BAND instead of
+  the ΔN threshold. Lens = `half_up(GLPB·1e18/supply)` ⇒ a balance-derived rate leaves `gap ∈ [0, supply/2e18]`
+  = [0, 99] wei; a stale rate leaves 1e15–1e17. Three closes land tight: **24,067,059 (+10)**, **24,598,197
+  (−80)**, **24,848,568 (−89)**; ten stay stale. Decomposition shows the two signs are different paths —
+  +10: `N` nudged +26,191,530,715,252 (160× the ±1.6e11 drift) *and* GLPB −12,670,441,046,448,994 (AM shares
+  unchanged) ⇒ numerator onto balance; −80: `N` written −9,642,530,422,630,147 with AM shares burned 2.086 stETH;
+  −89: `N` pure drift (+12,323,460,469) while GLPB rose +29,566,459,892,030,261 *onto* it ⇒ balance onto a carried
+  numerator. **S77/M-265's reading of swap 172 is CONFIRMED by an independent test.**
+- 2026-12-28T05:03Z (tick s51) | **M-269 (OBSERVED)**: every simple rule for "when is N written" is refuted on
+  the enlarged sample — `R-outbig` (ΔGLPB<0 ∧ |ΔGLPB|>1e15) 11/13 (false positive 24,066,887, ΔGLPB −4.2222e16,
+  gap stays stale; false negative 24,848,568, ΔGLPB **+**2.9566e16, tight), `R-am` (|ΔAM|>1e15) 11/13, `R-sign`
+  (ΔGLPB>0) 8/13, `R-time` refuted by timestamps (writes at 08:49:35 / 11:44:11 / 09:56:23 UTC against
+  non-writes from 08:04 to 20:56), `R-events` refuted (writing and non-writing txs share the identical topic
+  multiset `0x9d9c9092`×2 + `0xce32d7dd` + `0xddf252ad`×2 and identical 1220-byte calldata; only 24,598,197
+  differs, the AM pull). `R-book` is **UNTESTABLE**: `getBalancesForOpenSwap()` empty-reverts at all 13 close
+  pins (M-272.1). Deciding condition = **UNKNOWN** (state not exposed by these probes).
+- 2026-12-28T05:03Z (tick s51) | **M-270 (INFERRED)**: payability re-bounded on 13 closes — worst positive
+  ratio **489 ppm** (era 24,820,224) and 63 ppm in the new window against the 5,000 ppm fee (10.2× margin);
+  every tight gap lands within ±100 wei of the balance, so a "write" can only move `N` by the stale gap that
+  already exists and cannot manufacture a payable deviation; zero closes in 1.88 M blocks ⇒ no attacker-timed
+  path. **S28 verdict unchanged: no payable candidate.**
+- 2026-12-28T05:03Z (tick s51) | **M-272 (OBSERVED, infra)**: (1) `getBalancesForOpenSwap()` on
+  `0x63395EDA…eE4E` returns empty revert `0x` at all 13 close pins (23,966,779 … 24,848,568) while S77/M-253 read
+  `(0,0,1.8e18,1800e18)` at 24,726,190 ⇒ **UNKNOWN**, do not cite the book at era pins. (2) `eth.drpc.org`
+  **rejects `eth_call` JSON-RPC batches larger than 3** (`{"code":31,"message":"Batch of more than 3 requests are
+  not allowed on free plan"}`; a 6-item POST surfaces as HTTP 400) — batch by 3; mevblocker still serves
+  10 k-window `eth_getLogs` at 5 per POST (235 windows this tick, 0 failures).
+- 2026-12-28T05:03Z (tick s51) | METHOD (binding, three rules): (1) **label a rate write by the identity band, not
+  by a ΔN ratio threshold** — the S77 100× detector missed 24,067,059 (80×) where the gap collapses −1.2697e16 →
+  +10 wei; (2) **decompose before attributing** — a tight gap can be the numerator moving onto the balance
+  (`gap ∈ [0, supply/2e18]`) or the balance moving onto a carried numerator (`gap ∈ [−small, 0)`); the residual
+  sign separates the two code paths; (3) every zero-result `eth_getLogs` run must carry a positive control in the
+  same invocation (done: swap 169 re-found).
+- 2026-12-28T05:03Z (tick s51) | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused
+  (post-window); renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T05:03Z (tick s51) | Queued next (s52): (a) routine watch inside the valid window
+  (`exit-gap-sweep.py`, pin ≥ 24,926,190, step 7,200 × 20, `eth_blockNumber` re-read first). (b) The close-write
+  mechanism is now NON-VALUE-BEARING (M-270) — only revisit if a NEW close appears (none in 1.88 M blocks) or a
+  close ever lands with `gap/N > 0.005`. (c) M-228 weETH boundary test ONLY if the flow detector reports > 1
+  distinct (supply,lp) pair. (d) static review ONLY if an impl slot or ipToken keccak changes. (e) M-272.1
+  (`getBalancesForOpenSwap` revert pins vs S77's read at 24,726,190) only if a book value is ever needed again.
+  Do NOT re-open: approval class, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy
+  bucket-vs-lens relation, identities, freeze class, "era rate = GLPB" (NO — accrual), the close-driven exit gap
+  (CLOSED s50), or the close-write rule (REFUTED as a class, bounded s51).
