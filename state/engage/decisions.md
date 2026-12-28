@@ -1465,3 +1465,51 @@
   impl slot or ipToken keccak changes. Do NOT re-open: approval class (M-205/206/210..213/232), transfer/ledger
   census (M-214..217/M-233), rebase-vs-flow (M-207), rounding/lens formula (M-227..230/M-234/M-244), legacy
   bucket-vs-lens relation (M-238), identities, or the freeze class.
+
+- 2026-12-28T04:45Z | s47_era_sweep CLOSED as no-finding (S74/M-246..M-252, findings/S74-ERA-SWEEP-AND-LENS-EPOCH.md,
+  head pin 26,726,203 `0x197cf3b`, 3/3 providers agree; new harness findings/harness/legacy-era-lp-decompose.py;
+  read-only eth_call/getStorageAt/getCode/eth_blockNumber; NO fork, NO tx, NO gate op). Chosen by procedure rank (a)
+  + the S73 queue item "extend the window backwards until the archive endpoint refuses".
+- 2026-12-28T04:45Z | **M-246 (OBSERVED)**: head self-consistent at 03:45Z — drpc = publicnode = tenderly =
+  26,726,203; archive `eth_call` answers at 20,000,000 and 18,400,000 byte-equal on drpc AND tenderly. S73/M-242's
+  6-block head anomaly did not reproduce.
+- 2026-12-28T04:45Z | **M-247 (OBSERVED)**: 14-pin era sweep, step 600,000, 26,726,190 -> 18,926,190. 18-dec lanes
+  revert `IPOR_017` at every pin <= 23,726,190; 6-dec lanes answer everywhere and produce 14 nominal trigger-3
+  "violations" (worst -1.6e21 wad). Supply extremes over the sweep: USDC 2,486,560.6 -> 70,196.5; USDT 2,154,533.0 ->
+  12,839.6; stETH 198.864 -> 26.100; weETH 87.865 -> 0.4387 (all wad).
+- 2026-12-28T04:45Z | **M-248 (OBSERVED, new scope fact)**: binary search => stETH and weETH `getIpTokenExchangeRate`
+  first answers at block **23,876,361** (last reverting 23,876,360), for both lanes at the same block; rates there
+  1.086010475553977821 and 1.005987488937790972. No era-wide claim about those lanes is definable below that block.
+- 2026-12-28T04:45Z | **M-249 (OBSERVED, corrects the scope of M-244)**: `rate == half_up(lp*1e18/supply)` is TRUE on
+  4/4 lanes at 24,926,190 / 25,526,190 / 26,126,190 / 26,726,190 (delta 0) and FALSE at every pin <= 24,326,190 for
+  USDC/USDT and at 24,426,190..24,826,190 for stETH (both signs, <= 0.065 stETH = 0.03 %). The router/treasury/storage
+  EIP-1967 impl slots are IDENTICAL from 24,426,190 to head (router 0xcc735caf, treasEth 0x30ae182c, treasUsdc
+  0x866d6c95, storUsdc 0x91c35e8e) => the flip is state/parameter, NOT an upgrade (cause UNKNOWN). Consequence:
+  M-244's 80/80 holds on [24,926,190, head], not era-wide.
+- 2026-12-28T04:45Z | **M-250 (OBSERVED)**: at 24,726,190 the stETH AM (Fusion 0xB8a4…715e) has NAV == maxWithdraw
+  (so the S24/M-074 NAV channel is 0), NAV is 1.6426 stETH ABOVE GLPB, and the rate numerator (203,749.724) is neither
+  GLPB (203,695.593) nor GLPB+NAV-vault: it is 0.0541 stETH above GLPB; treasury idle stETH (0.682) does not close it.
+  At 24,926,190 the same call sequence gives supply*rate/1e18 - GLPB = +73 wei (pure division remainder). Third term UNKNOWN.
+- 2026-12-28T04:45Z | **M-251 (OBSERVED)**: at 20,126,190 USDC the mint/redeem rate (1.123671266662542387), the lens
+  claim (half_up 1.122364768812928817) and the storage LP (half_up 1.119286591849261053) are THREE distinct numbers, and
+  the old lens applied ONE identical delta (3,788.564616000219998970) to both its word2 and word3 => the head-era lp
+  definition (M-238) does not describe that generation. Old AM 0x7aa7b0b7…f260 (680 B) reverts every ERC4626 view —
+  independent reproduction of S39/M-139.
+- 2026-12-28T04:45Z | **M-252 (INFERRED)**: the 14 "violations" are comparison-epoch artifacts — they appear only at
+  identity-false pins, are 0.01–0.12 % of each lane's gross, and have both signs. Trigger-3 is verified on 24 distinct
+  blocks inside [24,926,190, head] with 0 violations (worst stETH -74/92, weETH -35/44, USDC -33,763/35,099,
+  USDT -5,953/6,420) and is UNDEFINED outside it. No insolvency found; not payable.
+- 2026-12-28T04:45Z | METHOD (binding, four rules added): (1) a 20-day identity is not an invariant — test a lens/rate
+  relation PER PIN before extending it across epochs, and treat a failure as a definition question first. (2) An unchanged
+  implementation slot does not fix the formula. (3) A storage read returning 0x0 may be a wrong slot — verify against a
+  known non-zero baseline (the first impl-slot pass used a mis-hashed slot and "read" 0x0 for all 8 proxies at all pins).
+  (4) `IPOR_017` at a historical pin means "asset not configured then", not "pool broken".
+- 2026-12-28T04:45Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal
+  operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T04:45Z | Queued next (s48): (a) standing watch INSIDE the valid window (exit-gap-sweep.py, pin >= 24,926,190,
+  step 7,200 x 20) with `eth_blockNumber` re-read before pinning; (b) the one new open question — the third term in the
+  mint/redeem rate at 24.4M–24.8M (static read of the deployed-era AmmTreasuryBaseV2/AmmPoolsServiceBaseV1 source) — ranked
+  below any new reachable surface because it changes no current claim; (c) M-228 weETH boundary test ONLY if the flow
+  detector reports >1 distinct (supply,lp) pair; (d) static review ONLY if an impl slot or ipToken keccak changes.
+  Do NOT re-open: approval class, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy
+  bucket-vs-lens relation, identities, or the freeze class.

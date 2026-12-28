@@ -1,0 +1,18 @@
+# block=20126190 rpc=https://eth.drpc.org
+#   sel balanceOf(address) = 0x70a08231
+#   sel totalSupply() = 0x18160ddd
+#   sel convertToAssets(uint256) = 0x07a2d13a
+#   sel maxWithdraw(address) = 0xce96cb77
+#   sel totalAssets() = 0x01e1d114
+#   sel maxDeposit(address) = 0x402d267d
+#   sel asset() = 0x38d52e0f
+
+== USDC 0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48
+Traceback (most recent call last):
+  File "/workspace/project/nyx-lab/findings/harness/pools-am-nav-probe.py", line 204, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/project/nyx-lab/findings/harness/pools-am-nav-probe.py", line 136, in main
+    "asset": "0x" + w[0][24:],
+                    ~^^^
+IndexError: list index out of range

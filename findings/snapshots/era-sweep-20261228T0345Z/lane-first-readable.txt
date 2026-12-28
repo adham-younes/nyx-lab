@@ -1,0 +1,10 @@
+stETH: first block with a live getIpTokenExchangeRate = 23876361 (last reverting = 23876360) rate=1086010475553977821
+weETH: first block with a live getIpTokenExchangeRate = 23876361 (last reverting = 23876360) rate=1005987488937790972
+blk 24326190 stETH  rate==half_up(lp/supply): True  (rate=1100781915815331234 hu=1100781915815331234 delta=0)
+blk 24326190 weETH  rate==half_up(lp/supply): True  (rate=1006942463607536142 hu=1006942463607536142 delta=0)
+blk 24926190 stETH  rate==half_up(lp/supply): True  (rate=1111738917464691527 hu=1111738917464691527 delta=0)
+blk 24926190 weETH  rate==half_up(lp/supply): True  (rate=1009274815949430806 hu=1009274815949430806 delta=0)
+blk 26126190 stETH  rate==half_up(lp/supply): True  (rate=1139889814542871134 hu=1139889814542871134 delta=0)
+blk 26126190 weETH  rate==half_up(lp/supply): True  (rate=1108586957762390199 hu=1108586957762390199 delta=0)
+blk 26726190 stETH  rate==half_up(lp/supply): True  (rate=1163007667715210346 hu=1163007667715210346 delta=0)
+blk 26726190 weETH  rate==half_up(lp/supply): True  (rate=1108586957762390199 hu=1108586957762390199 delta=0)

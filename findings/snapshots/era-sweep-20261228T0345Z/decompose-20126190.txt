@@ -1,0 +1,41 @@
+# block=20126190 rpc=https://eth.drpc.org
+
+== USDC
+   supply=1230781940322885727353459
+   storage.collatPF=7410222478920795004149 collatRF=5400060121008769550519 liquidityPool=1377597723293623371094269 vault=1382143080418122068124258
+   lens getAmmBalance words=['000000000000000000000000000000000000000000000191b57ec38980879cf5', '000000000000000000000000000000000000000000000124bce37550109f48b7', '00000000000000000000000000000000000000000001248519c8c393537843f7', '00000000000000000000000000000000000000000001257b814931f90f494d5c']
+   rate=1123671266662542387
+   treasury.getConfiguration() = asset 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 dec 6 store 0xb3d1c1ab4d30800162da40eb18b3024154924ba5 AM 0x7aa7b0b738c2570c2f9f892cb7ca5bb89b9bf260 router 0x16d104009964e694761c0bf09d7be49b7e3c26fd extra=[]
+   lens word2 == storage.liquidityPool: False
+   lens word3 == storage.vault:        False
+   am code bytes = 680
+   am.maxWithdraw(treasury) -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.balanceOf(treasury) -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.convertToAssets(shares) -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.totalAssets -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.totalSupply -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am_idle asset balance = 0
+   treasury asset balance = 19374810594
+   rate vs half_up(storage.lp/supply): rate=1123671266662542387 r_st=1119286591849261053 equal=False
+   treasury.getLiquidityPoolBalance() -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   treasury.getAccruedBalance() -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+
+== USDT
+   supply=986812884377349914990936
+   storage.collatPF=0 collatRF=616161450529172320192 liquidityPool=1113231910354437271775854 vault=1078141079572692275236623
+   lens getAmmBalance words=['0000000000000000000000000000000000000000000000000000000000000000', '00000000000000000000000000000000000000000000002166f536b168bd6fc0', '00000000000000000000000000000000000000000000ebc6985966cf629675b1', '00000000000000000000000000000000000000000000e458513ee200ad289a52']
+   rate=1128308090729884859
+   treasury.getConfiguration() = asset 0xdac17f958d2ee523a2206206994597c13d831ec7 dec 6 store 0x364f116352eb95033d73822ba81257b8c1f5b1ce AM 0x8e679c1d67af0cd4b314896856f09ece9e64d6b5 router 0x16d104009964e694761c0bf09d7be49b7e3c26fd extra=[]
+   lens word2 == storage.liquidityPool: False
+   lens word3 == storage.vault:        False
+   am code bytes = 680
+   am.maxWithdraw(treasury) -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.balanceOf(treasury) -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.convertToAssets(shares) -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.totalAssets -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am.totalSupply -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   am_idle asset balance = 0
+   treasury asset balance = 56745599914
+   rate vs half_up(storage.lp/supply): rate=1128308090729884859 r_st=1128108406343776173 equal=False
+   treasury.getLiquidityPoolBalance() -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}
+   treasury.getAccruedBalance() -> ERR {"code": 3, "message": "execution reverted", "data": "0x"}

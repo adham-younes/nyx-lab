@@ -2,7 +2,30 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T03:20Z  (POST-WINDOW read-only. s46 03:20Z = MULTI-PIN EXIT-GAP SWEEP +
+updated   : tick 2026-12-28T04:45Z  (POST-WINDOW read-only. s47 04:45Z = ERA-WIDE EXIT-GAP SWEEP +
+            LENS-EPOCH BOUNDARY (S74/M-246..M-252), head pin 26,726,203 (0x197cf3b, 3/3 providers agree;
+            S73's 6-block head anomaly did NOT reproduce). (1) M-247: 14-pin sweep, step 600,000 blocks,
+            26,726,190 -> 18,926,190: the 18-dec lanes revert IPOR_017 at every pin <= 23,726,190 while the
+            6-dec lanes answer everywhere and report 14 nominal trigger-3 "violations" (up to -1.6e21 wad).
+            (2) M-248: binary search => stETH and weETH lanes are FIRST READABLE AT BLOCK 23,876,361 (last
+            reverting 23,876,360; rate 1.086010475553977821 / 1.005987488937790972). Era claims about those
+            lanes are undefined below that block. (3) M-249: the identity rate == half_up(lp*1e18/supply) is
+            TRUE at 24,926,190 / 25,526,190 / 26,126,190 / 26,726,190 on 4/4 lanes (delta 0) and FALSE at
+            every pin <= 24,326,190 (6-dec) AND at 24,426,190..24,826,190 for stETH (both signs, <= ~0.065
+            stETH = 0.03%) with the SAME implementation slots from 24,426,190 to head (router 0xcc735caf,
+            treasEth 0x30ae182c, treasUsdc 0x866d6c95, storUsdc 0x91c35e8e) => state/parameter, not upgrade
+            (cause UNKNOWN). M-244's 80/80 is therefore scoped to [24,926,190, head], not era-wide.
+            (4) M-250: at 24,726,190 stETH NAV == maxWithdraw (AM channel 0) and the rate numerator is
+            NEITHER GLPB (203,695.593) NOR GLPB+NAV-vault; it is 0.0541 stETH above GLPB, idle (0.682) does
+            not close it; at 24,926,190 the same call sequence gives +73 wei (pure remainder) => third term
+            UNKNOWN. (5) M-251: at 20,126,190 USDC the rate, the lens claim and the storage LP are THREE
+            distinct numbers (1.1236713 / 1.1223648 / 1.1192866) and the old lens applied one identical delta
+            (3,788.564616) to both its word2 and word3 => head-era lp definition does not apply pre-migration;
+            old AM 0x7aa7b0b7 (680 B) reverts all ERC4626 views (reproduces S39/M-139). (6) M-252: the 14
+            "violations" are comparison-epoch artifacts (0.01-0.12% of gross, both signs, only at
+            identity-false pins) - NOT insolvency. Verified trigger-3: 24 blocks inside [24,926,190, head],
+            0 violations. No payable candidate; S28 verdict unchanged.)
+prev      : tick 2026-12-28T03:20Z  (POST-WINDOW read-only. s46 03:20Z = MULTI-PIN EXIT-GAP SWEEP +
             STANDING WATCH (S73/M-241..M-245), pin 26,725,904 (0xc2ced89d..f2baa71a, ts 1798425671).
             (1) M-241: cross-provider byte-equality PASS on drpc+cloudflare (sha256[:16]=287a51eb1cfe33f7);
             publicnode answered 403 on eth_call (transport fact, excluded). (2) M-242 NEW ANOMALY: the S72
@@ -244,39 +267,29 @@ prev      : tick 2026-12-28T02:50Z  (POST-WINDOW read-only. s44b 02:50Z = WATCH 
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) DONE this tick = LENS ROUNDING MODE (S70/M-227..M-230): half-up, 8/8 stETH pins with 8 distinct
-      remainders (floor refuted 5x, ceil refuted 3x), weETH boundary test refutes a 1-wei LP offset =>
-      the S69 UNKNOWN is closed as IporMath.division (x+y/2)/y on LP=treasury.getLiquidityPoolBalance();
-      S69 sec.4 exit gap corrected to 0 wei (the +1 was floor-division of the gross).
-      (a0) TWO candidate next units, ranked:
-      (a0-1) [was a0-2, now top] the ipToken *MINT/REDEEM* leg rounding book on BaseV1, computed WITHOUT a
-      fork from the pinned numbers + S33/M-110 source: mint = division(asset*1e18, rate) half-up (S25), redeem
-      gross = division(ip*rate,1e18) half-up, net = division(gross*(1e18-fee),1e18) half-up. Build the exact
-      per-cycle table for stETH + weETH at the measured rates (1.163008318706372211 / 1.108586957762390199)
-      and state whether ANY deposit->redeem cycle is positive after the 0.5% fee; bound the half-up advantage
-      per call. This is the last cheap rounding-book cell (S63 did only the 6-decimal legacy pools; S70/M-230
-      already bounded the full-supply over-shoot at supply/2e18 wei).
-      (a0-3) out-of-scope dependency the in-scope code trusts (the last class in decisions.md): ether.fi
-      LiquidityPool `getTotalEtherClaimOf` accounting — read the deployed ether.fi source for the claim formula
-      and decide whether a gift of eETH to the in-scope router can be re-claimed through the weETH ETH branch
-      (S33/M-111 left it inert at claim≈0; prove the read-only invariant "claim is consumed by the wrap").
-      Routine alternative = standing watch at a fresh pin (six probes, publicnode for head calls).
-      (b) RPC ROUTING (re-measured 2026-12-28T01:10Z, supersedes M-208 for logs): head-state eth_call ->
-      ethereum-rpc.publicnode.com; DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows, 20 per POST
-      (1,139 windows / 158 s / 0 fails); archive eth_call -> gateway.tenderly.co/public/mainnet (1,500-block
-      getLogs cap, 429 under load) as fallback. Do not re-run the 15 dead endpoints.
-      (c) routine item = standing watch at a fresh pin, SIX probes, publicnode for head calls:
-      `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/upgrade-watch-pin.py <dec block>` etc.
-      (owner-watch-pin.py, swap-pause-census.py <hex block>, stranded-balance-pin.py, pools-am-nav-probe.py,
-      freeze-margin-mechanism-probe.py); compare vs S30 (ipToken keccak), S23 (pause), S53 (impl keccak),
-      S52/S54/S61/S62/S63 (pools/idle), S32/S64 (freeze margin), S65 (allowance matrix). stETH deltas MUST be
-      divided by the rate change (S66/M-207) — the harness does this.
-      (d) do NOT re-open: M-055/M-059 cap, M-074, the ipToken ledgers (M-182..M-187), the identity
-      reconciliations (M-174/175/177/178/182), the census/attribution/params history (M-190..M-195), the
-      swap-position ledger (M-194), the 6-decimal rounding book (M-199..M-201), the freeze class as discovery
-      (S32/S64), the approval matrix (M-205), the rebase-vs-flow question (M-207), or the standing watch itself
-      (M-196..M-203, M-202);
+Next: (a) DONE this tick = ERA-WIDE EXIT-GAP SWEEP + LENS-EPOCH BOUNDARY (S74/M-246..M-252): the
+      trigger-3 test is valid only where `rate == half_up(lp*1e18/supply)` holds, which is [24,926,190, head]
+      (4/4 lanes, delta 0, on 24 distinct blocks, 0 violations); the 18-dec lanes do not exist before
+      23,876,361 (IPOR_017) and the pre-migration 6-dec lens is a different generation whose "violations" are
+      0.01-0.12% two-sided artifacts. Nothing payable.
+      (a0) OPEN QUESTION created (rank: only above a new reachable surface): what is the third term in the
+      mint/redeem rate at 24.4M-24.8M? Answerable statically (deployed-era `AmmTreasuryBaseV2` +
+      `AmmPoolsServiceBaseV1` source, Sourcify runtime of 0x30ae182c) looking for a stored/snapshotted rate.
+      Does NOT affect any current claim (identity exact today) => do it only if nothing better exists.
+      (a1) routine = per-tick watch INSIDE the valid window: `exit-gap-sweep.py` at a fresh pin >= 24,926,190,
+      step 7,200 x 20 (subsumes the single-pin drift check); re-read `eth_blockNumber` BEFORE pinning.
+      (a2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair.
+      (a3) re-open static review ONLY if an impl slot or an ipToken keccak changes.
+      (b) RPC ROUTING (re-measured 2026-12-28T03:45Z): head-state eth_call -> ethereum-rpc.publicnode.com or
+      eth.drpc.org; ARCHIVE eth_call works on eth.drpc.org AND gateway.tenderly.co/public/mainnet (byte-equal
+      at 18.4M and 20.0M); DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows, 20 per POST.
+      (c) do NOT re-open: the approval class, the transfer/ledger census, rebase-vs-flow, the head-era
+      rounding/lens formula, the legacy bucket-vs-lens relation, the identities, or the freeze class.
+      (d) METHOD (binding, added S74): a 20-day identity is not an invariant - test a lens/rate relation
+      PER PIN before extending it across epochs; an unchanged impl slot does not fix the formula; a
+      storage read that returns 0x0 may be a wrong slot (verify against a known non-zero baseline);
+      IPOR_017 at a historical pin means "asset not configured then".
       (e) FIVE falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
-      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured (now rate-adjusted);
-      any non-zero allowance from an in-scope owner to a spender that is not the router;
+      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured (rate-adjusted);
+      any non-zero allowance from an in-scope owner to a spender that is not the router.
       (f) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
