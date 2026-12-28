@@ -2448,6 +2448,6 @@
    "steth_exit_wall": "1.960363388061523437 ipstETH = 7.511% of LP (third-party vault => not payable)",
    "weeth_flow": "1 distinct (supply,lp) pair => M-228 boundary test not re-run"
   },
-  "census_status": "retry run (per-window fallback) still in progress at commit time; 156 stETH closes is a LOWER BOUND until it finishes clean"
+  "census_status": "per-window retry ABORTED at tick close - mevblocker kept returning HTTP 504 on several 50k chunks; 156 stETH closes remains a LOWER BOUND (331 rows, 35 failed windows in run 1); exact count queued for s54"
  }
 }

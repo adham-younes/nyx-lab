@@ -68,6 +68,10 @@ transaction (`0x6a761202`) or inside an arbitrary call (`0xa9059cbb`) is **uncla
 under the three unknown selectors are *not yet attributed to a pool* — the legacy router era used a
 different close entry point. **156 is therefore a LOWER BOUND** for legacy stETH closes.
 
+Retry run with per-window fallback (`full-life-census-retry.txt`) was still hitting HTTP 504 on several 50k
+chunks when this tick closed, so the residual is **unresolved**, not zero: the tally above stays a lower bound
+and the exact count is queued for s54.
+
 Boundary rows: first legacy stETH close **18,838,568**, last **23,782,123**; the scan of
 23,800,000–23,966,778 returns exactly 3 logs (`closeSwapsUsdc` 23,840,865 / 23,846,121, `closeSwapsUsdt`
 23,846,130) and **zero stETH**; the first stETH close of the current era is 23,966,779 (swap 166, S79).

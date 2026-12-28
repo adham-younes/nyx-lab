@@ -7,3 +7,9 @@ head=26726862 (0x197d1ce)  batched census 18307251..23799999  router=0x16d104009
   chunk 19057251-19107250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
     window 19057251-19067250 FAILED again: HTTP Error 504: Gateway Timeout
   chunk 19107251-19157250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
+  chunk 19807251-19857250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
+    window 19807251-19817250 FAILED again: HTTP Error 504: Gateway Timeout
+    window 19817251-19827250 FAILED again: HTTP Error 504: Gateway Timeout
+  chunk 20107251-20157250 FAILED: HTTP Error 504: Gateway Timeout; retrying per-window
+
+[aborted at tick close: per-window retry still hitting HTTP 504 on some 50k chunks; 156 stETH closes remains a LOWER BOUND]
