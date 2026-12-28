@@ -2,13 +2,39 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T00:50Z  (POST-WINDOW read-only. s40 00:50Z = REBASE-vs-FLOW CLOSED
-            (S66/M-207..M-209): the stETH float step is a rebase (shares constant, balance==floor(shares*rate)
-            exact, 0 transfers vs a 1,556-transfer positive control); AND archive state + deep 1,500-block
-            eth_getLogs are available again via gateway.tenderly.co => M-204b narrowed, M-008/S44/S59 unblocked.
-            No mainnet tx, no gate op.)
+updated   : tick 2026-12-28T01:15Z  (POST-WINDOW read-only. s41 01:15Z = APPROVAL FULL-LIFE CENSUS
+            CLOSED (S67/M-210..M-213): 1,853 Approvals with full topics+data, 1,139 windows/0 fails,
+            exactly matching S59's topic0 count; the spender universe is 12 (2 protocol: router +
+            PowerToken, 10 DEX routers); 663/1,064 triples still live; verified source of every
+            router-reachable bundle shows NO ipToken.transferFrom and every from == msg.sender => no
+            live allowance is pullable by a third party. No mainnet tx, no gate op.)
 
 ---
+
+--- s41 2026-12-28T01:15Z — APPROVAL FULL-LIFE CENSUS with topics+data (S67/M-210..M-213) ---
+            Procedure rank (a), the brief's top item. New harness findings/harness/approval-full-life-census.py
+            (census|live|report, resumable). Read-only eth_getLogs/eth_call/getCode/getStorageAt + Sourcify.
+            (a) OBSERVED M-210: 1,139 ten-thousand-block windows over [15,340,000 .. 26,725,428] x 4 ipTokens,
+            topics=[Approval], 20 getLogs/POST => 1,853 logs, 0 failed windows, 158 s. EXACT match to S59's
+            topic0-only count (1,853) on a different endpoint/window size. Per token ipUSDC 777 / ipUSDT 575 /
+            ipstETH 421 / ipweETH 80. 846 owners, 12 spenders, 912 pairs, 1,064 triples, 0 zero-address rows.
+            (b) OBSERVED M-211: the spender UNIVERSE is 12 addresses — router 0x16d1040.. (717 logs/192 owners)
+            and PowerToken 0xcc3fc4c9.. (1,110/704, UUPS impl 0x0a06ec40.. = LiquidityMiningEthereum) plus 10
+            external routers (Permit2, UniV3 NFPM+SwapRouter02, MetaSwap, EnsoRouter, AllowanceHolder, 1inch v6,
+            Kyber MetaAggregationRouterV2, DSLOProtocol(name only), LiFiDiamond). 663/1,064 triples live at head:
+            PowerToken 624/810 (603 MAX), router 23/235 (4 MAX), 16 external.
+            (c) OBSERVED M-212 (source): NO deployed path pulls an ipToken from a caller-supplied account. Router
+            impl has zero transferFrom/burn; stETH/weETH pools services burn msg.sender (AmmPoolsServiceBaseV1.sol:132),
+            legacy service burns msg.sender (AmmPoolsService.sol:319); all safeTransferFrom sites use msg.sender /
+            ammTreasury / iporProtocolRouter. The only variable from-args (eEthFrom/weEthFrom in
+            AmmPoolsServiceWeEth.sol:175,210) are supplied as msg.sender or iporProtocolRouter by EVERY entry point.
+            (d) OBSERVED+INFERRED M-213: PowerToken (OUT of scope) holds 19,166.42 ipUSDC / 10,508.65 ipUSDT /
+            3.127 ipstETH / 0.428 ipweETH and grants the in-scope router MAX on all four via owner-gated
+            grantAllowanceForRouter (LiquidityMiningEthereum.sol:5269). INERT (no ipToken.transferFrom exists);
+            latent HYPOTHESIS only if a future upgrade adds one — owner-gated, not reportable.
+            => M-206's "universe-complete" limit is CLOSED; S28 verdict unchanged, no payable candidate.
+            (e) INFRA CORRECTION: rpc.mevblocker.io DOES serve deep getLogs at 10,000 blocks, 20/POST, 0 errors
+            (contradicts M-204b's 403) => deep logs route = mevblocker 10k windows; tenderly 1,500 stays fallback.
 
 --- s40 2026-12-28T00:50Z — REBASE vs FLOW closed + ARCHIVE-LOG UNBLOCK (S66/M-207..M-209) ---
             Procedure rank (a): closed the only open HYPOTHESIS in the ledger (S65/M-206 method hazard) by
@@ -79,14 +105,14 @@ updated   : tick 2026-12-28T00:50Z  (POST-WINDOW read-only. s40 00:50Z = REBASE-
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) HIGHEST VALUE, now unblocked = full-life event census WITH FULL TOPICS (replaces the topic0-only
-      S59 artifact, the exact M-204 defect): 1,500-block batches against gateway.tenderly.co/public/mainnet,
-      retry/backoff on 429, checkpoint file so a tick can resume, persist topics[0..3] + data + removed,
-      keep a known non-empty window as a positive control, and project 7,591 batches / 20-30 min.
-      First question it must answer: the 1,853 S59 Approval records — who approved whom, is any still live.
-      (b) RPC ROUTING (measured, supersedes M-204b's routing): head-state eth_call -> ethereum-rpc.publicnode.com;
-      ARCHIVE eth_call and DEEP eth_getLogs -> gateway.tenderly.co/public/mainnet (1,500-block cap, 429 under
-      load). Do not re-run the 15 dead endpoints.
+Next: (a) DONE this tick = full-life Approval census with full topics+data (S67/M-210..M-213): 1,853 logs,
+      12 spenders, 663/1,064 live, no pull path in any deployed bundle. Next highest value = the same census
+      for Transfer on the 4 ipTokens (the only S59 artifact still missing payloads) — copy the harness pattern,
+      `census|live|report` -> pair every historical LP mint/burn/transfer with its owner.
+      (b) RPC ROUTING (re-measured 2026-12-28T01:10Z, supersedes M-208 for logs): head-state eth_call ->
+      ethereum-rpc.publicnode.com; DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows, 20 per POST
+      (1,139 windows / 158 s / 0 fails); archive eth_call -> gateway.tenderly.co/public/mainnet (1,500-block
+      getLogs cap, 429 under load) as fallback. Do not re-run the 15 dead endpoints.
       (c) routine item = standing watch at a fresh pin, SIX probes, publicnode for head calls:
       `RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/upgrade-watch-pin.py <dec block>` etc.
       (owner-watch-pin.py, swap-pause-census.py <hex block>, stranded-balance-pin.py, pools-am-nav-probe.py,
