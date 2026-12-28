@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T01:15:00Z",
+ "updated": "2026-12-28T01:52:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -333,9 +333,14 @@
    "status": "done",
    "note": "S67/M-210..M-213: full-life Approval census with topics+data. 1,139 ten-thousand-block windows over [15,340,000..26,725,428] x 4 ipTokens, topics=[Approval], 20 getLogs/POST, 0 failed windows, 158 s => 1,853 logs (EXACT match to S59 topic0 count). ipUSDC 777 / ipUSDT 575 / ipstETH 421 / ipweETH 80; 846 owners, 12 spenders, 912 pairs, 1,064 triples, 0 zero-address. Spender universe = router (717/192) + PowerToken 0xcc3fc4c9.. (1,110/704) + 10 external routers. 663/1,064 triples live (PowerToken 624/810, router 23/235, 16 external). Source of every router-reachable bundle: no ipToken.transferFrom, all from==msg.sender, redeem burns msg.sender => nothing pullable. PowerToken (out of scope) holds 19,166.42 ipUSDC/10,508.65 ipUSDT/3.127 ipstETH/0.428 ipweETH with MAX allowance to the router (inert). M-206 universe limit CLOSED; S28 unchanged.",
    "at": "2026-12-28T01:15:00Z"
+  },
+  "s42_iptoken_transfer_census": {
+   "status": "done",
+   "note": "S68/M-214..M-218: full-life Transfer+Mint+Burn census with topics+data over 4 ipTokens (12,267 logs, 0 fails, 37s, exact match to S59). Ledger EXACT: mint-burn==totalSupply and per-owner==balanceOf for 1,445 addrs, 0 mismatches => event set complete, no hidden supply. 106 holders (77 EOA/29 contract incl. EIP-7702 delegated EOAs); no in-scope address holds ipTokens; backing lp/supply = 1.3193 USDC, 1.3283 USDT, 1.1629 stETH; weETH UNMEASURED (IPOR_017). No payable candidate.",
+   "at": "2026-12-28T01:52:00Z"
   }
  },
- "next": "s41: full-life event census WITH FULL TOPICS via gateway.tenderly.co/public/mainnet (1500-block batches, retry/backoff, resumable checkpoint, persist topics[0..3]+data+removed, positive control in-run); first question = the 1,853 S59 Approval records (who approved whom, still live?). Do not redo the rebase question/ledgers/rounding book/freeze class/allowance matrix; do not re-probe the 15 dead log endpoints.",
+ "next": "s43: (a) weETH backing via treasury/pools-service route (lens reverts IPOR_017); (b) standing watch at a fresh pin, SIX probes, FIVE falsification triggers",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,

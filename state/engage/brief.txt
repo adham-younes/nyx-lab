@@ -2,7 +2,13 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T01:15Z  (POST-WINDOW read-only. s41 01:15Z = APPROVAL FULL-LIFE CENSUS
+updated   : tick 2026-12-28T01:52Z  (POST-WINDOW read-only. s42 01:52Z = IPTOKEN TRANSFER/MINT/BURN
+            CENSUS (S68/M-214..M-218): 12,267 logs over 1,139 windows, 0 fails, EXACT match to S59's
+            7,708+2,386+2,173; mint-burn == totalSupply and per-owner ledger == balanceOf for ALL 1,445
+            addresses (0 mismatches) => event set COMPLETE, no hidden supply; 106 holders (77 EOA/29
+            contract), none in scope; backing lp/supply 1.3193 USDC / 1.3283 USDT / 1.1629 stETH, weETH
+            UNMEASURED (IPOR_017). No payable candidate.)
+            prev      : tick 2026-12-28T01:15Z  (s41 = APPROVAL FULL-LIFE CENSUS
             CLOSED (S67/M-210..M-213): 1,853 Approvals with full topics+data, 1,139 windows/0 fails,
             exactly matching S59's topic0 count; the spender universe is 12 (2 protocol: router +
             PowerToken, 10 DEX routers); 663/1,064 triples still live; verified source of every
@@ -10,6 +16,33 @@ updated   : tick 2026-12-28T01:15Z  (POST-WINDOW read-only. s41 01:15Z = APPROVA
             live allowance is pullable by a third party. No mainnet tx, no gate op.)
 
 ---
+
+--- s42 2026-12-28T01:52Z — IPTOKEN TRANSFER/MINT/BURN CENSUS (S68/M-214..M-218) ---
+            Procedure rank (a)+(b): the brief's queued item and the last S59 artifact without payloads.
+            New harness findings/harness/iptoken-transfer-census.py (census|holders|reconcile|backing).
+            (a) OBSERVED M-214: 1,139 x 10,000-block windows over [15,340,000..26,725,511] x 4 ipTokens,
+            topics=[[Transfer,Mint,Burn]], 20 getLogs/POST on rpc.mevblocker.io => 12,267 logs, 0 fails, 37 s;
+            EXACTLY 7,708 Transfer + 2,386 Mint + 2,173 Burn = S59's topic0 histogram on a different filter.
+            Per token mint/burn/xfer: ipUSDC 1,417/1,227/4,190; ipUSDT 676/680/2,516; ipstETH 247/219/827;
+            ipweETH 46/47/175.
+            (b) OBSERVED M-215: ledger EXACT both axes — Σmint-Σburn == totalSupply to the wei (delta 0, all
+            four); per-owner net == balanceOf for ALL 1,445 addresses, 0 mismatches; Σ balanceOf over the
+            log-derived set == totalSupply exactly => the event set is COMPLETE (no unlogged issuance, no
+            silent mint, no holder outside the logs). "Hidden supply" is now a closed negative.
+            (c) OBSERVED M-216: 106 current holders (77 EOA / 29 contract). Top holder 0x9c7689d5.. =
+            49,110.22 ipUSDC = 69.96% of ipUSDC supply and is an EIP-7702 DELEGATED EOA (code 0xef0100||impl
+            0x63c0c19a..), NOT a minimal proxy. 0x041c677f.. is a UniV3 ipUSDC/USDC pool (0 ipUSDC now);
+            0x000000000004444c5dc75cb358380d2e3de08a90 = UniV4 PoolManager. PowerToken 19,166.42 ipUSDC /
+            10,508.65 ipUSDT / 3.1272 ipstETH / 0.4285 ipweETH (== S67/M-213). No in-scope address holds any.
+            (d) OBSERVED M-217 backing: USDC lp 92,609.277858726709382609 vs supply 70,196.480103912283084355
+            (1.319287); USDT 17,054.706480555880261818 vs 12,839.637170776290076901 (1.328286); stETH
+            treasury.getLiquidityPoolBalance() 30.351576983579398927 vs ipstETH 26.099860015917819567
+            (1.162902, byte-identical to S32/S64's freeze margin); weETH UNMEASURED (lens IPOR_017, storage
+            getExtendedBalance reverts empty). INFERRED M-218: every ipToken backed >=1:1 by its pool's LP
+            claim; ratio >1 is accrued yield (consistent with S2's +5.015/+3.025 surplus). NOT PAYABLE.
+            (e) METHOD (binding): a mint/burn emits BOTH a zero-legged ERC20 Transfer AND a Mint/Burn event —
+            counting both double-counts every mint/burn (341 false mismatches, each exactly 2x, before the
+            fix; 0 after). And sig_hash() returns the full 32-byte keccak, not a selector — slice [:10].
 
 --- s41 2026-12-28T01:15Z — APPROVAL FULL-LIFE CENSUS with topics+data (S67/M-210..M-213) ---
             Procedure rank (a), the brief's top item. New harness findings/harness/approval-full-life-census.py
@@ -105,7 +138,11 @@ updated   : tick 2026-12-28T01:15Z  (POST-WINDOW read-only. s41 01:15Z = APPROVA
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) DONE this tick = full-life Approval census with full topics+data (S67/M-210..M-213): 1,853 logs,
+Next: (a) DONE this tick = ipToken Transfer/Mint/Burn census (S68/M-214..M-218) — ledger exact, event set
+      complete, supply backed. Next highest value = the ONE remaining UNKNOWN from it: weETH backing, read
+      through the weETH lane's own route (pools service / treasury float + AM maxWithdraw as in S26/S33),
+      not the reverting router lens.
+      (a0) previous approval census note kept below. (S67/M-210..M-213): 1,853 logs,
       12 spenders, 663/1,064 live, no pull path in any deployed bundle. Next highest value = the same census
       for Transfer on the 4 ipTokens (the only S59 artifact still missing payloads) — copy the harness pattern,
       `census|live|report` -> pair every historical LP mint/burn/transfer with its owner.

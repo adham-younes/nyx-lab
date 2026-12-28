@@ -1262,3 +1262,57 @@
 - 2026-12-28T01:15Z | M-213 OBSERVED+INFERRED (latent HYPOTHESIS, not a finding): PowerToken (OUT of scope) holds 19,166.415656429285409245 ipUSDC / 10,508.648389871750421495 ipUSDT / 3.127212933596017287 ipstETH / 0.428487025493547586 ipweETH and has granted the in-scope router MAX on all four via owner-gated grantAllowanceForRouter (LiquidityMiningEthereum.sol:5269); the router holds 0 of each. It is inert today (no ipToken.transferFrom). It would become a theft path only if a future owner-gated upgrade added an ipToken.transferFrom with a caller-supplied from — watch item, not reportable.
 - 2026-12-28T01:15Z | INFRA CORRECTION (binding, supersedes M-208 for logs): rpc.mevblocker.io serves deep eth_getLogs at 10,000-block windows with 20 requests per POST and 0 errors (1,139 windows in 158 s) — M-204b's "403 on deep getLogs" is stale. Routing now: head eth_call -> ethereum-rpc.publicnode.com; deep eth_getLogs -> rpc.mevblocker.io (10k windows, batch 20); archive eth_call -> gateway.tenderly.co/public/mainnet; tenderly 1,500-block getLogs stays as fallback only.
 - 2026-12-28T01:15Z | Queued next (s42_ipToken_transfer_census): run the same census pattern for `Transfer` on the 4 ipTokens (the last S59 artifact that lost its payloads) and pair every historical LP mint/burn/transfer with its owner. Do NOT re-open the approval matrix/class (M-205/M-206, closed twice), the rebase-vs-flow question (M-207), the ipToken ledgers, the identity reconciliations, the rounding book, the freeze class, or the standing watch.
+
+- 2026-12-28T01:52Z | s42_ipToken_transfer_census CLOSED as no-finding (S68/M-214..M-218, harness
+  findings/harness/iptoken-transfer-census.py, head 26,725,511, read-only eth_getLogs/eth_call/eth_getCode;
+  NO fork, NO tx, NO gate op). Chosen by procedure rank (a)+(b): the brief's queued next item, and the last
+  S59 artifact whose payloads were never persisted (M-204).
+- 2026-12-28T01:52Z | **M-214 (OBSERVED)**: full-life Transfer+Mint+Burn census with topics+data over the 4
+  ipTokens, 1,139 x 10,000-block windows on rpc.mevblocker.io (20 getLogs/POST), 0 failed windows, 37 s =>
+  12,267 logs = S59's 7,708 Transfer + 2,386 Mint + 2,173 Burn EXACTLY (independent run, different filter
+  shape). Per token mint/burn/transfer: ipUSDC 1,417/1,227/4,190 · ipUSDT 676/680/2,516 ·
+  ipstETH 247/219/827 · ipweETH 46/47/175.
+- 2026-12-28T01:52Z | **M-215 (OBSERVED)**: the ipToken ledger is EXACT on both axes. Σ(mint)-Σ(burn) ==
+  totalSupply() to the wei on all four tokens (delta 0); per-owner net from events == balanceOf(owner) for
+  ALL 1,445 addresses that ever appear, ZERO mismatches; and Σ balanceOf over that log-derived set ==
+  totalSupply() exactly (delta 0), so no holder exists outside the event set. => the event set is COMPLETE:
+  no unlogged issuance, no silent mint, no burn without an event. "Hidden/unaccounted ipToken supply" is now
+  a CLOSED negative, not an open hypothesis.
+- 2026-12-28T01:52Z | **M-216 (OBSERVED)**: current holders = 106 unique addresses (77 EOA + 29 contract).
+  ipUSDC 77 holders / ipUSDT 18 / ipstETH 20 / ipweETH 10. No in-scope protocol address holds any ipToken.
+  Top holder 0x9c7689d597869665816d453219615eaa10536005 = 49,110.222372 ipUSDC = 69.96% of ipUSDC supply.
+  PowerToken 0xcc3fc4c9.. holds 19,166.42 ipUSDC / 10,508.65 ipUSDT / 3.1272 ipstETH / 0.4285 ipweETH
+  (matches S67/M-213 exactly).
+- 2026-12-28T01:52Z | METHOD (binding): **a 23-byte runtime code is NOT necessarily an EIP-1167 clone on
+  this chain** — 0x9c7689d5.. and 0x3d403fae.. return the EIP-7702 designator `0xef0100||address`
+  (delegation targets 0x63c0c19a.. and 0xe40ccb2d..), i.e. they are delegated EOAs. Classify with
+  getCode-prefix before labelling anything "minimal proxy". Also OBSERVED: 0x041c677f6d782c90f5c2a5a8ab
+  57866d720cd667 is a Uniswap V3 pool whose runtime code embeds ipUSDC + USDC (holds 0 ipUSDC now), and
+  0x000000000004444c5dc75cb358380d2e3de08a90 is the Uniswap v4 PoolManager (0.028401 ipUSDC + 1 wei
+  ipstETH/ipweETH) => ipTokens are market-traded, so ipToken price should arbitrage against the pool
+  redemption rate; that is normal share-token behaviour (S63/M-199: redeem debits exactly what it pays).
+- 2026-12-28T01:52Z | **M-217 (OBSERVED)**: backing per token, lp bucket vs ipToken supply —
+  USDC lp 92,609.277858726709382609 vs supply 70,196.480103912283084355 (ratio 1.319287, surplus
+  22,412.797754814426298253); USDT 17,054.706480555880261818 vs 12,839.637170776290076901 (1.328286,
+  +4,215.069309779590184917); stETH treasury.getLiquidityPoolBalance() 30.351576983579398927 vs ipstETH
+  26.099860015917819567 (1.162902, +4.251716967661582025). The stETH read is byte-identical to S32/S64's
+  freeze margin (independent confirmation). weETH UNMEASURED: router lens getAmmBalance reverts IPOR_017
+  and AmmStorageWeEth.getExtendedBalance() reverts with empty data.
+- 2026-12-28T01:52Z | **M-218 (INFERRED)**: every ipToken is backed >= 1:1 by its pool's own LP claim and
+  the ratio > 1 is accrued LP yield, consistent with S2's asset/liability surplus (+5.015 USDC / +3.025
+  USDT). Combined with M-215 this closes both "unbacked LP token" and "hidden supply" from the hypothesis
+  space. NOT PAYABLE; S28 verdict unchanged.
+- 2026-12-28T01:52Z | METHOD (binding, new): an ipToken mint/burn emits BOTH an ERC20 Transfer with a 0x0
+  leg AND a Mint/Burn event. A ledger that counts both double-counts every mint and burn (first run: 341
+  mismatches, each exactly 2x the balance; after making zero-legged Transfers inert: 0 mismatches). Any
+  future supply reconciliation must dedupe zero legs. Also: `sig_hash()` returns the full 32-byte keccak,
+  NOT a 4-byte selector — using it raw made the router fallback revert with "Address: low-level delegate
+  call failed"; slice [:10].
+- 2026-12-28T01:52Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window);
+  renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T01:52Z | Queued next (s43): (a) close the one remaining UNKNOWN from this tick — weETH backing
+  (read the weETH lane's LP claim via the pools-service/treasury route used by S26/S33, not the reverting
+  lens); (b) then the routine standing watch at a fresh pin with the SIX probes and the FIVE falsification
+  triggers. Do NOT redo the approval class (M-205/M-206/M-210..M-213), the transfer/ledger census
+  (M-214..M-217), the rebase-vs-flow question (M-207), the ledgers/identities, the rounding book, the
+  freeze class, or the allowance matrix.
