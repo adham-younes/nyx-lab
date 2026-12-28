@@ -1,0 +1,41 @@
+RPC=https://eth.drpc.org
+
+=== block 0x17756b7 ===
+supply          = 187270109698907377204
+rate            = 1105070056261839898
+numerator       = 206946590661132504887
+GLPB            = 206946590661132504813
+lens getAmmBalance words = []
+storage.getBalance words = [0, 0, 345000000000000000, 695468889512900496, 0]   5 words
+treasury.getBalance words= []   0 words
+getBalancesForOpenSwap   = [0, 0, 0, 0]
+getAccruedBalance(storage)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+getAccruedBalance(treasury)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+float(stETH@treasury)    = 197503024195626838
+AM.maxWithdraw           = 207789556526449778471
+  (collatPF=0 collatRF=0 lp_bucket=345000000000000000 vault=695468889512900496)
+  candidate A GLPB                           =                    206946590661132504813  delta=-74  
+  candidate B lp_bucket                      =                       345000000000000000  delta=-206601590661132504887  
+  candidate C lp_bucket+maxWd-vault          =                    207439087636936877975  delta=+492496975804373088  
+  candidate D lp_bucket+maxWd                =                    208134556526449778471  delta=+1187965865317273584  
+  candidate G lp_bucket-collatPF-collatRF    =                       345000000000000000  delta=-206601590661132504887  
+
+=== block 0x17756b8 ===
+supply          = 187270109698907377204
+rate            = 1105070054995205884
+numerator       = 206946590423929814137
+GLPB            = 206946590423929814173
+lens getAmmBalance words = []
+storage.getBalance words = [0, 0, 345000000000000000, 695468889512900496, 0]   5 words
+treasury.getBalance words= []   0 words
+getBalancesForOpenSwap   = [0, 0, 0, 0]
+getAccruedBalance(storage)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+getAccruedBalance(treasury)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+float(stETH@treasury)    = 197503024195626838
+AM.maxWithdraw           = 207789556289247087831
+  (collatPF=0 collatRF=0 lp_bucket=345000000000000000 vault=695468889512900496)
+  candidate A GLPB                           =                    206946590423929814173  delta=+36  
+  candidate B lp_bucket                      =                       345000000000000000  delta=-206601590423929814137  
+  candidate C lp_bucket+maxWd-vault          =                    207439087399734187335  delta=+492496975804373198  
+  candidate D lp_bucket+maxWd                =                    208134556289247087831  delta=+1187965865317273694  
+  candidate G lp_bucket-collatPF-collatRF    =                       345000000000000000  delta=-206601590423929814137  

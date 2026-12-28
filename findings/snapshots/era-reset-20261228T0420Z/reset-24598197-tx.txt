@@ -1,0 +1,18 @@
+RPC=https://eth.drpc.org  head=26726415 (0x197d00f)
+
+=== block 24598197 (0x17756b5) hash=0xa5df3bd29e7859a3820ea04bb08703d301b7208d882012847d7997949e2fcb63 ts=1772797451 txs=683
+  TX 0xcd629d3f27cdd1090b1e8dc012b5b56e6e127cc5f23b0ea88a01c708baccc1ed
+     from=0x907ae230e3e6c15831ab52db1abb684bd2b5c49f to=ROUTER(0x16d104009964e694761c0bf09d7be49b7e3c26fd) value=0 selector=0x8adc2cfd nonce=529
+     calldata=0x8adc2cfd000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000020...
+       log addr=ST_AM(fusion) topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef n_topics=3
+       log addr=ST_AM(fusion) topic0=0xbb92eb7521ac4e9e56f7e75ea06a10cbc121c444e5d175fff5e8e0bc9e804937 n_topics=1
+       log addr=ST_AM(fusion) topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef n_topics=3
+       log addr=stETH topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef n_topics=3
+       log addr=stETH topic0=0x9d9c909296d9c674451c0c24f02cb64981eb3b727f99865939192f880a755dcb n_topics=3
+       log addr=ST_AM(fusion) topic0=0xfbde797d201c681b91056529119e0b02407c7bb96a4a2c75c01fc9667232c8db n_topics=4
+       log addr=ST_AM(fusion) topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef n_topics=3
+       log addr=stETH topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef n_topics=3
+       log addr=stETH topic0=0x9d9c909296d9c674451c0c24f02cb64981eb3b727f99865939192f880a755dcb n_topics=3
+       log addr=ROUTER topic0=0xce32d7ddca5b1d67776de259bd551dd18ed3ae4da75b77b8374e63d371fd01a0 n_topics=2
+       log addr=stETH topic0=0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef n_topics=3
+       log addr=stETH topic0=0x9d9c909296d9c674451c0c24f02cb64981eb3b727f99865939192f880a755dcb n_topics=3

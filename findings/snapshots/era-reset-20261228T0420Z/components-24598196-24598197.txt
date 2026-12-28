@@ -1,0 +1,41 @@
+RPC=https://eth.drpc.org
+
+=== block 0x17756b4 ===
+supply          = 187270109698907377204
+rate            = 1105121548754921230
+numerator       = 206956233665960516160
+GLPB            = 207052668714268918228
+lens getAmmBalance words = []
+storage.getBalance words = [0, 1800000000000000000, 345000000000000000, 695468889512900496, 1000000000000000]   5 words
+treasury.getBalance words= []   0 words
+getBalancesForOpenSwap   = [0, 0, 1800000000000000000, 1800000000000000000000]
+getAccruedBalance(storage)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+getAccruedBalance(treasury)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+float(stETH@treasury)    = 18987838389726155
+AM.maxWithdraw           = 209875149765392092569
+  (collatPF=0 collatRF=1800000000000000000 lp_bucket=345000000000000000 vault=695468889512900496)
+  candidate A GLPB                           =                    207052668714268918228  delta=+96435048308402068  
+  candidate B lp_bucket                      =                       345000000000000000  delta=-206611233665960516160  
+  candidate C lp_bucket+maxWd-vault          =                    209524680875879192073  delta=+2568447209918675913  
+  candidate D lp_bucket+maxWd                =                    210220149765392092569  delta=+3263916099431576409  
+  candidate G lp_bucket-collatPF-collatRF    =                     -1455000000000000000  delta=-208411233665960516160  
+
+=== block 0x17756b5 ===
+supply          = 187270109698907377204
+rate            = 1105070058795107924
+numerator       = 206946591135537886013
+GLPB            = 206946591135537886093
+lens getAmmBalance words = []
+storage.getBalance words = [0, 0, 345000000000000000, 695468889512900496, 0]   5 words
+treasury.getBalance words= []   0 words
+getBalancesForOpenSwap   = [0, 0, 0, 0]
+getAccruedBalance(storage)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+getAccruedBalance(treasury)= ERR:{"code": 3, "message": "execution reverted", "data": "0x"}
+float(stETH@treasury)    = 197503024195626838
+AM.maxWithdraw           = 207789557000855159751
+  (collatPF=0 collatRF=0 lp_bucket=345000000000000000 vault=695468889512900496)
+  candidate A GLPB                           =                    206946591135537886093  delta=+80  
+  candidate B lp_bucket                      =                       345000000000000000  delta=-206601591135537886013  
+  candidate C lp_bucket+maxWd-vault          =                    207439088111342259255  delta=+492496975804373242  
+  candidate D lp_bucket+maxWd                =                    208134557000855159751  delta=+1187965865317273738  
+  candidate G lp_bucket-collatPF-collatRF    =                       345000000000000000  delta=-206601591135537886013  

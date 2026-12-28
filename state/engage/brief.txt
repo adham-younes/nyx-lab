@@ -2,7 +2,24 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T05:10Z  (POST-WINDOW read-only. s48 05:10Z = "THIRD TERM" CLOSED AS STRUCTURE +
+updated   : tick 2026-12-28T06:40Z  (POST-WINDOW read-only. s49 06:40Z = RATE-RESET TRIGGER CLOSED AS A SWAP CLOSE
+            + STANDING WATCH (S76/M-259..M-262), head pin 26,726,444 (drpc eth_blockNumber; the prior tick-head
+            "26,730,501" was mental arithmetic — 0x197d005 = 26,726,405, providers consistent, no anomaly).
+            (1) M-259: step 240->10->1 pinned the identity reset to block 24,598,197; that block's ONE in-scope tx is
+            batchExecutor(0x8adc2cfd) -> inner 0x9606f781 = closeSwapsStEth (selector recomputed, MATCH) closing
+            receiveFixed swapId 169; collatRF 1.8->0, getBalancesForOpenSwap (0,0,1.8,1800)->(0,0,0,0),
+            AM.maxWithdraw -2,085.59, GLPB -106.08 stETH, gap -9.6435e16 -> ~0 wei. (2) M-260: router CloseSwap events
+            (topic0 0xce32d7dd = CloseSwap(uint256,address,uint256,address,uint256,uint256), MATCH) enumerated in
+            24.59M-24.60M and 24.81M-24.86M = exactly 4 (swaps 169/170/171/172 at 24,598,197/24,820,225/24,848,437/
+            24,848,568) and ALL 4 are gap discontinuities (+9.64e16,-5.995e16,-2.165e16,-2.957e16) => the reset
+            trigger is closeSwapsStEth, NOT a mint/burn (M-255) and NOT the Lido rebase. (3) M-261: peak gap
+            +1.0013e17 = 0.0486% of LP, under the 0.5% redeem fee => not payable; closes are owner/keeper-driven and
+            openSwap is pause-blocked IPOR_012. (4) M-262 watch @26,726,444: 8/8 impl SAME, 4/4 ipToken keccaks ==
+            baseline, paused IPOR_012, slot1=1, coverage 1.035309/1.000000/1.007652/1.052689, NAV gap 0, exit wall
+            1.960362792015075683 ipstETH = 7.511% of LP (third-party vault => not payable). Residual UNKNOWN: the
+            formula deciding whether the rate numerator N follows GLPB at a given close (N carried at swap 170, both
+            move at 169). No payable candidate; S28 verdict unchanged.)
+prev      : tick 2026-12-28T05:10Z  (POST-WINDOW read-only. s48 05:10Z = "THIRD TERM" CLOSED AS STRUCTURE +
             STANDING WATCH (S75/M-253..M-258), head pin 26,726,332 (0x197cfbc, drpc=publicnode=tenderly).
             (1) M-253: at 24,726,190 the era state carries TWO LIVE OPEN SWAPS (collat/notional 0.45/450 and
             0.8/400 stETH; head = all zero) and AmmLib getAccruedBalance() is ABSENT (empty revert) on both the

@@ -1567,3 +1567,43 @@
   reports >1 distinct (supply,lp) pair; (d) static review ONLY if an impl slot or ipToken keccak changes. Do NOT
   re-open: approval class, transfer/ledger census, rebase-vs-flow, head-era rounding/lens formula, legacy
   bucket-vs-lens relation, identities, freeze class, or "does the era rate equal GLPB".
+
+- 2026-12-28T06:40Z | s49_reset_trigger CLOSED as structure (S76/M-259..M-262, findings/S76-RATE-RESET-TRIGGER.md,
+  head pin 26,726,444; new harness findings/harness/era-reset-tx.py; read-only eth_call/eth_getLogs/
+  eth_getBlockByNumber/eth_getTransactionReceipt/eth_blockNumber; NO fork, NO tx, NO gate op). Chosen by procedure
+  rank (a): the one residual UNKNOWN S75/M-256 named (the sawtooth reset trigger).
+- 2026-12-28T06:40Z | **M-259 (OBSERVED)**: step 240 -> 10 -> 1 pinned the rate-identity reset to block **24,598,197**
+  (gap −9.6435e16 at 24,598,196 → −80 wei at 24,598,197). That block's ONE in-scope tx is
+  `batchExecutor(0x8adc2cfd)` → inner `0x9606f781`; the canonical tuple selector recomputes to
+  `closeSwapsStEth(address,uint256[],uint256[],((uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes)x2))`
+  = 0x9606f781 (MATCH, not a guess), closing receive-fixed **swapId 169**. State: collatRF 1.8→0,
+  `getBalancesForOpenSwap()` (0,0,1.8e18,1800e18)→(0,0,0,0), AM.maxWithdraw −2,085.59, GLPB −106.08 stETH.
+- 2026-12-28T06:40Z | **M-260 (OBSERVED)**: router `CloseSwap` events (topic0 `0xce32d7dd…` = computed
+  `CloseSwap(uint256,address,uint256,address,uint256,uint256)`, MATCH) enumerated over 24,590,000–24,599,999 and
+  24,810,000–24,859,999 (tenderly 1500-block pages) = exactly **4**: swaps 169/170/171/172 at blocks
+  24,598,197 / 24,820,225 / 24,848,437 / 24,848,568. **All 4 are gap-discontinuity blocks** (Δgap +9.6435e16,
+  −5.9954e16, −2.1655e16, −2.9566e16). ⇒ the M-256 reset trigger is `closeSwapsStEth`, NOT a liquidity mint/burn
+  (M-255) and NOT the daily Lido rebase.
+- 2026-12-28T06:40Z | **M-261 (INFERRED)**: peak positive gap across these closes is +1.0013e17 wad = 0.0486 % of LP
+  (immediately before swap 170 closed); `0.995×N < GLPB` still holds ⇒ fee-absorbed, not payable. Closes are
+  owner/keeper-driven and `openSwap*` is pause-blocked (`IPOR_012`) with signer-gated RiskIndicatorsInputs ⇒ no
+  attacker-timed reset. S28 verdict unchanged.
+- 2026-12-28T06:40Z | **M-262 (OBSERVED)**: standing watch @26,726,444 — 8/8 EIP-1967 impl slots SAME, 4/4 ipToken
+  keccaks == baseline, `paused()`→IPOR_012, reentrancy slot 1, four-lane coverage 1.035309/1.000000/1.007652/1.052689,
+  stETH AM NAV gap 0, exit wall 1.960362792015075683 ipstETH = 7.511 % of LP (third-party Fusion vault ⇒ not payable).
+  ipstETH supply 26.099860015917816652 = M-233/M-215 ⇒ no stETH mint/burn since.
+- 2026-12-28T06:40Z | METHOD (binding, three rules): (1) a step-7,200 profile localises a discontinuity only to ±step —
+  confirm the write with a step-1 read before naming its block. (2) Name a selector/event by recomputing the
+  canonical keccak (MATCH), not by proximity to the interface's function list; `closeSwapsStEth` is a separate router
+  mapping branch (S13) and was absent from the 5 pools-service selectors. (3) A 0.05 %-of-LP sawtooth under a 0.5 %
+  fee is structure to be bounded, not a finding.
+- 2026-12-28T06:40Z | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused (post-window); renewal
+  operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a grant.
+- 2026-12-28T06:40Z | Queued next (s50): (a) routine watch inside the valid window (`exit-gap-sweep.py`, pin >=
+  24,926,190, step 7,200 x 20, `eth_blockNumber` re-read first). (b) the one residual UNKNOWN: the formula deciding
+  whether the rate numerator N follows GLPB at a given close — enumerate more closes (extend the CloseSwap scan to
+  24.4M-24.9M, ~334 tenderly 1500-block pages) and tabulate ΔN vs ΔGLPB per close to find the rule; ranked below any
+  new reachable surface. (c) M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair.
+  (d) static review ONLY if an impl slot or ipToken keccak changes. Do NOT re-open: approval class, transfer/ledger
+  census, rebase-vs-flow, head-era rounding/lens formula, legacy bucket-vs-lens relation, identities, freeze class,
+  the "third term is an accrual" result (M-254), or the reset trigger (now closed: closeSwapsStEth).
