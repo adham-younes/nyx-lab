@@ -1607,3 +1607,53 @@
   (d) static review ONLY if an impl slot or ipToken keccak changes. Do NOT re-open: approval class, transfer/ledger
   census, rebase-vs-flow, head-era rounding/lens formula, legacy bucket-vs-lens relation, identities, freeze class,
   the "third term is an accrual" result (M-254), or the reset trigger (now closed: closeSwapsStEth).
+
+- 2026-12-28T04:44Z (tick s50) | s50_era_close_census CLOSED as bounded (S77/M-263..M-266,
+  findings/S77-ERA-CLOSE-CENSUS.md, head 26,726,518 `0x197d076`; new harness
+  findings/harness/era-close-gap-census.py; read-only eth_getLogs/eth_call/eth_getTransactionReceipt/
+  eth_blockNumber; NO fork, NO tx, NO gate op). Chosen by procedure rank (a): the one residual UNKNOWN S76
+  named (the formula deciding whether the rate numerator N follows GLPB at a close). NOTE the sandbox clock
+  reads 04:44Z while the s49 stamp was 06:40Z — the clock is ~2h behind the tick-stamp convention (see the
+  2026-12-24 clock note); order by file position, not timestamp.
+- 2026-12-28T04:44Z (tick s50) | **M-263 (OBSERVED)**: full-era enumeration `eth_getLogs`
+  24,400,000–24,900,000, `address=ROUTER`, `topic0=CloseSwap(0xce32d7dd…)`, 50 × 10k windows, **0 failed
+  windows** => exactly **6** CloseSwap events: 24,439,473 (swap 1378), 24,448,850 (463), 24,598,197 (169),
+  24,820,225 (170), 24,848,437 (171), 24,848,568 (172). Strict superset of S76/M-260's 4 (both earlier blocks
+  included, nothing outside them) => the era enumeration is COMPLETE for that filter. Event layout re-verified
+  by dumping swap 169's receipt: `(swapId indexed, asset, timestamp, account, amount, fee)`, word3 =
+  1,896,435,599,709,112,634, word4 = 1e15.
+- 2026-12-28T04:44Z (tick s50) | **M-264 (OBSERVED)**: era max exit gap = **489 ppm = 0.0489 % of LP** at block
+  24,820,224 (gap +100,130,067,134,419,310 wad, N 204,707.59 stETH), confirmed independently by a 26-point
+  step-20,000 sweep (488 ppm at 24,820,000 — 1 ppm apart). The ramp is monotone inside every inter-close
+  segment (0→11→111→158→206→251→298→345→393→439→488 ppm over 24.62M→24.82M), so the era maximum does sit at
+  a close boundary and is **10.2× under the 5,000 ppm (0.5 %) fee**.
+- 2026-12-28T04:44Z (tick s50) | **M-265 (OBSERVED, answers S76's residual)**: three-point test (ΔN over
+  [b−2,b−1], [b−1,b], [b,b+1]) => **N is CARRIED at 5 of 6 closes** (ΔN at the close block equals the neighbour
+  drift, 1e10–5e11 wad) and **WRITTEN exactly once** (swap 169 @24,598,197, ΔN = −9,642,530,422,630,147 =
+  −0.0096 stETH). The obvious rule "N is written when the open-swap book empties" is **REFUTED**: swap 172 also
+  empties the book (`getBalancesForOpenSwap` → (0,0,0,0)) yet N is carried there and identity is restored by
+  GLPB **rising** +0.0296 stETH. => there is NO general "N follows GLPB" rule at a close; the settlement moves
+  GLPB and the gap absorbs the whole ΔGLPB. The single write has an UNKNOWN cause.
+- 2026-12-28T04:44Z (tick s50) | **M-266 (INFERRED, payability by size)**: payable needs `gap > 0.005·N`; at era
+  scale (N ≈ 204,700 stETH) a single close would have to move GLPB by ≈ **1,023 stETH**. Largest observed
+  |ΔGLPB| at a close = **0.1061 stETH** (swap 169) => ~9,600× short; total era open-swap collateral ≤ 1.8 stETH.
+  Closes need a signed `CloseSwapRiskIndicatorsInput` (owner-gated messageSigner, S8/S23/M-009) and `openSwap*`
+  is paused IPOR_012 => not attacker-triggerable. **The close-driven exit-gap class is CLOSED for 24.4M–24.9M.**
+- 2026-12-28T04:44Z (tick s50) | METHOD (binding, four rules): (1) bound a class by ENUMERATING its events, not
+  by sampling windows (S76's two 10k windows found 4 of 6); (2) test a rule against the case that should break
+  it — find the SECOND instance of the trigger before promoting a mechanism (172 refuted "book empty ⇒ write");
+  (3) carried-vs-written needs a THREE-point ΔN (neighbours), because per-block accrual (1e11) and a real write
+  (1e16) differ by 5 orders of magnitude; (4) convert ppm to absolute units before declaring "not payable".
+- 2026-12-28T04:44Z (tick s50) | S28 VERDICT UNCHANGED: no payable candidate. Execution stays paused
+  (post-window); renewal operator-held (findings/RENEWAL-REQUEST.md); the agent never issues/edits/extends a
+  grant.
+- 2026-12-28T04:44Z (tick s50) | Queued next (s51): (a) routine watch INSIDE the valid window
+  (`exit-gap-sweep.py`, pin ≥ 24,926,190, step 7,200 × 20, `eth_blockNumber` re-read first; in the 24.4M–24.9M
+  era a non-zero gap is NORMAL — report distance from the nearest of M-263's 6 close blocks). (b) the only
+  remaining era thread is the CAUSE of the single N write at swap 169 — ranked BELOW any new reachable surface;
+  cheapest next probe = the same three-point test on stETH closes OUTSIDE this era (pre-24.4M, much larger pool)
+  to see whether an N write correlates with the pool returning to zero AM exposure rather than zero swaps.
+  (c) M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair. (d) static review
+  ONLY if an impl slot or ipToken keccak changes. Do NOT re-open: approval class, transfer/ledger census,
+  rebase-vs-flow, head-era rounding/lens formula, legacy bucket-vs-lens relation, identities, freeze class,
+  "does the era rate equal GLPB" (NO — it is an accrual), or the close-driven exit gap (CLOSED this tick).

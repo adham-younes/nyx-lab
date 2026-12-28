@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T06:40:00Z",
+ "updated": "2026-12-28T04:44:00Z",
  "stages": {
   "intel": {
    "status": "done",
@@ -40,7 +40,7 @@
   },
   "s2b_surface": {
    "status": "done",
-   "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb…, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check ⇒ weETH reachable. M-002 corrected.",
+   "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb\u2026, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check \u21d2 weETH reachable. M-002 corrected.",
    "at": "2026-12-24T21:44:00Z"
   },
   "s2c_swapmath": {
@@ -55,17 +55,17 @@
   },
   "s2d_steth_identity": {
    "status": "done",
-   "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89…, treasury 0x63395EDA…eE4E, storage 0x08a8Ec03… (out of scope), AM 0xB8a45110…. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
+   "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89\u2026, treasury 0x63395EDA\u2026eE4E, storage 0x08a8Ec03\u2026 (out of scope), AM 0xB8a45110\u2026. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
    "at": "2026-12-24T22:32:00Z"
   },
   "s2f_lp_roundtrip": {
    "status": "done",
-   "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c…08A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
+   "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c\u202608A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
    "at": "2026-12-24T22:20:00Z"
   },
   "s2e_governance": {
    "status": "done",
-   "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03…D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
+   "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03\u2026D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
    "at": "2026-12-24T22:35:00Z"
   },
   "s2g_lp_caps": {
@@ -80,12 +80,12 @@
   },
   "s2i_oracle_permission": {
    "status": "done",
-   "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03…). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x…DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
+   "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03\u2026). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x\u2026DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
    "at": "2026-12-24T23:35:00Z"
   },
   "s2j_rate_provenance": {
    "status": "done",
-   "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA… => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
+   "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA\u2026 => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
    "at": "2026-12-24T23:35:00Z"
   },
   "post_window_readonly": {
@@ -125,7 +125,7 @@
   },
   "s2p_router_static": {
    "status": "done",
-   "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03…, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
+   "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03\u2026, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
    "at": "2026-12-25T01:00:00Z"
   },
   "s2q_weeth_input_paths": {
@@ -233,7 +233,7 @@
   "s12_watch_and_rpc_capability": {
    "status": "done",
    "at": "2026-12-26T03:20:00Z",
-   "note": "S38/M-130..M-135 @blocks 26,711,721..26,711,736, read-only eth_call/eth_getStorageAt/eth_getCode/eth_getLogs. Standing scoreboard (i)-(vii) all NO: 9/9 impl slots SAME (stETH AmmStorage -> 0x95257efe3ab9d36969d0014553eafcdca594a281; router impl 20,089 B keccak 0x8e260cd5..85ce == S36); 4/4 ipToken keccaks == S30; wiring 18/18 + 12/12 + 36/36 SAME, 19 executed-code byte counts == S36; pause census 76/76 AGREE (24 paused / 52 not); maxWithdraw==convertToAssets gap 0; freeze margin stETH 30,346,520,421,426,792,777 (96.5887%) reproduces (SafeCast; boundary->0; writers IPOR_008); stake/flow gate holds (PT_706/PT_721/PT_722). CAPABILITY (new): drpc.org serves ARCHIVE STATE exact-match verified at 26,705,170 (30,334,758,446,188,595,069 == the value recorded live then) and >=10M blocks deep (USDC totalSupply non-zero @10,000,000); publicnode refuses historical state without a token but accepts eth_getLogs in 10,000-block windows (11,000 -> 403 'Archive requests require a personal token'); drpc getLogs 100 blocks; 1rpc 50; flashbots 2,000; llamarpc 525. CORRECTION to S28 §5/M-008: the '~120 blocks state / ~2,000 blocks logs' blocker is wrong -- event reconstruction is a 72-request chunked job. M-134: eth_call '0x' at an old block = NO CODE at that block (eth_getCode 0 B @15M for a 2023-11-27 deployment), not missing state; missing state is an explicit -32000 error. No payable candidate; S28 stands."
+   "note": "S38/M-130..M-135 @blocks 26,711,721..26,711,736, read-only eth_call/eth_getStorageAt/eth_getCode/eth_getLogs. Standing scoreboard (i)-(vii) all NO: 9/9 impl slots SAME (stETH AmmStorage -> 0x95257efe3ab9d36969d0014553eafcdca594a281; router impl 20,089 B keccak 0x8e260cd5..85ce == S36); 4/4 ipToken keccaks == S30; wiring 18/18 + 12/12 + 36/36 SAME, 19 executed-code byte counts == S36; pause census 76/76 AGREE (24 paused / 52 not); maxWithdraw==convertToAssets gap 0; freeze margin stETH 30,346,520,421,426,792,777 (96.5887%) reproduces (SafeCast; boundary->0; writers IPOR_008); stake/flow gate holds (PT_706/PT_721/PT_722). CAPABILITY (new): drpc.org serves ARCHIVE STATE exact-match verified at 26,705,170 (30,334,758,446,188,595,069 == the value recorded live then) and >=10M blocks deep (USDC totalSupply non-zero @10,000,000); publicnode refuses historical state without a token but accepts eth_getLogs in 10,000-block windows (11,000 -> 403 'Archive requests require a personal token'); drpc getLogs 100 blocks; 1rpc 50; flashbots 2,000; llamarpc 525. CORRECTION to S28 \u00a75/M-008: the '~120 blocks state / ~2,000 blocks logs' blocker is wrong -- event reconstruction is a 72-request chunked job. M-134: eth_call '0x' at an old block = NO CODE at that block (eth_getCode 0 B @15M for a 2023-11-27 deployment), not missing state; missing state is an explicit -32000 error. No payable candidate; S28 stands."
   },
   "s13_surplus_provenance": {
    "status": "done",
@@ -271,7 +271,7 @@
   },
   "s18_fee_book_attribution": {
    "status": "done",
-   "note": "S44 (read-only drpc archive eth_call). M-158: storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury]; v1 R == pubFee+treasury+resid 16/16; fee books 45.05-100.00% of R. M-159: pubFee always a multiple of 10 tokens (M-006 confirmed from the accumulator). M-160: resid on a 25.000000-token lattice 16/16, max dev 7.22 asset wei; composition UNKNOWN (live bucket getter absent; logs unusable). M-161: head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT == S2/M-011 within I5; surplus is 99.293%/99.663% protocol fee books. M-162 corrects S43 §6 (unbooked-fee hypothesis refuted for the dominant part). No payable candidate.",
+   "note": "S44 (read-only drpc archive eth_call). M-158: storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury]; v1 R == pubFee+treasury+resid 16/16; fee books 45.05-100.00% of R. M-159: pubFee always a multiple of 10 tokens (M-006 confirmed from the accumulator). M-160: resid on a 25.000000-token lattice 16/16, max dev 7.22 asset wei; composition UNKNOWN (live bucket getter absent; logs unusable). M-161: head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT == S2/M-011 within I5; surplus is 99.293%/99.663% protocol fee books. M-162 corrects S43 \u00a76 (unbooked-fee hypothesis refuted for the dominant part). No payable candidate.",
    "at": "2026-12-26T05:20:00Z"
   },
   "s19_dispatch_census": {
@@ -1717,7 +1717,7 @@
  "M-196_cap_probe_misread": {
   "at": "2026-12-27T05:20:00Z",
   "kind": "OBSERVED+INFERRED",
-  "claim": "ipor304-cap-probe.py at modern pins reports 'ceiling >= 1e24' because its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Patched: 1-wad probe first, INCONCLUSIVE on 'low-level delegate call failed'. BINDING: the brief line 'USDC/USDT at liquidity cap (IPOR_304)' is superseded — router-lens cfgMax = 5e26 wad, stored LP 91,357.97/16,872.12, and deposits never reach the cap check.",
+  "claim": "ipor304-cap-probe.py at modern pins reports 'ceiling >= 1e24' because its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Patched: 1-wad probe first, INCONCLUSIVE on 'low-level delegate call failed'. BINDING: the brief line 'USDC/USDT at liquidity cap (IPOR_304)' is superseded \u2014 router-lens cfgMax = 5e26 wad, stored LP 91,357.97/16,872.12, and deposits never reach the cap check.",
   "artifact": "findings/S61-WATCH-TICK-26719474.md"
  },
  "watch_tick_26719554": {
@@ -1920,7 +1920,7 @@
   },
   "infra_correction": {
    "kind": "OBSERVED",
-   "claim": "rpc.mevblocker.io serves deep eth_getLogs at 10,000-block windows, 20 per POST, 0 errors (1,139 windows/158 s) — contradicts M-204b's 403. Binding: deep logs -> mevblocker 10k windows; head calls -> publicnode; tenderly 1,500-block is fallback."
+   "claim": "rpc.mevblocker.io serves deep eth_getLogs at 10,000-block windows, 20 per POST, 0 errors (1,139 windows/158 s) \u2014 contradicts M-204b's 403. Binding: deep logs -> mevblocker 10k windows; head calls -> publicnode; tenderly 1,500-block is fallback."
   }
  },
  "s43_weeth_backing": {
@@ -1970,7 +1970,7 @@
   "raw": "findings/snapshots/rate-rounding-sweep-20261228T0204Z/sweep.json",
   "rpc": "head https://ethereum-rpc.publicnode.com ; historical https://gateway.tenderly.co/public/mainnet (archive)",
   "M-227_lens_steth_8pins_halfup": "8/8 half_up, 5x floor refuted, 3x ceil refuted, 8 distinct remainders",
-  "M-228_lens_weeth_lp_boundary": "LP/supply byte-identical across 50,400 blocks; lens==half_up(LP); LP±1 => lens±2",
+  "M-228_lens_weeth_lp_boundary": "LP/supply byte-identical across 50,400 blocks; lens==half_up(LP); LP\u00b11 => lens\u00b12",
   "M-229_lens_formula_halfup": "IporMath.division half-up on treasury LP; S69 UNKNOWN CLOSED as rounding mode",
   "M-230_exit_gap_correction": "full-supply weETH gross == LP exactly (gap 0 not +1); stETH over-shoot 13 wei = supply/2e18; not payable",
   "verdict": "no finding; S69 UNKNOWN closed; S28 verdict unchanged"
@@ -2063,5 +2063,37 @@
    "findings/harness/steth-gap-profile.py"
   ],
   "raw": "findings/snapshots/third-term-20261228T0400Z/"
+ },
+ "s50_era_close_census": {
+  "tick": "s50 (sandbox clock 2026-12-28T04:44Z; prior stamps ~2h ahead)",
+  "stage": "post_window_readonly",
+  "head_block": 26726518,
+  "head_hex": "0x197d076",
+  "rpc": {
+   "logs": "https://rpc.mevblocker.io",
+   "calls": "https://eth.drpc.org (archive eth_call verified at 24,450,000)"
+  },
+  "finding": "findings/S77-ERA-CLOSE-CENSUS.md",
+  "harness": "findings/harness/era-close-gap-census.py",
+  "raw": "findings/snapshots/era-close-20261228T0444Z/",
+  "verdict": "no payable candidate; close-driven exit-gap class CLOSED for the era 24.4M-24.9M (489 ppm vs 5000 ppm fee)",
+  "M-263_close_census": {
+   "kind": "OBSERVED",
+   "claim": "eth_getLogs 24,400,000-24,900,000, address=ROUTER, topic0=CloseSwap(0xce32d7dd...), 50 x 10k windows, 0 failed windows => exactly 6 CloseSwap events: block 24,439,473 swap 1378; 24,448,850 swap 463; 24,598,197 swap 169; 24,820,225 swap 170; 24,848,437 swap 171; 24,848,568 swap 172. Strict superset of S76/M-260's 4 => era enumeration COMPLETE for that filter.",
+   "positive_control": "the 4 blocks S76 found in two 10k windows are all present; no close exists outside them"
+  },
+  "M-264_era_max_gap": {
+   "kind": "OBSERVED",
+   "claim": "max exit gap over the era = 489 ppm = 0.0489% of LP at block 24,820,224 (gap +100,130,067,134,419,310 wad, N 204,707.59 stETH). Independent 26-point step-20,000 sweep gives 488 ppm at 24,820,000 (1 ppm apart) and a monotone ramp inside every inter-close segment => era max sits at a close boundary. 10.2x under the 5,000 ppm (0.5%) fee."
+  },
+  "M-265_carried_vs_written": {
+   "kind": "OBSERVED+INFERRED",
+   "claim": "Three-point dN test ([b-2,b-1],[b-1,b],[b,b+1]): N is CARRIED at 5/6 closes (dN at the close == neighbour drift, 1e10-5e11 wad) and WRITTEN once (swap 169 @24,598,197, dN -9,642,530,422,630,147 = -0.0096 stETH). The rule 'N is written when the open-swap book empties' is REFUTED: swap 172 also empties the book (getBalancesForOpenSwap -> (0,0,0,0)) yet N is carried and identity is restored by GLPB RISING +0.0296 stETH. => no general 'N follows GLPB' rule; the gap absorbs dGLPB; the single write has UNKNOWN cause.",
+   "answers": "S76 residual UNKNOWN (formula deciding whether N follows GLPB at a close)"
+  },
+  "M-266_payability_by_size": {
+   "kind": "INFERRED",
+   "claim": "payable requires gap > 0.005*N; at era scale N~204,700 stETH so a single close must move GLPB by ~1,023 stETH. Largest observed |dGLPB| at a close = 0.1061 stETH (swap 169) => ~9,600x short. Total era open-swap collateral <= 1.8 stETH. Closes are signer-gated (CloseSwapRiskIndicatorsInput) and openSwap* is paused IPOR_012 => not attacker-triggerable. NOT PAYABLE."
+  }
  }
 }

@@ -2,7 +2,28 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-updated   : tick 2026-12-28T06:40Z  (POST-WINDOW read-only. s49 06:40Z = RATE-RESET TRIGGER CLOSED AS A SWAP CLOSE
+updated   : tick s50 2026-12-28T04:44Z (sandbox clock; prior tick stamps run ~2h ahead of it - order by
+            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s50 = ERA CLOSE CENSUS
+            COMPLETE + S76 FORMULA QUESTION CLOSED (S77/M-263..M-266), head 26,726,518 (0x197d076, drpc).
+            (1) M-263: full-era enumeration eth_getLogs 24,400,000-24,900,000, address=ROUTER,
+            topic0=CloseSwap, 50 x 10k windows, 0 failures => exactly 6 closes (blocks 24,439,473 / 24,448,850 /
+            24,598,197 / 24,820,225 / 24,848,437 / 24,848,568; swaps 1378/463/169/170/171/172), a strict
+            superset of S76's 4 => the era enumeration is COMPLETE for that filter. (2) M-264: era max exit gap
+            489 ppm = 0.0489% of LP at block 24,820,224 (gap +1.0013e17 wad, N 204,707.59 stETH), independently
+            confirmed by a 26-point step-20,000 sweep (488 ppm @ 24,820,000, 1 ppm apart); the gap ramps
+            monotonically inside every inter-close segment => max sits at a close boundary and is 10.2x under
+            the 5,000 ppm (0.5%) fee. (3) M-265: three-point test (dN over [b-2,b-1], [b-1,b], [b,b+1]) =>
+            N is CARRIED at 5 of 6 closes (dN at the close block == the neighbour drift, ~1e10-5e11 wad) and
+            WRITTEN exactly once (swap 169 @24,598,197, dN -9.6425e15 = -0.0096 stETH). The obvious rule
+            "N is written when the open-swap book empties" is REFUTED: swap 172 also empties the book
+            (getBalancesForOpenSwap -> (0,0,0,0)) yet N is carried there and identity is restored by GLPB
+            RISING +0.0296 stETH. => there is NO general "N follows GLPB" rule at a close; the gap absorbs
+            dGLPB, and the single write has an UNKNOWN cause. (4) M-266: payability by SIZE - a payable close
+            would need ~1,023 stETH of GLPB movement (0.5% x 204,700 stETH); the largest observed |dGLPB| at a
+            close is 0.1061 stETH (swap 169) => ~9,600x short; total era open-swap collateral <= 1.8 stETH.
+            Closes are signer-gated (CloseSwapRiskIndicatorsInput) and openSwap* is paused IPOR_012. No payable
+            candidate; S28 verdict unchanged.)
+prev      : tick 2026-12-28T06:40Z  (POST-WINDOW read-only. s49 06:40Z = RATE-RESET TRIGGER CLOSED AS A SWAP CLOSE
             + STANDING WATCH (S76/M-259..M-262), head pin 26,726,444 (drpc eth_blockNumber; the prior tick-head
             "26,730,501" was mental arithmetic — 0x197d005 = 26,726,405, providers consistent, no anomaly).
             (1) M-259: step 240->10->1 pinned the identity reset to block 24,598,197; that block's ONE in-scope tx is
@@ -304,33 +325,33 @@ prev      : tick 2026-12-28T02:50Z  (POST-WINDOW read-only. s44b 02:50Z = WATCH 
             getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
             (j) S28 VERDICT UNCHANGED: no payable candidate.
 
-Next: (a) DONE this tick = THE "THIRD TERM" (S75/M-253..M-258). Answer: the era's mint/redeem rate is an
-      INDEPENDENTLY ACCRUING quantity, not `treasury.getLiquidityPoolBalance()`. Evidence: constant supply +
-      rising rate + falling GLPB over 310 blocks (M-254); continuous across 6 mints/burns (M-255); sawtooth with
-      monotone drift +/-0.5-7e8 wad/block between resets, returning to -11/+46 wei at 24,598,990 / 24,850,990,
-      peak 0.048% of LP (M-256) => bounded and 10x inside the 0.5% fee => not payable. Residual: the RESET
-      TRIGGER is UNKNOWN (not a trade; GLPB shows no daily Lido +step). Closing it would need the era's accrual
-      write path (which function writes the stored rate) - static read of the deployed-era source of treasury
-      impl 0x30ae182c / storage base 0x4f4f1613, or the tx behind a reset block (24,598,989 / 24,850,989).
-      Rank: below any new reachable surface; changes no current claim.
+Next: (a) DONE this tick = THE S76 RESIDUAL FORMULA (S77/M-263..M-266). Answer: N is CARRIED across a
+      close (5/6), the gap absorbs dGLPB, and there is no "book empty => write" rule (swap 172 refutes it).
+      The class is bounded: era max 489 ppm vs 5,000 ppm fee, and a payable close needs ~1,023 stETH of GLPB
+      movement vs 0.106 stETH observed. The close-driven exit-gap class is CLOSED for 24.4M-24.9M.
       (a1) routine = per-tick watch INSIDE the valid window: `exit-gap-sweep.py` at a fresh pin >= 24,926,190,
-      step 7,200 x 20 (subsumes the single-pin drift check); re-read `eth_blockNumber` BEFORE pinning. Note the
-      S75/M-256 finding: a pin that is not near a reset point will show a NON-ZERO gap in the 24.4M-24.8M era -
-      report the pin's distance from the last reset instead of calling it a violation.
+      step 7,200 x 20 (subsumes the single-pin drift check); re-read `eth_blockNumber` BEFORE pinning. In the
+      24.4M-24.9M era a non-zero gap is NORMAL (M-256 sawtooth) - report the pin's distance from the last
+      close (M-263 gives the 6 close blocks) instead of calling it a violation.
       (a2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair.
       (a3) re-open static review ONLY if an impl slot or an ipToken keccak changes.
-      (b) RPC ROUTING (re-measured 2026-12-28T04:05Z): head-state eth_call -> eth.drpc.org / publicnode /
-      gateway.tenderly.co/public/mainnet (all three agreed at 0x197cfbc = 26,726,332); ARCHIVE eth_call on
-      eth.drpc.org and tenderly; DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows (a 19,999 window is
-      rejected: "range exceeds limit of 10000"; drpc answers HTTP 400 on getLogs).
-      (c) do NOT re-open: the approval class, the transfer/ledger census, rebase-vs-flow, the head-era
-      rounding/lens formula, the legacy bucket-vs-lens relation, the identities, the freeze class, or "does the
-      era rate equal GLPB" (answered NO by M-254/M-256 - it is an accrual).
-      (d) METHOD (binding, added S75): a zero-result `eth_getLogs` is not evidence of absence - positive-control
-      the topic filter (the first M-255 pass compared a 40-hex decoded address against a 32-byte zero constant
-      and "found" 0 events in 50,000 blocks); and when a numerator moves in the OPPOSITE direction from the
-      balance it is supposed to equal, it is not that balance, whatever a single-pin delta says.
-      (e) FIVE falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
+      (b) the only remaining open thread in the era is the CAUSE of the single N write at swap 169
+      (S77/M-265) - it changes no current claim and no payability number, so rank it BELOW any new reachable
+      surface. A cheaper candidate than static source review: enumerate the OTHER stETH closes outside this
+      era (pre-24.4M, where the pool was much larger: USDC-era supply 2.48M) with the same three-point test
+      and see whether an N write correlates with a pool returning to zero AM exposure rather than zero swaps.
+      (c) RPC ROUTING (re-measured 2026-12-28T04:05Z): head-state eth_call -> eth.drpc.org / publicnode /
+      gateway.tenderly.co/public/mainnet; ARCHIVE eth_call -> eth.drpc.org AND tenderly (verified again this
+      tick at 24,450,000); DEEP eth_getLogs -> rpc.mevblocker.io, 10,000-block windows, 5-20 per POST
+      (50 windows / 0 failures this tick).
+      (d) do NOT re-open: the approval class, the transfer/ledger census, rebase-vs-flow, the head-era
+      rounding/lens formula, the legacy bucket-vs-lens relation, the identities, the freeze class, "does the
+      era rate equal GLPB" (NO - it is an accrual), or the close-driven exit gap (CLOSED this tick, S77).
+      (e) METHOD (binding, added S77): (1) bound a class by ENUMERATING its events, not by sampling windows;
+      (2) test a rule against the case that should break it - find the SECOND instance of the trigger before
+      promoting a mechanism; (3) carried-vs-written needs a three-point dN (neighbours), not one delta;
+      (4) convert ppm to absolute units before declaring "not payable" - the size argument is stronger.
+      (f) FIVE falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
       collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured (rate-adjusted);
       any non-zero allowance from an in-scope owner to a spender that is not the router.
-      (f) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+      (g) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.

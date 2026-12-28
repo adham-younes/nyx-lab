@@ -1,0 +1,26 @@
+Is the rate numerator N WRITTEN at a close, or merely carried?
+Compare dN over [b-2,b-1], [b-1,b] (the close), [b,b+1].
+swap  1378 blk 24439473
+   dN   prev      -512330797751 | close      -512330797950 | next      -512330805109
+   dGLPB prev      -237060888162 | close      -237060888161 | next      -237060888161
+   gap before +13826007883485384 after +13825732613575595  ratio 63 -> 63 ppm
+swap   463 blk 24448850
+   dN   prev     -1139500595096 | close     -1139500612397 | next     -1139500630295
+   dGLPB prev      -238200533179 | close      -238200533180 | next      -238200533179
+   gap before  +7132418952070943 after  +7131517651991726  ratio 32 -> 32 ppm
+swap   169 blk 24598197
+   dN   prev      -790985723861 | close  -9642530422630147 | next      -237202690563
+   dGLPB prev      -239585026320 | close -106077578731032135 | next      -237202690640
+   gap before -96435048308402068 after                -80  ratio -466 -> -1 ppm
+swap   170 blk 24820225
+   dN   prev      +262356062791 | close      +262356071989 | next      +190777565898
+   dGLPB prev      -235039435166 | close +59953988430435111 | next      -235039435165
+   gap before +100130067134419310 after +40176341060056188  ratio 489 -> 196 ppm
+swap   171 blk 24848437
+   dN   prev      +195636106497 | close      +195636114831 | next        +9101150729
+   dGLPB prev      -235185997073 | close +21655177191009624 | next      -235185997073
+   gap before +51189671755427019 after +29534690200532226  ratio 248 -> 143 ppm
+swap   172 blk 24848568
+   dN   prev        +9105116116 | close       +12323460469 | next      -235182629322
+   dGLPB prev      -235182629377 | close +29566459892030261 | next      -235182629377
+   gap before +29566447568569703 after                -89  ratio 143 -> -1 ppm
