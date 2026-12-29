@@ -3009,7 +3009,9 @@
   "34. do not publish a monotone direction for a quantity built from spaced pins - S89/M-316: the exit ceiling ticked UP 2.0e-7 ipstETH between s61 and s62 after being described as 'shrinking slowly'",
   "35. turn a cadence observation into a falsifiable prediction with block numbers; the next tick then costs ONE command and either confirms or refutes",
   "36. never attribute a residual to a named quantity without a same-block equality test - S90/M-319: the 'gap = unrealized fee' label died the moment fee and gap were read in the same block",
-  "37. re-derive any hard-coded measured constant at least once per engagement with the original method and publish the byte-comparison - S90/M-320"
+  "37. re-derive any hard-coded measured constant at least once per engagement with the original method and publish the byte-comparison - S90/M-320",
+  "41. a bisection bound is only a bound if `lo` was proven non-reverting in the same block - print the lo verdict next to every bound (S93/M-334)",
+  "42. to separate a STOCK from a FLOW, use a zero-event window and show the flow quantity moving while the stock does not (S93/M-333)"
  ],
  "s63_watch_and_wall_gap_correction": {
   "tick": "s63",
@@ -3216,5 +3218,128 @@
    "40. a storage scan that fails to find a field that must be stored (totalSupply) is inconclusive, not negative - report the layout assumption, not an absence (S91/M-326)"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged"
+ },
+ "s66_watch_and_bound_invariance": {
+  "tick": "s66",
+  "stage": "post_window_readonly",
+  "head_block": 26733564,
+  "head_hex": "0x197ebfc",
+  "chain_ts": 1798518203,
+  "rpc": {
+   "call": "https://eth.drpc.org",
+   "fallback": [
+    "https://ethereum-rpc.publicnode.com"
+   ],
+   "providers_agree": "2/2 on number, ts and hash"
+  },
+  "finding": "findings/S93-WATCH-S66-AND-BOUND-INVARIANCE.md",
+  "harness": [
+   "findings/harness/standing-watch.sh",
+   "findings/harness/vault-flow-history.py",
+   "findings/harness/vault-exit-wall-probe.py"
+  ],
+  "raw": [
+   "findings/snapshots/watch-s66-20261229T0422Z/",
+   "findings/snapshots/bound-invariance-s66/wall-probe-head26733565.txt",
+   "findings/snapshots/bound-invariance-s66/flow-6000.txt",
+   "findings/snapshots/bound-invariance-s66/head-pin.txt"
+  ],
+  "watch": "WATCH 0x197ebf6 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": {
+   "pause": "24 paused / 52 not-paused of 76, 0 DISAGREE",
+   "not_in_impl_set": 7,
+   "wiring": "GREEN",
+   "coverage": {
+    "stETH": 1.035303,
+    "weETH": 1.0,
+    "USDC": 1.007651,
+    "USDT": 1.052687
+   },
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890",
+    "note": "byte-identical to every pin since M-045"
+   }
+  },
+  "M-332_zero_event_window": {
+   "kind": "OBSERVED (negative, positive control FOUND)",
+   "window": [
+    26727569,
+    26733569
+   ],
+   "blocks": 6000,
+   "steth_transfer_logs": 2318,
+   "vault_events": 3,
+   "new_since_s65": 0,
+   "newest_block": 26733439,
+   "idle_wei": "2237120219807836829",
+   "m317_branch_a_triggered": false,
+   "note": "probe's 6.15 events/24h from 3 events is a small-sample artefact, not a rate (rule 32)"
+  },
+  "M-333_gap_is_a_static_stock": {
+   "kind": "OBSERVED",
+   "pin": 26733565,
+   "clean_span": [
+    26733445,
+    26733565
+   ],
+   "clean_blocks": 120,
+   "bound_wei": "2261824454870887824",
+   "first_reverting_wei": "2261824454870887825",
+   "idle_wei": "2237120219807836829",
+   "gap_wei": "24704235063050995",
+   "bound_identical_since_block": 26733479,
+   "bound_identical_blocks": 86,
+   "totalAssets": [
+    1975991779549125671202,
+    1975991506609620005584
+   ],
+   "totalAssets_delta_wei": -272939505665618,
+   "totalAssets_per_block_wei": -2274495880546.8,
+   "maxWithdraw": [
+    31405545085345546714,
+    31405540747364974391
+   ],
+   "maxWithdraw_delta_wei": -4337980572323,
+   "maxWithdraw_per_block_wei": -36149838102.7,
+   "sensor_control_ratio": {
+    "dTA_over_dMaxWithdraw": 62.919,
+    "totalSupply_over_treasuryShares": 62.917
+   },
+   "counterfactual": "a NAV-derived bound would have fallen ~3.1e12 wei over 86 blocks; observed movement 0",
+   "claim": "bound = idle + K with K=24,704,235,063,050,995 wei a STATIC stock => not the fee, not NAV-derived, not a rounding residue; only 'liquid stETH held/withdrawable outside the vault address' survives (M-329b supported)"
+  },
+  "M-333b_mechanism": {
+   "kind": "OBSERVED",
+   "pin": 26733565,
+   "treasury_share_pct": 1.589,
+   "treasury_maxWithdraw_vs_idle_pct": 101.1,
+   "third_party_movable": "yes (M-328 ERC-4337 redeem, gas cost only)",
+   "ceiling_ipstETH": "1944481886853324697",
+   "pct_of_supply": 7.450162,
+   "rate": "1163201606640371226",
+   "supply": "26099860015917881652",
+   "prior_s65": {
+    "ceiling_ipstETH": "1944481712340834284",
+    "pct_of_supply": 7.4502
+   },
+   "weeth_vault": "totalAssets 0, totalSupply 0, maxWithdraw 0, withdraw(1) reverts 0x24a01144 - no wall"
+  },
+  "M-334_method": {
+   "kind": "OBSERVED (method)",
+   "rule": "a bisection bound is only a bound if `lo` was proven non-reverting in the same block; the weETH leg prints withdraw(1) REVERT 0x24a01144 yet reports 'largest OK withdraw = 1' (initial lo carried through)"
+  },
+  "M-335_gap_vs_fee": {
+   "kind": "OBSERVED",
+   "gap_wei": "24704235063050995",
+   "fee_wei": "286473696029202",
+   "factor": 86.2,
+   "prior_factors": [
+    274,
+    1.6
+   ],
+   "claim": "gap != unrealized fee at a third block"
+  },
+  "verdict": "no payable candidate; S28 verdict unchanged (third party, liveness only)"
  }
 }

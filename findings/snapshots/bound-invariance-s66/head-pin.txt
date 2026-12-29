@@ -1,0 +1,7 @@
+# head pin s66 (raw eth_blockNumber + eth_getBlockByNumber, user-agent nyx-readonly/1.0)
+# 2026-12-29T04:2xZ
+https://eth.drpc.org                  head 26733564 (0x197ebfc) ts 1798518203 hash 0xfa50fd1be15a7a38...
+https://ethereum-rpc.publicnode.com   head 26733564 (0x197ebfc) ts 1798518203 hash 0xfa50fd1be15a7a38...
+=> 2/2 providers agree on block number, timestamp and block hash at this pin.
+# watch tick block (emergency-close gate probe): 0x197ebf6 = 26733558
+# flow re-capture head: 26733569 (0x197ec01), same 3 vault events, positive control FOUND
