@@ -2,63 +2,67 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s70 - the `AmmPoolsService._redeem` ROUNDING-DIRECTION question is now CLOSED (S96/M-346..M-349):
-            NEAREST at every step, symmetric with mint, booked==paid, worst case < ~1 smallest unit, not
-            loopable. Work order for the next tick, in priority:
+next      : s71 - the AM-VAULT MARKET SURFACE is now CLOSED (S97/M-350..M-354): the stETH vault's
+            instant-withdrawal fuse array is EMPTY (withdrawFromMarkets loops 0 times, no delegatecall),
+            the stable vaults' 6/7/4 fuses are enumerated by address+MARKET_ID, the NAV decomposition is
+            wei-exact on all four vaults, and checkLimits is inert (sentinel 0). Work order for next tick:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s69 read: WATCH 0x197ed24 (26,733,860) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s69-20261229T0522Z/.
-                GOTCHA (seventh tick in a row): a fresh sandbox lacks pycryptodome ->
+                s70 read: WATCH 0x197ed82 (26,733,954) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s70-20261229T0542Z/.
+                GOTCHA (eighth tick in a row): a fresh sandbox lacks pycryptodome ->
                 `python3 -m pip install pycryptodome` first. urllib needs a user-agent (drpc 403s
                 otherwise); use https://eth.drpc.org with fallback https://ethereum-rpc.publicnode.com.
-            (2) THE AM-VAULT PICTURE IS THREE BUILDS, THREE FEE REGIMES (S95/M-342..M-344) - carry it that way,
-                never as one percentage. One command: `env -u RPC -u NYX_RPC RPC=https://eth.drpc.org python3
-                findings/harness/am-vault-fee-family.py`.
-                - stETH 0xb8a45110 (65-source build): withdraw fee 1.092226012936145 % from WithdrawManager
-                  0xad88f84c..; 0 fuses; bound = ceil(idle*1e18/(1e18-fee)) (exact to the wei, S94/M-339).
-                - USDC 0x43Ee0243 / USDT 0xAbAb980f / DAI 0x20e934c7: an OLDER 47-source PlasmaVault build
-                  (Sourcify exact_match 5453398 / 5453248) with NO withdraw fee and NO WithdrawManager slot;
-                  withdraw() pays the FULL assets_ after `_withdrawFromMarkets(assets_+10, idle)`.
-                - Measured instant limits at pin 26,733,767: USDC bound = idle + 8,248 wei (12.44 % of
-                  maxWithdraw, limit = fuse liquidity); USDT bound = full NAV (1.548x idle). DAI UNMEASURED.
-                - weETH 0x087b4042: manager 0x8e0918e2.. answers getWithdrawFee()=0 with a 32-byte return
-                  (genuine zero; getPerformanceFee() reverts -> selector control passed).
-            (3) So NOTHING about "the wall" is a class property. M-319 identity stays CLOSED (stETH build only).
-            (4) Open surfaces left, in the order I would spend the next ticks:
-                (a) `PlasmaVaultMarketsLib` + `AssetDistributionProtectionLib.checkLimits` on the stETH vault -
-                    the only paths that can move value during a flow through an in-scope pool (UNMEASURED);
-                (b) DAI vault bound ONLY if a share holder is found cheaply (one Transfer scan at head);
-                    otherwise leave it labelled UNMEASURED (a skipped measurement is not a zero).
+            (2) THE AM PICTURE, one line each (do not re-derive):
+                - three builds, three fee regimes: stETH 65-source build (withdraw fee 1.092226012936145 %
+                  from WithdrawManager 0xad88f84c; bound = ceil(idle*1e18/(1e18-fee)), wei-exact);
+                  USDC/USDT/DAI 47-source build (no fee, no manager slot); weETH manager answers 0.
+                - instant-withdrawal fuses: stETH 0, weETH 0, USDC 6, USDT 7, DAI 4 (S97/M-351).
+                - stETH holds 1,973.75 of 1,975.99 stETH in 15 supply fuses it CANNOT withdraw from
+                  instantly => the wall is idle-bound by construction (S97/M-350).
+                - NAV identity, wei-exact: TA = idle + stored markets + rewardsClaimManager.balanceOf()
+                  - unrealizedManagementFee (S97/M-352). checkLimits INERT (sentinel 0, M-353).
+                - maxWithdraw == shares*TA/TS exactly (not idle-capped) => M-074 still holds (M-354).
+            (3) Open surfaces left, in the order I would spend the next ticks:
+                (a) IPOR's own accounting of the AM leg at a CURRENT pin: `AmmTreasuryBaseV2` /
+                    `AmmPoolsService` getAccruedBalance AM term vs the vault's maxWithdraw (M-074 pinned
+                    at 26,705,066 only) - one harness run, falsifiable to the wei;
+                (b) DAI vault instant-withdraw bound ONLY if a share holder is found cheaply (one
+                    Transfer scan at head); otherwise leave it labelled UNMEASURED (a skipped
+                    measurement is not a zero);
+                (c) static pass on the ETH pool AmmTreasuryBaseV2 swap/close accounting at the deployed
+                    build only if (a) turns up a valuation discrepancy.
                 Do NOT re-open the router dispatch census (S87/M-311), the legacy numerator (S82/M-302),
-                the emergency-close fee/price treatment (S85/M-306), the pause reading (M-303).
-            (5) method rules in force: see the METHOD RULES block in decisions.md (currently 1..49).
-                New at s68: (46) a zero read from a slot your layout says holds an address is an ABSENCE, not a
-                zero value; (47) a fee/haircut identity found on one instance must be re-derived per instance.
-                New at s69: (48) the deployed rounding primitive is `IporMath.division = (x+y/2)/y` = NEAREST;
-                `divisionWithoutRound` (floor) exists but is NOT on the redeem path - prove the direction against
-                a real event field, never by reading the wrapper (M-348); (49) a rounding over-payment is only a
-                leak if it is systematic AND the per-op fee does not dominate it - bound it against the fee and
-                check loopability before calling it a bug (M-349).
-updated   : tick s69 2026-12-29T05:2xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s69 = THE REDEEM ROUNDING IS NEAREST, PROVEN TO THE WEI (S96/M-346..M-349).
-            (1) WATCH 0x197ed24 (26,733,860, ts 1798521791) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s68 (USDC 708.639481 / USDT 898.585890).
-            (2) M-346: IporMath.division = (x+y/2)/y = ROUND-HALF-UP (nearest); divisionWithoutRound (floor)
-                exists but is not used on the redeem path.
-            (3) M-347: both builds' _redeem round NEAREST at every step (gross, fee, 6-dp conv); the legacy
-                subtractLiquidityInternal books exactly the converted value that is transferred => booked==paid.
-            (4) M-348 (discriminator): the measured legacy Redeem gross 64772624233189771580438 (S25/M-036 case A)
-                == NEAREST model; the FLOOR model gives ...437 (exactly 1 wei less) => deployed operator is half-up.
-                Harness `python3 findings/harness/redeem-rounding-check.py` exits 0.
-            (5) M-349 (bound): worst-case redeemer gain < ~1 smallest unit (<2 wei 18dp / <1e-6 USDC); the 0.5 %
-                redeem fee (~1e15 wei) is >= 1e6x the gain => not loopable => NOT a bug.
-            (6) Verdict unchanged: NOT PAYABLE. S28 verdict stands. In-scope redeem arithmetic is correct-by-
-                construction.
-prior     : tick s68 = the stETH fee identity is BUILD-SPECIFIC, three builds / three fee regimes
-            (S95/M-342..M-344); s67 = the exit-wall gap of the stETH vault IS its withdraw fee, exact to the wei
-            (S94/M-337..M-339b); s66 = gap called a "static stock" (M-333, refuted); s65 = shared third-party-
-            drained idle buffer (M-327..M-330); s64 = bound convergence (M-323); s63 = "gap = fee" withdrawn
-            (M-319).
+                the emergency-close fee/price treatment (S85/M-306), the pause reading (M-303), the
+                redeem rounding (S96/M-346..M-349), the gap identity (S94) or the fee-identity
+                generalisation (S95).
+            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..51).
+                New at s70: (50) a residual in a balance identity is a missing TERM before a missing
+                AMOUNT - enumerate terms from the deployed source before widening an id scan (2,329 USDC
+                was rewardsClaimManager.balanceOf()); (51) an empty fuse array is a positive measurement
+                of a dead code path - print the length next to the path it disables (M-350).
+updated   : tick s70 2026-12-29T05:4xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s70 = THE AM-VAULT MARKET SURFACE IS MEASURED AND CLOSED (S97/M-350..M-354).
+            (1) WATCH 0x197ed82 (26,733,954) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s69 (USDC 708.639481 / USDT
+                898.585890 surplus).
+            (2) M-350: stETH instant-withdrawal fuse array = 0 at pins 26,733,961 and 26,733,967 =>
+                withdrawFromMarkets loops 0 times (no delegatecall, no instantWithdraw); 15 supply fuses
+                hold 1,973.754672863508197957 of 1,975.990588540373675779 stETH (99.88 %) unreachable
+                from the withdraw path.
+            (3) M-351: value-moving set on withdraw = USDC 6 / USDT 7 / DAI 4 fuses (addresses +
+                MARKET_IDs printed; DAI includes market 200001); stETH and weETH 0.
+            (4) M-352: NAV identity wei-exact on all four vaults, residual 0:
+                TA = idle + stored markets + rewardsClaimManager.balanceOf() - unrealizedMgmtFee; and
+                stored totalAssetsInAllMarkets == sum(totalAssetsInMarket) residual 0.
+            (5) M-353: checkLimits INERT everywhere (activation sentinel 0, all per-market limits 0).
+            (6) M-354: maxWithdraw(treasury) == shares*TA/TS exactly => NAV-valued not idle-capped
+                (re-confirms M-074 at a new pin).
+            (7) Verdict unchanged: NOT PAYABLE. S28 verdict stands.
+prior     : tick s69 = the redeem rounding is NEAREST, proven to the wei (S96/M-346..M-349);
+            s68 = the stETH fee identity is BUILD-SPECIFIC, three builds / three fee regimes
+            (S95/M-342..M-344); s67 = the exit-wall gap of the stETH vault IS its withdraw fee, exact to
+            the wei (S94/M-337..M-339b); s66 = gap called a "static stock" (M-333, refuted); s65 = shared
+            third-party-drained idle buffer (M-327..M-330); s64 = bound convergence (M-323).

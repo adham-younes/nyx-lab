@@ -1,0 +1,21 @@
+# market-id scan block=26733967 selector totalAssetsInMarket(uint256) ids 1..250 + fuse ids
+
+stETH totalAssets=1975990588540373675779
+  non-zero market ids: {1: 19907049786504773176, 7: 75837877466895, 14: 99077583253628054984, 20: 36679451609791042, 44: 1854733284533888111860}
+  sum = 1973754672863508197957
+
+USDC totalAssets=167526258038
+  non-zero market ids: {14: 153929413661}
+  sum = 153929413661
+
+USDT totalAssets=73510795920
+  non-zero market ids: {1: 62049577927, 11: 124}
+  sum = 62049578051
+
+DAI totalAssets=6434585196304104191837
+  non-zero market ids: {14: 5348481203547208643421, 200001: 29}
+  sum = 5348481203547208643450
+
+weETH totalAssets=0
+  non-zero market ids: {}
+  sum = 0

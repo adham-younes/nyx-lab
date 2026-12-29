@@ -1,0 +1,37 @@
+# stored PLASMA_VAULT_TOTAL_ASSETS_IN_ALL_MARKETS vs sum(totalAssetsInMarket) @ block 26733967
+
+stETH
+  stored totalAssetsInAllMarkets = 1973754672863508197957
+  sum totalAssetsInMarket(1..250)= 1973754672863508197957
+  stored - sum                   = 0
+  rewardsClaimManager            = 0x2adf0b1f8876ef7d75bb4d7ed97de62cc1d090ce  balanceOf()=0
+  idle=2237120219807836829  gross(idle+stored)=1975991793083316034786
+  totalAssets()=1975990588540373675779  getUnrealizedManagementFee()=1204542942359007
+  totalAssets - (gross - fee)    = 0   HOLDS
+
+USDC
+  stored totalAssetsInAllMarkets = 153929413661
+  sum totalAssetsInMarket(1..250)= 153929413661
+  stored - sum                   = 0
+  rewardsClaimManager            = 0x7a79b55893a8799ee0184ca18fffc84699749aea  balanceOf()=2382920386
+  idle=11267390085  gross(idle+stored)=165196803746
+  totalAssets()=167526258038  getUnrealizedManagementFee()=53466094
+  totalAssets - (gross - fee)    = 2382920386   BREAK
+
+USDT
+  stored totalAssetsInAllMarkets = 62049578051
+  sum totalAssetsInMarket(1..250)= 62049578051
+  stored - sum                   = 0
+  rewardsClaimManager            = 0x2d1a21f4138a31f978857b28ed6f079408af2792  balanceOf()=357343979
+  idle=11111648450  gross(idle+stored)=73161226501
+  totalAssets()=73510795920  getUnrealizedManagementFee()=7774560
+  totalAssets - (gross - fee)    = 357343979   BREAK
+
+DAI
+  stored totalAssetsInAllMarkets = 5348481203547208643450
+  sum totalAssetsInMarket(1..250)= 5348481203547208643450
+  stored - sum                   = 0
+  rewardsClaimManager            = 0x1f8397de7c32cc7f042477326892953ca102ded0  balanceOf()=12012063205806181119
+  idle=1075031521067770857853  gross(idle+stored)=6423512724614979501303
+  totalAssets()=6434585196304104191837  getUnrealizedManagementFee()=939591516681490585
+  totalAssets - (gross - fee)    = 12012063205806181119   BREAK
