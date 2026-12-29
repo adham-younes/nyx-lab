@@ -1919,3 +1919,63 @@
   M-290: the close pays the SOAP exactly), legacy N obtainability, payability of the legacy ppm
   (0.171 stETH ceiling), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, identities,
   freeze class, close-driven exit gap.
+
+- 2026-12-29T00:5xZ (tick s56) | s56 = **THE LEGACY CLOSE CENSUS IS EXACT — AND IT WAS NOT 156**
+  (S83/M-294..M-299, findings/S83-CLOSE-CENSUS-EXACT-AND-SELECTOR-ATTRIBUTION.md). Chosen by procedure
+  rank (a): two falsifiable measurements that close the last open items of S81/S82. Read-only throughout
+  (`eth_getLogs`, `eth_getBlockByNumber`, `eth_getTransaction*`, `eth_call`; no fork, no tx, no gate op).
+  New harnesses `findings/harness/legacy-close-delta2.py`, `findings/harness/census-gap-rescan.py`.
+- 2026-12-29T00:5xZ (tick s56) | **M-294 (OBSERVED)**: the 4-call close delta (drop the lens read, which
+  reverts IPOR_017 in this era, and the book read, which no term of the identity uses) is byte-identical
+  to the 7-call harness — 3-block positive control (18,854,392 / 19,013,374 / 19,305,610) and a uniform
+  re-measure of all 156 blocks: **156/156 identical, 0 field diffs**. Batches of 3 per POST work on drpc
+  (only `>3` is rejected, `{"code":31}`).
+- 2026-12-29T00:5xZ (tick s56) | **M-295 (OBSERVED)**: the 93 blocks s55 lost to HTTP 429 are measured —
+  85 new (0 errors) + the 8 already in `delta-retry2.txt` => **156/156**.
+- 2026-12-29T00:5xZ (tick s56) | **M-297 (OBSERVED, CORRECTION — binding)**: **"156 stETH closes" was a
+  LOWER BOUND.** The S80 census left 13 fifty-thousand-block chunks at HTTP 504; re-scanning exactly those
+  chunks (65 × 10k windows, 0 failures) returned **46 CloseSwap logs — 26 stETH / 10 USDC / 5 USDT / 5
+  DAI** — and **7 stETH blocks were absent from the 156 list**: 19,616,748 (swap 50), 19,618,391 (51),
+  19,624,178 (52), 19,638,265 (40), 22,583,514 (143), 22,583,517 (144), 23,231,164 (157). A **full
+  independent re-enumeration of 18,307,251..23,876,360** (557 windows, 0 failures) gives **370 CloseSwap
+  logs = stETH 165 / USDC 90 / USDT 75 / DAI 40**; the 165 stETH logs sit in **163 distinct blocks** (two
+  blocks close two swaps in one tx: 20,748,409 swaps 86/87, 21,449,221 swaps 107/108) and that block set
+  equals the census set **exactly (163/163, 0 missing, 0 extra)**. => the census is EXACT. S81's
+  69/69/31 USDC/USDT/DAI tallies were lower bounds too (now 90/75/40).
+- 2026-12-29T00:5xZ (tick s56) | **M-298 (OBSERVED)**: exact-census statistics over 163 blocks —
+  `|dsoap|/|dGLPB|` p10 0.999180 / p50 **0.999981** / p90 1.000211 / max 1.056242; same sign 160/163;
+  `|dN|/N` p50 0 / p90 0 / p99 **113** / max **3,420 ppm @18,854,392**; 153/163 ≤ 1 ppm, 161/163 ≤ 100
+  ppm; drift control `|dsoap_close|/|dsoap_drift|` p50 **2.66e4**, min 19.1 @19,262,865; **16/163 above
+  the 5,000 ppm fee = 1 overpay (+5,350 ppm @19,468,269) + 15 underpay** (worst −17,342 ppm @19,305,610);
+  N 225.21..1,869.37 stETH; era 18,838,568 → 23,782,123. The 7 new closes split 5 × ratio≈1.000/0 ppm and
+  2 consecutive exceptions **22,583,514 (0.503183, 77 ppm)** and **22,583,517 (0.124687, 113 ppm)** whose
+  GLPB and soap moves differ in sign. M-290 confirmed on the full sample; **no payable candidate; S28
+  verdict unchanged.**
+- 2026-12-29T00:5xZ (tick s56) | **M-299 (OBSERVED)**: the 23 unknown-selector rows are attributed and
+  **all non-stETH**. Local keccak MATCH: `0x1b3fbad4` = `closeSwapsUsdc(address,uint256[],uint256[])` (12),
+  `0xf41ee124` = `closeSwapsDai(...)` (5), `0x6d19dd64` = `closeSwapsUsdt(...)` (4); the "Safe" row is
+  `execTransaction` on Safe 0x565ea43e → router with inner `0xa5450264` =
+  `closeSwapsUsdc(address,uint256[],uint256[],(tuple,tuple))` (USDC, swapId 1339, 224.203 USDC); the
+  "transfer" row is a 6,608 B helper **0x49bc3cec…1cea** (no EIP-1967 impl/admin slot) whose function
+  shares the ERC-20 `transfer` selector and which called the router itself (`CloseSwap` emitted by the
+  router, USDC, swapId 1288, 5,194.73 USDC). Residual UNKNOWN: the helper's name — measured role, unmeasured
+  label.
+- 2026-12-29T00:5xZ (tick s56) | METHOD (binding): (15) a census count is exact only if the failed windows
+  are re-scanned **and set-compared** against the census — "the retry finished" is not evidence; (16)
+  attribute a row by the event's `asset` field before guessing a function name; (17) a 4-byte selector is
+  attributed only after recomputing keccak locally (the signature DB is a candidate generator); (18) a
+  contract whose function shares the `transfer` selector is not the token — read the log's emitting
+  address; (19) a legacy `(address,uint256[],uint256[])` close ABI coexists with the modern tuple ABI in
+  the same era, so a selector map built from one ABI will silently mis-bucket rows.
+- 2026-12-29T00:5xZ (tick s56) | Queued next (s57): (a) standing watch each tick; (b) enumerate the write
+  surface reachable while `openSwap*` is paused `IPOR_012` and probe each entry point with a state-override
+  simulation (M-291 method); (c) the weETH/DAI lanes have no close-delta census yet. Do NOT re-open: the
+  census count (exact, M-297), the 23 selector rows (M-299), close-write rule, carried-vs-written,
+  "SOAP mark is a lens defect", legacy N obtainability, payability of the legacy ppm (0.171 stETH ceiling),
+  approval class, ledger census, rebase-vs-flow, head-era rounding/lens, identities, freeze class,
+  close-driven exit gap.
+- 2026-12-29T00:5xZ (tick s56) | **M-300 (OBSERVED)**: standing watch at head 26,732,465 (`0x197e7b1`) —
+  router impl `0xcc735caf…` SAME as the post-upgrade impl, `paused()` reverts `IPOR_012`, GLPB
+  30.359435892680763596 stETH, ipstETH supply 26.099860015917816652, lens rate 1.163203016191087280 vs
+  balance-derived 1.163203016191087279 (1 wei half-up), treasury stETH 0.025628328806696185. Empty book at
+  head => soap ≈ 0, exit gap 0. Raw: findings/snapshots/watch-s56-20261229T0055Z/watch.txt.

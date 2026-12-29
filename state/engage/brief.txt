@@ -2,436 +2,63 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s56 - (1) finish the 93-block retry of the s55 close-delta run so the 156-close census is
-            exact-and-closed (mechanical; use a 4-call measure - drop the lens + book reads, both useless in
-            the legacy era - and <=3 threads, see the 429 note in decisions.md). (2) attribute the 21
-            unknown-selector legacy closes (0x1b3fbad4/0xf41ee124/0x6d19dd64) + the Safe/transfer-nested rows
-            - the last open item of S81. (3) after (1)+(2) the LEGACY ERA IS CLOSED and ticks go to head-era
-            surfaces only (watch + any selector reachable while openSwap* is paused IPOR_012).
-            Do NOT re-open: close-write rule (EXPLAINED s54: gap == soap), carried-vs-written (DISSOLVED s55:
-            a close moves GLPB and soap by the same wei amount, N is conserved), "the SOAP mark is a lens
-            defect" (REFUTED s55: the close pays the SOAP exactly - it is the book's mark-to-market),
-            payability of the legacy ppm (CEILING 0.171 stETH, s55/M-292), legacy N obtainability (s54/M-287),
-            approval class, ledger census,
-updated   : tick s55 2026-12-29T00:13Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s55 = A CLOSE MOVES THE BALANCE AND THE SOAP BY
-            THE SAME WEI AMOUNT. 66/156 legacy stETH closes measured at b-1/b/b+1: |dsoap|/|dGLPB| p50
-            0.999992 (p10 0.455, p90 1.0005), same sign 64/66, so dN = dGLPB - dsoap ~ 0 -> |dN|/N p50 0 ppm,
-            p90 5 ppm, max 3,420 ppm @18,854,392; drift control |dsoap_close|/|dsoap_drift| p50 21,755x
-            (M-290). INFERRED: a close pays out exactly the SOAP delta, so soap IS the cash settled at close
-            and N = GLPB - soap is the pool's true NAV -> the S79 "stale lens" language describes correct
-            accounting, and S76/M-265's carried-vs-written is dissolved in the legacy era too (M-290). The
-            worst legacy overpay (+5,350 ppm @19,468,269) is REACHABLE (redeemFromAmmPoolStEth live: success
-            with an ipstETH balance override, IPOR_403 at 1 wei short, ceiling 509.0488 ipstETH then
-            BALANCE_EXCEEDED - M-291) and 100% CASH-BACKED (float 512.508 > N 487.553 - M-292), but the 0.5%
-            fee eats it: net 0.170829 stETH = 350 ppm, the era's absolute ceiling (M-292). CORRECTION:
+next      : s57 - THE LEGACY ERA IS CLOSED. Ticks now go to HEAD-ERA surfaces only:
+            (1) the standing watch on every tick (8/8 impl slots, 4/4 ipToken keccaks, paused IPOR_012,
+            coverage, exit wall); (2) enumerate the write surface that stays reachable while openSwap* is
+            paused IPOR_012 and test each entry point for a balance/accounting asymmetry with a
+            state-override simulation (the M-291 method); (3) the weETH/DAI lanes have never had a
+            close-delta census.
+            Do NOT re-open: the census COUNT (now exact, S83/M-297: 165 closes / 163 blocks), the 23
+            unknown-selector rows (attributed, S83/M-299), close-write rule (EXPLAINED s54: gap == soap),
+            carried-vs-written (DISSOLVED s55: a close moves GLPB and soap by the same wei amount, N is
+            conserved), "the SOAP mark is a lens defect" (REFUTED s55), payability of the legacy ppm
+            (CEILING 0.171 stETH, s55/M-292), legacy N obtainability (s54/M-287), approval class,
+            ledger census.
+updated   : tick s56 2026-12-29T00:5xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s56 = THE LEGACY CLOSE CENSUS IS EXACT,
+            AND IT WAS NOT 156. (1) the 4-call close-delta harness (drops the lens and the book reads)
+            reproduces the 7-call harness BYTE-IDENTICALLY: 3-block positive control + 156/156 uniform
+            re-measure, 0 field diffs (M-294). (2) the 93 blocks s55 lost to HTTP 429 are measured
+            (85 ok / 0 error) => 156/156 (M-295). (3) CORRECTION (M-297): "156" was a LOWER BOUND. The S80
+            census left 13 fifty-thousand-block chunks at HTTP 504; re-scanning exactly those chunks (65
+            windows, 0 failures) returned 46 CloseSwap logs (26 stETH) of which 7 stETH blocks were absent
+            from the list (19,616,748 / 19,618,391 / 19,624,178 / 19,638,265 / 22,583,514 / 22,583,517 /
+            23,231,164). A full independent re-enumeration of 18,307,251..23,876,360 (557 windows, 0
+            failures) yields 370 CloseSwap logs = stETH 165 / USDC 90 / USDT 75 / DAI 40; the 165 stETH
+            logs sit in 163 distinct blocks (2 blocks close two swaps in one tx) and that block set equals
+            the census set EXACTLY (163/163, 0 missing, 0 extra) => the census is exact, not a bound.
+            S81's 69/69/31 USDC/USDT/DAI tallies were lower bounds too (now 90/75/40). (4) exact-census
+            statistics (M-298): |dsoap|/|dGLPB| p10 0.999180 / p50 0.999981 / p90 1.000211 / max 1.056242;
+            same sign 160/163; |dN|/N p50 0 / p90 0 / p99 113 / max 3,420 ppm @18,854,392; 153/163 <= 1 ppm,
+            161/163 <= 100 ppm; drift control |dsoap_close|/|dsoap_drift| p50 2.66e4, min 19.1; 16/163
+            above the 5,000 ppm fee = 1 overpay (+5,350 ppm @19,468,269) + 15 underpay (worst -17,342 ppm
+            @19,305,610). M-290 is confirmed on the full sample; no payable candidate; S28 verdict
+            unchanged. (5) the 23 unknown-selector rows are ATTRIBUTED and ALL non-stETH (M-299): local
+            keccak MATCH for closeSwapsUsdc(address,uint256[],uint256[]) 0x1b3fbad4 (12), closeSwapsDai
+            0xf41ee124 (5), closeSwapsUsdt 0x6d19dd64 (4); the "Safe" row is execTransaction on
+            0x565ea43e -> router closeSwapsUsdc modern sig 0xa5450264 (USDC, swapId 1339); the "transfer"
+            row is a 6,608 B helper 0x49bc3cec whose function shares the ERC-20 transfer selector and
+            which called the router itself (CloseSwap emitted by the router, USDC, swapId 1288). The two
+            new p99 residuals are consecutive blocks 22,583,514 (77 ppm, ratio 0.503) and 22,583,517
+            (113 ppm, ratio 0.125) - a close whose GLPB and soap moves differ in sign, both far inside the
+            fee.
+prev      : tick s55 2026-12-29T00:13Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s55 = A CLOSE MOVES THE BALANCE AND THE
+            SOAP BY THE SAME WEI AMOUNT. 66/156 legacy stETH closes measured at b-1/b/b+1: |dsoap|/|dGLPB|
+            p50 0.999992, same sign 64/66, so dN = dGLPB - dsoap ~ 0 -> |dN|/N p50 0 ppm, p90 5 ppm, max
+            3,420 ppm @18,854,392; drift control |dsoap_close|/|dsoap_drift| p50 21,755x (M-290). INFERRED:
+            a close pays out exactly the SOAP delta, so soap IS the cash settled at close and N = GLPB -
+            soap is the pool's true NAV. The worst legacy overpay (+5,350 ppm @19,468,269) is REACHABLE
+            (redeemFromAmmPoolStEth live with an ipstETH balance override, IPOR_403 at 1 wei short,
+            ceiling 509.0488 ipstETH) and 100% CASH-BACKED (float 512.508 > N 487.553) but the 0.5% fee
+            eats it: net 0.170829 stETH = 350 ppm, the era's absolute ceiling (M-291/M-292). CORRECTION:
             S81/M-289's "~35 ppm net" is 350 ppm (factor-of-10 slip). Deposit is fee-free while redeem is
-            5,000 ppm, so the only asymmetric channel keeps |ppm|-5,000 = -4,786 ppm at the head-era 214 ppm
-            ceiling (M-293). No payable candidate; S28 verdict unchanged (M-290..M-293).
-prev      : tick s54 2026-12-28T06:30Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s54 = THE THIRD TERM IS SOAP: the deployed lens
-            (AmmPoolsLensBaseV1 0xce96800a, Sourcify full match) is N = GLPB - soap, rate = division(N*1e18,
-            supply); an ABDK-quad port reproduces the deployed rate TO THE WEI at 2 head pins, including a
-            live-book one (S81/M-284/M-285). S79's 7-close label set is exactly the soap term (tight <=> empty
-            book AND soap == 0) => the s52 "snaps when the book empties" rule is a CONSEQUENCE (M-286).
-            S80/M-281 "legacy N unobtainable" is WITHDRAWN: 13 of the 17 selectors in that battery are absent
-            from the deployed AmmStorageBaseV1 ABI and revert at HEAD too; both lens inputs (getSoapIndicators
-            0xcab41820, oracle.calculateAccruedIbtPrice 0x0e5c7129) answer at legacy pins, so legacy N is
-            measured (M-287). Two-column test over ALL 156 legacy stETH closes: 0/156 empty the book, 0/156
-            have soap == 0, max overpay +5,350 ppm @19,468,269, max underpay -17,342 ppm @19,305,610,
-            16/156 exceed the 5,000 ppm fee (1 in the overpay direction) (M-288). Payability: the deviation is
-            the pool's own SOAP liability/receivable, not a lens defect => NAV accounting; S79/M-278's
-            "214 ppm / 23x" is era-local ([24.926M -> head]) only. No payable candidate; S28 verdict unchanged
-            (M-289).
-
-            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s53 = the S79 open item
-            "pre-23.88M closes unenumerated" measured: 156 in-scope stETH closes under a predecessor impl set,
-            legacy book readable, legacy N missing. Detail in findings/S80-PRE-ERA-UPGRADE-AND-LEGACY-CLOSES.md
-            (M-279..M-283) and the s53 block in decisions.md. Harness: findings/harness/pre-era-close-census.py;
-            raw: findings/snapshots/pre-era-close-20261228T0540Z/ + findings/snapshots/watch-20261228T0540Z/.
-            Next (s54): slot-discovery of the legacy rate numerator on 0x08a8Ec03, then the two-column
-            book/identity test over the 156 closes; attribute the 21 unknown-selector rows.
-prev      : tick s51 2026-12-28T05:03Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s51 = CLOSE-WRITE RULE
-            TESTED OUT OF SAMPLE + CLOSE CENSUS EXTENDED (S78/M-267..M-272), head 26,727,629 (0x197d0cd, drpc =
-            publicnode = mevblocker).
-            (1) M-267: two new windows enumerated - 23,880,000-24,399,999 = 8 CloseSwap logs in 7 blocks
-            (swaps 166/167/1375/168/461/1376+462/1377 at 23,966,779 / 24,066,887 / 24,066,893 / 24,067,059 /
-            24,167,252 / 24,178,163 / 24,276,406), and 24,900,000-26,727,700 (183 x 10k windows) = ZERO closes
-            => the stETH close path is dormant for 1,879,131 blocks (~261 days). Positive control inside the run:
-            24,590,000-24,599,999 returns swap 169 tx 0xcd629d3f..c1ed (S77 reproduced).
-            (2) M-268: all 13 closes re-labelled with the IDENTITY BAND (lens = half_up(GLPB*1e18/supply) => a
-            balance-derived rate gives gap in [0, supply/2e18] <= 99 wei; a stale rate gives 1e15-1e17). Result:
-            3 closes land tight - 24,067,059 gap +10 (rate nudged up 2.619e13 = 160x drift AND GLPB down
-            1.2670441e16), 24,598,197 gap -80 (N written down 9.6425e15, AM burned 2.086 stETH of shares),
-            24,848,568 gap -89 (N pure drift 1.23e10, GLPB rose 2.9566e16 onto it) - and 10 stay stale. The two
-            tight SIGN classes are different code paths: [0,99] = numerator onto balance, [-99,-1] = balance onto
-            a carried numerator. S77/M-265's reading of swap 172 is CONFIRMED by an independent test.
-            (3) M-269: every simple rule is refuted out of sample - R-outbig (dGLPB<0 & |dGLPB|>1e15) 11/13
-            (false positive 24,066,887 dGLPB -4.2222e16; false negative 24,848,568 dGLPB +2.9566e16), R-am 11/13,
-            R-sign 8/13, R-time refuted by timestamps (writes at 08:49:35 / 11:44:11 / 09:56:23 UTC), R-events
-            refuted (writing txs have the identical topic multiset + identical 1220 B calldata). R-book remains
-            UNTESTABLE: getBalancesForOpenSwap() empty-reverts at all 13 close pins (M-272.1), contradicting
-            S77/M-253's successful read at 24,726,190 - UNKNOWN.
-            (4) M-270: payability re-bounded on the enlarged sample - worst positive ratio 489 ppm (era 24.82M)
-            and 63 ppm in the new window, vs the 5,000 ppm fee; every tight gap lands within +/-100 wei, so a
-            write can only move N by at most the stale gap that already exists => it cannot manufacture a payable
-            deviation. No close in 1.88M blocks => no attacker-timed path. (5) M-272.2 INFRA: eth.drpc.org
-            rejects eth_call JSON-RPC batches > 3 ({"code":31}), 6-item POST surfaces as HTTP 400 - harness
-            batches by 3; mevblocker still serves 10k-window eth_getLogs at 5 per POST (235 windows, 0 fails).
-            No payable candidate; S28 verdict unchanged.)
-
-prev      : tick s50 2026-12-28T04:44Z (sandbox clock; prior tick stamps run ~2h ahead of it - order by
-            file position, see the clock note in decisions.md). (POST-WINDOW read-only. s50 = ERA CLOSE CENSUS
-            COMPLETE + S76 FORMULA QUESTION CLOSED (S77/M-263..M-266), head 26,726,518 (0x197d076, drpc).
-            (1) M-263: full-era enumeration eth_getLogs 24,400,000-24,900,000, address=ROUTER,
-            topic0=CloseSwap, 50 x 10k windows, 0 failures => exactly 6 closes (blocks 24,439,473 / 24,448,850 /
-            24,598,197 / 24,820,225 / 24,848,437 / 24,848,568; swaps 1378/463/169/170/171/172), a strict
-            superset of S76's 4 => the era enumeration is COMPLETE for that filter. (2) M-264: era max exit gap
-            489 ppm = 0.0489% of LP at block 24,820,224 (gap +1.0013e17 wad, N 204,707.59 stETH), independently
-            confirmed by a 26-point step-20,000 sweep (488 ppm @ 24,820,000, 1 ppm apart); the gap ramps
-            monotonically inside every inter-close segment => max sits at a close boundary and is 10.2x under
-            the 5,000 ppm (0.5%) fee. (3) M-265: three-point test (dN over [b-2,b-1], [b-1,b], [b,b+1]) =>
-            N is CARRIED at 5 of 6 closes (dN at the close block == the neighbour drift, ~1e10-5e11 wad) and
-            WRITTEN exactly once (swap 169 @24,598,197, dN -9.6425e15 = -0.0096 stETH). The obvious rule
-            "N is written when the open-swap book empties" is REFUTED: swap 172 also empties the book
-            (getBalancesForOpenSwap -> (0,0,0,0)) yet N is carried there and identity is restored by GLPB
-            RISING +0.0296 stETH. => there is NO general "N follows GLPB" rule at a close; the gap absorbs
-            dGLPB, and the single write has an UNKNOWN cause. (4) M-266: payability by SIZE - a payable close
-            would need ~1,023 stETH of GLPB movement (0.5% x 204,700 stETH); the largest observed |dGLPB| at a
-            close is 0.1061 stETH (swap 169) => ~9,600x short; total era open-swap collateral <= 1.8 stETH.
-            Closes are signer-gated (CloseSwapRiskIndicatorsInput) and openSwap* is paused IPOR_012. No payable
-            candidate; S28 verdict unchanged.)
-prev      : tick 2026-12-28T06:40Z  (POST-WINDOW read-only. s49 06:40Z = RATE-RESET TRIGGER CLOSED AS A SWAP CLOSE
-            + STANDING WATCH (S76/M-259..M-262), head pin 26,726,444 (drpc eth_blockNumber; the prior tick-head
-            "26,730,501" was mental arithmetic — 0x197d005 = 26,726,405, providers consistent, no anomaly).
-            (1) M-259: step 240->10->1 pinned the identity reset to block 24,598,197; that block's ONE in-scope tx is
-            batchExecutor(0x8adc2cfd) -> inner 0x9606f781 = closeSwapsStEth (selector recomputed, MATCH) closing
-            receiveFixed swapId 169; collatRF 1.8->0, getBalancesForOpenSwap (0,0,1.8,1800)->(0,0,0,0),
-            AM.maxWithdraw -2,085.59, GLPB -106.08 stETH, gap -9.6435e16 -> ~0 wei. (2) M-260: router CloseSwap events
-            (topic0 0xce32d7dd = CloseSwap(uint256,address,uint256,address,uint256,uint256), MATCH) enumerated in
-            24.59M-24.60M and 24.81M-24.86M = exactly 4 (swaps 169/170/171/172 at 24,598,197/24,820,225/24,848,437/
-            24,848,568) and ALL 4 are gap discontinuities (+9.64e16,-5.995e16,-2.165e16,-2.957e16) => the reset
-            trigger is closeSwapsStEth, NOT a mint/burn (M-255) and NOT the Lido rebase. (3) M-261: peak gap
-            +1.0013e17 = 0.0486% of LP, under the 0.5% redeem fee => not payable; closes are owner/keeper-driven and
-            openSwap is pause-blocked IPOR_012. (4) M-262 watch @26,726,444: 8/8 impl SAME, 4/4 ipToken keccaks ==
-            baseline, paused IPOR_012, slot1=1, coverage 1.035309/1.000000/1.007652/1.052689, NAV gap 0, exit wall
-            1.960362792015075683 ipstETH = 7.511% of LP (third-party vault => not payable). Residual UNKNOWN: the
-            formula deciding whether the rate numerator N follows GLPB at a given close (N carried at swap 170, both
-            move at 169). No payable candidate; S28 verdict unchanged.)
-prev      : tick 2026-12-28T05:10Z  (POST-WINDOW read-only. s48 05:10Z = "THIRD TERM" CLOSED AS STRUCTURE +
-            STANDING WATCH (S75/M-253..M-258), head pin 26,726,332 (0x197cfbc, drpc=publicnode=tenderly).
-            (1) M-253: at 24,726,190 the era state carries TWO LIVE OPEN SWAPS (collat/notional 0.45/450 and
-            0.8/400 stETH; head = all zero) and AmmLib getAccruedBalance() is ABSENT (empty revert) on both the
-            stETH storage and treasury => the era rate cannot be reconstructed from the AmmLib model, it must be
-            measured. (2) M-254: over 24,725,990..24,726,300 supply is BYTE-IDENTICAL while the lens rate RISES
-            (~1.17e-12/block) and GLPB FALLS (~1.16e-12/block) => the rate numerator is an independently ACCRUING
-            quantity, not GLPB; gap grows +4.75e11 wad/block. (3) M-255: the divergence is CONTINUOUS across the 6
-            mint/burn events found in 24.70M-24.84M (the 24,721,662 burn of 179.169 ipstETH removed 197.828 stETH
-            = 198.821 gross x 0.995 fee, S63 reproduced) => trades neither reset nor recompute the rate.
-            (4) M-256: 70-pin gap profile (24,426,190 step 7,200) => SAWTOOTH: monotone drift -7e8..+4.9e8 wad/block
-            between RESETS, and at 24,598,990 / 24,850,990 the gap returns to -11 / +46 wei (identity EXACT). Peak
-            divergence +9.75e16 wad = 0.048% of LP (positive = pays MORE than GLPB) => bounded, and 10x below the
-            0.5% redeem fee => fee absorbs it, NOT payable. Reset trigger UNKNOWN (not a trade, not the daily Lido
-            rebase: GLPB has no daily +step). (5) M-257: watch @26,726,332 - 8/8 impl SAME, 4/4 ipToken keccaks ==
-            baseline, openSwap* paused (IPOR_012), slot1=1, coverage 1.0353/1.0000/1.0077/1.0527, NAV gap 0, stETH
-            exit wall 1.960362195968627929 ipstETH = 7.511% of LP (third-party vault => not payable). (6) M-258:
-            20-pin sweep => 0 violations/80 lane-trials (worst USDC -33,145/35,099, USDT -6,111/6,420, stETH -9/14,
-            weETH 0/1); flow detector weETH 1 distinct pair (zero flow; M-228 boundary test NOT re-run).
-            No payable candidate; S28 verdict unchanged.)
-prev      : tick 2026-12-28T04:45Z  (POST-WINDOW read-only. s47 04:45Z = ERA-WIDE EXIT-GAP SWEEP +
-            LENS-EPOCH BOUNDARY (S74/M-246..M-252), head pin 26,726,203 (0x197cf3b, 3/3 providers agree;
-            S73's 6-block head anomaly did NOT reproduce). (1) M-247: 14-pin sweep, step 600,000 blocks,
-            26,726,190 -> 18,926,190: the 18-dec lanes revert IPOR_017 at every pin <= 23,726,190 while the
-            6-dec lanes answer everywhere and report 14 nominal trigger-3 "violations" (up to -1.6e21 wad).
-            (2) M-248: binary search => stETH and weETH lanes are FIRST READABLE AT BLOCK 23,876,361 (last
-            reverting 23,876,360; rate 1.086010475553977821 / 1.005987488937790972). Era claims about those
-            lanes are undefined below that block. (3) M-249: the identity rate == half_up(lp*1e18/supply) is
-            TRUE at 24,926,190 / 25,526,190 / 26,126,190 / 26,726,190 on 4/4 lanes (delta 0) and FALSE at
-            every pin <= 24,326,190 (6-dec) AND at 24,426,190..24,826,190 for stETH (both signs, <= ~0.065
-            stETH = 0.03%) with the SAME implementation slots from 24,426,190 to head (router 0xcc735caf,
-            treasEth 0x30ae182c, treasUsdc 0x866d6c95, storUsdc 0x91c35e8e) => state/parameter, not upgrade
-            (cause UNKNOWN). M-244's 80/80 is therefore scoped to [24,926,190, head], not era-wide.
-            (4) M-250: at 24,726,190 stETH NAV == maxWithdraw (AM channel 0) and the rate numerator is
-            NEITHER GLPB (203,695.593) NOR GLPB+NAV-vault; it is 0.0541 stETH above GLPB, idle (0.682) does
-            not close it; at 24,926,190 the same call sequence gives +73 wei (pure remainder) => third term
-            UNKNOWN. (5) M-251: at 20,126,190 USDC the rate, the lens claim and the storage LP are THREE
-            distinct numbers (1.1236713 / 1.1223648 / 1.1192866) and the old lens applied one identical delta
-            (3,788.564616) to both its word2 and word3 => head-era lp definition does not apply pre-migration;
-            old AM 0x7aa7b0b7 (680 B) reverts all ERC4626 views (reproduces S39/M-139). (6) M-252: the 14
-            "violations" are comparison-epoch artifacts (0.01-0.12% of gross, both signs, only at
-            identity-false pins) - NOT insolvency. Verified trigger-3: 24 blocks inside [24,926,190, head],
-            0 violations. No payable candidate; S28 verdict unchanged.)
-prev      : tick 2026-12-28T03:20Z  (POST-WINDOW read-only. s46 03:20Z = MULTI-PIN EXIT-GAP SWEEP +
-            STANDING WATCH (S73/M-241..M-245), pin 26,725,904 (0xc2ced89d..f2baa71a, ts 1798425671).
-            (1) M-241: cross-provider byte-equality PASS on drpc+cloudflare (sha256[:16]=287a51eb1cfe33f7);
-            publicnode answered 403 on eth_call (transport fact, excluded). (2) M-242 NEW ANOMALY: the S72
-            pin 26,725,910 is 6 blocks ABOVE the head both providers serve (26,725,904, ts 72 s earlier) =>
-            reorg or lagging upstream, UNKNOWN; every S72 number that matters was re-measured at this pin and
-            all its conclusions hold. (3) M-243 watch: 8/8 impl slots SAME, 4/4 ipToken keccaks == baseline,
-            paused() IPOR_012, stETH AM NAV gap 0, exit wall unchanged (1.960361599922180175 ipstETH =
-            7.511% of LP, third-party vault => not payable). (4) M-244 NEW: 20-pin sweep (step 7,200 blocks =
-            one Lido rebase, 26,589,104..26,725,904, 136,800 blocks) => 0 trigger-3 violations in 60
-            lane-trials and rate==half_up(lp*1e18/supply) on 80/80 (pool,pin) pairs; worst gaps stETH -11/14,
-            weETH 0/1, USDC -33,763/35,099 (96.2% of bound), USDT -5,953/6,420 (92.7%) => the half-up bound
-            is TIGHT, so full-supply payability rests on the arithmetic (S70/M-230), not on state slack; no
-            1-block over-payout exists in 20 samples. (5) M-245: weETH supply/lp byte-identical at all 20 pins
-            => zero weETH flow over >=136,800 blocks (21,086 -> 50,511 -> 136,800); M-228 boundary test not
-            re-run (its trigger, a weETH delta, did not occur). Flow detector positive control: stETH/USDC/
-            USDT 20 distinct (supply,lp) pairs, weETH 1. No payable candidate; S28 verdict unchanged.)
-prev      : tick 2026-12-28T02:52Z  (POST-WINDOW read-only. s45 02:52Z = CROSS-RPC REPRODUCIBILITY +
-            STANDING WATCH + LEGACY-BUCKET/LENS IDENTITY (S72/M-235..M-240), pin 26,725,910
-            (0x63def46a..cb4b9c). (1) M-235: the full payload (4 pools x supply/LP/rate/getBalance words +
-            4x getBalancesForOpenSwap + block identity) is BYTE-IDENTICAL on 3 independent providers
-            (publicnode/drpc/cloudflare, sha256[:16]=3771eb84acb00e48) => prior numbers are state, not RPC
-            artifacts; mevblocker 504 at 120s, 1rpc "discontinued" for getBlockByNumber. (2) M-236: 8/8 impl
-            slots SAME, 4/4 ipToken keccaks == S30/S53/S71 baseline, weETH lp/supply byte-identical to M-223
-            => zero flow now 21,379 blocks (99 beyond M-231). (3) M-237: getBalancesForOpenSwap = (0,0,0,0) on
-            all 4 AmmStorages => the exit-gap LP carries no live swap liability. (4) M-238 (NEW): legacy stored
-            LP is byte-identical to S6 pin 26,703,288 => zero legacy bucket writes over 22,622 blocks, and the
-            lens getAmmBalance word[2] = storage.liquidityPool + (AM.maxWithdraw - storage.vault) TO THE WEI on
-            USDC (1,254.572546) and USDT (182.562826) => the legacy exit-gap input is the accrued claim, the same
-            quantity S17/M-036 showed the redeemer is paid on. (5) M-239: BaseV1 identity delta 0 both pools
-            (stETH margin 96.5896%, weETH 100%); freeze mechanism reproduced at head via call-scoped stateDiff
-            (SafeCast revert) with an un-overridden control OK. (6) M-240: trigger 3 ok 4/4 lanes (stETH +7<=14,
-            weETH 0, USDC -2,702<=35,099, USDT -4,162<=6,420); stETH exit wall 1.960361599922180175 ipstETH =
-            7.511% of LP (third-party vault => not payable). No payable candidate; S28 verdict unchanged.)
-prev      : tick 2026-12-28T02:50Z  (POST-WINDOW read-only. s44b 02:50Z = WATCH + SIGNATURE SURFACE +
-            SUPPLY AUDIT + FOUR-LANE EXIT GAP (S71/M-231..M-234). (1) M-231 watch @26,725,811: 8/8 impl slots
-            SAME, 4/4 ipToken keccaks SAME, maxWithdraw==convertToAssets gap 0, weETH zero-flow now 50,511
-            blocks (lp+supply byte-identical to M-223); stETH exit wall unchanged (max redeem 1.9599 ipstETH =
-            7.509% of LP, third-party vault => not payable). (2) M-232: the 4 ipTokens have NO permit/
-            DOMAIN_SEPARATOR/nonces/eip712Domain in code AND empty-revert from 0xdEaD with controls (0xdeadbeef,
-            version()) => the off-chain SIGNATURE approval dimension is EMPTY; with S65/S67/M-212 the approval
-            class is closed on both dimensions. (3) M-233: ipstETH totalSupply == raw slot-4 storage ==
-            sum(mint)-sum(burn) = 26,099,860,015,917,816,652 at 11 pins from deployment(18,326,413 supply 0) to
-            head => M-215 STANDS; the "2,915-wei discrepancy" (S68 sec.4 table vs sec.2) was a float v/1e18
-            DISPLAY artifact, reproduced, and S68's table is corrected. (4) M-234 @ single block 26,725,829:
-            lens == half_up(lp*1e18/supply) 4/4 INCLUDING the legacy USDC/USDT lanes (lp = getAmmBalance word[2])
-            — first confirmation outside BaseV1; full-supply gap stETH -2 wei / weETH 0 / USDC -7,282 wad /
-            USDT -1,156 wad, each inside the half-up bound 14/1/35,099/6,420 => S70 trigger 3 NOT violated, fee
-            absorbs. No payable candidate. METHOD (binding): never decimalise wei with v/1e18 (float64 = 15-16
-            sig digits; the 2,915 phantom); JSON-RPC block params are HEX quantities.)
-            prev      : tick 2026-12-28T02:12Z  (POST-WINDOW read-only. s44 02:12Z = LENS ROUNDING MODE
-            IDENTIFIED (S70/M-227..M-230): the S69 1-wei UNKNOWN is CLOSED. 8 pins 7,200 blocks apart on
-            stETH (8 distinct remainders): lens == half_up(LP*1e18/supply) 8/8, floor refuted at the 5 pins
-            where rem>S/2, ceil refuted at the 3 pins where rem<S/2 => IporMath.division (x+y/2)/y, exactly
-            the formula S25 read in source; no ceiling, no lens-wide rule. weETH at the same 8 pins:
-            LP/supply BYTE-IDENTICAL (extends M-223 zero-flow 21,086 -> 50,400 blocks) and the boundary test
-            half_up(LP-1)/LP/(LP+1) = ...197/...199/...201 vs lens ...199 REFUTES the "LP is 1 wei larger"
-            explanation => the lens reads treasury.getLiquidityPoolBalance() to the wei. CORRECTION to S69
-            sec.4: with the deployed half-up the full-supply weETH gross == LP exactly (exit gap 0, not +1;
-            the +1 was floor-division of the gross); stETH worst-case gross = LP+13 wei = supply/2e18, eaten
-            by the 0.5% fee => not payable. No payable candidate.)
-            prev      : tick 2026-12-28T01:55Z  (POST-WINDOW read-only. s43 01:55Z = weETH BACKING CLOSED
-            (S69/M-219..M-226): read through the weETH lane's own route (service immutables -> treasury
-            proxy 0xcc2f..4196 -> storage proxy 0x77fe..e3b5 -> weETH), NOT the reverting legacy lens.
-            LP 0.486320372188819783 == float, buckets 0 (delta 0); AM vault 0x087b..a860 EMPTY
-            (totalSupply/totalAssets/maxWithdraw all 0) => 100% float, no AM coupling; supply
-            0.438684912160995870, rate 1.108586957762390198, exit gap +1 wei (zero surplus, unlike
-            USDC 708.64 / USDT 898.59); both supply and float BYTE-IDENTICAL to M-045 (pin 26,704,531)
-            => zero weETH flow over 21,086 blocks; no hidden leg (router/eETH-claim/treasury ipweETH all
-            0); impl keccaks == S53 baseline (no upgrade). 1-wei lens-vs-floor anomaly logged UNKNOWN
-            (stETH control is exact floor => not a rounding rule). No payable candidate.)
-            prev      : tick 2026-12-28T01:52Z  (s42 = IPTOKEN TRANSFER/MINT/BURN CENSUS
-            (S68/M-214..M-218): 12,267 logs / 1,139 windows / 0 fails, EXACT match to S59's
-            7,708+2,386+2,173; mint-burn == totalSupply and per-owner ledger == balanceOf for ALL 1,445
-            addresses (0 mismatches) => event set COMPLETE; 106 holders, none in scope; backing 1.3193
-            USDC / 1.3283 USDT / 1.1629 stETH, weETH UNMEASURED then, now closed by s43. No payable
-            candidate.)
-            prev      : tick 2026-12-28T01:15Z  (s41 = APPROVAL FULL-LIFE CENSUS
-            CLOSED (S67/M-210..M-213): 1,853 Approvals with full topics+data, 1,139 windows/0 fails,
-            exactly matching S59's topic0 count; the spender universe is 12 (2 protocol: router +
-            PowerToken, 10 DEX routers); 663/1,064 triples still live; verified source of every
-            router-reachable bundle shows NO ipToken.transferFrom and every from == msg.sender => no
-            live allowance is pullable by a third party. No mainnet tx, no gate op.)
-
----
-
---- s43 2026-12-28T01:55Z — weETH BACKING measured on the weETH LANE (S69/M-219..M-226) ---
-            Procedure rank (a): the ONE open UNKNOWN left by s42/S68. New harness
-            findings/harness/weeth-pools-nav-probe.py (read-only eth_call/getStorageAt/getCode; imports the
-            keccak/eth_call helpers from pools-am-nav-probe.py; no fork, no cast). Raw
-            findings/snapshots/weeth-backing-20261228T0142Z/probe.txt. Head pin 26,725,617.
-            (a) OBSERVED M-219: wiring read from AmmPoolsServiceWeEth 0x6966defb..a318 immutables: asset
-            weETH 0xcd5f..b7ee, ipToken 0xaC5B..6125, ammTreasury PROXY 0xcc2ff2d3..4196 (IN SCOPE, impl
-            0xb1c0ccb1), ammStorage PROXY 0x77fe3a8e..e3b5 (IN SCOPE, impl 0x4f4f1613), ammAM
-            0x087b4042..a860, redeemFeeRate 5e15. CORRECTION: the 0x0d45315a / 0x219a9264 identifiers used
-            in S32/S33 are IMPL CODE HASHES, not addresses; the in-scope objects are the proxies.
-            (b) OBSERVED M-220: treasury.getLiquidityPoolBalance() = 486320372188819783 == float + maxWithdraw
-            - buckets (delta 0), all five BaseV1 storage buckets 0; getAccruedBalance() reverts with EMPTY
-            data (S32 quirk reproduced at head).
-            (c) OBSERVED M-221: the weETH AM vault is EMPTY - totalSupply 0, totalAssets 0, shares 0,
-            maxWithdraw 0, idle 0, maxDeposit 2^256-1, am.asset()=weETH, NAV-maxWithdraw gap 0 => the pool
-            is 100% treasury float (stETH by contrast keeps 30.35 of 30.35 in the vault). S24/S25 H1 has no
-            object here; the rebalancer path has nothing to move; S32's "weETH margin 100%, AM empty" stands.
-            (d) OBSERVED M-222: rate 1108586957762390198 (1.108586957762390198) = LP/supply; full-supply
-            gross owed 486320372188819782 vs capacity 486320372188819783 => EXIT GAP +1 wei COVERED, i.e.
-            ZERO surplus (USDC 708.639481 / USDT 898.585890 by contrast). UNKNOWN logged: the router lens
-            returns ...199 (+1) on weETH while the SAME-BLOCK stETH control returns exact floor => not a
-            lens-wide rounding rule; floor((LP+1)*1e18/supply) excluded (+3). 1 wei = 1e-18 weETH.
-            (e) OBSERVED M-223: ipweETH supply and weETH float BYTE-IDENTICAL to M-045 (pin 26,704,531) =>
-            zero weETH provide/redeem/rebalance over 21,086 blocks (weETH is non-rebasing, so identical
-            float is a true zero-flow statement; the S65/M-204d stETH rebase hazard does not apply).
-            (f) OBSERVED M-224/M-225: no hidden leg (weETH.balanceOf(router)=0, eETH.balanceOf(treasury)=0,
-            ether.fi getTotalEtherClaimOf(treasury)=0, ipweETH.balanceOf(treasury)=0); impl runtime keccaks
-            at head == S53/M-197 baseline (router 0x8e260cd5/20,089B, treasEth 0x5e6d6744/12,812B,
-            treasWeEth 0x0d45315a/12,812B, storWeEth 0x219a9264/24,117B), admin slot empty => no upgrade.
-            (g) INFERRED M-226: weETH backed 1.108587 by its own LP claim (excess = accrued yield), exit
-            covered to the wei, 100% float, zero flow => S68's weETH UNKNOWN CLOSED; NOT PAYABLE.
-            (h) METHOD (binding): for BaseV1 pools read wiring from the POOLS SERVICE IMMUTABLES; S68's
-            "backing" stage used the LEGACY pools-service config getter, which answers IPOR_017 for
-            stETH/weETH and made a measurable pool look unreachable.
-
---- s42 2026-12-28T01:52Z — IPTOKEN TRANSFER/MINT/BURN CENSUS (S68/M-214..M-218) ---
-            Procedure rank (a)+(b): the brief's queued item and the last S59 artifact without payloads.
-            New harness findings/harness/iptoken-transfer-census.py (census|holders|reconcile|backing).
-            (a) OBSERVED M-214: 1,139 x 10,000-block windows over [15,340,000..26,725,511] x 4 ipTokens,
-            topics=[[Transfer,Mint,Burn]], 20 getLogs/POST on rpc.mevblocker.io => 12,267 logs, 0 fails, 37 s;
-            EXACTLY 7,708 Transfer + 2,386 Mint + 2,173 Burn = S59's topic0 histogram on a different filter.
-            Per token mint/burn/xfer: ipUSDC 1,417/1,227/4,190; ipUSDT 676/680/2,516; ipstETH 247/219/827;
-            ipweETH 46/47/175.
-            (b) OBSERVED M-215: ledger EXACT both axes — Σmint-Σburn == totalSupply to the wei (delta 0, all
-            four); per-owner net == balanceOf for ALL 1,445 addresses, 0 mismatches; Σ balanceOf over the
-            log-derived set == totalSupply exactly => the event set is COMPLETE (no unlogged issuance, no
-            silent mint, no holder outside the logs). "Hidden supply" is now a closed negative.
-            (c) OBSERVED M-216: 106 current holders (77 EOA / 29 contract). Top holder 0x9c7689d5.. =
-            49,110.22 ipUSDC = 69.96% of ipUSDC supply and is an EIP-7702 DELEGATED EOA (code 0xef0100||impl
-            0x63c0c19a..), NOT a minimal proxy. 0x041c677f.. is a UniV3 ipUSDC/USDC pool (0 ipUSDC now);
-            0x000000000004444c5dc75cb358380d2e3de08a90 = UniV4 PoolManager. PowerToken 19,166.42 ipUSDC /
-            10,508.65 ipUSDT / 3.1272 ipstETH / 0.4285 ipweETH (== S67/M-213). No in-scope address holds any.
-            (d) OBSERVED M-217 backing: USDC lp 92,609.277858726709382609 vs supply 70,196.480103912283084355
-            (1.319287); USDT 17,054.706480555880261818 vs 12,839.637170776290076901 (1.328286); stETH
-            treasury.getLiquidityPoolBalance() 30.351576983579398927 vs ipstETH 26.099860015917819567
-            (1.162902, byte-identical to S32/S64's freeze margin); weETH UNMEASURED (lens IPOR_017, storage
-            getExtendedBalance reverts empty). INFERRED M-218: every ipToken backed >=1:1 by its pool's LP
-            claim; ratio >1 is accrued yield (consistent with S2's +5.015/+3.025 surplus). NOT PAYABLE.
-            (e) METHOD (binding): a mint/burn emits BOTH a zero-legged ERC20 Transfer AND a Mint/Burn event —
-            counting both double-counts every mint/burn (341 false mismatches, each exactly 2x, before the
-            fix; 0 after). And sig_hash() returns the full 32-byte keccak, not a selector — slice [:10].
-
---- s41 2026-12-28T01:15Z — APPROVAL FULL-LIFE CENSUS with topics+data (S67/M-210..M-213) ---
-            Procedure rank (a), the brief's top item. New harness findings/harness/approval-full-life-census.py
-            (census|live|report, resumable). Read-only eth_getLogs/eth_call/getCode/getStorageAt + Sourcify.
-            (a) OBSERVED M-210: 1,139 ten-thousand-block windows over [15,340,000 .. 26,725,428] x 4 ipTokens,
-            topics=[Approval], 20 getLogs/POST => 1,853 logs, 0 failed windows, 158 s. EXACT match to S59's
-            topic0-only count (1,853) on a different endpoint/window size. Per token ipUSDC 777 / ipUSDT 575 /
-            ipstETH 421 / ipweETH 80. 846 owners, 12 spenders, 912 pairs, 1,064 triples, 0 zero-address rows.
-            (b) OBSERVED M-211: the spender UNIVERSE is 12 addresses — router 0x16d1040.. (717 logs/192 owners)
-            and PowerToken 0xcc3fc4c9.. (1,110/704, UUPS impl 0x0a06ec40.. = LiquidityMiningEthereum) plus 10
-            external routers (Permit2, UniV3 NFPM+SwapRouter02, MetaSwap, EnsoRouter, AllowanceHolder, 1inch v6,
-            Kyber MetaAggregationRouterV2, DSLOProtocol(name only), LiFiDiamond). 663/1,064 triples live at head:
-            PowerToken 624/810 (603 MAX), router 23/235 (4 MAX), 16 external.
-            (c) OBSERVED M-212 (source): NO deployed path pulls an ipToken from a caller-supplied account. Router
-            impl has zero transferFrom/burn; stETH/weETH pools services burn msg.sender (AmmPoolsServiceBaseV1.sol:132),
-            legacy service burns msg.sender (AmmPoolsService.sol:319); all safeTransferFrom sites use msg.sender /
-            ammTreasury / iporProtocolRouter. The only variable from-args (eEthFrom/weEthFrom in
-            AmmPoolsServiceWeEth.sol:175,210) are supplied as msg.sender or iporProtocolRouter by EVERY entry point.
-            (d) OBSERVED+INFERRED M-213: PowerToken (OUT of scope) holds 19,166.42 ipUSDC / 10,508.65 ipUSDT /
-            3.127 ipstETH / 0.428 ipweETH and grants the in-scope router MAX on all four via owner-gated
-            grantAllowanceForRouter (LiquidityMiningEthereum.sol:5269). INERT (no ipToken.transferFrom exists);
-            latent HYPOTHESIS only if a future upgrade adds one — owner-gated, not reportable.
-            => M-206's "universe-complete" limit is CLOSED; S28 verdict unchanged, no payable candidate.
-            (e) INFRA CORRECTION: rpc.mevblocker.io DOES serve deep getLogs at 10,000 blocks, 20/POST, 0 errors
-            (contradicts M-204b's 403) => deep logs route = mevblocker 10k windows; tenderly 1,500 stays fallback.
-
---- s40 2026-12-28T00:50Z — REBASE vs FLOW closed + ARCHIVE-LOG UNBLOCK (S66/M-207..M-209) ---
-            Procedure rank (a): closed the only open HYPOTHESIS in the ledger (S65/M-206 method hazard) by
-            measurement. New harness findings/harness/rebase-vs-flow.py. Read-only eth_call/eth_getLogs.
-            (a) OBSERVED M-207: stETH treasury SHARES byte-identical at 26,719,752 / 26,725,120 / head
-            26,725,225 = 20,450,118,870,131,425; balance == floor(shares*rate) EXACTLY at both pins; the
-            +1,530,026,199,977 wei float step is fully explained by the rate drift (+0.0059707888 % over 5,368
-            blocks = one Lido daily rebase; residual 0.035 wei = floor); ZERO stETH Transfer logs with the
-            treasury as from OR to over the span (8 batches, 0 fails) while the POSITIVE CONTROL on the same
-            span/endpoint returns 1,556 transfers (0 fails). => the step is a REBASE, not user flow. S61/S62/
-            S64 "zero user flow" readings stand; no value moved; nothing becomes a finding.
-            (b) OBSERVED M-208: M-204b is NARROWED. https://gateway.tenderly.co/public/mainnet serves
-            ARCHIVE eth_call (26,719,752 -> 200) and DEEP eth_getLogs (block 20,000,000 -> 200, 492 logs) in
-            1,500-block batches (-32602 above that). Burst 40/40 OK @~23 calls/s; sustained 1,500-block getLogs
-            hits intermittent 429 (8/21) => retry+backoff. The other 15 endpoints still 403/429/402.
-            => M-008 flow attribution, the S44 resid lattice and the S59 stETH pairing are NO LONGER
-            infrastructure-blocked; only rate-limited.
-            (c) INFERRED M-209: full-life 12-address census = 7,591 batches = 7.5-11.5 min nominal,
-            budget 20-30 min with backoff => the S59 census CAN be re-run with topics[1..] + data persisted
-            (the exact M-204 defect) inside one tick.
-
---- s39 2026-12-28T00:40Z — APPROVAL SURFACE (token-approval-abuse class) CLOSED (S65/M-204..M-206) ---
-            New harness findings/harness/approval-surface-census.py (scan|offline|matrix|live), pin 26,725,120.
-            (a) OBSERVED M-204: the committed S59 census kept only {a,t0,n_topics,blk,tx} => owner/spender/value
-            of the 1,853 approvals were never persisted; a full-life Approval re-scan is now IMPOSSIBLE
-            (57/57 batches 403).
-            (b) OBSERVED M-205: live allowance matrix over 12 in-scope owners x 10 tokens x 18 spenders
-            (12 in-scope + AMs from treasury getters AND from pools-service config + zero + wrap/swap pairs):
-            EXACTLY 4 non-zero rows, all treasury->router: USDC MAX-2,210,786,794 (2,210.786794 USDC pulled
-            since the last forceApprove(MAX)), USDT/stETH/weETH exactly MAX. Zero to both AM vaults (exact-amount
-            approvals consumed), zero to zero-address, zero to Curve/wstETH/weETH-wrap. No in-scope owner holds
-            any ipToken. Router residuals: 1 wei eETH + 1 wei stETH + 0 WETH (extends S61 stranded line).
-            NEW addresses: AM-USDC 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2, AM-USDT 0xabab980f0ecb232d52f
-            422c6b68d25c3d0c18e3e, AM-DAI 0x20e934c725b6703f0ac696f1689008057db9ac44 (pools-service config w5).
-            (c) INFERRED M-206: MAX-to-router is not a surface (transferFrom runs only inside the delegatecalled
-            pools service via provide*/redeem*/closeSwap*, amount credited to the caller; S24 + S63/M-199).
-            NOT PAYABLE. S28 verdict unchanged.
-            (d) METHOD HAZARD: stETH is rebasing — float moved +1.530e-6 between pins 26,719,752 and 26,725,120;
-            a stETH balanceOf delta across a rebase is NOT user flow. Qualify every "zero user flow" claim with it.
-
---- s3c 2026-12-27T06:00Z — legacy 6-decimal rounding/fee book MEASURED ON A FORK (S63/M-199..M-201) ---
-            Fork at pin 26,719,736 (foundry 1.11.0 from release tarball, sha256 verified). provideLiquidityUsdc/
-            Usdt(x) from an impersonated EOA then redeemFromAmmPool* with EXACTLY the minted ipToken, same fork.
-            (a) OBSERVED: lp_debit == payout_wad exactly in all 8 rows; treasury_debit == payout =>
-            S24 "debits exactly what it pays" confirmed empirically (AmmPoolsService.sol:391-398).
-            (b) OBSERVED: half-up delta (payout_wad-net_wad) = +5e9/+1e10/+1.5e10/+3e10 wad for x=1/2/3/6 units,
-            0 at 1 and 100 USDC; round-trip net 0 for x<=100 units (0.5% fee exactly cancelled), −5,000 at 1 USDC,
-            −500,000 at 100 USDC; USDT identical.
-            (c) M-200(src): convertWadToAssetDecimals is IDENTITY for 18 dec => stETH/weETH/DAI have no rounding
-            book; for 6 dec payout=(net+5e11)/1e12 so delta in [0,5e11) wad < 5e-7 USDC per redeem, notional-indep.
-            (d) M-201 payability: max gain 5e-7 USDC/cycle vs >=4.3e5 gas (provide 222.7-223.0k, redeem 201.6-207.5k)
-            = >=4.3e-4 ETH @1gwei => cost/gain >1e5. NOT PAYABLE; info: the 0.5% redeem fee is not enforced below
-            ~100 units. (e) S24 correction: bookkeeping net-zero but economics not — delta leaves the LP bucket
-            (rate falls delta/supply). (f) HARNESS legacy-rounding-book.{sh,py}; raw 20261227T0555Z/rounding-book.raw.
-
---- s37 2026-12-27T06:04Z — standing watch at 26,719,752 + freeze-margin re-measure (S64/M-202/M-203) ---
-            Read-only eth_call/getStorageAt/getCode/getBalance only, no fork/tx/gate. 198 blocks after S62.
-            (g) OBSERVED: 8/8 impl SAME; 8/8 impl keccak==S53; 4/4 ipToken keccak==S30; pause 10/10==S23
-            (openSwap*=1 paused, closeSwaps*=0); 8/8 owner 0xd92e9f.., admin empty, slot1=0; lock unlocked;
-            router.paused() IPOR_012. Drift: supplies/floats 0 to the wei (zero user flow); LP==AM leg
-            (stETH -7.168492825e-6, USDC -0.068939, USDT -0.013092; NEGATIVE again) = out-of-scope vault NAV
-            accrual, 0 wei unattributed; legacy surplus byte-identical (708.639481 / 898.585890).
-            (h) M-202: maxWithdraw==convertToAssets gap 0 wei on USDC/USDT/DAI; 1.0 deposit mint delta 0; treasury
-            shares byte-identical to M-074 => M-074 H1 refuted again. stETH e2e max +5.96e-7 ipstETH with idle
-            byte-identical, explained by rate delta. Stranded value byte-identical (router ETH 0, stETH 1 wei).
-            (i) M-203: freeze margin RE-MEASURED 30.351576983579398927 stETH = 96.5893% (S32 30.346541134995899114
-            = 96.5887% @26,711,146); mechanism reproduces (SafeCast at collatPF=lhs+1, at treasury AND router
-            getIpTokenExchangeRate(stETH)); buckets collatPF/RF=0; weETH 100%. Reachability REFUTED, class CLOSED.
-            (j) S28 VERDICT UNCHANGED: no payable candidate.
-
-Next: (a) DONE this tick = THE S77/S78 RESIDUAL: the deciding condition for the stETH rate write is the
-      OPEN-SWAP BOOK (S79/M-273..M-278). N tracks GLPB while the book is empty and accrues while it is live;
-      the write happens at the close that empties it (7/7 events, 10/10 state pins). Two corrections stand:
-      the 13-close sample was 7 stETH + 6 other pools, and S78/M-272.1 was a wrong-target call, not state.
-      (a1) routine = per-tick watch: re-read eth_blockNumber, then `exit-gap-sweep.py <head> 7200 20` +
-      `upgrade-watch-pin.py <head>`; report the gap together with the BOOK state at the pin (S79: live book
-      => 1e16-scale stale gap is NORMAL; empty book => the gap must be <= ~100 wei, and any |gap| > 1e13 with
-      an EMPTY book is a NEW anomaly worth a tick).
-      (a2) re-run the M-228 weETH boundary test ONLY if the flow detector reports >1 distinct (supply,lp) pair
-      (still 1 as of s52).
-      (a3) re-open static review ONLY if an impl slot or an ipToken keccak changes.
-      (b) cheap extension if a tick needs work: enumerate pre-23,880,000 stETH closes (same filter, then
-      `close-pool-classify.py`) and run the two-column book/identity test on them - that is now the ONLY way
-      to add events to the 7-close sample. Do not score any per-pool rate rule on an unclassified sample.
-      (c) RPC ROUTING (re-measured 2026-12-28T05:26Z): head + ARCHIVE eth_call -> eth.drpc.org /
-      ethereum-rpc.publicnode.com (both answered archive calls at 24.598M this tick); DEEP eth_getLogs ->
-      rpc.mevblocker.io, 10,000-block windows. drpc rejects eth_call batches > 3 (S78/M-272.2). urllib needs
-      an explicit user-agent or drpc answers HTTP 403 on archive eth_call.
-      (d) do NOT re-open: the approval class, the transfer/ledger census, rebase-vs-flow, the head-era
-      rounding/lens formula, the legacy bucket-vs-lens relation, the identities, the freeze class, "does the
-      era rate equal GLPB" (NO - it is an accrual, and S79 says when it snaps), the close-driven exit gap
-      (CLOSED s50), or "what decides the rate write" (ANSWERED s52).
-      (e) METHOD (binding, added S79): (1) a CloseSwap log is pool-agnostic - unwrap batchExecutor and read
-      the inner selector before any per-pool claim; (2) test a getter on the contract that owns the state,
-      and check a "selector reverts" claim at a pin where the answer is known; (3) prefer the STATE predicate
-      to the EVENT predicate (14-order margin instead of a 7-row table); (4) record head pins as int(hex,16).
-      (f) FIVE falsification triggers stay in view: impl-slot/keccak change; any openSwap* unpaused or
-      collatPF/collatRF != 0; maxWithdraw < convertToAssets; treasury float != measured (rate-adjusted);
-      any non-zero allowance from an in-scope owner to a spender that is not the router. PLUS (s52): an
-      EMPTY book with |gap| > 1e13 wei.
-      (g) renewal is operator-held (findings/RENEWAL-REQUEST.md); never issue/extend a grant.
+            5,000 ppm, so the only asymmetric channel keeps |ppm|-5,000 = -4,786 ppm at the head-era 214
+            ppm ceiling (M-293). No payable candidate; S28 verdict unchanged (M-290..M-293).
+prev      : tick s54 2026-12-28T06:30Z. s54 = THE THIRD TERM IS SOAP: the deployed lens
+            (AmmPoolsLensBaseV1 0xce96800a, Sourcify full match) is N = GLPB - soap, rate =
+            division(N*1e18, supply); an ABDK-quad port reproduces the deployed rate TO THE WEI at 2 head
+            pins (S81/M-284/M-285). S80/M-281 "legacy N unobtainable" is WITHDRAWN (M-287). Two-column
+            test over ALL 156 legacy stETH closes: 0/156 empty the book, 0/156 have soap == 0, max overpay
+            +5,350 ppm @19,468,269, max underpay -17,342 ppm @19,305,610 (M-288). No payable candidate;
+            S28 verdict unchanged (M-289).

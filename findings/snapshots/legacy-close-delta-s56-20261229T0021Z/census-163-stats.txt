@@ -1,0 +1,16 @@
+closes_measured 163
+unique_blocks 163
+dglpb_zero 0 dsoap_zero 0 same_sign 160
+ratio |dsoap|/|dglpb| p10 0.999180 p50 0.999981 p90 1.000211 max 1.056242
+|dN|/N ppm p50 0 p90 0 p99 113 max 3420 @18854392
+|dsoap_close|/|dsoap_drift| p10 1.7e+03 p50 2.66e+04 min 19.1@19262865
+over_fee_overpay 1 over_fee_underpay 15
+worst_overpay 5350 ppm @19468269 soap_a=-2608595004912763437 n_a=487553188886483235115
+worst_underpay -17342 ppm @19305610
+n_range 225214781472394558525 .. 1869370918324102532588
+dn==0: 0  |dN|/N<=100ppm: 161  <=1ppm: 153
+balance-dominant: 116  indicator-dominant: 47
+sign-disagree: [(18856934, 50580346005405977, -449902436981601), (18885395, -86955191900229622, 10423244023010796), (22583514, 13698783968376793, -6893000810128038)]
+multi-close blocks (from scan): 19096433 19848210
+top5 |dN|/N: [(52, 18885395), (77, 18982799), (77, 22583514), (113, 22583517), (3420, 18854392)]
+first/last close block: 18838568 23782123

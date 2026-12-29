@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-28T06:30:00Z",
+ "updated": "2026-12-29T00:5xZ",
  "stages": {
   "intel": {
    "status": "done",
@@ -353,9 +353,19 @@
    "status": "done",
    "note": "S76/M-259..M-262 (post_window_readonly, read-only eth_call/getLogs/getBlockByNumber/getTransactionReceipt). M-259: step 240->10->1 pinned the rate-identity reset to block 24,598,197; the block's one in-scope tx is batchExecutor(0x8adc2cfd)->inner 0x9606f781 == closeSwapsStEth (selector recomputed, MATCH) closing receiveFixed swapId 169; collatRF 1.8->0, getBalancesForOpenSwap (0,0,1.8,1800)->(0,0,0,0), AM.maxWithdraw -2,085.59, GLPB -106.08 stETH, gap -9.6435e16 -> ~0. M-260: router CloseSwap (topic0 0xce32d7dd == CloseSwap(uint256,address,uint256,address,uint256,uint256)) enumerated 24.59M-24.60M and 24.81M-24.86M = 4 (swaps 169/170/171/172 @ 24,598,197/24,820,225/24,848,437/24,848,568), all 4 gap discontinuities => reset trigger = closeSwapsStEth, NOT mint/burn, NOT Lido rebase. M-261: peak gap +1.0013e17=0.0486% of LP < 0.5% fee => not payable; closes owner/keeper-driven, openSwap paused IPOR_012. M-262 watch @26,726,444: 8/8 impl SAME, 4/4 keccaks baseline, coverage 1.0353/1.0000/1.0077/1.0527, NAV gap 0, exit wall 1.960362792015075683 ipstETH=7.511% of LP (third-party). Residual UNKNOWN: formula deciding if rate numerator N follows GLPB at a given close. Harness findings/harness/era-reset-tx.py; raw findings/snapshots/era-reset-20261228T0420Z/. No payable candidate.",
    "at": "2026-12-28T06:40:00Z"
+  },
+  "s56_close_census_exact": {
+   "status": "done",
+   "note": "S83/M-294..M-299. (1) 4-call close delta (legacy-close-delta2.py) validated: 3-block positive control byte-identical to the 7-call harness, and 156/156 uniform re-measure with 0 field diffs. (2) the 93 blocks s55 lost to HTTP 429 are measured (85 ok / 0 error) -> 156/156. (3) CORRECTION: 156 was a LOWER BOUND - re-scanning the 13 chunks the S80 census left at HTTP 504 found 46 CloseSwap logs (26 stETH) of which 7 stETH blocks were missing; a full independent re-enumeration of 18,307,251..23,876,360 (557 windows, 0 failures) gives 370 close logs = stETH 165 / USDC 90 / USDT 75 / DAI 40, the stETH logs in 163 distinct blocks whose set equals the census set exactly (163/163). Census is EXACT. (4) Exact-census stats: |dsoap|/|dGLPB| p50 0.999981, |dN|/N p50 0 / p90 0 / p99 113 / max 3,420 ppm, 16/163 above the 5,000 ppm fee (1 overpay +5,350 ppm @19,468,269, 15 underpay). Verdict unchanged: no payable candidate. (5) 23 unknown-selector rows attributed by local keccak: 12 closeSwapsUsdc / 5 closeSwapsDai / 4 closeSwapsUsdt legacy (address,uint256[],uint256[]) + 1 Safe execTransaction->closeSwapsUsdc 0xa5450264 + 1 helper 0x49bc3cec whose function shares the transfer selector; ALL non-stETH, so the stETH census was never contaminated.",
+   "at": "2026-12-29T00:5xZ"
+  },
+  "s56_selector_attribution": {
+   "status": "done",
+   "note": "folded into s56_close_census_exact (S83/M-299)",
+   "at": "2026-12-29T00:5xZ"
   }
  },
- "next": "s54: (1) recover the LEGACY-ERA rate numerator N by slot discovery on the storage proxy 0x08a8Ec03 (dump eth_getStorageAt slots 0-48 at 23,000,000 and 23,000,001; the rate slot moves at drift scale ~1e10-1e12 wad/block while supply is constant; validate by requiring N == GLPB at an EMPTY-book legacy pin to <=100 wei, positive control = the same slot reproduces the head-era lens rate). (2) then run the two-column book(b-1)/book(b) + identity-band test over the 156 legacy stETH closes (S80/M-279). (3) attribute the 21 unknown-selector legacy rows and the Safe/ERC-20-nested rows. (4) finish the per-window census retry so 156 becomes exact. Do NOT re-open: close-write rule (answered s52), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens, identities, freeze class, close-driven exit gap.",
+ "next": "s57: the LEGACY ERA IS CLOSED (census exact 165 closes/163 blocks, M-297/M-298; selectors attributed M-299). Remaining ticks go to HEAD-ERA surfaces only: (1) the standing watch (impl slots, ipToken keccaks, paused IPOR_012, coverage, exit wall) on every tick; (2) any selector reachable while openSwap* is paused IPOR_012 - enumerate the live write surface and test each entry point for a balance/accounting asymmetry with a state-override simulation (the M-291 method); (3) the weETH/DAI lanes, which have never had a close-delta census. Do NOT re-open: close-write rule, carried-vs-written, SOAP-mark-is-a-lens-defect (refuted M-290), legacy N obtainability, payability of the legacy ppm (0.171 stETH ceiling), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, identities, freeze class, close-driven exit gap, and the census count itself (exact, M-297).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,

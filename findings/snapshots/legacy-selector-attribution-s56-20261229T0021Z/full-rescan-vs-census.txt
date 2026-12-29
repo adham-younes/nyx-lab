@@ -1,0 +1,4 @@
+authoritative stETH close logs=165 distinct_blocks=163
+in census-163: 163
+MISSING from census-163: 0 []
+in census but NOT in authoritative scan: 0 []
