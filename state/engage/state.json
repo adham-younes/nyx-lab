@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T01:5xZ (tick s59; sandbox clock ~2h ahead of the tick stamps, order by file position)",
+ "updated": "2026-12-29T02:0xZ (tick s59 closed M-310; sandbox clock ~2h ahead of the tick stamps, order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -366,11 +366,11 @@
   },
   "s59_router_route": {
    "status": "done",
-   "note": "M-308 exact compile match of the router; M-309 corrected emergency selectors (nested struct); M-309b route matrix with owner differential; M-310 absent-constant anomaly recorded as UNKNOWN",
+   "note": "M-308 exact compile match; M-309 corrected selectors; M-309b route matrix with owner differential; M-310 RESOLVED (negated constants)",
    "at": "2026-12-29T01:5xZ"
   }
  },
- "next": "s60: the HEAD-ERA READ SURFACE stays exhausted; the s59 tick added three evidence upgrades and one open UNKNOWN. (1) per-tick watch, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>` \u2014 quote the `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree= emerg_not_owner=` line; any non-zero term is the alarm. (2) the only open question left in the router subsystem is M-310: WHY five dispatch constants (0xe4340da9, 0x4928bf86, 0xb0639519, 0xfb4c5519, 0x07b540e8) are absent from the runtime while routing exactly \u2014 settle it with one debug_traceCall structLogs on an anvil fork (read the compared value off the stack). It is a codegen question, not a vulnerability: the branch is owner-gated (measured). (3) if the operator renews, re-run the watch and diff; there is no untested attacker-reachable entry point on the 12 in-scope contracts. Do NOT re-open: the emergency-close fee/price treatment (S85/M-306), the router gate location (now MEASURED, M-309b), the census count (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy numerator decomposition (S82/M-302). Route tests must use compiler-derived selectors and an identity differential (method notes 26-27).",
+ "next": "s60: M-310 IS CLOSED and the router subsystem has no open question left. (1) per-tick watch, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`; quote the `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree= emerg_not_owner=` line, any non-zero term is the alarm. (2) optional one-call row: route-test 0x2dbbdc5a (IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration) and 0xac861561 (IAmmPoolsService.getAmmPoolServiceConfiguration) \u2014 both are negated dispatch keys found this tick and both are config getters, so the row is bookkeeping only. (3) there is no untested attacker-reachable entry point on the 12 in-scope contracts; if the operator renews, the watch diff is the deliverable. Do NOT re-open: M-310 (resolved, constants are 2^32-C), the router gate location (M-309b, measured), the emergency-close fee/price treatment (S85/M-306), the census count (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy numerator decomposition (S82/M-302). Method: search both C and 2^32-C for any dispatch constant.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -2740,8 +2740,21 @@
     "bundle creationBytecode"
    ],
    "optimized_IR": "DOES contain switch eq(_1, 0xe4340da9000...) at IR offset 184104 with @src 5:16745:21138",
-   "verdict": "real, reproduces in a clean compile => a codegen artefact, NOT deployment drift; mechanism UNKNOWN",
-   "next_step": "one debug_traceCall structLogs on a local anvil fork of 0x197e910 with data 0xe4340da9 from 0x..dEaD; read the stack value at the EQ before the IPOR_014 revert. Foundry not installed."
+   "verdict": "RESOLVED: the constants ARE in the runtime, stored as two's complements (2^32 - selector), because sig == C.selector compiles to iszero(add(sig, -C)). Not a codegen artefact, not drift.",
+   "resolved_table": {
+    "0xe4340da9": "0x1bcbf257 @0x1fce",
+    "0x4928bf86": "0xb6d7407a @0x201f",
+    "0xb0639519": "0x4f9c6ae7 @0x2070",
+    "0xfb4c5519": "0x04b3aae7 @0x20c1",
+    "0x07b540e8": "0xf84abf18 @0x25cd"
+   },
+   "extra_negated_keys": {
+    "0x2dbbdc5a": "IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration (0xd24423a6 @0x2267)",
+    "0xac861561": "IAmmPoolsService.getAmmPoolServiceConfiguration (0x5379ea9f @0x2d5a)"
+   },
+   "census": "193 left-aligned bytes4 PUSH32 constants = 103 positive selectors + 7 negated selectors + 83 unresolved (error selectors, ffffffff, calldata builders)",
+   "how_pinned": "delta compile: swapping the source expression for bytes4(0x11111111) changes exactly 4 bytes and emits 0xeeeeeeef = 2^32 - 0x11111111; three earlier reductions (minimal contract, 100-case chain, batch call site) kept constants positive, ruling out length/call-site causes; deleting the 5 branches shrinks the runtime 741 B so the code is real",
+   "harness": "findings/harness/router-negated-constants.py"
   },
   "watch": "WATCH 0x197e8df | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
   "finding": "findings/S86-M304-ROUTE-MECHANISM.md"

@@ -1,5 +1,5 @@
 # S86 — M-304's route mechanism: the router is now an EXACT compile match, the emergency selectors
-# were wrong, and the "absent from code" anomaly is real but not a deployment drift
+# were wrong, and M-310 is RESOLVED (solc stores dispatch constants as two's complements)
 
 Tick s59 (sandbox clock 2026-12-29T01:4xZ). Stage `post_window_readonly` (grant `G-5c3e21e6a836`
 expired 2026-12-25T04:45Z; renewal is operator-held, `findings/RENEWAL-REQUEST.md`). **Read-only tick:
@@ -109,7 +109,68 @@ calldata changes its revert *class* when only `msg.sender` changes, so the branc
 only gate is the router's `_onlyOwner`. That is S85/M-305's "the service has no caller check, the router
 is the only gate" measured end-to-end instead of read.
 
-## 4. M-310 (OBSERVED, mechanism UNKNOWN) — the five constants are absent from the runtime, and it is not drift
+## 4. M-310 (OBSERVED, mechanism **RESOLVED**) — the five constants are stored as two's complements
+
+The S85/M-304 anomaly survives a correct selector set: five dispatch keys are **not present as bytes** in
+the executed code, while ~100 other dispatch keys are. It is not drift and not a dropped branch — **the
+runtime holds the selector's negation**, because `sig == C.selector` is compiled as
+`iszero(add(sig, -C))` and the constant is folded to `2^32 - C`.
+
+```bash
+curl -s -X POST https://ethereum-rpc.publicnode.com -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"eth_getCode","params":["0xcc735caf5354415308dbd826e9734a70b69461d6","latest"]}' \
+  | python3 -c 'import json,sys; open("/tmp/routercode.hex","w").write(json.load(sys.stdin)["result"][2:])'
+for s in e4340da9 4928bf86 b0639519 fb4c5519 07b540e8 9606f781 9dd267e6; do printf '%s ' $s; grep -o -i "$s" /tmp/routercode.hex | wc -l; done
+# e4340da9 0 | 4928bf86 0 | b0639519 0 | fb4c5519 0 | 07b540e8 0 | 9606f781 1 | 9dd267e6 1
+python3 findings/harness/router-negated-constants.py
+```
+
+* 40,178 hex chars = 20,089 B; the five positive values have **0 hits** in either byte order. **But**
+  `2^32 - C` is present for every one of them, and each negation is nameable from the bundle's own
+  `evm.methodIdentifiers`:
+
+| selector | stored constant | offset | name |
+|---|---|---|---|
+| `0xe4340da9` | `0x1bcbf257` | 0x1fce | `emergencyCloseSwapsStEth` |
+| `0x4928bf86` | `0xb6d7407a` | 0x201f | `emergencyCloseSwapsUsdt` |
+| `0xb0639519` | `0x4f9c6ae7` | 0x2070 | `emergencyCloseSwapsUsdc` |
+| `0xfb4c5519` | `0x04b3aae7` | 0x20c1 | `emergencyCloseSwapsDai` |
+| `0x07b540e8` | `0xf84abf18` | 0x25cd | `getIpTokenExchangeRate` |
+| `0x2dbbdc5a` | `0xd24423a6` | 0x2267 | `IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration` |
+| `0xac861561` | `0x5379ea9f` | 0x2d5a | `IAmmPoolsService.getAmmPoolServiceConfiguration` |
+
+  Census of the runtime: **193** left-aligned `bytes4` `PUSH32` constants = **103** positive selectors +
+  **7** negated selectors + **83** unresolved (error selectors `0x08c379a0`/`0x4e487b71`, `0xffffffff`,
+  and calldata-building constants). Exactly seven, not five — my earlier scan only tested five.
+
+### How it was pinned (the reduction that produced the answer)
+
+1. A minimal 4-selector fallback compiled with the same settings keeps every constant **positive**
+   (543 B) — so the negation is not unconditional.
+2. A 100-selector chain, and the same chain behind one internal dispatcher called from both `fallback`
+   and a batch loop (the abstract's shape), still keep them **positive** (10,919 B / 11,884 B). Chain
+   length and the second call site are therefore not the cause.
+3. **Swap one selector in the verified source** for a literal and diff the runtime:
+   `IAmmCloseSwapServiceStEth.emergencyCloseSwapsStEth.selector` → `bytes4(0x11111111)` gives a build of
+   **identical size** differing in exactly **4 bytes**, and the emitted constant is **`0xeeeeeeef`**.
+   `0xeeeeeeef = 2^32 - 0x11111111`. The original's byte at that offset is `0x1bcbf257`, and
+   `0x1bcbf257 = 2^32 - 0xe4340da9`. That arithmetic — not a codegen anomaly — is the whole mechanism.
+4. Deleting the five branches shrinks the runtime by **741 B** (20,089 → 19,348), i.e. the branches are
+   real code; they simply never carry the positive constant.
+
+**OBSERVED ⇒ M-310 closed.** The earlier "absent from code" reading was an artefact of *my* scan
+assumption (that a compared constant is stored as-is), not of the compiler or the deployment. This also
+retro-explains the source-map hit I had dismissed in s58: `PUSH32 f84abf18…` was correctly attributed to
+`getIpTokenExchangeRate.selector` — as its negation.
+
+**New micro-surface (OBSERVED, inert):** two further negated dispatch keys were never route-tested —
+`IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration` (`0x2dbbdc5a`) and
+`IAmmPoolsService.getAmmPoolServiceConfiguration` (`0xac861561`). Both are configuration **getters**; the
+next tick can route-test them in one call each if it wants the row filled, but neither is a value-moving
+path.
+
+## 4b. (superseded) the anomaly as first recorded
+
 
 The S85/M-304 anomaly survives a correct selector set: these five dispatch keys are **not present as
 bytes** in the executed code, while ~100 other dispatch keys are.
@@ -137,16 +198,10 @@ for s in e4340da9 4928bf86 b0639519 fb4c5519 07b540e8 9606f781 9dd267e6; do prin
   184,104, with the matching `@src 5:16745:21138 "if (sig == IAmmCloseSwapServiceStEth.emergencyCloseSwapsStEth.selector) {…"`.
   ⇒ the comparison exists in the IR and is routed on chain, but its 4 bytes never reach the emitted code.
 
-**HYPOTHESIS (not established):** solc's codegen for a many-case `switch` orders the dispatch as a
-comparison tree (S45's `GT`-binary-search observation) whose pivots need not all be case values; a leaf
-reached by a single exact `eq` could then be the only place the value is materialised — and this
-behaviour would depend on where the key sorts. **UNKNOWN:** the actual mechanism; nothing in this tick
-distinguishes it from any other codegen artefact.
-
-**Next step (bounded, read-only):** one `debug_traceCall` with `structLogs` against a local anvil fork of
-block `0x197e910`, calldata `0xe4340da9`, from `0x…dEaD`, then read the value on the stack at the `EQ`
-that precedes the `IPOR_014` revert. That reads the compared constant directly instead of inferring it
-from byte presence. Foundry is not installed in this sandbox (`which cast` → empty).
+**RESOLVED (see §4):** these bullets were correct as measurements and wrong as an interpretation — the
+values *are* in the runtime, as `2^32 - selector`. The "105 constants" line above is really **193**
+left-aligned `bytes4` constants (103 positive selectors + 7 negated + 83 unresolved); the earlier 105
+came from a looser harvest that dropped the negated ones. No `debug_traceCall` is needed.
 
 ## 5. Impact — unchanged, and why
 
@@ -160,6 +215,7 @@ verdict stands. What this tick changes is the *evidence grade* of three earlier 
 | "the router source is the deployed code" | Sourcify `match`, unverified compile | **exact recompile match, 20,089 B, only the metadata hash differs** |
 | "the emergency selectors are routed" | behavioural, with hand-computed selectors that were wrong | behavioural **with compiler-derived selectors** + owner-identity differential |
 | "the gate is the router's `_onlyOwner`" | read from source | **measured**: revert class changes with `msg.sender` only |
+| "five dispatch keys are missing from the code" (S85/M-304) | recorded as UNKNOWN | **REFUTED as a phenomenon**: they are present as `2^32 - selector` (M-310) |
 
 ## 6. Method notes (binding, appended to the S85 set)
 
@@ -169,9 +225,14 @@ verdict stands. What this tick changes is the *evidence grade* of three earlier 
 27. The positive control for "routed" is an **identity differential**: the same calldata from the owner
     must change the revert class (here `IPOR_014` → delegate-call failure). Without it, `IPOR_014` alone
     cannot be told apart from a service-level revert.
-28. Byte presence of a selector is **not** a routing oracle under solc 0.8.26/viaIR: a key can be absent
-    from the runtime, absent from a fresh recompile of the verified source, present in the optimized IR,
-    and still dispatch exactly. Record `absent-from-code` as a lower bound, never as "unrouted".
+28. Byte presence of a selector is **not** a routing oracle under solc 0.8.26/viaIR — but the reason is
+    mundane: `sig == C` may be emitted as `iszero(add(sig, -C))`, so the runtime holds `2^32 - C`. Always
+    search **both** `C` and `2^32 - C` before recording a dispatch key as absent (harness:
+    `findings/harness/router-negated-constants.py`).
+30. To attribute a constant, do a **delta compile**: swap the source expression for a distinctive literal
+    and diff the runtime. A 4-byte diff whose new value is `2^32 - literal` identifies the arithmetic
+    immediately — that is how M-310 was closed, after three negative reductions (minimal contract,
+    100-case chain, batch call site) had ruled out the obvious causes.
 29. Re-verify a struct type against the **bundle's own `stdJsonInput`** compile (not the repo, not a
     hand-written tuple) before hashing anything.
 
@@ -184,6 +245,8 @@ verdict stands. What this tick changes is the *evidence grade* of three earlier 
 | `eth_getCode` impl (publicnode) + proxy + impl-slot | 3 | 0 |
 | Sourcify bundle fetch + solc 0.8.26 download + 3 compiles | 5 | 0 |
 | `router-dispatch-mechanism.py` (PUSH4 census + selector scan) | 2 | 0 |
+| `router-negated-constants.py` (constant census, negations resolved) | 1 | 0 |
+| local solc builds: full source, optimized IR, minimal repro, 100-case repro, batch repro, branch-delete delta, selector-swap delta | 7 | 0 |
 
 RPC notes: drpc returned **403 on `eth_getCode`** once this tick (the same failure S58 recorded) — the
 3-endpoint retry in `router-route-test.py` (drpc → publicnode → mevblocker) covered it; `eth.mevblocker.io`

@@ -2142,3 +2142,31 @@
   codegen question, not a vulnerability; (c) if the operator renews, the watch diff is the deliverable. Do NOT re-open:
   the router gate location (M-309b), the emergency-close fee/price treatment (M-306), the census count (M-297), the 23
   selector rows (M-299), the pause reading (M-303), the legacy numerator decomposition (M-302).
+- 2026-12-29T02:0xZ (tick s59, same tick, continued) | **M-310 RESOLVED (OBSERVED)**: the five "absent"
+  dispatch constants are **present in the runtime as two's complements**, `2^32 - selector`, because
+  `sig == C.selector` compiles to `iszero(add(sig, -C))`. `0xe4340da9 → 0x1bcbf257` (@0x1fce),
+  `0x4928bf86 → 0xb6d7407a` (@0x201f), `0xb0639519 → 0x4f9c6ae7` (@0x2070), `0xfb4c5519 → 0x04b3aae7`
+  (@0x20c1), `0x07b540e8 → 0xf84abf18` (@0x25cd). A full census of the runtime's left-aligned `bytes4`
+  `PUSH32` constants: **193 = 103 positive selectors + 7 negated selectors + 83 unresolved** (error
+  selectors, `0xffffffff`, calldata builders). The 7 negated keys also include
+  `IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration` (`0x2dbbdc5a`, stored `0xd24423a6`) and
+  `IAmmPoolsService.getAmmPoolServiceConfiguration` (`0xac861561`, stored `0x5379ea9f`) — both config
+  getters, never route-tested, inert. **How it was pinned:** a delta compile — replacing
+  `IAmmCloseSwapServiceStEth.emergencyCloseSwapsStEth.selector` with `bytes4(0x11111111)` produces a
+  same-size runtime differing in exactly 4 bytes, emitting `0xeeeeeeef = 2^32 - 0x11111111`; the original
+  byte at that offset is `0x1bcbf257 = 2^32 - 0xe4340da9`. Three reductions came first and all failed to
+  reproduce (minimal 4-selector contract 543 B, 100-case chain 10,919 B, and the same chain behind one
+  internal dispatcher called from both `fallback` and a batch loop 11,884 B — all kept the constants
+  positive), and deleting the five branches shrinks the runtime by 741 B (20,089 → 19,348), so the code is
+  real. ⇒ **the S85/M-304 "missing constants" phenomenon is REFUTED**; it was an artefact of my own scan
+  assumption, and the s58 source-map hit `PUSH32 f84abf18` was correct all along (as the negation).
+  Harness: `findings/harness/router-negated-constants.py`.
+- 2026-12-29T02:0xZ (tick s59, same tick, continued) | METHOD (binding, extends the s59 set): (30) to
+  attribute a constant in deployed code, do a **delta compile** — swap the source expression for a
+  distinctive literal and diff the runtime; a 4-byte diff whose new value is `2^32 - literal` identifies
+  the arithmetic at once. (31) Search **both** `C` and `2^32 - C` before recording any dispatch key as
+  absent; "constant absent from code" is never evidence of "unrouted".
+- 2026-12-29T02:0xZ (tick s59, same tick, continued) | Queued next (s60): watch only, plus optionally fill
+  the two negated config-getter rows (`0x2dbbdc5a`, `0xac861561`) with one `eth_call` each. No open
+  question remains in the router subsystem and no attacker-reachable entry point is left untested on the
+  12 in-scope contracts.
