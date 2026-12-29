@@ -2,47 +2,53 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s62 - s61 CLOSED the refill mechanism behind the exit wall (S88/M-312..314). No open question
-            in the router, the pools, or the exit wall. Work order for the next tick, in priority:
+next      : s63 - s62 = WATCH GREEN + the frozen span extended to 1,987 contiguous blocks + wall re-pinned
+            + a NUMERIC falsifier for the refill cadence. No open question in the router, the pools, or
+            the exit wall. Work order for the next tick, in priority:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s61 read: WATCH 0x197ea13 | all six terms 0 (raw: findings/snapshots/watch-s61-20261229T0244Z/).
+                s62 read: WATCH 0x197ea6f | all six terms 0 (raw: findings/snapshots/watch-s62-20261229T0302Z/).
                 GOTCHA: a fresh sandbox lacks pycryptodome -> 4/5 sub-harnesses die with ModuleNotFoundError:
                 Crypto and the WATCH line comes out EMPTY. `python3 -m pip install pycryptodome` first.
-            (2) The one thread left open by S88: identity of `0xf9039d4f49686f34936b6937d13bbbe413f910c4`
-                (7,706 B, holds 4.175581677827619131 wstETH, returns stETH to the vault) and the vault-side
-                selectors `0xbaae8abf` (wrap) / `0x244b0f6a` (return leg, tx.to 0x586d0bce...11c6, 8,551 B).
-                Both are OUT OF SCOPE (third-party Fusion surface) - spend at most one cheap read on it,
-                only if it can change payability. It cannot change the in-scope accounting, which is exact.
-            (3) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
+            (2) THE M-317 FALSIFIER (findings/S89-M-317, one command): `python3
+                findings/harness/steth-vault-idle-flow.py <span>` from block 26,733,168.
+                The only observed vault cycle: in 26,729,954 / out 26,730,004. Prediction if the cadence is
+                ~24 h: next pair at 26,737,154 / 26,737,204. REFUTED if (a) any vault transfer appears in
+                [26,733,168 .. 26,737,154) -> cadence shorter/event-driven, or (b) nothing by ~26,740,000
+                -> not periodic at all. Either branch is a real (non-payable) severity input for S28 s4.
+            (3) Identity of `0xf9039d4f49686f34936b6937d13bbbe413f910c4` / `0x586d0bce...11c6` stays OPEN and
+                OUT OF SCOPE (third-party Fusion surface, 4.175581677827619131 wstETH). Spend at most one
+                cheap read, only if it can change payability. It cannot: the in-scope accounting is exact.
+            (4) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
                 router gate location, the emergency-close fee/price treatment (S85/M-306), the census count
                 (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy
                 numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written (s55),
                 payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N obtainability
                 (s54/M-287), the approval class, the ledger census, the freeze reachability (S32/M-105,
-                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88).
-            (4) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
+                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88, S89/M-316).
+            (5) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
                 and a DIFFERENTIAL control; search both C and 2^32-C for a dispatch constant (M-310); an
                 EMPTY watch line is a dependency failure, not a chain read; a "rate" from spaced samples of a
-                stepped process is not a rate - read the event stream (S88 rule 32).
-updated   : tick s61 2026-12-29T02:4xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s61 = WATCH GREEN + THE EXIT WALL'S REFILL MECHANISM MEASURED.
-            (1) watch at 0x197ea13: all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; wiring
-                GREEN; coverage stETH 1.035303x, weETH 1.000000x, USDC 1.007651x, USDT 1.052686x.
-            (2) S88/M-312: over 24 h (7,200 blocks) the vault's stETH stream is exactly ONE in
-                (1.005178214101420497 from 0xf9039d4f...) and ONE out (1.003678851179417242 to the wstETH
-                contract) - a wrap/unwrap cycle, ~10 min apart; net +0.001499362922003238, idle delta
-                +0.001640327045924398, residual +0.000140964123921160 = rebase.
-            (3) S88/M-313: over the 6.3 h nearest head the vault is BYTE-FROZEN - 939 stETH transfers, 0
-                touching the vault, idle 2,252,404,742,230,677,845 wei at both endpoints. The buffer steps on
-                events (1 cycle / 24 h observed), it does not trickle; that is why M-096's spaced samples read
-                as a rate. Gives the S28 griefing HYPOTHESIS a measured timescale (hours). Still NOT PAYABLE.
-            (4) S88/M-314: wall re-pinned 1,957,764,669,653,640,688 ipstETH = 7.5011 % of supply
-                (S26 7.507 %, S30 7.508 %) - shrinking slowly as the rate outruns the buffer. weETH vault is
-                empty (totalAssets 0, withdraw reverts 0x24a01144 for 1 wei), so no weETH wall exists.
-            (5) no payable candidate; S28 engagement verdict unchanged.
+                stepped process is not a rate - read the event stream (S88 rule 32); do NOT publish a monotone
+                direction for the exit wall from spaced pins (S89/M-316: s61 -> s62 it ticked UP 2e-7).
+updated   : tick s62 2026-12-29T03:0xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s62 = WATCH GREEN + THE FROZEN SPAN EXTENDED + THE WALL RE-PINNED + A FALSIFIER.
+            (1) watch at 0x197ea6f (26,733,167): all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
+                WIRING GREEN; coverage stETH 1.035303x, weETH 1.000000x, USDC 1.007651x, USDT 1.052687x.
+            (2) S89/M-315b: the vault is byte-frozen across a CONTIGUOUS span [26,731,181 .. 26,733,168] =
+                1,987 blocks (6.62 h), 0 vault transfers; the 86-block window since the s61 pin (28 stETH
+                transfers) and the 600-block window (159) both have 0 touching the vault; idle
+                2,252,404,742,230,677,845 wei at every endpoint - and it did not grow, so no rebase landed.
+            (3) S89/M-316: wall 1,957,764,868,477,975,817 ipstETH = 7.5011 % of supply (bound
+                2,277,276,098,728,179,930, rate 1,163,202,045,043,642,822). Delta vs s61 = +198,824,335,162 wei
+                = 2.0e-7 -> the s61 "shrinking slowly" line is WITHDRAWN; only "~7.50 %, unchanged in substance"
+                is supported by spaced pins.
+            (4) S89/M-317: falsifiable prediction - if the refill cadence is ~24 h the next pair is at
+                26,737,154 / 26,737,204 (~13.3 h after head). Refutation branches recorded in next (2).
+            (5) cross-provider pin at 26,733,168: 2/3 providers, byte-equality PASS (mevblocker timeout =
+                unavailable, not zero). No payload candidate; S28 verdict unchanged.
 prior     : tick s60 2026-12-29T02:0xZ. s60 = WATCH GREEN + the last two negated dispatch keys
             route-tested (S87/M-311: 0x2dbbdc5a and 0xac861561 -> IPOR_017 for asset=0, IPOR_012 for the -1
             near-miss and 0xdeadbeef; identical from EOA and owner; neither getter works through the router's

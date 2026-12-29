@@ -2210,3 +2210,38 @@
   (out of scope, cannot change payability); (c) otherwise the deliverable is the watch diff. Do NOT re-open the
   router census (S87/M-311), the exit-wall payability (S28 §4, S88/M-313), or the freeze reachability
   (S32/M-105, S64 — REFUTED, margin 96.6 %).
+
+- 2026-12-29T03:1xZ (tick s62) | **M-315 (OBSERVED)**: watch green at a new head —
+  `WATCH 0x197ea6f | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0`,
+  24 paused / 52 not-paused of 76 (0 DISAGREE), WIRING GREEN, coverage stETH 1.035303x / weETH 1.000000x /
+  USDC 1.007651x / USDT 1.052687x. The only movement vs s61 is USDT coverage at the 6th decimal (1.052686 ->
+  1.052687) — print-precision drift, not a signal. Raw `findings/snapshots/watch-s62-20261229T0302Z/`.
+- 2026-12-29T03:1xZ (tick s62) | **M-315b (OBSERVED)**: the stETH AM vault is byte-frozen across a
+  **contiguous** span `[26,731,181 … 26,733,168]` = **1,987 blocks (6.62 h)**, **0** vault transfers
+  (86-block window since the s61 pin: 28 stETH transfers, 0 vault; 600-block window: 159 transfers, 0 vault);
+  idle `2,252,404,742,230,677,845` wei at every endpoint **and it did not grow**, so no Lido rebase landed in
+  the span. M-313's "steps, does not trickle" now rests on one continuous observation, not a single window.
+- 2026-12-29T03:1xZ (tick s62) | **M-316 (OBSERVED, supersedes part of M-314's prose)**: wall re-pinned at
+  head — bound `2,277,276,098,728,179,930`, rate `1,163,202,045,043,642,822`, supply
+  `26,099,860,015,917,816,652` ⇒ **`1,957,764,868,477,975,817` ipstETH = 7.5011 %** of supply. Δ vs s61 =
+  **+198,824,335,162 wei (+2.0e-7 ipstETH)**. **The s61 line "shrinking slowly as the rate outruns the buffer"
+  is WITHDRAWN**: with idle frozen, the ceiling moves on rate/supply rounding, and it moved UP this tick.
+  Only "≈7.50 % of supply, unchanged in substance across four pins" is supported.
+- 2026-12-29T03:1xZ (tick s62) | **M-317 (HYPOTHESIS, now falsifiable with a numeric trigger)**: the only
+  observed vault cycle is in-leg 26,729,954 / out-leg 26,730,004; at the s62 pin that is 10.6–10.8 h ago.
+  If the cadence is ~24 h the next pair lands at **26,737,154 / 26,737,204** (≈13.3 h after head). REFUTED if
+  (a) any vault transfer appears in `[26,733,168 … 26,737,154)` (cadence shorter / event-driven), or (b) nothing
+  by ≈26,740,000 (not periodic). One command settles it: `steth-vault-idle-flow.py <span>` from 26,733,168.
+  Impact ceiling: severity input for the S28 §4 griefing dwell time — cannot make anything payable.
+- 2026-12-29T03:1xZ (tick s62) | METHOD (binding, extends the set): (34) never publish a monotone direction
+  for a quantity derived from spaced pins — S89/M-316 is the counter-example (the "shrinking" ceiling rose by
+  2.0e-7 between two pins); (35) convert a cadence observation into a prediction with block numbers so the next
+  tick costs one command and either confirms or refutes it, instead of re-describing the same window.
+- 2026-12-29T03:1xZ (tick s62) | INFRA: fresh sandbox again lacked `pycryptodome` (installed 4.8.1 before the
+  watch — the s60 rule held). Cross-provider pin at block 26,733,168: `providers_ok=2/3`, byte-equality PASS
+  (drpc + publicnode identical digest `5f20ec6a0d52e112`), `rpc.mevblocker.io` timed out and is recorded as
+  unavailable, not as zero. drpc accepted two `eth_getLogs` windows (86 and 600 blocks) without a cap error.
+- 2026-12-29T03:1xZ (tick s62) | Queued next (s63): (a) watch; (b) the M-317 falsifier once the head passes
+  26,737,154–26,737,204; (c) the `0xf9039d4f…` / `0x586d0bce…` identity stays open and OUT OF SCOPE — one cheap
+  read at most, and it cannot change the in-scope accounting. Do NOT re-open the router census (S87/M-311), the
+  freeze reachability (S32/M-105, S64 — REFUTED), or the exit-wall payability (S28 §4, S88, S89/M-316).
