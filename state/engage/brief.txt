@@ -2,69 +2,87 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s65 - s64 = WATCH GREEN + THE PUBLISHED BOUND FOUND UNCONVERGED (M-323) + THE SENSOR PROVEN
-            (M-325). Work order for the next tick, in priority:
+next      : s66 - s65 = THE WALL IS A SHARED, THIRD-PARTY-DRAINED BUFFER (M-328), NOT A 24h REFILL CYCLE
+            (M-327). Work order for the next tick, in priority:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s64 read: WATCH 0x197eb30 | all six terms 0 (raw: findings/snapshots/watch-s64-20261229T0341Z/).
-                GOTCHA (third tick in a row): a fresh sandbox lacks pycryptodome -> sub-harnesses die with
+                s65 read: WATCH 0x197eb97 | all six terms 0 (raw: findings/snapshots/watch-s65-20261229T0402Z/).
+                GOTCHA (fourth tick in a row): a fresh sandbox lacks pycryptodome -> sub-harnesses die with
                 ModuleNotFoundError: Crypto and the WATCH line comes out EMPTY.
                 `python3 -m pip install pycryptodome` first.
-            (2) THE M-317 FALSIFIER (findings/S89/M-317, still open): `python3
-                findings/harness/steth-vault-idle-flow.py <head - 26733168>`. Prediction if the cadence is
-                ~24 h: next pair at 26,737,154 / 26,737,204. REFUTED if (a) any vault transfer appears in
-                [26,733,168 .. 26,737,154) -> cadence shorter/event-driven, or (b) nothing by ~26,740,000.
-                s64: 0 vault transfers since the 26,729,954/26,730,004 pair, AND the probe re-detected that
-                pair (n_in=n_out=1) -> the sensor is proven live, branch (a) not triggered.
-            (3) USE THE CONVERGED BOUND, NOT THE PUBLISHED ONE. Published 2,277,276,098,728,179,930 is an
-                artefact of `steps=24` (slack 1,847,743,988,038 wei). Converged bound at 26,733,264 AND
-                26,733,366 = 2,277,277,762,337,740,812 (width 1 wei, byte-identical 102 blocks apart).
-                Corrected gap 24,873,020,107,062,967; corrected ceiling 1,957,766,522,931,820,133 ipstETH
-                = 7.5011 %. Harness fixed (steps=80). The hard-coded constant inside
-                steth-vault-idle-flow.py is still the OLD value - label it stale in any future quote.
-            (4) M-319 gap identity stays UNKNOWN and is NOT worth more calls: getUnrealizedManagementFee()
-                is the only fee getter present (22-candidate selector scan, positive control passed), the
-                storage scan over slots 0..63 is inconclusive (namespaced layout - totalSupply was not
-                found either), and the gap is non-payable (third-party vault). Do not re-open without the
-                verified Fusion source.
-            (5) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
+            (2) THE WALL IS NOW A SHARED BUFFER — carry the mechanism, not the percentage. At 26,733,479 the
+                converged bound is 2,261,824,454,870,887,824 stETH => ceiling 1,944,481,712,340,834,284
+                ipstETH = 7.4502 % of supply (s64 7.5011 %). The -0.0509 pp move is 100 % attributable to a
+                THIRD-PARTY shareholder redeem of 0.015284522422841016 stETH (M-328, ERC-4337 UserOp ->
+                vault redeem(0xba087652), idle dropped byte-exactly). Treasury holds 1.589 % of vault shares
+                but can withdraw 101.1 % of total idle => the vault's withdraw bound is account-agnostic and
+                first-come-first-served. Any future quote of the wall MUST state (a) the pin, (b) that it is
+                a shared third-party pool, (c) that a third party can move it at gas cost.
+            (3) M-327 CORRECTION IN FORCE: over 49,806 blocks / 167.21 h the vault made 17 stETH transfers
+                (2.44 events/24h) of which 13 are <0.005 stETH dust and only 2 are substantial cycles
+                (0.105 @26,712,097 and 1.005 @26,729,954, ~6.7 days apart); net stETH -0.007798471340309688.
+                24 h is the EVENT cadence, not the REFILL cadence. Do NOT re-assert "1 cycle/24h refill".
+                Re-run with `python3 findings/harness/vault-flow-history.py 50000` (has the positive control).
+            (4) M-317 is now a WRONG-MODEL question, not a pending one (M-330): "next pair at
+                26,737,154/26,737,204" assumes pairs are the unit; 9 in / 8 out, 13 dust, median gap 2,334
+                blocks => next event likely ~26,735,800 and likely dust. Only re-test if a full 7-day window
+                is re-scanned (one command); do not spend a tick waiting for 26,737,154.
+            (5) M-329b NEW CONSTRAINT on the M-319 gap: the accepted bound EXCEEDS the vault's own stETH
+                balance by 24,704,235,063,050,995 wei, and withdraw(bound) still succeeds in eth_call => the
+                gap must be a REAL liquid stETH source held outside the vault address, not bookkeeping.
+                Excluded at the same block: authority() 0, treasury 0.025628, vault wstETH 0.0000605,
+                unrealized fee 90,227,935,757,229 (factor 274). Still UNKNOWN, still non-payable, still not
+                worth more calls without the verified Fusion source.
+            (6) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
                 router gate location, the emergency-close fee/price treatment (S85/M-306), the census count
                 (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy
                 numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written (s55),
                 payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N obtainability
                 (s54/M-287), the approval class, the ledger census, the freeze reachability (S32/M-105,
-                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88, S89/M-316),
-                and the S90 "gap = fee" question (M-319 - refuted twice, now with converged numbers).
-            (6) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
+                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88, S89/M-316,
+                S92 - third party, liveness only), and the S90 "gap = fee" question (M-319 - refuted twice).
+            (7) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
                 and a DIFFERENTIAL control; search both C and 2^32-C for a dispatch constant (M-310); an
                 EMPTY watch line is a dependency failure, not a chain read; a "rate" from spaced samples of
                 a stepped process is not a rate - read the event stream (S88 rule 32); do NOT publish a
                 monotone direction from spaced pins (S89/M-316); NEVER attribute a residual to a named
                 quantity without a same-block equality test (S90/M-319); a bisection must be run past its
-                bracket width (S91/M-323 - `steps=24` on 1..31e18 leaves 1.85e12 wei and returns a
-                byte-stable artefact); an event-window probe must include a known event as a positive
-                control (S91/M-325 - otherwise "0 transfers" cannot be told from a dead sensor).
-updated   : tick s64 2026-12-29T03:4xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s64 = WATCH GREEN + A PUBLISHED NUMBER FOUND UNCONVERGED + THE SENSOR PROVEN.
-            (1) watch at 0x197eb30 (26,733,360): all six terms 0; 24 paused / 52 not-paused of 76, 0
-                DISAGREE; WIRING GREEN; coverage byte-identical to s63 (stETH 1.035303x, weETH 1.000000x,
-                USDC 1.007651x, USDT 1.052687x).
-            (2) S91/M-323: the withdraw bound was never converged. `steps=24` on 1..31e18 stops with
-                1,847,743,988,038 wei of slack and returns 2,277,276,098,728,179,930 - byte-exactly the
-                published constant, at two different pins. Converged (width 1 wei) the bound is
-                2,277,277,762,337,740,812, identical at 26,733,264 and 26,733,366. Gap 24,873,020,107,062,967;
-                ceiling 1,957,766,522,931,820,133 ipstETH = 7.5011 %. Harness patched to steps=80.
-            (3) S91/M-325: the vault-flow window [26,729,563 .. 26,733,363] re-detected the known
-                wrap/unwrap pair (n_in=n_out=1) -> the "0 vault transfers" readings of s61-s63 are not a
-                dead sensor; still 0 transfers since 26,730,004; idle delta = net flow + 1 wei.
-            (4) S91/M-326: 22-candidate selector scan of the 22,333-byte vault runtime - only
-                getUnrealizedManagementFee() present (positive control passed); gap/fee = 3.21 same block.
-                Storage scan slots 0..63 found none of bound/gap/idle/totalAssets/totalSupply -> namespaced
-                layout, so the scan is inconclusive as a negative (recorded as such).
-            No payload candidate; S28 verdict unchanged.
-prior     : tick s63 = WATCH GREEN + the S88 "gap = fee" label WITHDRAWN (M-319) + the bound "re-derived
+                bracket width (S91/M-323); an event-window probe must include a known event as a positive
+                control (S91/M-325); a storage scan that fails to find a must-be-stored field is
+                inconclusive, not negative (S91/M-326); an EVENT COUNT is not a RATE of the quantity you
+                care about - separate the event cadence from the refill cadence and weigh by amount
+                (S92/M-327).
+updated   : tick s65 2026-12-29T04:0xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s65 = THE EXIT WALL IS A SHARED, THIRD-PARTY-DRAINED BUFFER, MEASURED.
+            (1) watch at 0x197eb97 (26,733,463): all six terms 0; 24 paused / 52 not-paused of 76, 0
+                DISAGREE; WIRING GREEN; coverage byte-identical to s64.
+            (2) S92/M-327: 7-day vault flow history (49,806 blocks / 167.21 h, 14,030 Transfer logs, 17
+                vault-involving, positive control FOUND). 2.44 events/24h BUT 13 of 17 are <0.005 stETH
+                dust, only 2 substantial cycles (0.105 @26,712,097 / 1.005 @26,729,954, ~6.7 days apart),
+                net stETH -0.007798471340309688. M-313's "1 cycle / 24 h" is the EVENT cadence, not the
+                refill cadence -> CORRECTED. The buffer is recycled, not replenished (167 h base).
+            (3) S92/M-328: a THIRD-PARTY vault shareholder redeemed 0.015284522422841016 stETH at
+                26,733,439 (ERC-4337 UserOp 0xdc0095f5... -> EntryPoint 0x5ff1... -> vault
+                redeem(0xba087652), receiver 0xc1032101...). Vault idle dropped byte-exactly by that
+                amount (2,252,404,742,230,677,845 -> 2,237,120,219,807,836,829). Treasury holds 1.589 % of
+                vault shares but its maxWithdraw is 101.1 % of the vault's entire idle => the withdraw
+                bound is account-agnostic, first-come-first-served, and third-party-drainable at gas cost.
+            (4) S92/M-329: wall re-pinned with the converged bracket at 26,733,479 -> bound
+                2,261,824,454,870,887,824 stETH, ceiling 1,944,481,712,340,834,284 ipstETH = 7.4502 % of
+                supply (s64 7.5011 %). The -0.0509 pp is 100 % the M-328 redeem.
+            (5) S92/M-329b: the accepted bound now EXCEEDS the vault's own stETH balance by
+                24,704,235,063,050,995 wei while withdraw(bound) still succeeds => the M-319 gap must be a
+                real liquid stETH source held outside the vault address. authority() 0, treasury
+                0.025628, vault wstETH 0.0000605, fee 90,227,935,757,229 (factor 274) all excluded.
+                M-319 identity stays UNKNOWN; non-payable.
+            (6) S92/M-330: M-317's "next pair at 26,737,154/26,737,204" is the wrong model (pairs are not
+                the unit; median gap 2,334 blocks; next event likely ~26,735,800 and likely dust).
+            No payload candidate; S28 verdict unchanged (third party, liveness only).
+prior     : tick s64 = WATCH GREEN + the withdraw bound found UNCONVERGED (M-323, steps=24 artefact;
+            converged 2,277,277,762,337,740,812) + the flow sensor proven with a positive control (M-325).
+            tick s63 = WATCH GREEN + the S88 "gap = fee" label WITHDRAWN (M-319) + the bound "re-derived
             live byte-identical" (M-320 - now known to be a reproducibility check of an unconverged
             algorithm, see M-323) + frozen span 2,084 blocks (M-321). tick s62 = watch + frozen span 1,987
             + wall re-pinned + the M-317 numeric falsifier. tick s61 = M-312/313/314 (24 h vault flow = one

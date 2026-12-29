@@ -1,0 +1,13 @@
+# vault stETH Transfer history | head 26733470 (0x197eb9e) | window [26727470 .. 26733470] = 6000 blocks | chunk 100
+# stETH Transfer logs in window: 2328 | involving the vault: 3 | chunk failures: 0
+# POSITIVE CONTROL known pair [26729954, 26730004] -> FOUND (sensor live)
+  #      block           ts  dir           amount_stETH                                 counterparty tx
+  1   26729954   1798474559   in   1.005178214101420497   0xf9039d4f49686f34936b6937d13bbbe413f910c4 0x907c7bcd799c9a01cda12dd981b62b9b8f929ce3addac5854512cd46ca6c946b
+  2   26730004   1798475171  out   1.003678851179417242   0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0 0x34676ee61253f89ae22a7949c2bcc8bf691641089de5e8c1139dc1cffb57bbd4
+  3   26733439   1798516691  out   0.015284522422841016   0xc10321017d442a3e44daf833104e0aad8f419ef2 0xdc0095f59d786906e646a95dd390b060cdc01a84e22d83c4dc793922d2536faf
+
+# events=3 span=3485 blocks / 42132 s (11.70 h)
+# inter-event blocks: min=50 med=3435 max=3435
+# inter-event secs  : min=612 med=41520 max=41520
+# observed rate = 6.15 vault-transfer events / 24 h (S88/M-313 hypothesis: 2.00)
+# predicted events for a 2/7200-block cadence over this span: 1.0 vs observed 3

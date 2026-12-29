@@ -1,0 +1,16 @@
+pin block       26733482
+ipstETH supply  26.09986001591782
+treasury LP     30.3594018282864 stETH
+rate (lp/supply) 1.163201711034878
+converged bound 2261824454870887824
+ceiling ipstETH 1944481712340834284 = 1.9444817123408342
+% of supply     7.450161461229797
+ceiling stETH   2.261824454870888
+--- vault shareholder 0xc1032
+vault totalSupply      178978.86502020838 shares
+vault totalAssets      1975.9916960882852 stETH
+treasury shares        2844.611436591448 shares
+0xc1032 shares         0.0 shares
+0xc1032 maxWithdraw    0.0 stETH
+0xc1032 maxRedeem      0.0 shares
+vault idle stETH       2.237120219807837

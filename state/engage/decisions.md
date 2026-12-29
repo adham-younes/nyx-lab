@@ -2329,3 +2329,55 @@
   `2,277,277,762,337,740,812` (converged), never the stale constant. Do NOT re-open the gap identity (M-326,
   out of scope), the router census (S87/M-311), the freeze reachability (S32/M-105, S64 — REFUTED), or the
   exit-wall payability (S28 §4).
+
+- 2026-12-29T04:0xZ (tick s65) | **M-327 (OBSERVED, CORRECTION)**: the vault's flow history over
+  **49,806 blocks / 167.21 h** is 17 stETH transfers (14,030 `Transfer` logs scanned, positive control
+  — the 26,729,954/26,730,004 pair — FOUND, 0 chunk failures): **2.44 events / 24 h**, but **13 of 17 are
+  < 0.005 stETH dust**, the median inter-event gap is **2,334 blocks ≈ 7.78 h**, and only **2** substantial
+  cycles exist in 7 days (0.105 @26,712,097/226 and 1.005 @26,729,954/30,004, ~6.7 days apart). Net stETH
+  **−0.007798471340309688**. **S88/M-313's "cadence 1 cycle / 24 h" is the EVENT cadence, not the REFILL
+  cadence** — corrected; the buffer is *recycled*, not replenished. S26/M-086 now rests on 167 h, not a
+  120-block sample. New harness `findings/harness/vault-flow-history.py` (100-block `getLogs` chunks; drpc
+  serves them 50k back, publicnode needs a token beyond ~10k).
+- 2026-12-29T04:0xZ (tick s65) | **M-328 (OBSERVED)**: the idle buffer is **SHARED and third-party
+  drainable**. Block 26,733,439: ERC-4337 UserOp `0xdc0095f5…` → EntryPoint `0x5ff1…2789` → vault
+  `redeem(0xba087652)` with shares `1,399,710,098,572,849,779`, receiver/owner
+  `0xc10321017d442a3e44daf833104e0aad8f419ef2`. Vault idle fell `2,252,404,742,230,677,845` →
+  `2,237,120,219,807,836,829` = **byte-exactly** the 0.015284522422841016 redeemed. Treasury holds
+  **1.589 %** of vault shares (2,844.61 of 178,978.87) yet its `maxWithdraw` is **101.1 % of the vault's
+  entire idle** ⇒ the withdraw bound is **account-agnostic and first-come-first-served**. INFERRED: any
+  shareholder can take the window at gas cost (redeem returns fair value), so IPOR LP exit liveness is
+  controllable by a third party — still NOT PAYABLE (third-party root cause, liveness-only impact, S28).
+- 2026-12-29T04:0xZ (tick s65) | **M-329 (OBSERVED)**: wall re-pinned at 26,733,479 with the converged
+  bracket (`steps=80`): bound `2,261,824,454,870,887,824` (width 1 wei), idle `2,237,120,219,807,836,829`,
+  gap `24,704,235,063,050,995`, ceiling **`1,944,481,712,340,834,284` ipstETH = 7.4502 %** of supply
+  (s64 7.5011 %). The **−0.0509 pp** move is 100 % attributable to the M-328 third-party redeem, not to any
+  IPOR-side action ⇒ IPOR's max single LP exit is a **linear function of a buffer third parties drain**,
+  not a stable protocol parameter. weETH leg unchanged (totalAssets 0, withdraw(1) → `0x24a01144`).
+- 2026-12-29T04:0xZ (tick s65) | **M-329b (OBSERVED, new constraint on M-319)**: the accepted bound now
+  **exceeds the vault's own stETH balance** by `24,704,235,063,050,995` wei, and `withdraw(bound)` still
+  **succeeds** in `eth_call` ⇒ the gap must be a **real liquid stETH source held outside the vault
+  address**, not a bookkeeping artefact. Excluded at the same block: `authority()` **0**, treasury
+  0.025628, vault wstETH 0.0000605, `getUnrealizedManagementFee()` 90,227,935,757,229 (factor **274**).
+  HYPOTHESIS: a vault-internal buffer/fee contract fronts it (shape of the recurring counterparties
+  `0x67725119…`, `0x399502b8…`, `0xf9039d4f…`). **M-319 identity stays UNKNOWN**; non-payable.
+- 2026-12-29T04:0xZ (tick s65) | **M-330 (OBSERVED)**: M-317's prediction ("next pair at 26,737,154 /
+  26,737,204") is the **wrong model**, not merely un-decided — pairs are not the unit (9 in / 8 out, 13
+  dust, median gap 2,334 blocks); the next transfer is more likely ≈26,735,800 and more likely dust than a
+  1 stETH cycle. M-317 stays OPEN with a corrected prediction; it no longer gates any decision.
+- 2026-12-29T04:0xZ (tick s65) | METHOD (binding, extends the set): (41) **an event count is not a rate of
+  the quantity you care about** — separate the event cadence from the refill cadence and weight by amount,
+  else 13 dust transfers masquerade as "daily refills" (S92/M-327); (42) **a capacity that a third party
+  can move is not a parameter** — before publishing "X % of supply" as a protocol property, check who can
+  change it and by how much (7.5011 % → 7.4502 % in one third-party redeem, S92/M-328/M-329); (43) **when
+  an accepted bound exceeds the asset balance, the gap is a real liquidity source** — arithmetic that
+  "cannot be paid" is evidence about hidden state, not a rounding artefact (S92/M-329b).
+- 2026-12-29T04:0xZ (tick s65) | INFRA: drpc free plan caps `eth_getLogs` at **100 blocks** (code 35) but
+  serves those chunks **50,000 blocks deep** (500 chunks, 53 s, 0 failures); publicnode refuses archive
+  ranges without a token; `vault-exit-wall-probe.py` idle sampling still 403s beyond ~60 blocks back.
+  Fresh sandbox again lacked `pycryptodome` (fourth tick in a row) — install before the watch.
+- 2026-12-29T04:0xZ (tick s65) | Queued next (s66): (a) watch; (b) carry the wall as a **shared buffer**
+  with pin + third-party attribution, never as a bare percentage; (c) re-run
+  `vault-flow-history.py 50000` if a fresh flow datapoint is wanted (one command, self-controlled). Do NOT
+  re-open the gap identity (M-329b constraint recorded, needs the Fusion source), the router census
+  (S87/M-311), the freeze reachability (S32/M-105, S64 — REFUTED), or the exit-wall payability (S28 §4).
