@@ -1869,3 +1869,53 @@
   (c) idle liquidity vs the SOAP receivable at 19,468,269 (the only payability question left in that era).
   Do NOT re-open: close-write rule (now explained, M-284/M-286), approval class, ledger census,
   rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens, identities, freeze class, close-driven gap.
+
+- 2026-12-29T00:13Z (tick s55) | s55 = **A CLOSE MOVES THE BALANCE AND THE SOAP BY THE SAME WEI AMOUNT**
+  (M-290, findings/S82-CLOSE-DELTA-AND-PAYABILITY.md). 66/156 legacy stETH closes measured (3 pins each:
+  b-1, b, b+1; the other 93 hit HTTP 429 and are carried to s56 as census completion, not as an open
+  hypothesis). `|dsoap|/|dGLPB|` p10 0.455088 / **p50 0.999992** / p90 1.000461 / max 1.056242; same sign
+  64/66; `dGLPB==0` 0/66 and `dsoap==0` 0/66. Therefore `dN = dGLPB - dsoap` is ~0: `|dN|/N` p50 **0 ppm**,
+  p90 5 ppm, p99/max 3,420 ppm @18,854,392 (the close that removed 5,380.9 stETH of RF notional and paid
+  6.63 stETH of collateral). Drift control: `|dsoap_close|/|dsoap_drift|` p50 **21,755×**, min 19×.
+  **INFERRED (structural): a close pays out exactly the SOAP delta, so `soap` IS the cash the treasury will
+  pay (or receive) at settlement and `N = GLPB - soap` is the pool's true NAV. S76/M-265's "carried vs
+  written" is dissolved a second time, now in the legacy era: `N` is CONSERVED by a close, and S79's
+  "snaps when the book empties" is the `soap = 0` special case (M-286).** No accounting defect exists here.
+- 2026-12-29T00:13Z (tick s55) | M-291/M-292/M-293 (same finding): the +5,350 ppm worst legacy overpay IS
+  reachable and IS cash-backed, and is still not payable. (a) `redeemFromAmmPoolStEth` 0x0d2ef998 (returns
+  void) is LIVE at 19,468,269 — with an ipstETH `_balances` state override the redeem succeeds, and 1 wei
+  short of the amount reverts `IPOR_403`, so the balance check is real; ceiling = 509.048852291064788222
+  ipstETH (gross 515.008204036568749534) ok, +1 wei `BALANCE_EXCEEDED`; the whole book (487.553 stETH
+  gross) is inside the ceiling. (b) At that pin `float = 512.507777541091955926` > `N = 487.553188886483235115`,
+  legacy AM stETH = 0, `maxWithdraw`/`convertToAssets` revert (pre-ERC-4626 proxy) => the receivable was
+  100 % cash-backed; cash does not bind. (c) The 0.5 % fee does: gross premium 2.608595 stETH vs fee
+  2.437766 => **net 0.170829 stETH = 350 ppm**, the absolute ceiling of the entire legacy era.
+  **CORRECTION: S81/M-289's "≈35 ppm net" is a factor-of-10 slip; it is 350 ppm (0.035 %).** The ceiling at
+  509.0488 is NOT wei-tight to `float` (net 512.433163 vs float 512.507778, slack 0.0746 stETH) — binding
+  rule UNKNOWN, recorded as measured. **No payable candidate; S28 verdict unchanged.**
+- 2026-12-29T00:13Z (tick s55) | M-293: the deposit side is FEE-FREE while the redeem side is 5,000 ppm, so
+  the only asymmetric channel is "deposit into a deep mark-down, exit at fair value", keeping `|ppm|-5,000`.
+  At the head-era ceiling (214 ppm, S79/M-278) that is **-4,786 ppm (negative)**; in the legacy era it peaked
+  at ~+1.09 % of the deposit (15,930 - 5,000 ppm; 7/66 closes exceed the fee after the close and ALL 7 are in
+  the underpay direction, worst -15,930 ppm @19,276,503). That is LP-to-LP dilution inside a 2023 deployment,
+  and per M-290 it is compensation for taking on the open book's mark-to-market, not free money.
+- 2026-12-29T00:13Z (tick s55) | METHOD (binding): (12) a "carried vs written" question about a derived
+  quantity is answered by measuring BOTH inputs at the event — `dsoap` vs `dGLPB` at the same block plus a
+  neighbour-block drift control turns a dichotomy into an identity; (13) test reachability before pricing a
+  mispricing — a reverting lens getter is not a closed value surface, simulate the state-changing entry point
+  with a balance override (1-wei-short balance => `IPOR_403` proves the path is live); (14) recompute every
+  quoted "X ppm net" (S81's 35 was 350).
+- 2026-12-29T00:13Z (tick s55) | INFRA: publicnode now requires a personal token for archive `eth_call`
+  (`-32602 "Archive requests require a personal token"`); archive-capable set used = eth.drpc.org,
+  rpc.mevblocker.io, eth-mainnet.public.blastapi.io. `eth_call` state overrides DO work on drpc at archive
+  pins (verified by reading `balanceOf` back with the override applied). 6 threads against 3 endpoints
+  triggers 429 after ~1,100 calls; a 4-call measure (drop the lens + book reads, both useless in the legacy
+  era) is the fix for s56.
+- 2026-12-29T00:13Z (tick s55) | Queued next (s56): (a) finish the 93-block retry so the 156-close census is
+  exact (mechanical, no new hypothesis); (b) attribute the 21 unknown-selector legacy rows
+  (0x1b3fbad4 / 0xf41ee124 / 0x6d19dd64) + the Safe/ERC-20-nested rows — the last open item of S81;
+  (c) after that the legacy era is CLOSED and remaining ticks go to head-era surfaces only.
+  Do NOT re-open: close-write rule, carried-vs-written, "the SOAP mark is a lens defect" (now refuted by
+  M-290: the close pays the SOAP exactly), legacy N obtainability, payability of the legacy ppm
+  (0.171 stETH ceiling), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, identities,
+  freeze class, close-driven exit gap.

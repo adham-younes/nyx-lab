@@ -2,16 +2,33 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s55 - (1) re-run the 156-close two-column test WITH SOAP DELTAS (dsoap vs dGLPB) to separate
-            "the close moved the balance" from "the close moved the indicators" (legacy-era carried-vs-written,
-            now unambiguous because N = GLPB - soap is proven wei-exact). (2) idle treasury liquidity vs the
-            SOAP receivable at 19,468,269 (max overpay close, +5,350 ppm) - the only payability question left
-            in that era. (3) attribute the 21 unknown-selector legacy closes (0x1b3fbad4/0xf41ee124/0x6d19dd64)
-            + the Safe/transfer-nested rows; finish the per-window census retry so 156 is exact-and-closed.
-            Do NOT re-open: close-write rule (EXPLAINED s54: gap == soap), approval class, ledger census,
-            rebase-vs-flow, head-era rounding/lens, legacy bucket-vs-lens, identities, freeze class,
-            close-driven exit gap, "legacy N unobtainable" (WITHDRAWN s54).
-updated   : tick s54 2026-12-28T06:30Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+next      : s56 - (1) finish the 93-block retry of the s55 close-delta run so the 156-close census is
+            exact-and-closed (mechanical; use a 4-call measure - drop the lens + book reads, both useless in
+            the legacy era - and <=3 threads, see the 429 note in decisions.md). (2) attribute the 21
+            unknown-selector legacy closes (0x1b3fbad4/0xf41ee124/0x6d19dd64) + the Safe/transfer-nested rows
+            - the last open item of S81. (3) after (1)+(2) the LEGACY ERA IS CLOSED and ticks go to head-era
+            surfaces only (watch + any selector reachable while openSwap* is paused IPOR_012).
+            Do NOT re-open: close-write rule (EXPLAINED s54: gap == soap), carried-vs-written (DISSOLVED s55:
+            a close moves GLPB and soap by the same wei amount, N is conserved), "the SOAP mark is a lens
+            defect" (REFUTED s55: the close pays the SOAP exactly - it is the book's mark-to-market),
+            payability of the legacy ppm (CEILING 0.171 stETH, s55/M-292), legacy N obtainability (s54/M-287),
+            approval class, ledger census,
+updated   : tick s55 2026-12-29T00:13Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s55 = A CLOSE MOVES THE BALANCE AND THE SOAP BY
+            THE SAME WEI AMOUNT. 66/156 legacy stETH closes measured at b-1/b/b+1: |dsoap|/|dGLPB| p50
+            0.999992 (p10 0.455, p90 1.0005), same sign 64/66, so dN = dGLPB - dsoap ~ 0 -> |dN|/N p50 0 ppm,
+            p90 5 ppm, max 3,420 ppm @18,854,392; drift control |dsoap_close|/|dsoap_drift| p50 21,755x
+            (M-290). INFERRED: a close pays out exactly the SOAP delta, so soap IS the cash settled at close
+            and N = GLPB - soap is the pool's true NAV -> the S79 "stale lens" language describes correct
+            accounting, and S76/M-265's carried-vs-written is dissolved in the legacy era too (M-290). The
+            worst legacy overpay (+5,350 ppm @19,468,269) is REACHABLE (redeemFromAmmPoolStEth live: success
+            with an ipstETH balance override, IPOR_403 at 1 wei short, ceiling 509.0488 ipstETH then
+            BALANCE_EXCEEDED - M-291) and 100% CASH-BACKED (float 512.508 > N 487.553 - M-292), but the 0.5%
+            fee eats it: net 0.170829 stETH = 350 ppm, the era's absolute ceiling (M-292). CORRECTION:
+            S81/M-289's "~35 ppm net" is 350 ppm (factor-of-10 slip). Deposit is fee-free while redeem is
+            5,000 ppm, so the only asymmetric channel keeps |ppm|-5,000 = -4,786 ppm at the head-era 214 ppm
+            ceiling (M-293). No payable candidate; S28 verdict unchanged (M-290..M-293).
+prev      : tick s54 2026-12-28T06:30Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
             file position, see the clock note in decisions.md). s54 = THE THIRD TERM IS SOAP: the deployed lens
             (AmmPoolsLensBaseV1 0xce96800a, Sourcify full match) is N = GLPB - soap, rate = division(N*1e18,
             supply); an ABDK-quad port reproduces the deployed rate TO THE WEI at 2 head pins, including a
@@ -27,7 +44,6 @@ updated   : tick s54 2026-12-28T06:30Z (sandbox clock; earlier tick stamps run ~
             "214 ppm / 23x" is era-local ([24.926M -> head]) only. No payable candidate; S28 verdict unchanged
             (M-289).
 
-prev      : tick s53 2026-12-28T05:40Z (sandbox clock; earlier tick stamps run ~2h ahead - order by
             file position, see the clock note in decisions.md). (POST-WINDOW read-only. s53 = the S79 open item
             "pre-23.88M closes unenumerated" measured: 156 in-scope stETH closes under a predecessor impl set,
             legacy book readable, legacy N missing. Detail in findings/S80-PRE-ERA-UPGRADE-AND-LEGACY-CLOSES.md

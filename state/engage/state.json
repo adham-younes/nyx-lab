@@ -2500,5 +2500,90 @@
    "11. eth_blockNumber is not a head pin - drpc reported 0x197d20a while its archive layer answered -32000 'header not found' for 0x197d1ff"
   ],
   "next": "s55: (1) re-run the 156-close test with soap deltas (dsoap vs dGLPB) to separate 'the close moved the balance' from 'the close moved the indicators'; (2) attribute the 21 unknown-selector legacy rows + Safe/ERC-20-nested rows; (3) idle liquidity vs SOAP receivable at 19,468,269 - the only payability question left in that era."
+ },
+ "s55_close_delta_payability": {
+  "tick": "s55",
+  "stage": "post_window_readonly",
+  "head_block": 26735344,
+  "head_hex": "0x197e6f0",
+  "head_at_end": 26735398,
+  "rpc": {
+   "call": "https://eth.drpc.org",
+   "logs": "https://rpc.mevblocker.io",
+   "cross": "https://eth-mainnet.public.blastapi.io"
+  },
+  "finding": "findings/S82-CLOSE-DELTA-AND-PAYABILITY.md",
+  "harness": [
+   "findings/harness/legacy-close-delta.py",
+   "findings/harness/legacy-soap-payability.py",
+   "findings/harness/legacy-redeem-sim.py"
+  ],
+  "raw": "findings/snapshots/legacy-close-delta-20261229T0006Z/",
+  "verdict": "no payable candidate; S28 verdict unchanged; the SOAP term is the pool's settlement cash (mark-to-market of the open book), not a lens defect",
+  "M-290_close_moves_both": {
+   "kind": "OBSERVED",
+   "n_closes": 66,
+   "n_target": 156,
+   "note": "93 blocks hit HTTP 429; retry carried to s56 as census completion",
+   "dominant_balance": 42,
+   "dominant_indicator": 24,
+   "same_sign": "64/66",
+   "dglpb_zero": 0,
+   "dsoap_zero": 0,
+   "ratio_dsoap_over_dglpb": {
+    "p10": 0.455088,
+    "p50": 0.999992,
+    "p90": 1.000461,
+    "max": 1.056242
+   },
+   "abs_dn_over_n_ppm": {
+    "p50": 0,
+    "p90": 5,
+    "p99": 3420,
+    "max": 3420,
+    "at": 18854392
+   },
+   "max_abs_dn_wei": 6376033426779855142,
+   "soap_shrank": 44,
+   "soap_grew": 22,
+   "drift_ratio_p50": 21755.1,
+   "drift_ratio_min": 19.1,
+   "claim": "a closeSwapsStEth moves GLPB and soap by the same wei amount, so N=GLPB-soap is CONSERVED by a close (|dN|/N p50 0 ppm, p90 5 ppm); the close pays out exactly the SOAP delta => soap is the cash the treasury settles at close and N is the pool's true NAV"
+  },
+  "M-291_redeem_reachable": {
+   "kind": "OBSERVED",
+   "claim": "redeemFromAmmPoolStEth 0x0d2ef998 (void return) is LIVE at 19,468,269 through the in-scope router: success with an ipstETH _balances (slot 2) state override, IPOR_403 when 1 wei short; ceiling 509.048852291064788222 ipstETH (gross 515.008204036568749534) ok, +1 wei BALANCE_EXCEEDED; the whole book (487.553 stETH gross) is inside the ceiling",
+   "binding_rule": "UNKNOWN - net payout at the ceiling (512.433163) is 0.0746 stETH below float (512.507778), so the gate is not wei-tight to the float"
+  },
+  "M-292_cash_backed": {
+   "kind": "OBSERVED",
+   "pin": 19468269,
+   "glpb": 484944593881570471678,
+   "soap": -2608595004912763437,
+   "n": 487553188886483235115,
+   "supply": 481911529346996796026,
+   "overclaim_ppm": 5350,
+   "treasury_float": 512507777541091955926,
+   "legacy_am_steth": 0,
+   "legacy_am_maxwithdraw": "revert (pre-ERC-4626 171 B proxy)",
+   "gross_premium": 2608595004912763437,
+   "fee_0_5pct": 2437765944432416175,
+   "net_premium_wei": 170829060480347262,
+   "net_premium_ppm": 350,
+   "era_absolute_ceiling": "~0.171 stETH at the worst pin in the era"
+  },
+  "M-293_deposit_fee_asymmetry": {
+   "kind": "OBSERVED/INFERRED",
+   "claim": "deposit is fee-free, redeem is 5,000 ppm; the only asymmetric channel keeps |ppm|-5,000 => -4,786 ppm at the head-era 214 ppm ceiling (negative), +1.09% of deposit at the legacy peak (15,930-5,000). 7/66 closes exceed the fee after the close and all 7 are underpay-direction (worst -15,930 ppm @19,276,503)"
+  },
+  "corrections": [
+   "S81/M-289 '~35 ppm net' -> 350 ppm (factor-of-10 slip)"
+  ],
+  "method": [
+   "12. answer a carried-vs-written question by measuring BOTH inputs at the event, with a neighbour-block drift control",
+   "13. test reachability before pricing a mispricing: simulate the state-changing entry point with a balance override",
+   "14. recompute every quoted 'X ppm net'"
+  ],
+  "next": "s56: (a) finish the 93-block retry so the 156-close census is exact (4-call measure, drop lens+book); (b) attribute the 21 unknown-selector legacy rows (0x1b3fbad4/0xf41ee124/0x6d19dd64) + Safe/ERC-20-nested rows; (c) then the legacy era is closed and ticks go to head-era surfaces only"
  }
 }
