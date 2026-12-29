@@ -2,36 +2,45 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s60 - NO OPEN QUESTION IN THE ROUTER SUBSYSTEM. The router is pinned to an EXACT compile
-            match, its emergency selectors are corrected, its gate is MEASURED, and M-310 (the "constants
-            missing from the code") is RESOLVED: they are stored as 2^32 - selector.
+next      : s61 - ROUTER DISPATCH CENSUS IS NOW FULLY ROUTE-TESTED; no open question in the router.
             (1) the per-tick watch is ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote the line in the answer.
-                s59 read: WATCH 0x197e8df | all six terms 0 (raw: findings/snapshots/watch-s59-20261229T0142Z/).
-            (2) M-310 IS CLOSED (this tick): the five "absent" dispatch constants are present as
-                two's complements, 2^32 - selector (0xe4340da9 -> 0x1bcbf257, 0x4928bf86 -> 0xb6d7407a,
-                0xb0639519 -> 0x4f9c6ae7, 0xfb4c5519 -> 0x04b3aae7, 0x07b540e8 -> 0xf84abf18), because
-                `sig == C.selector` compiles to iszero(add(sig, -C)). The runtime census is 193 left-aligned
-                bytes4 constants = 103 positive selectors + 7 negated + 83 unresolved. Nothing is missing
-                from the code and no tracer is needed. Harness: findings/harness/router-negated-constants.py.
-                Optional bookkeeping only: two further negated keys were never route-tested,
-                0x2dbbdc5a (IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration) and 0xac861561
-                (IAmmPoolsService.getAmmPoolServiceConfiguration) - both config getters, one call each.
-            (3) do NOT re-open: the router gate location (M-309b, now measured with an owner-identity
+                emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
+                s60 read: WATCH 0x197e953 | all six terms 0 (raw: findings/snapshots/watch-s60-20261229T0205Z/).
+                FIRST-RUN GOTCHA: a fresh sandbox lacks pycryptodome; 4/5 sub-harnesses die with
+                ModuleNotFoundError: Crypto and the WATCH line comes out EMPTY. `python3 -m pip install
+                pycryptodome` then re-run before trusting the line (an empty WATCH is a dep failure, not a read).
+            (2) s60 CLOSED the last two negated keys (S87): 0x2dbbdc5a (IAmmOpenSwapLens.getAmmOpenSwap
+                ServicePoolConfiguration) and 0xac861561 (IAmmPoolsService.getAmmPoolServiceConfiguration)
+                are genuine router dispatch keys - asset=0 returns IPOR_017 (service check) vs the -1
+                near-miss and 0xdeadbeef returning IPOR_012. Neither getter works through the router
+                (delegatecall reads the router's empty config storage) - expected, benign, not a finding.
+                All 7 negated keys are now route-tested (5 in M-309b, these 2 in S87).
+            (3) do NOT re-open: the router gate location (M-309b, measured with an owner-identity
                 differential), the emergency-close fee/price treatment (S85/M-306), the census count
                 (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy
                 numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written
                 (s55), payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N
                 obtainability (s54/M-287), the approval class, the ledger census, and "router.paused()
                 -> IPOR_012 proves swaps are paused" (REFUTED s57/M-303).
-            (4) two method rules added this tick: a route test must use selectors from the compiler's
-                `evm.methodIdentifiers` (CloseSwapRiskIndicatorsInput is NESTED - a hand-built tuple
-                produced five convincing IPOR_012 verdicts across s58 and s59), and the positive control
-                for "routed" is an IDENTITY DIFFERENTIAL (same calldata from the owner must change the
-                revert class), not the revert string alone.
-updated   : tick s59 2026-12-29T02:0xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            (4) method rules in force: a route test must use selectors from the compiler's
+                `evm.methodIdentifiers`; the positive control for "routed" is a DIFFERENTIAL (a near-miss
+                selector or the owner identity must change the revert class), not the revert string alone;
+                search both C and 2^32-C for any dispatch constant.
+updated   : tick s60 2026-12-29T02:0xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s60 = WATCH GREEN + LAST TWO NEGATED KEYS ROUTE-TESTED.
+            (1) standing watch at block 26,732,883 (0x197e953): WATCH 0x197e953 | impl_drift=0 wiring_drift=0
+            soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; 24 paused / 52 not-paused of 76,
+            0 DISAGREE; stETH coverage 1.035303x. (First run failed on missing pycryptodome -> empty WATCH;
+            reinstalled and re-ran clean.)
+            (2) S87: the two negated dispatch keys never route-tested are MEASURED routes (asset=0 -> IPOR_017,
+            near-miss -1 -> IPOR_012, 0xdeadbeef -> IPOR_012, identical from EOA and owner). Both are
+            service-local config getters that revert through the router's delegatecall (empty router storage) -
+            expected, benign, no finding. Harness: findings/harness/router-negated-route-test.py.
+            (3) no payable candidate; S28 engagement verdict unchanged.
+
+prior     : tick s59 2026-12-29T02:0xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
             file position, see the clock note in decisions.md). s59 = EXACT COMPILE MATCH, CORRECTED
             EMERGENCY SELECTORS, MEASURED GATE, AND M-310 RESOLVED.
             (1) M-308: recompiled the Sourcify bundle's own stdJsonInput with solc 0.8.26 (runs=1e6,

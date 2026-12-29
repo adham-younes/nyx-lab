@@ -1,0 +1,17 @@
+# router 0x16d104009964e694761C0bf09d7Be49B7E3C26fd block=0x197e954 (26732884)
+## from EOA 0x..dEaD
+   0xac861561  getAmmPoolServiceConfiguration(USDC)           -> REVERT Error(Address: low-level delegate call failed)
+   0xac861561  getAmmPoolServiceConfiguration(0)              -> REVERT Error(IPOR_017)
+   0x2dbbdc5a  getAmmOpenSwapServicePoolConfiguration(USDC)   -> REVERT Error(Address: low-level delegate call failed)
+   0x2dbbdc5a  getAmmOpenSwapServicePoolConfiguration(0)      -> REVERT Error(IPOR_017)
+   0xdeadbeef  CONTROL deadbeef                               -> REVERT Error(IPOR_012)
+## from OWNER 0xD92E
+   0xac861561  getAmmPoolServiceConfiguration(USDC)           -> REVERT Error(Address: low-level delegate call failed)
+   0xac861561  getAmmPoolServiceConfiguration(0)              -> REVERT Error(IPOR_017)
+   0x2dbbdc5a  getAmmOpenSwapServicePoolConfiguration(USDC)   -> REVERT Error(Address: low-level delegate call failed)
+   0x2dbbdc5a  getAmmOpenSwapServicePoolConfiguration(0)      -> REVERT Error(IPOR_017)
+   0xdeadbeef  CONTROL deadbeef                               -> REVERT Error(IPOR_012)
+## arg-length control (same 32-byte USDC arg, unrouted / near-miss selectors)
+   0xdeadbeef +arg -> REVERT Error(IPOR_012)
+   0xac861560 +arg -> REVERT Error(IPOR_012)
+   0x2dbbdc59 +arg -> REVERT Error(IPOR_012)
