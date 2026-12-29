@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T01:4xZ",
+ "updated": "2026-12-29T01:5xZ (tick s59; sandbox clock ~2h ahead of the tick stamps, order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -363,9 +363,14 @@
    "status": "done",
    "note": "folded into s56_close_census_exact (S83/M-299)",
    "at": "2026-12-29T00:5xZ"
+  },
+  "s59_router_route": {
+   "status": "done",
+   "note": "M-308 exact compile match of the router; M-309 corrected emergency selectors (nested struct); M-309b route matrix with owner differential; M-310 absent-constant anomaly recorded as UNKNOWN",
+   "at": "2026-12-29T01:5xZ"
   }
  },
- "next": "s57: the LEGACY ERA IS CLOSED (census exact 165 closes/163 blocks, M-297/M-298; selectors attributed M-299). Remaining ticks go to HEAD-ERA surfaces only: (1) the standing watch (impl slots, ipToken keccaks, paused IPOR_012, coverage, exit wall) on every tick; (2) any selector reachable while openSwap* is paused IPOR_012 - enumerate the live write surface and test each entry point for a balance/accounting asymmetry with a state-override simulation (the M-291 method); (3) the weETH/DAI lanes, which have never had a close-delta census. Do NOT re-open: close-write rule, carried-vs-written, SOAP-mark-is-a-lens-defect (refuted M-290), legacy N obtainability, payability of the legacy ppm (0.171 stETH ceiling), approval class, ledger census, rebase-vs-flow, head-era rounding/lens, identities, freeze class, close-driven exit gap, and the census count itself (exact, M-297).",
+ "next": "s60: the HEAD-ERA READ SURFACE stays exhausted; the s59 tick added three evidence upgrades and one open UNKNOWN. (1) per-tick watch, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>` \u2014 quote the `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree= emerg_not_owner=` line; any non-zero term is the alarm. (2) the only open question left in the router subsystem is M-310: WHY five dispatch constants (0xe4340da9, 0x4928bf86, 0xb0639519, 0xfb4c5519, 0x07b540e8) are absent from the runtime while routing exactly \u2014 settle it with one debug_traceCall structLogs on an anvil fork (read the compared value off the stack). It is a codegen question, not a vulnerability: the branch is owner-gated (measured). (3) if the operator renews, re-run the watch and diff; there is no untested attacker-reachable entry point on the 12 in-scope contracts. Do NOT re-open: the emergency-close fee/price treatment (S85/M-306), the router gate location (now MEASURED, M-309b), the census count (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy numerator decomposition (S82/M-302). Route tests must use compiler-derived selectors and an identity differential (method notes 26-27).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -2695,5 +2700,50 @@
    "21. a revert naming a routing error (IPOR_012) says nothing about the state under test; a standing pause claim needs the storage flag and the paused(bytes4) getter"
   ],
   "next": "s58: (1) re-run head-soap-four-pool.py every tick so soap==0 stays an observation; (2) service-side emergency-close branch read (forward-looking, non-payable); (3) no in-scope read surface left unmeasured - remaining risk needs a live book (openSwap* paused) or governance (owner-gated)"
+ },
+ "s59_router_route": {
+  "status": "measured",
+  "M-308_exact_compile_match": {
+   "bundle": "Sourcify v2 1/0xcc735caf5354415308dbd826e9734a70b69461d6 runtimeMatch=match, solc 0.8.26+commit.8a97fa7a, optimizer runs=1000000, viaIR=true, cancun, 43 sources",
+   "live_runtime_bytes": 20089,
+   "live_sha256_prefix": "8c304de5d45c8598",
+   "recompiled_bytes": 20089,
+   "diff_after_masking_68_immutable_words": 32,
+   "diff_offsets": "20046-20077 (inside the 53-byte CBOR metadata tail starting at 20036)",
+   "verdict": "the deployed router runtime is exactly the verified source, metadata hash aside \u2014 first exact compile match of the engagement"
+  },
+  "M-309_corrected_selectors": {
+   "note": "AmmTypes.CloseSwapRiskIndicatorsInput is NESTED (two RiskIndicatorsInputs of 8 fields) \u2014 S85/M-304 hand-computed values were wrong",
+   "emergencyCloseSwapsStEth": "0xe4340da9",
+   "emergencyCloseSwapsUsdt": "0x4928bf86",
+   "emergencyCloseSwapsUsdc": "0xb0639519",
+   "emergencyCloseSwapsDai": "0xfb4c5519",
+   "getIpTokenExchangeRate": "0x07b540e8",
+   "closeSwapsStEth": "0x9606f781",
+   "transferToTreasury": "0x9dd267e6"
+  },
+  "M-309b_route_matrix": {
+   "block": "0x197e910 (26732816)",
+   "from_eoa": "0x000000000000000000000000000000000000dEaD",
+   "from_owner": "0xD92E9F039E4189c342b4067Cc61f5d063960d248 (read-only eth_call, no tx)",
+   "emergency_from_eoa": "4/4 Error(IPOR_014)",
+   "emergency_from_owner": "4/4 Error(Address: low-level delegate call failed) \u2014 router gate passed, service delegatecalled",
+   "control_deadbeef": "Error(IPOR_012) from both identities",
+   "near_misses": "0xe4340da8, 0xe4340000, 0xa90d34e4, 0x9606f780, 0x9dd267e5 -> all IPOR_012 (exact 4-byte match required)"
+  },
+  "M-310_absent_constants_anomaly": {
+   "absent_from_live_runtime": "0xe4340da9, 0x4928bf86, 0xb0639519, 0xfb4c5519, 0x07b540e8 (0 grep hits in 40,178 hex chars, both byte orders)",
+   "present": "0x9606f781 and 0x9dd267e6 appear exactly once each",
+   "also_absent_from": [
+    "Sourcify onchainBytecode",
+    "fresh recompile of the verified source",
+    "bundle creationBytecode"
+   ],
+   "optimized_IR": "DOES contain switch eq(_1, 0xe4340da9000...) at IR offset 184104 with @src 5:16745:21138",
+   "verdict": "real, reproduces in a clean compile => a codegen artefact, NOT deployment drift; mechanism UNKNOWN",
+   "next_step": "one debug_traceCall structLogs on a local anvil fork of 0x197e910 with data 0xe4340da9 from 0x..dEaD; read the stack value at the EQ before the IPOR_014 revert. Foundry not installed."
+  },
+  "watch": "WATCH 0x197e8df | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "finding": "findings/S86-M304-ROUTE-MECHANISM.md"
  }
 }

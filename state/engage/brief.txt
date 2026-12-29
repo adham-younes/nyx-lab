@@ -2,49 +2,52 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s59 - THE HEAD-ERA READ SURFACE IS EXHAUSTED AND THE EMERGENCY BRANCH IS NOW READ.
-            (1) the per-tick watch is ONE command now: `env -u RPC -u NYX_RPC bash
+next      : s60 - THREE EVIDENCE UPGRADES AND ONE OPEN UNKNOWN. The router subsystem is now pinned to an
+            EXACT compile match, its emergency selectors are corrected, and its gate is MEASURED; the only
+            open question left is a codegen question (M-310), not a vulnerability.
+            (1) the per-tick watch is ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line in the answer.
-            (2) the emergency-close branch is CLOSED as a surface (S85/M-305/M-306): 4/4 IPOR_014,
-                oracle-priced, fee-free only for the owner, no signature needed, no caller check in
-                the service (the router's _onlyOwner is the only gate). Do not re-open it.
-            (3) remaining live paths still need a re-opened book (`openSwap*` 24/24 paused) or the
-                owner key. If the operator renews, the only new work is re-running the watch and
-                diffing it; there is no untested attacker-reachable entry point left on the 12
-                in-scope contracts.
-            Do NOT re-open: the census COUNT (exact, S83/M-297), the 23 selector rows (S83/M-299),
-            close-write rule (s54), carried-vs-written (s55), "the SOAP mark is a lens defect"
-            (REFUTED s55), payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N
-            obtainability (s54/M-287), approval class, ledger census, the legacy numerator
-            decomposition (WEI-EXACT, s57/M-302), "router.paused() -> IPOR_012 proves swaps are
-            paused" (REFUTED s57/M-303), and the emergency-close fee/price treatment (S85/M-306).
-            Also do not re-derive a selector without the deployed-era struct types (int256, S85/M-304).
-updated   : tick s58 2026-12-29T01:4xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s58 = THE EMERGENCY-CLOSE BRANCH IS
-            READ ON DEPLOYED-ERA SOURCE, AND THE PAUSE CENSUS'S `routed` FLAG IS FALSIFIED AS A LOWER
-            BOUND. (1) M-304: `emergencyCloseSwaps*` IS routed - 4/4 return IPOR_014 CALLER_NOT_OWNER
-            from an unprivileged EOA - although the S31 census prints routed=N and the four selector
-            bytes are absent from the 20,089 B runtime (keccak 0x8e260cd5...). Same anomaly for
-            getIpTokenExchangeRate (0x07b540e8, behaviorally routed, absent from code). Routing must
-            be decided behaviourally: IPOR_012 = unrouted, anything else = routed. Mechanism UNKNOWN.
-            This tick's own first probe was wrong the same way: the canonical CloseSwapRiskIndicators
-            Input has `int256 baseSpreadPerLeg`, and the uint256 form hashes to 0x5de9e392 (IPOR_012).
-            (2) M-305: the gate is the router's _onlyOwner() at IporProtocolRouterEthereum.sol:314-328;
-            the close-swap service has NO caller check (CORRECTION to S84's "function-level gate").
-            First deployed-era source pinned for the subsystem (Sourcify: stETH close 0xa07f30cb
-            `match`, USDC 0x9a9f6034 / USDT 0x11a02a63 `exact_match`, solc 0.8.26).
-            (3) M-306: fee/price treatment - price is the oracle mark (getAccruedIndex), never the
-            caller's riskIndicatorsInput; the owner short-circuits getClosableStatusForSwap to
-            (SWAP_IS_CLOSABLE, false) so there is NO unwind, NO fee and NO signature check; the
-            liquidation deposit goes to the owner. Measured params (4 assets agree): unwindingFeeRate
-            5e14 (0.05%/yr pro-rata), treasury 50%, leg limit 10, thresholds 99.5%/99.0%, windows
-            3600 / 86400-259200-259200 s, minLeverage 10x, stETH version()=2003. Not payable: admin
-            capability, out of scope for a bounty claim.
-            (4) M-307: the watch now includes the soap measurement every tick - soap == 0 EXACTLY on
-            all four pools at two consecutive pins, dRate 0 on all four, 24/24 openSwap paused
-            (0 DISAGREE), WIRING GREEN, 8/8 impl slots SAME, exit wall 1.964553594589233398 ipstETH
-            = 7.527% of LP. One line: WATCH 0x197e8b2 | impl_drift=0 wiring_drift=0 soap_nonzero=0
-            dRate_bad=0 pause_disagree=0 emerg_not_owner=0. No payable candidate; S28 verdict
-            unchanged (M-301..M-307).
+                s59 read: WATCH 0x197e8df | all six terms 0 (raw: findings/snapshots/watch-s59-20261229T0142Z/).
+            (2) M-310 is the only open item: five dispatch constants (0xe4340da9 emergStEth, 0x4928bf86
+                emergUsdt, 0xb0639519 emergUsdc, 0xfb4c5519 emergDai, 0x07b540e8 getIpTokenExchangeRate)
+                are ABSENT from the 20,089 B runtime yet dispatch EXACTLY (near-misses -> IPOR_012). The
+                absence reproduces in a clean recompile of the verified source and the optimized IR does
+                contain `switch eq(_1, 0xe4340da9000...)`, so it is codegen, not drift. Next step: one
+                `debug_traceCall` structLogs on a local anvil fork of 0x197e910, data 0xe4340da9 from
+                0x..dEaD, and read the value on the stack at the EQ before the IPOR_014 revert.
+                Foundry is NOT installed in this sandbox (`which cast` empty) - install it first.
+            (3) do NOT re-open: the router gate location (M-309b, now measured with an owner-identity
+                differential), the emergency-close fee/price treatment (S85/M-306), the census count
+                (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy
+                numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written
+                (s55), payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N
+                obtainability (s54/M-287), the approval class, the ledger census, and "router.paused()
+                -> IPOR_012 proves swaps are paused" (REFUTED s57/M-303).
+            (4) two method rules added this tick: a route test must use selectors from the compiler's
+                `evm.methodIdentifiers` (CloseSwapRiskIndicatorsInput is NESTED - a hand-built tuple
+                produced five convincing IPOR_012 verdicts across s58 and s59), and the positive control
+                for "routed" is an IDENTITY DIFFERENTIAL (same calldata from the owner must change the
+                revert class), not the revert string alone.
+updated   : tick s59 2026-12-29T01:5xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s59 = THE ROUTER IS NOW AN EXACT COMPILE
+            MATCH, THE EMERGENCY SELECTORS ARE CORRECTED, AND THE GATE IS MEASURED.
+            (1) M-308: recompiled the Sourcify bundle's own stdJsonInput with solc 0.8.26 (runs=1e6,
+            viaIR, cancun) -> 20,089 B, byte-identical to the live runtime (sha256 8c304de5d45c8598...)
+            except 32 bytes inside the CBOR metadata tail (offsets 20,046-20,077). First exact compile
+            match of the engagement; every structural claim about the router now rests on executed code.
+            (2) M-309: CloseSwapRiskIndicatorsInput is NESTED (two RiskIndicatorsInputs of 8 fields), so
+            the canonical selectors are 0xe4340da9 / 0x4928bf86 / 0xb0639519 / 0xfb4c5519 (emergency,
+            stETH/USDT/USDC/DAI) and 0x07b540e8 (getIpTokenExchangeRate). S85's 0x8e260cd5 / 0xc9663cd9
+            values were hand-arithmetic errors; its behavioural conclusion (routed, owner-gated) stands.
+            (3) M-309b: route matrix at block 26,732,816 - from 0x..dEaD 4/4 emergency selectors return
+            IPOR_014; from the owner identity (read-only eth_call, no tx) 4/4 return "Address: low-level
+            delegate call failed" (router gate passed, service delegatecalled); 0xdeadbeef returns
+            IPOR_012 from both. The gate is the router's _onlyOwner, MEASURED rather than read.
+            (4) M-310: the five constants are absent from the runtime (0 grep hits, both byte orders)
+            while 0x9606f781 / 0x9dd267e6 appear once each; absent from Sourcify, from a clean recompile
+            and from the creation code, but PRESENT in the optimized IR -> codegen artefact, mechanism
+            UNKNOWN. Not payable, not a surface: the branch is owner-only.
+            (5) M-307 watch line re-read: all six terms 0; 24 paused / 52 not-paused, 0 DISAGREE; stETH
+            exit wall and coverage unchanged (1.035303x).

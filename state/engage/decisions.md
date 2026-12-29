@@ -2086,3 +2086,59 @@
   there is no untested attacker-reachable entry point left on the 12 in-scope contracts. Do NOT re-open: the census
   count (M-297), the 23 selector rows (M-299), the pause reading (M-303), the emergency-close fee/price treatment
   (M-306), the legacy numerator decomposition (M-302), and everything listed in the s56 do-not-reopen line.
+
+- 2026-12-29T01:5xZ (tick s59) | **M-308 (OBSERVED, evidence upgrade)**: the **router implementation is an EXACT
+  compile match**, the first of the engagement. Sourcify v2 bundle for `0xcc735caf…` is `runtimeMatch=match`,
+  solc **0.8.26+commit.8a97fa7a**, optimizer **runs=1000000**, **viaIR=true**, evmVersion **cancun**, 43 sources.
+  Recompiling that bundle's own `stdJsonInput` yields **20,089 B**, byte-identical to the live runtime
+  (`eth_getCode`, sha256 prefix `8c304de5d45c8598…`) except **32 bytes at offsets 20,046–20,077**, i.e. inside the
+  53-byte CBOR metadata tail that starts at 20,036 (68 immutable words were masked first). ⇒ S1's "0/11 exact
+  match" is now closed for the router: every structural statement about `_getRouterImplementation` rests on the
+  executed code. Mechanism read from source and confirmed: `fallback(bytes)` → `_delegate(_getRouterImplementation(msg.sig, 0))`
+  → `implementation.functionDelegateCall(msg.data)`; `_checkFunctionSigAndIsNotPause(sig, C)` = `sig == C && paused[sig] == 0`;
+  `_onlyOwner()` ⇒ `IPOR_014`; terminal `revert(ROUTER_INVALID_SIGNATURE)` ⇒ `IPOR_012`. **`IPOR_012` = unrouted.**
+- 2026-12-29T01:5xZ (tick s59) | **M-309 (OBSERVED, CORRECTION)**: the emergency selectors S85 quoted were hand
+  arithmetic and wrong. `AmmTypes.CloseSwapRiskIndicatorsInput` is **nested** — `{ RiskIndicatorsInputs payFixed;
+  RiskIndicatorsInputs receiveFixed; }` with `RiskIndicatorsInputs` = `(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes)`
+  — so the canonical signatures carry two nested 8-field tuples, not one 6-`int256` tuple. From the compiler's own
+  `evm.methodIdentifiers`: **emergencyCloseSwapsStEth `0xe4340da9`**, **Usdt `0x4928bf86`**, **Usdc `0xb0639519`**,
+  **Dai `0xfb4c5519`**, **getIpTokenExchangeRate `0x07b540e8`**, closeSwapsStEth `0x9606f781`, transferToTreasury
+  `0x9dd267e6`. S85's `0x8e260cd5…` / `0xc9663cd9` are wrong; its *behavioural* conclusion (routed, owner-gated) stands.
+- 2026-12-29T01:5xZ (tick s59) | **M-309b (OBSERVED, gate now measured)**: route matrix at block **26,732,816**
+  (`0x197e910`) against the proxy `0x16d1…26fd`, bare selector, `eth_call` only (no transaction). From `0x…dEaD`:
+  **4/4 emergency selectors ⇒ `Error(IPOR_014)`**. From the **owner identity** `0xD92E9F03…D248` (simulation):
+  **4/4 ⇒ `Error(Address: low-level delegate call failed)`** — the router's gate passed and the close-swap service
+  was delegatecalled. `0xdeadbeef` ⇒ `IPOR_012` from **both** identities. Near-misses `0xe4340da8`, `0xe4340000`,
+  `0xa90d34e4`, `0x9606f780`, `0x9dd267e5` ⇒ all `IPOR_012` ⇒ exact 4-byte match. **The identity differential is what
+  makes this a proof**: the same calldata changes revert class when only `msg.sender` changes. S85/M-305's
+  "the service has no caller check, the router is the only gate" is now measured end-to-end.
+- 2026-12-29T01:5xZ (tick s59) | **M-310 (OBSERVED anomaly, mechanism UNKNOWN)**: the five constants
+  `0xe4340da9 / 0x4928bf86 / 0xb0639519 / 0xfb4c5519 / 0x07b540e8` have **0 grep hits** in the 40,178 hex chars of the
+  live runtime (both byte orders), while `0x9606f781` and `0x9dd267e6` appear exactly once each. The constant
+  inventory is fully accounted for otherwise: **47 `PUSH4` immediates / 36 distinct = the 35 router ABI selectors +
+  `0xffffffff`**, plus **105 left-aligned `bytes4` `PUSH32` constants** (dispatch keys + error selectors). The absence
+  also reproduces in the Sourcify `onchainBytecode`, in my **clean recompile** of the verified source, and in the
+  **creation** bytecode — while the **optimized IR** *does* contain `switch eq(_1, 0xe4340da9000…)` at IR offset
+  184,104 with `@src 5:16745:21138 "if (sig == IAmmCloseSwapServiceStEth.emergencyCloseSwapsStEth.selector) {…"`.
+  ⇒ a **codegen artefact, not deployment drift**; the branch is live and owner-gated. HYPOTHESIS (unestablished):
+  solc's many-case switch is emitted as a comparison tree whose pivots need not be case values. Next step: one
+  `debug_traceCall` `structLogs` on a local anvil fork of `0x197e910`, data `0xe4340da9`, from `0x…dEaD`, read the
+  stack at the `EQ` before the `IPOR_014` revert. Foundry is not installed (`which cast` empty).
+- 2026-12-29T01:5xZ (tick s59) | METHOD (binding): (26) a route test must use selectors from the compiler's
+  `evm.methodIdentifiers`, never a hand-built tuple — a wrong struct shape produced five convincing `IPOR_012`
+  verdicts across s58 and s59; (27) the positive control for "routed" is an **identity differential** (same calldata
+  from the owner must change the revert class), because `IPOR_014` alone cannot be told apart from a service revert;
+  (28) byte presence of a selector is **not** a routing oracle under solc 0.8.26/viaIR — a key can be absent from the
+  runtime, absent from a clean recompile, present in the optimized IR and still dispatch exactly, so record
+  "absent-from-code" as a lower bound; (29) verify a struct type against the **bundle's own `stdJsonInput`** compile
+  before hashing anything.
+- 2026-12-29T01:5xZ (tick s59) | INFRA: drpc returned **HTTP 403 on `eth_getCode`** again (same as s58); the 3-endpoint
+  retry (drpc → publicnode → mevblocker) inside `router-route-test.py` covered it, and `eth.mevblocker.io` had a
+  transient DNS failure. `pycryptodome` must be reinstalled in a fresh sandbox for keccak. solc 0.8.26 static binary
+  (`binaries.soliditylang.org`) compiles the 43-source bundle in ~0.3 s — this is now the cheapest way to get exact
+  struct types and selector tables, and it should be used before any future selector work.
+- 2026-12-29T01:5xZ (tick s59) | Queued next (s60): (a) run `standing-watch.sh s60` and diff the line against s59's
+  (`WATCH 0x197e8df | all six terms 0`); (b) settle M-310 with one structLogs trace (install foundry first) — it is a
+  codegen question, not a vulnerability; (c) if the operator renews, the watch diff is the deliverable. Do NOT re-open:
+  the router gate location (M-309b), the emergency-close fee/price treatment (M-306), the census count (M-297), the 23
+  selector rows (M-299), the pause reading (M-303), the legacy numerator decomposition (M-302).
