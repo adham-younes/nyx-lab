@@ -84,8 +84,13 @@ def a(to, sig, block="latest"):
     return "0x" + r[-40:] if len(r) >= 42 else "0x0"
 
 
-def bracket(vault, treasury, asset, label, block, lo, hi, steps=24):
-    """binary search the largest `withdraw(amount, treasury, treasury)` that does not revert"""
+def bracket(vault, treasury, asset, label, block, lo, hi, steps=80):
+    """binary search the largest `withdraw(amount, treasury, treasury)` that does not revert
+
+    steps must exceed log2(hi-lo): a 1 -> 31e18 bracket needs ~75 halvings. With steps=24 the
+    loop stops with ~1.85e12 wei of slack and the reported bound is an under-estimate whose
+    value is an artefact of the bracket, not of the chain (S91/M-323).
+    """
     print(f"\n## {label}: withdraw() bound (owner=treasury {treasury})")
     ok = u(vault, "maxWithdraw(address)", [enc_addr(treasury)], block)
     print(f"   maxWithdraw(treasury)  = {ok}")

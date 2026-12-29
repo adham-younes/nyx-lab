@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T03:2xZ (sandbox clock)",
+ "updated": "2026-12-29T03:4xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -3116,6 +3116,104 @@
   "method": [
    "36. never attribute a residual to a named quantity without a same-block equality test",
    "37. re-derive any hard-coded measured constant at least once with the original method and publish the byte-comparison"
+  ],
+  "verdict": "no payable candidate; S28 verdict unchanged"
+ },
+ "s64_watch_and_bound_convergence": {
+  "tick": "s64",
+  "stage": "post_window_readonly",
+  "head_block": 26733360,
+  "head_hex": "0x197eb30",
+  "chain_ts": 1798515755,
+  "rpc": {
+   "call": "https://eth.drpc.org"
+  },
+  "finding": "findings/S91-WATCH-S64-BOUND-NOT-CONVERGED.md",
+  "harness": [
+   "findings/harness/standing-watch.sh",
+   "findings/harness/steth-vault-idle-flow.py",
+   "findings/harness/vault-gap-identity.py",
+   "findings/harness/vault-exit-wall-probe.py"
+  ],
+  "raw": [
+   "findings/snapshots/watch-s64-20261229T0341Z/",
+   "findings/snapshots/vault-flow-s64/idle-flow-3800.txt",
+   "findings/snapshots/vault-gap-s64/gap-identity.txt",
+   "findings/snapshots/vault-gap-s64/gap-identity-pin26733264.txt",
+   "findings/snapshots/vault-gap-s64/ceiling-same-block.txt"
+  ],
+  "watch": "WATCH 0x197eb30 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": {
+   "pause": "24 paused / 52 not-paused of 76, 0 DISAGREE",
+   "wiring": "GREEN",
+   "coverage": {
+    "stETH": 1.035303,
+    "weETH": 1.0,
+    "USDC": 1.007651,
+    "USDT": 1.052687
+   },
+   "note": "coverage byte-identical to s63"
+  },
+  "M-323_bound_never_converged": {
+   "kind": "OBSERVED",
+   "published_bound_wei": "2277276098728179930",
+   "converged_bound_wei": "2277277762337740812",
+   "first_reverting_wei": "2277277762337740813",
+   "converged_width_wei": 1,
+   "difference_wei": "1663609560882",
+   "published_method_bracket_width_wei": "1847743988038",
+   "published_method_steps": 24,
+   "required_steps": 75,
+   "converged_bound_same_at_blocks": [
+    26733264,
+    26733366
+   ],
+   "claim": "the published withdraw bound is an artefact of steps=24: the 24-step search reproduces it byte-exactly at two pins while leaving 1.85e12 wei of slack; the converged bound is +1,663,609,560,882 wei higher and byte-identical 102 blocks apart",
+   "corrected_gap_wei": "24873020107062967",
+   "corrected_ceiling_ipstETH": "1957766522931820133",
+   "corrected_pct_of_supply": 7.5011,
+   "impact": "precision defect in the instrument only - verdict (wall ~7.5 %, third-party, non-payable) unchanged",
+   "fix": "findings/harness/vault-exit-wall-probe.py bracket steps 24 -> 80"
+  },
+  "M-325_flow_window_with_positive_control": {
+   "kind": "OBSERVED",
+   "window": [
+    26729563,
+    26733363
+   ],
+   "steth_transfer_logs": 1464,
+   "vault_inflows": {
+    "n": 1,
+    "wei": "1005178214101420453"
+   },
+   "vault_outflows": {
+    "n": 1,
+    "wei": "1003678851179417215"
+   },
+   "claim": "the probe re-detects the known 26,729,954/26,730,004 wrap/unwrap pair -> the sensor is live; no further vault transfer since 26,730,004; idle delta = net flow + 1 wei",
+   "M317_branch_a_triggered": false
+  },
+  "M-326_gap_identity_negative": {
+   "kind": "OBSERVED (negative)",
+   "code_bytes": 22333,
+   "selector_scan": "22 candidates; only getUnrealizedManagementFee() PRESENT (positive control passed); all others absent",
+   "storage_scan": "slots 0..63: none of bound/gap/idle/totalAssets/totalSupply -> namespaced layout, INCONCLUSIVE as a negative",
+   "same_block_gap_vs_fee": {
+    "block": 26733366,
+    "gap_wei": "24873020107062967",
+    "fee_wei": "7750639633165889",
+    "factor": 3.21
+   },
+   "maxWithdraw_fell_wei_vs_s63": "3692675633073",
+   "identity": "still UNKNOWN; non-payable; not worth more calls without the verified Fusion source"
+  },
+  "corrections": [
+   "the published withdraw bound and every number derived from it (gap, ceiling) understated the bound by 1,663,609,560,882 wei; S90/M-320's 'byte-identical to the constant' is a reproducibility check of an unconverged algorithm, not a convergence measurement"
+  ],
+  "method": [
+   "38. a bisection must be run past its bracket width: steps must exceed log2(hi-lo), else the reported value is a bracket artefact that reproduces byte-exactly and looks like a measurement (S91/M-323)",
+   "39. an event-window probe must include a known event as a positive control, otherwise '0 transfers' cannot be distinguished from a dead sensor (S91/M-325)",
+   "40. a storage scan that fails to find a field that must be stored (totalSupply) is inconclusive, not negative - report the layout assumption, not an absence (S91/M-326)"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged"
  }

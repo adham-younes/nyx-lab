@@ -2292,3 +2292,40 @@
   command, either verdict is a result); (c) at most one cheap read toward the M-319 gap identity, only if it
   is a same-block inequality test. Do NOT re-open the withdraw bound (M-320, re-derived), the router census
   (S87/M-311), the freeze reachability (S32/M-105, S64 — REFUTED), or the exit-wall payability (S28 §4).
+
+- 2026-12-29T03:4xZ (tick s64) | **M-324 (OBSERVED)**: watch green at a new head —
+  `WATCH 0x197eb30 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0`,
+  24 paused / 52 not-paused of 76 (0 DISAGREE), WIRING GREEN, coverage byte-identical to s63 (stETH 1.035303x /
+  weETH 1.000000x / USDC 1.007651x / USDT 1.052687x). Raw `findings/snapshots/watch-s64-20261229T0341Z/`.
+  Fresh sandbox again lacked `pycryptodome`; installed 4.8.1 first (third tick in a row).
+- 2026-12-29T03:4xZ (tick s64) | **M-323 (OBSERVED, CORRECTION)**: the published withdraw bound was **never
+  converged**. `vault-exit-wall-probe.py`'s `bracket(..., steps=24)` on a 1 → 31e18 bracket needs 75 halvings
+  and stops with **1,847,743,988,038 wei of slack**; re-running exactly that method at 26,733,264 and at head
+  returns `2,277,276,098,728,179,930` **byte-exactly** — i.e. S90/M-320's "byte-identical to the constant" was
+  a reproducibility check of the algorithm, not a measurement of the chain. Converged (width 1 wei) the bound
+  is `2,277,277,762,337,740,812` (`+1,663,609,560,882` wei), **identical at 26,733,264 and 26,733,366**.
+  Corrected: gap `24,873,020,107,062,967`, ceiling `1,957,766,522,931,820,133` ipstETH = **7.5011 %**. Verdict
+  unchanged (still a wall, still third-party, still non-payable). Harness fixed: `steps=24 → 80` with the
+  log2(hi−lo) rule in the docstring. **The hard-coded constant in `steth-vault-idle-flow.py` is now stale.**
+- 2026-12-29T03:4xZ (tick s64) | **M-325 (OBSERVED)**: the vault-flow window `[26,729,563 … 26,733,363]`
+  **re-detects** the known 26,729,954 / 26,730,004 wrap/unwrap pair (`n_in = n_out = 1`), so the "0 vault
+  transfers" of s61–s63 were not a dead sensor; still **0** transfers since 26,730,004 → M-317 branch (a) not
+  triggered. Idle delta = net flow **+ 1 wei** → the s61 "1.4096e14 wei rebase residual" was provider/pin
+  mixing, not rebase inside the window. INFERRED.
+- 2026-12-29T03:4xZ (tick s64) | **M-326 (OBSERVED, NEGATIVE)**: 22-candidate selector scan of the 22,333-byte
+  vault runtime — only `getUnrealizedManagementFee()` present (positive control passed), all other fee/liquidity
+  getters absent; same-block gap `24,873,020,107,062,967` vs fee `7,750,639,633,165,889` → factor **3.21**,
+  S90/M-319 holds with converged numbers. Storage scan slots 0..63 found none of bound/gap/idle/totalAssets/
+  totalSupply → **namespaced layout, INCONCLUSIVE as a negative** (totalSupply must be stored). M-319 identity
+  stays **UNKNOWN**; not worth more calls without the verified Fusion source; non-payable either way.
+- 2026-12-29T03:4xZ (tick s64) | METHOD (binding, extends the set): (38) **a bisection must be run past its
+  bracket width** — steps must exceed log2(hi−lo), else the published value is a bracket artefact that
+  reproduces byte-exactly and looks like a measurement (S91/M-323); (39) **an event-window probe must include a
+  known event as a positive control**, otherwise "0 transfers" cannot be told from a dead sensor (S91/M-325);
+  (40) **a storage scan that fails to find a field that must be stored (totalSupply) is inconclusive, not
+  negative** — report the layout assumption, not an absence (S91/M-326).
+- 2026-12-29T03:4xZ (tick s64) | Queued next (s65): (a) watch; (b) M-317 as soon as head ≥ 26,737,154 (one
+  command, either verdict is a result); (c) any future quote of the exit-wall bound must use
+  `2,277,277,762,337,740,812` (converged), never the stale constant. Do NOT re-open the gap identity (M-326,
+  out of scope), the router census (S87/M-311), the freeze reachability (S32/M-105, S64 — REFUTED), or the
+  exit-wall payability (S28 §4).

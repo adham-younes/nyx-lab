@@ -1,0 +1,35 @@
+# head=26733368 pin=0x197ead0 vault=0xb8a451107a9f87fde481d4d686247d6e43ed715e
+# idle=2252404742230677845 totalAssets=1975999559304837437529 totalSupply=178979547381915584203244 treasuryShares=2844611436591447877984 maxWithdraw=31405548998869311799
+# withdraw bound=2277277762337740812 first_reverting=2277277762337740813
+# gap = bound - idle = 24873020107062967 (0.024873020107062969 stETH)
+
+## A. selector presence in vault code (22333 bytes)
+   PRESENT            getUnrealizedManagementFee()  -> 7518300901438273
+   absent             getUnrealizedPerformanceFee()
+   absent             getUnrealizedFees()
+   absent             getUnrealizedFee()
+   absent             getLiquidBalance()
+   absent             getLiquidAssets()
+   absent             liquidBalance()
+   absent             getTotalIdle()
+   absent             totalIdle()
+   absent             idle()
+   absent             getInstantWithdrawLimit()
+   absent             getPendingWithdrawals()
+   absent             totalPendingWithdrawals()
+   absent             getPendingFees()
+   absent             getConfiguration()
+   absent             getVaultConfiguration()
+   absent             lastFeeUpdate()
+   absent             managementFee()
+   absent             performanceFee()
+   absent             feeRecipient()
+   absent             getTotalAssetsInFuse()
+   absent             getFuseLiquidity()
+
+## B. storage scan slots 0..7 at 0x197ead0
+   bound        value=2277277762337740812 -> slots NONE
+   gap          value=24873020107062967 -> slots NONE
+   idle         value=2252404742230677845 -> slots NONE
+   totalAssets  value=1975999559304837437529 -> slots NONE
+   totalSupply  value=178979547381915584203244 -> slots NONE
