@@ -2245,3 +2245,50 @@
   26,737,154–26,737,204; (c) the `0xf9039d4f…` / `0x586d0bce…` identity stays open and OUT OF SCOPE — one cheap
   read at most, and it cannot change the in-scope accounting. Do NOT re-open the router census (S87/M-311), the
   freeze reachability (S32/M-105, S64 — REFUTED), or the exit-wall payability (S28 §4, S88, S89/M-316).
+
+- 2026-12-29T03:2xZ (tick s63) | **M-318 (OBSERVED)**: watch green at a new head —
+  `WATCH 0x197eacc | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0`,
+  24 paused / 52 not-paused of 76 (0 DISAGREE), WIRING GREEN, coverage stETH 1.035303x / weETH 1.000000x /
+  USDC 1.007651x / USDT 1.052687x — byte-identical to s62 (no drift at all this tick). Raw
+  `findings/snapshots/watch-s63-20261229T0321Z/`. Fresh sandbox again lacked `pycryptodome`; installed first.
+- 2026-12-29T03:2xZ (tick s63) | **M-319 (OBSERVED, CORRECTION)**: the exit-wall gap
+  `bound − idle = 24,871,356,497,502,085` is **NOT** the unrealized management fee. Same block 26,733,264:
+  `getUnrealizedManagementFee()` = `7,518,300,901,438,273` (0.007518 stETH) vs gap 0.024871 stETH (factor 3.3);
+  at S26 (26,705,266) gap 0.019569 vs fee 0.011956 (factor 1.6). **The S88/M-314 parenthetical "= unrealized
+  mgmt fee" is WITHDRAWN.** The gap is stable over 188 blocks (byte-identical at 26,733,076 and 26,733,264) but
+  not over the long run, so it is a real quantity with an **UNKNOWN** identity (candidates: a per-config instant
+  withdraw allowance, a second liquid position counted by the vault, or fee accrued in the vault's own
+  bookkeeping at a granularity different from the public getter). Non-payable either way — the vault is
+  out-of-scope third party and the in-scope ceiling is derived from it.
+- 2026-12-29T03:2xZ (tick s63) | **M-320 (OBSERVED)**: the withdraw bound was re-bisected live at 26,733,264 and
+  is **byte-identical** to the constant the harness had carried since s61 — `2,277,276,098,728,179,930`
+  (first reverting `2,277,277,946,472,167,968`, `withdraw(1)` OK, `withdraw(31e18)` REVERT `BALANCE_EXCEEDED`).
+  So the published constant is a live measurement, not a stale pin; the one provenance gap under M-316 is
+  closed. Ceiling at head `1,957,765,092,733,379,087` ipstETH = **7.5011 %** of supply; Δ vs s62
+  **+224,255,403,270 wei (+2.2e-7) → UP again** (rule 34 re-confirmed). weETH leg unchanged: `totalAssets 0`,
+  `totalSupply 0`, treasury shares 0, `withdraw(1)` reverts `0x24a01144` — no weETH wall.
+- 2026-12-29T03:2xZ (tick s63) | **M-321 (OBSERVED)**: the vault idle is byte-frozen across **2,084 contiguous
+  blocks = 6.98 h** (`[26,731,181 … 26,733,264]`, ts 1,798,489,415 → 1,798,514,555) — the newest 96-block window
+  has **0** vault transfers among 30 stETH `Transfer` logs and `idle` byte-identical `2,252,404,742,230,677,845`.
+  Over the same span the vault's **NAV moves**: `totalAssets` −137,598,666,362,957 wei over 60 blocks
+  (≈ −2.29e12 wei/block) and `convertToAssets(treasury shares)` 31,405,551,185,793,715,851 →
+  31,405,548,998,869,311,799. **INFERRED:** a continuous fee is charged against NAV while the liquid stock is
+  frozen — M-313's "steps, does not trickle" now has a 6.98 h contiguous base.
+- 2026-12-29T03:2xZ (tick s63) | **M-322 (PARTIAL FALSIFIER)**: M-317 branch (a) not triggered — 0 vault
+  transfers in `[26,733,168 … 26,733,264]`; branch (b) cannot fire before ≈26,740,000. **M-317 stays OPEN** and
+  is decidable with one command once head passes 26,737,154.
+- 2026-12-29T03:2xZ (tick s63) | Re-confirmed at head (not carried forward): `requestRedeem` /
+  `redeemFromRequest` revert with **empty** data (absent), `withdrawFromAssetManagementInternal` /
+  `depositToAssetManagementInternal` → `IPOR_008` (router-gated) ⇒ S26 §3's "no asynchronous exit path" holds.
+- 2026-12-29T03:2xZ (tick s63) | METHOD (binding, extends the set): (36) **never attribute a residual to a
+  named quantity without a same-block equality test** — S88's "gap = unrealized fee" survived three ticks as
+  prose and died the moment the fee was read in the same block as the gap; (37) when a harness hard-codes a
+  measured constant, re-derive it at least once per engagement with the original method and publish the
+  byte-comparison (S90/M-320), so "the constant is live" is an observation rather than an assumption.
+- 2026-12-29T03:2xZ (tick s63) | INFRA: `publicnode` answered HTTP 403 for blocks older than ~200 back on
+  `eth_call` (recorded as `unavailable`, not zero); `drpc` served `eth_getLogs` over the 96-block window
+  without a cap error. No foundry in this sandbox — the harnesses are pure `urllib` + `pycryptodome`.
+- 2026-12-29T03:2xZ (tick s63) | Queued next (s64): (a) watch; (b) M-317 as soon as head ≥ 26,737,154 (one
+  command, either verdict is a result); (c) at most one cheap read toward the M-319 gap identity, only if it
+  is a same-block inequality test. Do NOT re-open the withdraw bound (M-320, re-derived), the router census
+  (S87/M-311), the freeze reachability (S32/M-105, S64 — REFUTED), or the exit-wall payability (S28 §4).

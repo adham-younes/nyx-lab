@@ -2,56 +2,64 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s63 - s62 = WATCH GREEN + the frozen span extended to 1,987 contiguous blocks + wall re-pinned
-            + a NUMERIC falsifier for the refill cadence. No open question in the router, the pools, or
-            the exit wall. Work order for the next tick, in priority:
+next      : s64 - s63 = WATCH GREEN + a PUBLISHED NUMBER CORRECTED (the exit-wall gap is not the fee)
+            + the withdraw bound re-derived LIVE and byte-identical + frozen span 2,084 blocks.
+            Work order for the next tick, in priority:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s62 read: WATCH 0x197ea6f | all six terms 0 (raw: findings/snapshots/watch-s62-20261229T0302Z/).
+                s63 read: WATCH 0x197eacc | all six terms 0 (raw: findings/snapshots/watch-s63-20261229T0321Z/).
                 GOTCHA: a fresh sandbox lacks pycryptodome -> 4/5 sub-harnesses die with ModuleNotFoundError:
                 Crypto and the WATCH line comes out EMPTY. `python3 -m pip install pycryptodome` first.
-            (2) THE M-317 FALSIFIER (findings/S89-M-317, one command): `python3
-                findings/harness/steth-vault-idle-flow.py <span>` from block 26,733,168.
-                The only observed vault cycle: in 26,729,954 / out 26,730,004. Prediction if the cadence is
+            (2) THE M-317 FALSIFIER (findings/S89-M-317, still open): `python3
+                findings/harness/steth-vault-idle-flow.py <head - 26733168>`. Prediction if the cadence is
                 ~24 h: next pair at 26,737,154 / 26,737,204. REFUTED if (a) any vault transfer appears in
-                [26,733,168 .. 26,737,154) -> cadence shorter/event-driven, or (b) nothing by ~26,740,000
-                -> not periodic at all. Either branch is a real (non-payable) severity input for S28 s4.
-            (3) Identity of `0xf9039d4f49686f34936b6937d13bbbe413f910c4` / `0x586d0bce...11c6` stays OPEN and
-                OUT OF SCOPE (third-party Fusion surface, 4.175581677827619131 wstETH). Spend at most one
-                cheap read, only if it can change payability. It cannot: the in-scope accounting is exact.
-            (4) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
+                [26,733,168 .. 26,737,154) -> cadence shorter/event-driven, or (b) nothing by ~26,740,000.
+                s63 partial: 96-block window, 0 vault transfers -> branch (a) not triggered.
+            (3) THE ONE OPEN ATTRIBUTION (S90/M-319, cheap, non-payable): what does the out-of-scope vault add
+                to `idle` to obtain its synchronous bound? The gap is 24,871,356,497,502,085 at head while the
+                unrealized fee is 7,518,300,901,438,273 in the SAME block -> the S88 "gap = fee" label is
+                WITHDRAWN. Any future attempt must produce a same-block inequality test, not a plausible story.
+            (4) Identity of `0xf9039d4f49686f34936b6937d13bbbe413f910c4` / `0x586d0bce...11c6` stays OPEN and
+                OUT OF SCOPE (third-party Fusion surface, 4.175581677827619131 wstETH). It cannot change
+                payability: the in-scope accounting is exact. Do not spend calls on it.
+            (5) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
                 router gate location, the emergency-close fee/price treatment (S85/M-306), the census count
                 (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy
                 numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written (s55),
                 payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N obtainability
                 (s54/M-287), the approval class, the ledger census, the freeze reachability (S32/M-105,
-                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88, S89/M-316).
-            (5) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
+                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88, S89/M-316),
+                the withdraw-bound constant (S90/M-320 - re-derived live at 26,733,264, byte-identical).
+            (6) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
                 and a DIFFERENTIAL control; search both C and 2^32-C for a dispatch constant (M-310); an
                 EMPTY watch line is a dependency failure, not a chain read; a "rate" from spaced samples of a
                 stepped process is not a rate - read the event stream (S88 rule 32); do NOT publish a monotone
-                direction for the exit wall from spaced pins (S89/M-316: s61 -> s62 it ticked UP 2e-7).
-updated   : tick s62 2026-12-29T03:0xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s62 = WATCH GREEN + THE FROZEN SPAN EXTENDED + THE WALL RE-PINNED + A FALSIFIER.
-            (1) watch at 0x197ea6f (26,733,167): all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
+                direction for the exit wall from spaced pins (S89/M-316; re-confirmed S90 - +2.2e-7 upward
+                again); NEVER attribute a residual to a named quantity without a same-block equality test
+                (S90/M-319 - the "gap = unrealized fee" label died on exactly that test).
+updated   : tick s63 2026-12-29T03:2xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s63 = WATCH GREEN + A PUBLISHED ATTRIBUTION REFUTED + THE BOUND RE-DERIVED LIVE.
+            (1) watch at 0x197eacc (26,733,260): all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
                 WIRING GREEN; coverage stETH 1.035303x, weETH 1.000000x, USDC 1.007651x, USDT 1.052687x.
-            (2) S89/M-315b: the vault is byte-frozen across a CONTIGUOUS span [26,731,181 .. 26,733,168] =
-                1,987 blocks (6.62 h), 0 vault transfers; the 86-block window since the s61 pin (28 stETH
-                transfers) and the 600-block window (159) both have 0 touching the vault; idle
-                2,252,404,742,230,677,845 wei at every endpoint - and it did not grow, so no rebase landed.
-            (3) S89/M-316: wall 1,957,764,868,477,975,817 ipstETH = 7.5011 % of supply (bound
-                2,277,276,098,728,179,930, rate 1,163,202,045,043,642,822). Delta vs s61 = +198,824,335,162 wei
-                = 2.0e-7 -> the s61 "shrinking slowly" line is WITHDRAWN; only "~7.50 %, unchanged in substance"
-                is supported by spaced pins.
-            (4) S89/M-317: falsifiable prediction - if the refill cadence is ~24 h the next pair is at
-                26,737,154 / 26,737,204 (~13.3 h after head). Refutation branches recorded in next (2).
-            (5) cross-provider pin at 26,733,168: 2/3 providers, byte-equality PASS (mevblocker timeout =
-                unavailable, not zero). No payload candidate; S28 verdict unchanged.
-prior     : tick s60 2026-12-29T02:0xZ. s60 = WATCH GREEN + the last two negated dispatch keys
-            route-tested (S87/M-311: 0x2dbbdc5a and 0xac861561 -> IPOR_017 for asset=0, IPOR_012 for the -1
-            near-miss and 0xdeadbeef; identical from EOA and owner; neither getter works through the router's
-            delegatecall - expected, benign). All 7 negated keys now route-tested.
-            tick s59 = exact compile match (M-308), corrected emergency selectors (M-309), measured gate
-            (M-309b), M-310 resolved by delta compile (the "missing" constants are stored as 2^32 - selector).
+            (2) S90/M-319: the exit-wall gap `bound - idle` = 24,871,356,497,502,085 is NOT the unrealized
+                management fee - same block 26,733,264 the fee reads 7,518,300,901,438,273; at S26 gap 0.019569
+                vs fee 0.011956. S88's parenthetical WITHDRAWN; the gap's identity is UNKNOWN (non-payable).
+            (3) S90/M-320: the hard-coded bound was re-bisected at head and is byte-identical
+                (2,277,276,098,728,179,930) -> the constant is live, not stale. Ceiling 1,957,765,092,733,379,087
+                ipstETH = 7.5011 % (delta vs s62 = +224,255,403,270 wei = +2.2e-7, i.e. UP again).
+            (4) S90/M-321: the vault idle is byte-frozen across 2,084 contiguous blocks (6.98 h, 0 vault
+                transfers among the 30 stETH Transfer logs of the newest 96) while totalAssets decays
+                -2.29e12 wei/block -> continuous fee charged against a frozen liquid stock.
+            (5) S90/M-322: M-317 partial - 0 vault transfers in [26,733,168 .. 26,733,264]; branch (a) not
+                triggered; the hypothesis stays open until ~26,737,154.
+            (6) re-confirmed at head: requestRedeem/redeemFromRequest absent (empty revert),
+                withdrawFrom/depositToAssetManagementInternal -> IPOR_008 (router-gated) => S26 s3 holds.
+            No payload candidate; S28 verdict unchanged.
+prior     : tick s62 2026-12-29T03:1xZ. s62 = WATCH GREEN + the frozen span extended to 1,987 contiguous
+            blocks + wall re-pinned + a NUMERIC falsifier for the refill cadence (M-317).
+            tick s61 = M-312/M-313/M-314 (24 h vault flow = one wrap/unwrap pair, byte-frozen 6.3 h, wall
+            7.5011 %); tick s60 = the last two negated dispatch keys route-tested (S87/M-311); tick s59 =
+            exact compile match (M-308), corrected emergency selectors (M-309), measured gate (M-309b),
+            M-310 resolved by delta compile.
