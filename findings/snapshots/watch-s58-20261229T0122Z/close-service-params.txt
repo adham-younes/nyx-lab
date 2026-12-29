@@ -1,0 +1,6 @@
+# close-swap service deployed immutables (read-only eth_call, latest)
+service	unwindingFeeRate()	unwindingFeeTreasuryPortionRate()	liquidationLegLimit()	version()
+stETH	500000000000000	500000000000000000	10	2003
+USDC	REVERT	REVERT	REVERT	REVERT
+USDT	REVERT	REVERT	REVERT	REVERT
+DAI	REVERT	REVERT	REVERT	REVERT

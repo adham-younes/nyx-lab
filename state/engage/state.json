@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T01:2xZ",
+ "updated": "2026-12-29T01:4xZ",
  "stages": {
   "intel": {
    "status": "done",
@@ -90,8 +90,8 @@
   },
   "post_window_readonly": {
    "status": "in_progress",
-   "note": "grant G-5c3e21e6a836 expired 2026-12-25T04:45Z. Read-only chain access only; no fork, no tx, no gate op. 00:40Z tick (s39): APPROVAL SURFACE measured at pin 26,725,120 (S65/M-204..M-206). The committed S59 census kept only {a,t0,n_topics,blk,tx} so the 1,853 approvals' parties were never persisted and a full-life Approval re-scan is now impossible (57/57 batches HTTP 403). Live allowance matrix (12 in-scope owners x 10 tokens x 18 spenders incl. AMs resolved from BOTH the treasury getter and the pools-service config): exactly 4 non-zero allowances, all treasury->router; everything else 0; class CLOSED at head, not payable. RPC capability REGRESSION: mevblocker 403 on eth_getLogs AND eth_call, publicnode 200 on head eth_call only, merkle 429 on logs but serves deep eth_getCode. Renewal operator-held (findings/RENEWAL-REQUEST.md).",
-   "at": "2026-12-28T00:40:00Z"
+   "note": "grant G-5c3e21e6a836 expired 2026-12-25T04:45Z. Read-only chain access only; no fork, no tx, no gate op. s58 tick: (a) the per-tick watch is now one command - findings/harness/standing-watch.sh - which runs the impl-slot pin, the wiring pin, the 76-selector pause census, head-soap-four-pool.py (soap==0 per pool) and the emergency-close gate probe, then prints WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree= emerg_not_owner=. s58 reading: WATCH 0x197e8b2 | 0 0 0 0 0 0 (soap==0 exactly on all four pools at two pins, dRate 0 on all four, 24/24 openSwap paused, WIRING GREEN, 8/8 impl slots SAME, exit wall 1.964553594589233398 ipstETH = 7.527% of LP). (b) NEW HARNESS findings/harness/emergency-close-branch.py + finding findings/S85-EMERGENCY-CLOSE-BRANCH.md: M-304 emergencyCloseSwaps* IS routed (4/4 IPOR_014 from 0x..dEaD) while the S31 census prints routed=N and the selector bytes are absent from the 20,089 B runtime (keccak 0x8e260cd5...) -> the static `routed` flag is a LOWER BOUND; routing is decided behaviourally (IPOR_012 = unrouted). Mechanism UNKNOWN. M-305 the only gate is the router _onlyOwner() (IporProtocolRouterEthereum.sol:314-328); the close-swap service has no caller check (corrects S84). First deployed-era source pinned for the subsystem via Sourcify (stETH close 0xa07f30cb `match`, USDC/USDT `exact_match`, solc 0.8.26). M-306 fee/price: price = oracle mark, never the caller's riskIndicatorsInput; the owner short-circuits getClosableStatusForSwap to (SWAP_IS_CLOSABLE,false) so no unwind, no fee, no signature check; liquidation deposit -> owner. Measured on 4 assets: unwindingFeeRate 5e14, treasury 50%, leg limit 10, thresholds 99.5%/99.0%, windows 3600/86400-259200-259200 s, minLeverage 10x, stETH version()=2003. Not payable (admin capability). No payable candidate; S28 verdict unchanged.",
+   "at": "2026-12-29T01:40:00Z"
   },
   "s2k_rebalance_ordering": {
    "status": "done",

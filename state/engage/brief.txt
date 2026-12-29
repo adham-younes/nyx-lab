@@ -2,35 +2,49 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s58 - HEAD-ERA READ SURFACE IS EXHAUSTED. Ticks now go to:
-            (1) the standing watch on every tick, now INCLUDING `head-soap-four-pool.py` so that
-                "soap == 0 / book empty" is a per-tick OBSERVATION (s57/M-301), not an inference;
-            (2) the service-side emergency-close branch (fee/price treatment) — forward-looking only,
-                since emergencyCloseSwaps* is owner-gated (IPOR_014) and all four books are empty;
-            (3) if the operator renews, the only remaining live path is a re-opened book (openSwap* is
-                24/24 paused) or governance (owner-gated).
+next      : s59 - THE HEAD-ERA READ SURFACE IS EXHAUSTED AND THE EMERGENCY BRANCH IS NOW READ.
+            (1) the per-tick watch is ONE command now: `env -u RPC -u NYX_RPC bash
+                findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
+                `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
+                emerg_not_owner=`. Any non-zero term is the alarm; quote the line in the answer.
+            (2) the emergency-close branch is CLOSED as a surface (S85/M-305/M-306): 4/4 IPOR_014,
+                oracle-priced, fee-free only for the owner, no signature needed, no caller check in
+                the service (the router's _onlyOwner is the only gate). Do not re-open it.
+            (3) remaining live paths still need a re-opened book (`openSwap*` 24/24 paused) or the
+                owner key. If the operator renews, the only new work is re-running the watch and
+                diffing it; there is no untested attacker-reachable entry point left on the 12
+                in-scope contracts.
             Do NOT re-open: the census COUNT (exact, S83/M-297), the 23 selector rows (S83/M-299),
-            close-write rule (s54), carried-vs-written (s55), "the SOAP mark is a lens defect" (REFUTED
-            s55), payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N obtainability
-            (s54/M-287), approval class, ledger census, the legacy numerator decomposition (WEI-EXACT,
-            s57/M-302), and "router.paused() -> IPOR_012 proves swaps are paused" (REFUTED s57/M-303:
-            that selector is unrouted; the real reading is 24/24 paused=1 by two methods).
-updated   : tick s57 2026-12-29T01:2xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s57 = THE HEAD-ERA NUMERATOR IS MEASURED,
-            NOT INFERRED, ON ALL FOUR POOLS. (1) M-301: every pool has an all-zero getBalance() book and
-            soap == 0 EXACTLY, computed from storage.getSoapIndicators() + oracle.calculateAccruedIbtPrice
-            with no lens; the ported rate equals the lens rate TO THE WEI at two consecutive pins for
-            stETH and weETH (the port's first weETH validation) => the head-era exit gap is exactly 0.
-            (2) M-302: the two legacy pools (no getLiquidityPoolBalance(), S6/M-010) decompose wei-exactly
-            as N = storedLP + (AM convertToAssets(shares) - storedVault): dRate 0 at both pins for both
-            pools, with the AM leg scaled x1e12 (6-dec vault) - the unscaled run is kept as the negative
-            control; |dN| inside the rate-flooring bound supply/1e18 for all four pools => the legacy
-            numerator has no soap term and no hidden third term; the AM mark is quantised at 1e12 wad,
-            a <1.4e-8 relative dead-band, not payable against the 5,000 ppm redeem fee.
-            (3) M-303 CORRECTION: the standing-watch line "router.paused() = IPOR_012" was never a pause
-            measurement (bare selector unrouted); the authoritative reading at head is 24/24 openSwap*
-            paused=1 (storage slot 1000005 AND paused(bytes4), 76 rows, 0 DISAGREE), 52 unpaused
-            selectors = 36 nonreentrant + 16 owner, and transferToTreasury/transferToCharlieTreasury/
-            emergencyCloseSwapsStEth all revert (IPOR_404/406/014) from an unprivileged EOA.
-            Watch: 8/8 impl SAME, 4/4 ipToken keccaks identical, drift unchanged, exit wall 1.9646
-            ipstETH = 7.527% of LP. No payable candidate; S28 verdict unchanged (M-301..M-303).
+            close-write rule (s54), carried-vs-written (s55), "the SOAP mark is a lens defect"
+            (REFUTED s55), payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N
+            obtainability (s54/M-287), approval class, ledger census, the legacy numerator
+            decomposition (WEI-EXACT, s57/M-302), "router.paused() -> IPOR_012 proves swaps are
+            paused" (REFUTED s57/M-303), and the emergency-close fee/price treatment (S85/M-306).
+            Also do not re-derive a selector without the deployed-era struct types (int256, S85/M-304).
+updated   : tick s58 2026-12-29T01:4xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
+            file position, see the clock note in decisions.md). s58 = THE EMERGENCY-CLOSE BRANCH IS
+            READ ON DEPLOYED-ERA SOURCE, AND THE PAUSE CENSUS'S `routed` FLAG IS FALSIFIED AS A LOWER
+            BOUND. (1) M-304: `emergencyCloseSwaps*` IS routed - 4/4 return IPOR_014 CALLER_NOT_OWNER
+            from an unprivileged EOA - although the S31 census prints routed=N and the four selector
+            bytes are absent from the 20,089 B runtime (keccak 0x8e260cd5...). Same anomaly for
+            getIpTokenExchangeRate (0x07b540e8, behaviorally routed, absent from code). Routing must
+            be decided behaviourally: IPOR_012 = unrouted, anything else = routed. Mechanism UNKNOWN.
+            This tick's own first probe was wrong the same way: the canonical CloseSwapRiskIndicators
+            Input has `int256 baseSpreadPerLeg`, and the uint256 form hashes to 0x5de9e392 (IPOR_012).
+            (2) M-305: the gate is the router's _onlyOwner() at IporProtocolRouterEthereum.sol:314-328;
+            the close-swap service has NO caller check (CORRECTION to S84's "function-level gate").
+            First deployed-era source pinned for the subsystem (Sourcify: stETH close 0xa07f30cb
+            `match`, USDC 0x9a9f6034 / USDT 0x11a02a63 `exact_match`, solc 0.8.26).
+            (3) M-306: fee/price treatment - price is the oracle mark (getAccruedIndex), never the
+            caller's riskIndicatorsInput; the owner short-circuits getClosableStatusForSwap to
+            (SWAP_IS_CLOSABLE, false) so there is NO unwind, NO fee and NO signature check; the
+            liquidation deposit goes to the owner. Measured params (4 assets agree): unwindingFeeRate
+            5e14 (0.05%/yr pro-rata), treasury 50%, leg limit 10, thresholds 99.5%/99.0%, windows
+            3600 / 86400-259200-259200 s, minLeverage 10x, stETH version()=2003. Not payable: admin
+            capability, out of scope for a bounty claim.
+            (4) M-307: the watch now includes the soap measurement every tick - soap == 0 EXACTLY on
+            all four pools at two consecutive pins, dRate 0 on all four, 24/24 openSwap paused
+            (0 DISAGREE), WIRING GREEN, 8/8 impl slots SAME, exit wall 1.964553594589233398 ipstETH
+            = 7.527% of LP. One line: WATCH 0x197e8b2 | impl_drift=0 wiring_drift=0 soap_nonzero=0
+            dRate_bad=0 pause_disagree=0 emerg_not_owner=0. No payable candidate; S28 verdict
+            unchanged (M-301..M-307).

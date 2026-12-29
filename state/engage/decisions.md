@@ -2015,3 +2015,74 @@
   exhausted: the only remaining live paths need a re-opened book (`openSwap*` 24/24 paused) or governance
   (`owner`). Do NOT re-open: legacy numerator decomposition (wei-exact, M-302), the pause reading (M-303), and
   everything listed in the s56 do-not-reopen line.
+
+- 2026-12-29T01:4xZ (tick s58) | s58 = **THE EMERGENCY-CLOSE BRANCH IS READ ON DEPLOYED-ERA SOURCE, AND THE
+  CENSUS `routed` FLAG IS A LOWER BOUND** (S85/M-304..M-307, findings/S85-EMERGENCY-CLOSE-BRANCH.md). Chosen by
+  procedure rank (b)/(c): the last surface the brief carried that had only ever been touched by one revert.
+  Read-only throughout (`eth_call`, `eth_getCode`, `eth_getStorageAt`; no fork, no tx, no gate op).
+  New harnesses `findings/harness/standing-watch.sh` (one command per tick) and
+  `findings/harness/emergency-close-branch.py`.
+- 2026-12-29T01:4xZ (tick s58) | **M-304 (OBSERVED, CORRECTION — binding)**: `emergencyCloseSwaps*` **IS routed**.
+  From an unprivileged EOA `0x…dEaD` at 26,732,687/704: `0xe4340da9` stETH, `0xb0639519` USDC, `0x4928bf86` USDT,
+  `0xfb4c5519` DAI → all `IPOR_014` (`CALLER_NOT_OWNER`); the four `closeSwaps*` (`0x9606f781`, `0xa5450264`,
+  `0xef04a40e`, `0xd0aa46b1`) reach the service (`Address: low-level delegate call failed`). Yet the S31
+  `full-pause-census.py` prints `routed=N` for all four emergency rows, and the four selector byte-strings are
+  **absent** from the deployed runtime (20,089 B, `keccak 0x8e260cd5a0cc0663f69f512c7c077d4f11054bb6bf9fec38334bd7eb7a4c85ce`,
+  identical to Sourcify's onchain) by both the PUSH4/PUSH32 walk (242 constants, 148 unique) and a plain substring
+  search. The same anomaly holds for `getIpTokenExchangeRate(address)` `0x07b540e8`: behaviourally routed
+  (returns 1.1632e18 for stETH through the proxy, `IPOR_017` with asset=0, and `Address: low-level delegate call
+  failed` on the impl directly) and also absent from the bytes; the verified source (line 352) and its
+  `recompiledBytecode` contain the branch yet not the constant. => the census `routed` column is a **lower bound**
+  and produced a false negative; the mechanism is **UNKNOWN** and recorded as such. This tick's own first probe was
+  wrong in the same family: `CloseSwapRiskIndicatorsInput` carries **`int256 baseSpreadPerLeg`**, and the uint256
+  spelling hashes to `0x5de9e392` → a convincing `IPOR_012` (unrouted) for a function that is routed.
+- 2026-12-29T01:4xZ (tick s58) | **M-305 (OBSERVED, CORRECTION)**: the only gate on the emergency path is the
+  router's `_onlyOwner()` (`IporProtocolRouterEthereum.sol:314-328`). The close-swap service itself has **no caller
+  check**: `emergencyCloseSwapsStEth` is a 3-line wrapper for `_emergencyCloseSwaps`, which is
+  `_closeSwaps(msg.sender, …)`. S84/M-303's "function-level gate, not merely the owner router guard" is therefore
+  corrected — there is no second gate. First **deployed-era source pinned for this subsystem** (Sourcify v2 chain 1,
+  solc 0.8.26+commit.8a97fa7a): stETH close `0xa07f30cb…` `match` (61 files), USDC `0x9a9f6034…` and USDT
+  `0x11a02a63…` `exact_match` (58 files), DAI `0x735b3fbc…` same family — this discharges the S1 "pin the historical
+  build" prerequisite for the close path. INFERRED (S23/M-072 pattern, not measurable while the book is empty):
+  a direct call cannot complete because the first state write `updateStorageWhenCloseSwap*Internal` is `onlyRouter`
+  and precedes the token transfer.
+- 2026-12-29T01:4xZ (tick s58) | **M-306 (OBSERVED source + chain)**: the emergency branch's **fee/price treatment**.
+  Price = `IIporOracle.getAccruedIndex(block.timestamp, asset)` mark (BaseV1:308), read once per leg; the caller's
+  `riskIndicatorsInput` is consumed **only** inside `calculateSwapUnwindWhenUnwindRequired`, which the owner never
+  enters: `getClosableStatusForSwap` short-circuits `if (account != OwnerManager.getOwner()) {…}` →
+  `return (SWAP_IS_CLOSABLE, false)`, and a delegatecall through the router preserves `msg.sender` = the owner EOA.
+  Therefore: no unwind, **zero fee** (`swapUnwindFeeLPAmount = swapUnwindFeeTreasuryAmount = 0`), **no signature
+  verification**, `pnlValue = swapPnlValueToDate` capped at ±collateral by `normalizePnlValue`, `beneficiary` = owner
+  (so the liquidation deposit goes to the owner), and no maturity/threshold/window check for the owner (only
+  `len ≤ liquidationLegLimit`). Measured on chain, 4 assets agree: `unwindingFeeRate` **5e14** (0.05 %/yr pro-rata),
+  treasury portion **5e17** (50 %), leg limit **10**, thresholds **99.5 % / 99.0 %**, windows **3600** /
+  **86400·259200·259200** s, `minLeverage` **10e18**, unwind-after-open 28 d **604800** s (60 d 5184000, 90 d 7776000),
+  stETH `version()` = **2003** (legacy ABI has 6 functions, no getters). Positive control: the six immutable getters on
+  `0xa07f30cb…` equal the addresses wired elsewhere (asset/ammStorage/ammTreasury/AM/spread/oracle).
+  **INFERRED: an admin-privileged capability (owner settles at mark, fee-free), not an attacker surface ⇒ NOT payable,
+  and a re-opened book adds no new attacker-reachable surface through this branch.**
+- 2026-12-29T01:4xZ (tick s58) | **M-307 (OBSERVED)**: the watch is now one command and includes the soap
+  measurement every tick — `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s58` →
+  `WATCH 0x197e8b2 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0`.
+  Under it: 8/8 impl slots SAME; `getConfiguration()` 18 pointers + 4 `AssetServices` rows + 4 governance configs
+  SAME (WIRING GREEN); 76 state-changing selectors 24 paused / 52 not-paused with **0 DISAGREE**; `soap == 0`
+  **exactly** on all four pools at two consecutive pins with `dRate 0` on all four (incl. the legacy
+  `storedLP + ΔAM` decomposition); stETH exit wall `1.964553594589233398` ipstETH = **7.527 %** of LP; coverage
+  1.035303×. Raw: findings/snapshots/watch-s58-20261229T0133Z/.
+- 2026-12-29T01:4xZ (tick s58) | METHOD (binding): (22) a "not routed" verdict from a bytecode constant scan is a
+  **lower bound** — classify the revert of an `eth_call` from an unprivileged EOA (`IPOR_012` unrouted /
+  `IPOR_014` owner / `IPOR_015` paused / service error = routed); (23) recompute a selector from the **deployed-era
+  struct types** before calling anything unrouted — `int256` vs `uint256` in one field changes all four emergency
+  selectors and the failure mode is a convincing `IPOR_012`; (24) when a fee question is asked about a branch, read
+  **which caller identity** the branch is evaluated with — a delegatecall preserves `msg.sender`, which is what makes
+  the emergency close fee-free and signature-free; (25) pin the deployed-era source with Sourcify before reasoning
+  about a branch (repo HEAD is not the deployed code, S1).
+- 2026-12-29T01:4xZ (tick s58) | INFRA: drpc returned HTTP 403 once on `eth_getCode` and 429 on bursts; blastapi 429
+  on bursts. A 3-endpoint retry (drpc → blastapi → mevblocker, 2 s backoff) now lives inside
+  `emergency-close-branch.py`; `standing-watch.sh` needs `env -u RPC -u NYX_RPC` when a stale `RPC` is exported.
+  `pycryptodome` had to be installed this sandbox for keccak (`pip install pycryptodome`).
+- 2026-12-29T01:4xZ (tick s58) | Queued next (s59): (a) run `standing-watch.sh s59` and diff the line against s58's
+  (the only work that remains while the book is closed); (b) if the operator renews, the diff is the deliverable —
+  there is no untested attacker-reachable entry point left on the 12 in-scope contracts. Do NOT re-open: the census
+  count (M-297), the 23 selector rows (M-299), the pause reading (M-303), the emergency-close fee/price treatment
+  (M-306), the legacy numerator decomposition (M-302), and everything listed in the s56 do-not-reopen line.

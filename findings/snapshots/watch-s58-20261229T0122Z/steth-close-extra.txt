@@ -1,0 +1,6 @@
+minLeverage() 10000000000000000000
+timeBeforeMaturityAllowedToCloseSwapByCommunity() 3600
+timeBeforeMaturityAllowedToCloseSwapByBuyerTenor28days() 86400
+timeBeforeMaturityAllowedToCloseSwapByBuyerTenor60days() 259200
+timeBeforeMaturityAllowedToCloseSwapByBuyerTenor90days() 259200
+timeAfterOpenAllowedToCloseSwapWithUnwindingTenor28days() 604800
