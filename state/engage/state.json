@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T05:1xZ (sandbox clock)",
+ "updated": "2026-12-29T05:2xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -370,7 +370,7 @@
    "at": "2026-12-29T01:5xZ"
   }
  },
- "next": "s61: the router dispatch census is fully route-tested; no open question left. (1) per-tick watch, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`; quote the WATCH line, any non-zero term is the alarm. Fresh sandbox: install pycryptodome first or 4/5 sub-harnesses die and the WATCH line is EMPTY (dep failure, not a read). (2) s60 closed the last two negated keys (S87): 0x2dbbdc5a and 0xac861561 are genuine dispatch keys (asset=0 -> IPOR_017 vs near-miss/-1/0xdeadbeef -> IPOR_012); both are service-local getters that revert through the router delegatecall (empty router storage) - benign, no finding. (3) no untested attacker-reachable entry point on the 12 in-scope contracts; if the operator renews, the watch diff is the deliverable. Do NOT re-open: M-310, M-309b, S85/M-306, S83/M-297, S83/M-299, M-303, S82/M-302.",
+ "next": "s70: per-tick watch first (`env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s70`; install pycryptodome first, use eth.drpc.org). Open surfaces left, in spend order: (a) `PlasmaVaultMarketsLib` + `AssetDistributionProtectionLib.checkLimits` on the stETH AM vault - the only paths that can move value during a flow through an in-scope pool (still UNMEASURED); (b) DAI vault instant bound ONLY if a share holder is found cheaply (one Transfer scan), else keep UNMEASURED. CLOSED this tick: `AmmPoolsService._redeem` rounding direction = NEAREST at every step, symmetric with mint, worst case < ~1 smallest unit, not loopable (S96/M-346..M-349). Do NOT re-open: gap identity (S94), the fee-identity generalisation (S95 - three builds), the router census (S87), the legacy numerator (S82), the emergency-close fee/price treatment (S85), the pause reading (M-303), or the exit-wall payability (S28).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -3427,5 +3427,24 @@
    ]
   },
   "verdict": "no payable candidate; S28 verdict unchanged (third-party vaults, liveness only)"
+ },
+ "s69_watch_and_redeem_rounding": {
+  "tick": "s69",
+  "stage": "post_window_readonly",
+  "head_hex": "0x197ed24",
+  "pin_block": 26733860,
+  "block_hash": "0x1a7420742845bb41fb48f261e1e77e48309da7739373213dbc003c2df2716787",
+  "chain_ts": 1798521791,
+  "finding": "findings/S96-REDEEM-ROUNDING-DIRECTION.md",
+  "harness": "findings/harness/redeem-rounding-check.py",
+  "raw": "findings/snapshots/watch-s69-20261229T0522Z/",
+  "watch": "WATCH 0x197ed24 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": "24 paused / 52 not-paused of 76 selectors, 0 DISAGREE, WIRING GREEN; coverage byte-identical to s65-s68 (USDC surplus 708.639481 / USDT 898.585890)",
+  "M-341b": "watch green at 26,733,860 (uid 0x197ed24), all six terms 0",
+  "M-346": "IporMath.division = (x+y/2)/y = ROUND-HALF-UP (nearest); divisionWithoutRound (floor) is NOT used on the redeem path",
+  "M-347": "both build's _redeem round NEAREST at every step (gross, fee, 6-dp conv); legacy subtractLiquidityInternal books exactly the converted value that is transferred (booked==paid to the wei)",
+  "M-348": "DISCRIMINATOR proven to the wei: measured Redeem gross 64772624233189771580438 == NEAREST, floor would be ...437 (exactly 1 wei less). harness exit 0",
+  "M-349": "worst case < ~1 smallest unit (<2 wei 18dp / <1e-6 USDC); fee 0.5% (~1e15 wei) is >=1e6x the gain => not loopable; NOT a finding",
+  "verdict": "no new payability; rounding correct-by-construction; S28 verdict stands"
  }
 }
