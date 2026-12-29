@@ -2,60 +2,50 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s61 - ROUTER DISPATCH CENSUS IS NOW FULLY ROUTE-TESTED; no open question in the router.
-            (1) the per-tick watch is ONE command: `env -u RPC -u NYX_RPC bash
+next      : s62 - s61 CLOSED the refill mechanism behind the exit wall (S88/M-312..314). No open question
+            in the router, the pools, or the exit wall. Work order for the next tick, in priority:
+            (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s60 read: WATCH 0x197e953 | all six terms 0 (raw: findings/snapshots/watch-s60-20261229T0205Z/).
-                FIRST-RUN GOTCHA: a fresh sandbox lacks pycryptodome; 4/5 sub-harnesses die with
-                ModuleNotFoundError: Crypto and the WATCH line comes out EMPTY. `python3 -m pip install
-                pycryptodome` then re-run before trusting the line (an empty WATCH is a dep failure, not a read).
-            (2) s60 CLOSED the last two negated keys (S87): 0x2dbbdc5a (IAmmOpenSwapLens.getAmmOpenSwap
-                ServicePoolConfiguration) and 0xac861561 (IAmmPoolsService.getAmmPoolServiceConfiguration)
-                are genuine router dispatch keys - asset=0 returns IPOR_017 (service check) vs the -1
-                near-miss and 0xdeadbeef returning IPOR_012. Neither getter works through the router
-                (delegatecall reads the router's empty config storage) - expected, benign, not a finding.
-                All 7 negated keys are now route-tested (5 in M-309b, these 2 in S87).
-            (3) do NOT re-open: the router gate location (M-309b, measured with an owner-identity
-                differential), the emergency-close fee/price treatment (S85/M-306), the census count
+                s61 read: WATCH 0x197ea13 | all six terms 0 (raw: findings/snapshots/watch-s61-20261229T0244Z/).
+                GOTCHA: a fresh sandbox lacks pycryptodome -> 4/5 sub-harnesses die with ModuleNotFoundError:
+                Crypto and the WATCH line comes out EMPTY. `python3 -m pip install pycryptodome` first.
+            (2) The one thread left open by S88: identity of `0xf9039d4f49686f34936b6937d13bbbe413f910c4`
+                (7,706 B, holds 4.175581677827619131 wstETH, returns stETH to the vault) and the vault-side
+                selectors `0xbaae8abf` (wrap) / `0x244b0f6a` (return leg, tx.to 0x586d0bce...11c6, 8,551 B).
+                Both are OUT OF SCOPE (third-party Fusion surface) - spend at most one cheap read on it,
+                only if it can change payability. It cannot change the in-scope accounting, which is exact.
+            (3) do NOT re-open: the router dispatch census and the 7 negated keys (S87/M-311, M-309b), the
+                router gate location, the emergency-close fee/price treatment (S85/M-306), the census count
                 (S83/M-297), the 23 selector rows (S83/M-299), the pause reading (M-303), the legacy
-                numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written
-                (s55), payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N
-                obtainability (s54/M-287), the approval class, the ledger census, and "router.paused()
-                -> IPOR_012 proves swaps are paused" (REFUTED s57/M-303).
-            (4) method rules in force: a route test must use selectors from the compiler's
-                `evm.methodIdentifiers`; the positive control for "routed" is a DIFFERENTIAL (a near-miss
-                selector or the owner identity must change the revert class), not the revert string alone;
-                search both C and 2^32-C for any dispatch constant.
-updated   : tick s60 2026-12-29T02:0xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s60 = WATCH GREEN + LAST TWO NEGATED KEYS ROUTE-TESTED.
-            (1) standing watch at block 26,732,883 (0x197e953): WATCH 0x197e953 | impl_drift=0 wiring_drift=0
-            soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; 24 paused / 52 not-paused of 76,
-            0 DISAGREE; stETH coverage 1.035303x. (First run failed on missing pycryptodome -> empty WATCH;
-            reinstalled and re-ran clean.)
-            (2) S87: the two negated dispatch keys never route-tested are MEASURED routes (asset=0 -> IPOR_017,
-            near-miss -1 -> IPOR_012, 0xdeadbeef -> IPOR_012, identical from EOA and owner). Both are
-            service-local config getters that revert through the router's delegatecall (empty router storage) -
-            expected, benign, no finding. Harness: findings/harness/router-negated-route-test.py.
-            (3) no payable candidate; S28 engagement verdict unchanged.
-
-prior     : tick s59 2026-12-29T02:0xZ (sandbox clock; earlier tick stamps run ~2h ahead - order by
-            file position, see the clock note in decisions.md). s59 = EXACT COMPILE MATCH, CORRECTED
-            EMERGENCY SELECTORS, MEASURED GATE, AND M-310 RESOLVED.
-            (1) M-308: recompiled the Sourcify bundle's own stdJsonInput with solc 0.8.26 (runs=1e6,
-            viaIR, cancun) -> 20,089 B, byte-identical to the live runtime (sha256 8c304de5d45c8598...)
-            except 32 bytes inside the CBOR metadata tail. First exact compile match of the engagement.
-            (2) M-309: CloseSwapRiskIndicatorsInput is NESTED (two RiskIndicatorsInputs of 8 fields), so the
-            canonical selectors are 0xe4340da9 / 0x4928bf86 / 0xb0639519 / 0xfb4c5519 (emergency,
-            stETH/USDT/USDC/DAI) and 0x07b540e8 (getIpTokenExchangeRate). S85's values were hand-arithmetic
-            errors; its behavioural conclusion (routed, owner-gated) stands.
-            (3) M-309b: route matrix at block 26,732,816 - from 0x..dEaD 4/4 emergency selectors return
-            IPOR_014; from the owner identity (read-only eth_call, no tx) 4/4 return "Address: low-level
-            delegate call failed" (gate passed, service delegatecalled); 0xdeadbeef returns IPOR_012 from
-            both identities; every near-miss returns IPOR_012. The gate is MEASURED, not read.
-            (4) M-310: RESOLVED by delta compile - swapping one selector expression for bytes4(0x11111111)
-            changes exactly 4 bytes and emits 0xeeeeeeef = 2^32 - 0x11111111; the original byte at that
-            offset is 0x1bcbf257 = 2^32 - 0xe4340da9. All seven negated keys are named by the bundle's own
-            methodIdentifiers. Deleting the five branches shrinks the runtime by 741 B, so the code is real.
-            (5) watch re-read: all six terms 0; 24 paused / 52 not-paused, 0 DISAGREE; stETH coverage 1.035303x.
+                numerator decomposition (S82/M-302), the close-write rule (s54), carried-vs-written (s55),
+                payability of the legacy ppm (0.171 stETH ceiling, s55/M-292), legacy N obtainability
+                (s54/M-287), the approval class, the ledger census, the freeze reachability (S32/M-105,
+                S64 - margin 96.6 %, REFUTED), the exit-wall payability (S28 section 4, S88).
+            (4) method rules in force: a route test needs selectors from the compiler's `evm.methodIdentifiers`
+                and a DIFFERENTIAL control; search both C and 2^32-C for a dispatch constant (M-310); an
+                EMPTY watch line is a dependency failure, not a chain read; a "rate" from spaced samples of a
+                stepped process is not a rate - read the event stream (S88 rule 32).
+updated   : tick s61 2026-12-29T02:4xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s61 = WATCH GREEN + THE EXIT WALL'S REFILL MECHANISM MEASURED.
+            (1) watch at 0x197ea13: all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; wiring
+                GREEN; coverage stETH 1.035303x, weETH 1.000000x, USDC 1.007651x, USDT 1.052686x.
+            (2) S88/M-312: over 24 h (7,200 blocks) the vault's stETH stream is exactly ONE in
+                (1.005178214101420497 from 0xf9039d4f...) and ONE out (1.003678851179417242 to the wstETH
+                contract) - a wrap/unwrap cycle, ~10 min apart; net +0.001499362922003238, idle delta
+                +0.001640327045924398, residual +0.000140964123921160 = rebase.
+            (3) S88/M-313: over the 6.3 h nearest head the vault is BYTE-FROZEN - 939 stETH transfers, 0
+                touching the vault, idle 2,252,404,742,230,677,845 wei at both endpoints. The buffer steps on
+                events (1 cycle / 24 h observed), it does not trickle; that is why M-096's spaced samples read
+                as a rate. Gives the S28 griefing HYPOTHESIS a measured timescale (hours). Still NOT PAYABLE.
+            (4) S88/M-314: wall re-pinned 1,957,764,669,653,640,688 ipstETH = 7.5011 % of supply
+                (S26 7.507 %, S30 7.508 %) - shrinking slowly as the rate outruns the buffer. weETH vault is
+                empty (totalAssets 0, withdraw reverts 0x24a01144 for 1 wei), so no weETH wall exists.
+            (5) no payable candidate; S28 engagement verdict unchanged.
+prior     : tick s60 2026-12-29T02:0xZ. s60 = WATCH GREEN + the last two negated dispatch keys
+            route-tested (S87/M-311: 0x2dbbdc5a and 0xac861561 -> IPOR_017 for asset=0, IPOR_012 for the -1
+            near-miss and 0xdeadbeef; identical from EOA and owner; neither getter works through the router's
+            delegatecall - expected, benign). All 7 negated keys now route-tested.
+            tick s59 = exact compile match (M-308), corrected emergency selectors (M-309), measured gate
+            (M-309b), M-310 resolved by delta compile (the "missing" constants are stored as 2^32 - selector).

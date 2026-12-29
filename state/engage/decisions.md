@@ -2173,3 +2173,40 @@
 
 - 2026-12-29T02:0xZ | s60 CLOSED the router dispatch census (findings/S87-ROUTER-NEGATED-GETTER-ROUTE.md, block 26,732,884, read-only eth_call). (a) WATCH green: `WATCH 0x197e953 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0`, 24 paused / 52 not-paused, stETH coverage 1.035303x. (b) The two negated keys never route-tested are MEASURED router routes: `0x2dbbdc5a` (IAmmOpenSwapLens.getAmmOpenSwapServicePoolConfiguration) and `0xac861561` (IAmmPoolsService.getAmmPoolServiceConfiguration) both return IPOR_017 for asset=0 (service check fires) while the -1 near-miss and 0xdeadbeef return IPOR_012; identical from EOA and owner. Neither getter works through the router (delegatecall reads the router's empty config storage) — expected, benign, NOT a finding. All 7 negated keys now route-tested (5 M-309b + 2 s60).
 - 2026-12-29T02:0xZ | METHOD RULE (binding): an EMPTY `WATCH` line is a dependency failure, not a chain observation. This fresh sandbox lacked pycryptodome, so 4/5 sub-harnesses died with `ModuleNotFoundError: No module named 'Crypto'` and the verdict line printed with a blank block. Always `python3 -m pip install pycryptodome` and confirm every sub-harness rc=0 before trusting the line. Also: a route verdict needs a near-miss control at the SAME calldata length (asset=0 -> IPOR_017 vs selector-1 -> IPOR_012), not the revert string alone.
+
+- 2026-12-29T02:4xZ (tick s61) | **M-312 (OBSERVED)**: over 24 h (7,200 blocks, `[26,725,882 … 26,733,082]`)
+  the vault `0xb8a451107a9f87fde481d4d686247d6e43ed715e` appears in exactly **two** of the window's 2,516 stETH
+  `Transfer` logs: **in** 1.005178214101420497 stETH from `0xf9039d4f…` (block 26,729,954, tx.to
+  `0x586d0bce…11c6`, sel `0x244b0f6a`) and **out** 1.003678851179417242 stETH **to the wstETH contract**
+  (block 26,730,004, tx.to = the vault, sel `0xbaae8abf`) — a wrap/unwrap cycle 50 blocks apart. Net flow
+  `+0.001499362922003238`; idle delta `+0.001640327045924398`; residual `+0.000140964123921160` = rebase on the
+  returned amount. The vault's own wstETH is **dust** (`60,514,816,270,472` wei) and the treasury holds **0**
+  wstETH, so there is no on-demand unwrap reserve: refill depends on the external contract
+  `0xf9039d4f…` (7,706 B, holds **4.175581677827619131 wstETH**, 1 wei stETH) returning stETH.
+- 2026-12-29T02:4xZ (tick s61) | **M-313 (OBSERVED)**: over the 6.3 h nearest head (1,900 blocks) the vault is
+  **byte-frozen** — 939 stETH transfers, **0** touching the vault, idle `2,252,404,742,230,677,845` wei at both
+  endpoints. ⇒ the buffer **steps** on events (observed cadence **1 cycle / 24 h**), it does not trickle; S30/M-096's
+  1.209e-7 stETH/block was a sampled artefact of a stepped process, not a drip. **INFERRED:** this gives the S28 §4
+  griefing HYPOTHESIS a measured timescale (hours, not minutes) — a ceiling-sized redeem holds the window closed
+  until the next external cycle. Payability unchanged (the refiller is the out-of-scope Fusion strategy; impact is
+  liveness). Finding: `findings/S88-VAULT-IDLE-REPLENISH-MECHANISM.md`.
+- 2026-12-29T02:4xZ (tick s61) | **M-314 (OBSERVED)**: the wall re-pinned at head — withdraw bound
+  `2,277,276,098,728,179,930` (= idle + `24,871,356,497,502,085` unrealized mgmt fee), NAV `maxWithdraw`
+  `31,405,555,774,749,842,388`, rate `1,163,202,163,174,732,247`, supply `26,099,860,015,917,816,652` ⇒ max single
+  redeem **`1,957,764,669,653,640,688` ipstETH = 7.5011 %** of supply (S26 7.507 %, S30 7.508 %) — shrinking slowly
+  as the rate outruns the buffer. The weETH vault is **empty** (`totalAssets 0`, `totalSupply 0`, treasury shares 0,
+  `withdraw(1)` reverts `0x24a01144`), so there is no weETH wall to measure.
+- 2026-12-29T02:4xZ (tick s61) | METHOD (binding, extends the set): (32) a rate derived from spaced samples of a
+  **stepped** process is not a rate — read the event stream (`eth_getLogs` on the asset `Transfer` topic filtered by
+  the holder) before describing any balance as continuously growing; (33) `eth_call` cannot see rebases and
+  `eth_getLogs` cannot see them either, so when the balance delta and the net log flow disagree, attribute the
+  residual to rebase explicitly instead of calling the accounting broken.
+- 2026-12-29T02:4xZ (tick s61) | INFRA: fresh sandbox again lacked `pycryptodome` (watch would have printed an empty
+  line — the s60 rule held). `eth_getLogs` on `https://eth.drpc.org` accepted 400-block chunks over a 7,200-block
+  range without a cap error; `publicnode` answered historical `eth_call` 403 on some recent blocks (the probe
+  reports them as `unavailable`, not as zero).
+- 2026-12-29T02:4xZ (tick s61) | Queued next (s62): (a) run `standing-watch.sh s62` and diff against s61's
+  `WATCH 0x197ea13 | all six terms 0`; (b) at most one cheap read on `0xf9039d4f…` / `0x586d0bce…` identity
+  (out of scope, cannot change payability); (c) otherwise the deliverable is the watch diff. Do NOT re-open the
+  router census (S87/M-311), the exit-wall payability (S28 §4, S88/M-313), or the freeze reachability
+  (S32/M-105, S64 — REFUTED, margin 96.6 %).
