@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T00:5xZ",
+ "updated": "2026-12-29T01:2xZ",
  "stages": {
   "intel": {
    "status": "done",
@@ -2595,5 +2595,105 @@
    "14. recompute every quoted 'X ppm net'"
   ],
   "next": "s56: (a) finish the 93-block retry so the 156-close census is exact (4-call measure, drop lens+book); (b) attribute the 21 unknown-selector legacy rows (0x1b3fbad4/0xf41ee124/0x6d19dd64) + Safe/ERC-20-nested rows; (c) then the legacy era is closed and ticks go to head-era surfaces only"
+ },
+ "s57_head_soap_and_pause": {
+  "tick": "s57",
+  "stage": "post_window_readonly",
+  "head_block": 26732590,
+  "head_hex": "0x197e82e",
+  "rpc": {
+   "call": "https://eth.drpc.org"
+  },
+  "finding": "findings/S84-HEAD-SOAP-AND-PAUSE-AT-HEAD.md",
+  "harness": [
+   "findings/harness/head-soap-four-pool.py",
+   "findings/harness/full-pause-census.py",
+   "findings/harness/upgrade-watch-pin.py"
+  ],
+  "raw": "findings/snapshots/head-soap-s57-20261229T0104Z/",
+  "verdict": "no payable candidate; S28 verdict unchanged; head-era soap == 0 on all four pools (measured, not inferred); legacy numerator decomposition wei-exact",
+  "M-301_soap_zero_head": {
+   "kind": "OBSERVED",
+   "pins": [
+    26732584,
+    26732585
+   ],
+   "claim": "all four in-scope pools have an all-zero getBalance() book and soap == 0 exactly, computed from storage.getSoapIndicators() + oracle.calculateAccruedIbtPrice with NO lens; N == GLPB for stETH/weETH; rate_port == lens rate wei-exactly at both pins (dRate 0) incl. the port's FIRST weETH validation; USDC/USDT treasury getLiquidityPoolBalance() absent (legacy build, S6/M-010) so N goes via M-302",
+   "numbers": {
+    "stETH": {
+     "glpb": 30359431554683175229,
+     "supply": 26099860015917816652,
+     "rate": 1163202849983391694,
+     "dRate": 0,
+     "dN": -4
+    },
+    "weETH": {
+     "glpb": 486320372188819783,
+     "supply": 438684912160995870,
+     "rate": 1108586957762390199,
+     "dRate": 0,
+     "dN": 0
+    },
+    "USDC_lens_rate": 1319396418561518093,
+    "USDT_lens_rate": 1328337163870550807
+   }
+  },
+  "M-302_legacy_numerator_exact": {
+   "kind": "OBSERVED",
+   "claim": "N_legacy = storedLP + (convertToAssets(AM shares) - storedVault) reproduces the legacy lens rate TO THE WEI at two consecutive pins for both legacy pools (dRate 0); |dN| inside the rate-flooring bound supply/1e18; the AM vault is 6-decimal so it must be scaled x1e12 before comparison (the unscaled run gives dRate -1.29e18 and is kept as the negative control)",
+   "USDC": {
+    "storedLP": 91357971575726717683080,
+    "storedVault": 89316402963000000000000,
+    "am_value_wad": 90575415832000000000000,
+    "N": 92616984444726717683080,
+    "dN": 2380,
+    "rate": 1319396418561518093
+   },
+   "USDT": {
+    "storedLP": 16872119761555879086551,
+    "storedVault": 17019482702000000000000,
+    "am_value_wad": 17202730165000000000000,
+    "N": 17055367224555879086551,
+    "dN": 2670,
+    "rate": 1328337163870550807
+   },
+   "consequence": "no soap term and no hidden third term on the legacy numerator; AM mark quantised at 1 asset wei (1e12 wad) => dead-band < 1e12/supply ~ 1.4e-8 relative, not payable vs the 5,000 ppm redeem fee"
+  },
+  "M-303_pause_watch_correction": {
+   "kind": "OBSERVED (correction)",
+   "claim": "the standing-watch line 'router.paused() -> IPOR_012' is NOT a pause measurement: the bare paused() selector is unrouted (IPOR_012 = ROUTER_INVALID_SIGNATURE). Authoritative pause at head: 24/24 openSwap* selectors paused=1 (storage slot 1000005 AND paused(bytes4) call AGREE, 76 rows, 0 DISAGREE); 52 unpaused selectors = 36 nonreentrant + 16 owner; transferToTreasury -> IPOR_404, transferToCharlieTreasury -> IPOR_406, emergencyCloseSwapsStEth -> IPOR_014 for an unprivileged EOA; closeSwapsStEth([],[]) reaches the service and reverts there"
+  },
+  "standing_watch": {
+   "impl_slots": "8/8 SAME",
+   "ipToken_keccaks": "4/4 IDENTICAL to the 2026-12-28 baseline (diff clean)",
+   "pause": "24/24 openSwap* paused=1 (two methods agree)",
+   "drift": {
+    "stETH": {
+     "lp_wad": 30359431805641713399,
+     "coverage": 1.035303
+    },
+    "weETH": {
+     "lp_wad": 486320372188819783,
+     "coverage": 1.0
+    },
+    "USDC": {
+     "lp_printed": "92616.986858",
+     "coverage": 1.007651
+    },
+    "USDT": {
+     "lp_printed": "17055.367683",
+     "coverage": 1.052686
+    },
+    "note": "as printed by upgrade-watch-pin.py at block 26,732,577; exact wad values are in findings/snapshots/head-soap-s57-20261229T0104Z/watch.txt"
+   },
+   "steth_exit_wall": "1.964553594589233398 ipstETH = 2.285174 stETH = 7.527% of LP (third-party vault => not payable)",
+   "reentrancy_slot": 1
+  },
+  "method": [
+   "19. a 1-wei difference between two derived quantities is not evidence that a term is zero - compute the term from its own inputs",
+   "20. an AM leg denominated in a 6-dec asset must be scaled to wad before comparing with a wad book; keep the unscaled run as the negative control",
+   "21. a revert naming a routing error (IPOR_012) says nothing about the state under test; a standing pause claim needs the storage flag and the paused(bytes4) getter"
+  ],
+  "next": "s58: (1) re-run head-soap-four-pool.py every tick so soap==0 stays an observation; (2) service-side emergency-close branch read (forward-looking, non-payable); (3) no in-scope read surface left unmeasured - remaining risk needs a live book (openSwap* paused) or governance (owner-gated)"
  }
 }

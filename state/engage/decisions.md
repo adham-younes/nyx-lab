@@ -1979,3 +1979,39 @@
   30.359435892680763596 stETH, ipstETH supply 26.099860015917816652, lens rate 1.163203016191087280 vs
   balance-derived 1.163203016191087279 (1 wei half-up), treasury stETH 0.025628328806696185. Empty book at
   head => soap ≈ 0, exit gap 0. Raw: findings/snapshots/watch-s56-20261229T0055Z/watch.txt.
+- 2026-12-29T01:2xZ (tick s57) | **M-301 (OBSERVED)**: at 26,732,584/585 **all four in-scope pools** have an
+  all-zero `getBalance()` book and **`soap == 0` exactly**, computed from `storage.getSoapIndicators()`
+  (0xcab41820) + `oracle.calculateAccruedIbtPrice(asset,ts)` with **no lens**. stETH N=30,359,431,554,683,175,229
+  = GLPB, weETH N=486,320,372,188,819,783 = GLPB; `rate_port == rate_lens` to the wei at both pins (dRate 0) —
+  the port's **first weETH validation** (it had only ever been validated on stETH, S81/M-285). weETH `ibt_price`
+  is exactly 1e18 at both pins. => the head-era exit gap is **exactly 0**, not "≈ 0"; the S83/M-300 inference
+  is replaced by a measurement.
+- 2026-12-29T01:2xZ (tick s57) | **M-302 (OBSERVED)**: the legacy numerator (USDC/USDT treasuries have no
+  `getLiquidityPoolBalance()`, S6/M-010) decomposes **wei-exactly** as
+  `N = storedLP + (convertToAssets(AM shares) − storedVault)`: dRate **0** at 26,732,584 AND 26,732,585 for
+  both pools (USDC N=92,616.984444726717683080, USDT N=17,055.367224555879086551). The AM vault is
+  **6-decimal**, so the value must be scaled ×1e12 before comparison — the unscaled run gives dRate −1.29e18
+  and is kept in the snapshot as the negative control. |dN| 2,380/22,670 (USDC, bound 70,196), 2,670/5,715
+  (USDT, bound 12,839), 4/12 (stETH, bound 26), 0 (weETH, bound 0) — every pool inside the rate-flooring bound
+  supply/1e18. => the legacy numerator has **no soap term and no hidden third term**; the AM mark is quantised
+  at 1 asset wei (1e12 wad) ⇒ a <1.4e-8 relative dead-band, not payable against the 5,000 ppm redeem fee.
+- 2026-12-29T01:2xZ (tick s57) | **M-303 (OBSERVED, CORRECTION — binding)**: the standing-watch line
+  `router.paused() = REVERT IPOR_012` is **not a pause measurement** — the bare `paused()` selector is
+  unrouted and `IPOR_012` is `ROUTER_INVALID_SIGNATURE`. Authoritative reading at head (S31 method, storage
+  `RouterFunctionPaused` slot 1000005 **and** `paused(bytes4)`): **24/24 `openSwap*` paused = 1**, 76 rows,
+  **0 DISAGREE**, 52 unpaused = 36 `nonreentrant` + 16 `owner`. Unprivileged EOA probes:
+  `transferToTreasury` → `IPOR_404`, `transferToCharlieTreasury` → `IPOR_406`,
+  `emergencyCloseSwapsStEth([],[])` → `IPOR_014` (function-level gate, not just the router `owner` guard),
+  `closeSwapsStEth([],[])` → `Address: low-level delegate call failed` (reaches the service). The pause state
+  has not changed since S31 and the reachable surface is unchanged.
+- 2026-12-29T01:2xZ (tick s57) | METHOD (binding): (19) a 1-wei difference between two derived quantities is
+  not evidence that a term is zero — compute the term from its own inputs; (20) an AM leg denominated in a
+  6-decimal asset must be scaled to wad before it is compared with a wad book, and the unscaled run is the
+  negative control; (21) a revert naming a *routing* error says nothing about the *state* under test — a
+  standing pause claim needs the storage flag and the `paused(bytes4)` getter.
+- 2026-12-29T01:2xZ (tick s57) | Queued next (s58): (a) fold `head-soap-four-pool.py` into the standing watch
+  so soap==0 is a per-tick observation; (b) read the service-side emergency-close branch (forward-looking,
+  non-payable — the path is `IPOR_014`-gated and targetless); (c) the in-scope **read** surface is now
+  exhausted: the only remaining live paths need a re-opened book (`openSwap*` 24/24 paused) or governance
+  (`owner`). Do NOT re-open: legacy numerator decomposition (wei-exact, M-302), the pause reading (M-303), and
+  everything listed in the s56 do-not-reopen line.
