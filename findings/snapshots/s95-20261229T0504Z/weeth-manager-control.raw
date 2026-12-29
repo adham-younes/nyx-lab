@@ -1,0 +1,4 @@
+code size of weETH manager 0x8e0918e2d9fce99fa35c59763012f6b26e01cdf9 = 8872 bytes
+  getWithdrawFee()         -> ret len 32 bytes: 0x0000000000000000000000000000000000000000000000000000000000000000
+  getSharesToRelease()     -> ret len 32 bytes: 0x0000000000000000000000000000000000000000000000000000000000000000
+  getPerformanceFee()      -> ERR eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x'}

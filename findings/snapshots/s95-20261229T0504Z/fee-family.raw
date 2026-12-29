@@ -1,0 +1,69 @@
+# block=26733767 (0x197ecc7)  eth_call/getStorageAt only, no tx
+
+===== USDC vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 asset=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 dec=6
+  A. EIP-1967 impl        = 0x0000000000000000000000000000000000000000
+     asset()              = 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 (MATCH)
+  B. idle in vault        = 11267220682  (11267.220682)
+     totalAssets()        = 167524213318
+     totalSupply()        = 14868054293935
+  C. fuse array length    = 6
+  D. withdrawManager      = 0x0000000000000000000000000000000000000000
+     getWithdrawFee()     = 0
+     getSharesToRelease() = 0
+     NOTE: WITHDRAW_MANAGER slot is zero => this is a DIFFERENT vault layout;
+           anyway getWithdrawFee() answered by address(0) => fee = UNMEASURED, not 0
+     shares(treasury)     = 8038834755073
+     maxWithdraw(treasury)= 90576711768
+  E. fee unmeasured -> bisect the real withdraw bound (steps=80, rule 38)
+     withdraw(1)          -> OK   (lo control)
+     withdraw(maxWithdraw)-> REVERT eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c3
+     bound = 11267228930  first reverting = 11267228931  width = 1  steps = 36
+     bound/idle = 1.000001x   bound/maxWithdraw = 0.124394
+
+===== USDT vault=0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e treasury=0x28BC58e600eF718B9E97d294098abecb8c96b687 asset=0xdAC17F958D2ee523a2206206994597C13D831ec7 dec=6
+  A. EIP-1967 impl        = 0x0000000000000000000000000000000000000000
+     asset()              = 0xdac17f958d2ee523a2206206994597c13d831ec7 (MATCH)
+  B. idle in vault        = 11111648450  (11111.648450)
+     totalAssets()        = 73510852989
+     totalSupply()        = 6613470931416
+  C. fuse array length    = 7
+  D. withdrawManager      = 0x0000000000000000000000000000000000000000
+     getWithdrawFee()     = 0
+     getSharesToRelease() = 0
+     NOTE: WITHDRAW_MANAGER slot is zero => this is a DIFFERENT vault layout;
+           anyway getWithdrawFee() answered by address(0) => fee = UNMEASURED, not 0
+     shares(treasury)     = 1547652293674
+     maxWithdraw(treasury)= 17202652195
+  E. fee unmeasured -> bisect the real withdraw bound (steps=80, rule 38)
+     withdraw(1)          -> OK   (lo control)
+     withdraw(maxWithdraw)-> OK (FULL NAV instantly payable)
+     bound = maxWithdraw(treasury) = 17202652195 (idle 11111648450, fuses can cover the rest)
+     bound/idle = 1.548164x  => the fuse array IS the liquidity source here
+
+===== DAI vault=0x20e934c725b6703f0ac696f1689008057db9ac44 treasury=None asset=0x6B175474E89094C44Da98b954EedeAC495271d0F dec=18
+  A. EIP-1967 impl        = 0x0000000000000000000000000000000000000000
+     asset()              = 0x6b175474e89094c44da98b954eedeac495271d0f (MATCH)
+  B. idle in vault        = 1075031521067770857853  (1075.031521)
+     totalAssets()        = 6434590191916953185141
+     totalSupply()        = 580714290357012329398735
+  C. fuse array length    = 4
+  D. withdrawManager      = 0x0000000000000000000000000000000000000000
+     getWithdrawFee()     = 0
+     getSharesToRelease() = 0
+     NOTE: WITHDRAW_MANAGER slot is zero => this is a DIFFERENT vault layout;
+           anyway getWithdrawFee() answered by address(0) => fee = UNMEASURED, not 0
+  E. identity            SKIPPED (no known share holder for this vault)
+
+===== weETH vault=0x087b40429637F5366175b1C9379613b01d00a860 treasury=0xcC2fF2D38666723ea56c122097F6215B90d74196 asset=0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee dec=18
+  A. EIP-1967 impl        = 0x0000000000000000000000000000000000000000
+     asset()              = 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee (MATCH)
+  B. idle in vault        = 0  (0.000000)
+     totalAssets()        = 0
+     totalSupply()        = 0
+  C. fuse array length    = 0
+  D. withdrawManager      = 0x8e0918e2d9fce99fa35c59763012f6b26e01cdf9
+     getWithdrawFee()     = 0
+     getSharesToRelease() = 0
+     shares(treasury)     = 0
+     maxWithdraw(treasury)= 0
+  E. bound               SKIPPED (no share NAV to withdraw)
