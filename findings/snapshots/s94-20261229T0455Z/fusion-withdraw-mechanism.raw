@@ -1,0 +1,26 @@
+# block=26733680 (0x197ec70) vault=0xb8a451107a9f87fde481d4d686247d6e43ed715e
+
+## E. controls
+   idle stETH in vault      = 2237120219807836829
+   sharesOf(vault)          = 1785109546818807063
+   getPooledEthByShares(sh) = 2237120219807836829  (MATCH)
+
+## A. instant-withdrawal fuses (slot CFG_PLASMA_VAULT_INSTANT_WITHDRAWAL_FUSES_ARRAY)
+   fuse array length        = 0
+
+## B. withdraw manager (slot WITHDRAW_MANAGER)
+   withdrawManager          = 0xad88f84c152f9a65f71472235f9e8f3f63abee79
+   getWithdrawFee()         = 10922260129361450
+   getSharesToRelease()     = 0
+
+## C. identity bound = ceil(idle*1e18/(1e18-fee))
+   model bound              = 2261824454870887824
+   withdraw(model)   -> OK
+   withdraw(model+1) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000
+   gap = model - idle       = 24704235063050995
+   gap/idle                 = 0.01104287326372340762
+   fee/(1e18-fee)           = 0.01104287326372340762   (must equal gap/idle)
+
+## D. control: who emits the wall's revert string?
+   stETH.transfer(1e24) from empty account -> eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a00000000000000000000000000000000000000000000000000000000000
+   stETH.transfer(1 wei) from empty account -> OK
