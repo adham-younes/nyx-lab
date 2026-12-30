@@ -1,0 +1,29 @@
+# fee/wall history 26733967..26739438 step 600 rpc=https://eth.drpc.org
+
+## A. stETH WithdrawManager.getWithdrawFee()
+   26733967  10922260129361450
+   26734567  10922260129361450
+   26735167  10922260129361450
+   26735767  10922260129361450
+   26736367  10922260129361450
+   26736967  10922260129361450
+   26737567  10622476769222220
+   26738167  10622476769222220
+   26738767  10622476769222220
+   26739367  10410065415962150
+   CHANGE: fee 10922260129361450 -> 10622476769222220 at block 26737209 ts 1798562243
+      tx 0xeff9137a7eb0fc6268d8831e1e288b9033d97bdd94f43a35505f78b7b19c4206 from 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 selector 0xdaf635de arg 10622476769222220
+   CHANGE: fee 10622476769222220 -> 10410065415962150 at block 26738994 ts 1798583843
+      tx 0xadcf6009bf54d42c998637dd870b34f59adf051f49c8879c27c62d19bc652297 from 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 selector 0xdaf635de arg 10410065415962150
+
+## B. USDC AM vault: withdraw(maxWithdraw(treasury)) at sampled pins
+   26733967  maxWithdraw=90577699734  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26734567  maxWithdraw=90577491146  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26735167  maxWithdraw=90577283936  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26735767  maxWithdraw=90577075348  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26736367  maxWithdraw=90576868139  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26736967  maxWithdraw=90576659206  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26737567  maxWithdraw=90576450963  idle=11267390085  withdraw(maxWithdraw) -> OK
+   26738167  maxWithdraw=90580781285  idle=11267334902  withdraw(maxWithdraw) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000
+   26738767  maxWithdraw=90580572687  idle=11267334902  withdraw(maxWithdraw) -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000
+   26739367  maxWithdraw=90581723827  idle=11267850294  withdraw(maxWithdraw) -> OK

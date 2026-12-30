@@ -2,67 +2,74 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s71 - the AM-VAULT MARKET SURFACE is now CLOSED (S97/M-350..M-354): the stETH vault's
-            instant-withdrawal fuse array is EMPTY (withdrawFromMarkets loops 0 times, no delegatecall),
-            the stable vaults' 6/7/4 fuses are enumerated by address+MARKET_ID, the NAV decomposition is
-            wei-exact on all four vaults, and checkLimits is inert (sentinel 0). Work order for next tick:
+next      : s72 - the AM leg is now ACCOUNTED FOR on IPOR's side (S98/M-355..M-359). Work order:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s70 read: WATCH 0x197ed82 (26,733,954) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s70-20261229T0542Z/.
-                GOTCHA (eighth tick in a row): a fresh sandbox lacks pycryptodome ->
+                s71 read: WATCH 0x19802da (26,739,418) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s71-20261230T0002Z/.
+                GOTCHA (ninth tick in a row): a fresh sandbox lacks pycryptodome ->
                 `python3 -m pip install pycryptodome` first. urllib needs a user-agent (drpc 403s
-                otherwise); use https://eth.drpc.org with fallback https://ethereum-rpc.publicnode.com.
+                otherwise); use https://eth.drpc.org. drpc refuses eth_call more than ~1 block past
+                head ("header not found") and serves archive eth_call back at least ~5,500 blocks.
             (2) THE AM PICTURE, one line each (do not re-derive):
-                - three builds, three fee regimes: stETH 65-source build (withdraw fee 1.092226012936145 %
-                  from WithdrawManager 0xad88f84c; bound = ceil(idle*1e18/(1e18-fee)), wei-exact);
-                  USDC/USDT/DAI 47-source build (no fee, no manager slot); weETH manager answers 0.
-                - instant-withdrawal fuses: stETH 0, weETH 0, USDC 6, USDT 7, DAI 4 (S97/M-351).
-                - stETH holds 1,973.75 of 1,975.99 stETH in 15 supply fuses it CANNOT withdraw from
-                  instantly => the wall is idle-bound by construction (S97/M-350).
-                - NAV identity, wei-exact: TA = idle + stored markets + rewardsClaimManager.balanceOf()
-                  - unrealizedManagementFee (S97/M-352). checkLimits INERT (sentinel 0, M-353).
-                - maxWithdraw == shares*TA/TS exactly (not idle-capped) => M-074 still holds (M-354).
+                - three builds, three fee regimes: stETH 65-source build (withdraw fee is a LIVE
+                  operator-set parameter: 1.092226012936145 % until 26,737,208, then 1.062247676922222 %
+                  until 26,738,993, then 1.041006541596215 % from 26,738,994 - S98/M-356; bound =
+                  ceil(idle*1e18/(1e18-fee)), wei-exact at all three values); USDC/USDT/DAI 47-source
+                  build (no fee, no manager slot); weETH manager answers 0.
+                - IPOR's own accounting, wei-exact at 26,739,438: rate = division((lp + maxWithdraw_wad
+                  - vault)*1e18, ipToken supply) on USDC/USDT/DAI; BaseV1 uses treasury.
+                  getLiquidityPoolBalance() = float + maxWithdraw - cpf - crf - pubFee - treasury -
+                  liqDeposit (S98/M-355, M-355b). SOAP = 0 on all four storages.
+                - maxWithdraw(treasury) == convertToAssets(balanceOf(treasury)) on all four pools
+                  (gap 0) => the ipToken price is maxWithdraw-valued NAV (S24/M-074 re-derived).
+                - instant-withdraw bound is NOT a vault parameter: stETH 2,275.127575 (= fee model),
+                  DAI 2,634.863864 (0.423982x, first measurement S98/M-358), USDC/USDT = full
+                  maxWithdraw at 26,739,438 but the USDC vault reverts at 26,733,767 (M-343 reproduced)
+                  and again at 26,738,700 => third-party market liquidity, oscillating (S98/M-357).
+                - redeem ceilings at 26,739,438: USDC 93,331.906751 (gate-bound), USDT 17,954.630220,
+                  DAI 4,060.052022 (51.87 % of LP balance), stETH 2.271590 (7.48 %) - S98/M-359.
+                - instant-withdrawal fuses: stETH 0, weETH 0, USDC 6, USDT 7, DAI 4 (S97/M-351);
+                  checkLimits INERT (S97/M-353); NAV decomposition residual 0 (S97/M-352).
             (3) Open surfaces left, in the order I would spend the next ticks:
-                (a) IPOR's own accounting of the AM leg at a CURRENT pin: `AmmTreasuryBaseV2` /
-                    `AmmPoolsService` getAccruedBalance AM term vs the vault's maxWithdraw (M-074 pinned
-                    at 26,705,066 only) - one harness run, falsifiable to the wei;
-                (b) DAI vault instant-withdraw bound ONLY if a share holder is found cheaply (one
-                    Transfer scan at head); otherwise leave it labelled UNMEASURED (a skipped
-                    measurement is not a zero);
-                (c) static pass on the ETH pool AmmTreasuryBaseV2 swap/close accounting at the deployed
-                    build only if (a) turns up a valuation discrepancy.
+                (a) re-run S98 part B/C at a later pin and record the *drift* of the four bounds
+                    (USDC/USDT/DAI/stETH) - one harness run, falsifiable to the wei; the point is to
+                    date the oscillation rather than to quote a single number;
+                (b) stETH leg only: does the `BALANCE_EXCEEDED` ceiling move 1:1 with the fee, or is
+                    there a second term? (fee moved twice in 18 h; two data points already fit 1:1);
+                (c) static pass on the ETH pool AmmTreasuryBaseV2 swap/close accounting at the
+                    deployed build only if a valuation discrepancy appears in (a) or (b).
                 Do NOT re-open the router dispatch census (S87/M-311), the legacy numerator (S82/M-302),
                 the emergency-close fee/price treatment (S85/M-306), the pause reading (M-303), the
-                redeem rounding (S96/M-346..M-349), the gap identity (S94) or the fee-identity
-                generalisation (S95).
-            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..51).
-                New at s70: (50) a residual in a balance identity is a missing TERM before a missing
-                AMOUNT - enumerate terms from the deployed source before widening an id scan (2,329 USDC
-                was rewardsClaimManager.balanceOf()); (51) an empty fuse array is a positive measurement
-                of a dead code path - print the length next to the path it disables (M-350).
-updated   : tick s70 2026-12-29T05:4xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s70 = THE AM-VAULT MARKET SURFACE IS MEASURED AND CLOSED (S97/M-350..M-354).
-            (1) WATCH 0x197ed82 (26,733,954) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s69 (USDC 708.639481 / USDT
-                898.585890 surplus).
-            (2) M-350: stETH instant-withdrawal fuse array = 0 at pins 26,733,961 and 26,733,967 =>
-                withdrawFromMarkets loops 0 times (no delegatecall, no instantWithdraw); 15 supply fuses
-                hold 1,973.754672863508197957 of 1,975.990588540373675779 stETH (99.88 %) unreachable
-                from the withdraw path.
-            (3) M-351: value-moving set on withdraw = USDC 6 / USDT 7 / DAI 4 fuses (addresses +
-                MARKET_IDs printed; DAI includes market 200001); stETH and weETH 0.
-            (4) M-352: NAV identity wei-exact on all four vaults, residual 0:
-                TA = idle + stored markets + rewardsClaimManager.balanceOf() - unrealizedMgmtFee; and
-                stored totalAssetsInAllMarkets == sum(totalAssetsInMarket) residual 0.
-            (5) M-353: checkLimits INERT everywhere (activation sentinel 0, all per-market limits 0).
-            (6) M-354: maxWithdraw(treasury) == shares*TA/TS exactly => NAV-valued not idle-capped
-                (re-confirms M-074 at a new pin).
-            (7) Verdict unchanged: NOT PAYABLE. S28 verdict stands.
-prior     : tick s69 = the redeem rounding is NEAREST, proven to the wei (S96/M-346..M-349);
-            s68 = the stETH fee identity is BUILD-SPECIFIC, three builds / three fee regimes
-            (S95/M-342..M-344); s67 = the exit-wall gap of the stETH vault IS its withdraw fee, exact to
-            the wei (S94/M-337..M-339b); s66 = gap called a "static stock" (M-333, refuted); s65 = shared
-            third-party-drained idle buffer (M-327..M-330); s64 = bound convergence (M-323).
+                redeem rounding (S96), the gap identity (S94), the fee-identity generalisation (S95) or
+                the AM market surface (S97).
+            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..54).
+                New at s71: (52) a getter written by a third party's tx is a SNAPSHOT, not a parameter -
+                date it, name the setter and selector, re-read before quoting any derived percentage
+                (M-356); (53) reproduce a prior bound at ITS OWN pin before calling a change a change
+                (M-357); (54) the same struct name has different layouts across builds - decode by
+                build (AmmBalancesMemory 4 words vs AmmTypesBaseV1.Balance 5 words, M-355b).
+updated   : tick s71 2026-12-30T00:0xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s71 = IPOR'S OWN ACCOUNTING OF THE AM LEG, WEI-EXACT (S98/M-355..M-359).
+            (1) WATCH 0x19802da (26,739,418) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s70.
+            (2) M-355: rate = division((lp + convertToWad(maxWithdraw) - vault)*1e18, supply) matches
+                router.getIpTokenExchangeRate with delta 0 on USDC/USDT/DAI/stETH; SOAP 0 everywhere;
+                maxWithdraw == convertToAssets (gap 0) => M-074 re-derived 34,372 blocks later.
+            (3) M-355b: AmmTreasuryBaseV2.getLiquidityPoolBalance() decomposition verified from the
+                Sourcify-verified implementation (matchId 55976093): float + maxWithdraw - cpf - crf -
+                pubFee - treasury - liqDeposit, residual 0 at three pins.
+            (4) M-356: the stETH withdraw fee MOVED twice (1.0922 % -> 1.0622 % at 26,737,209 ->
+                1.0410 % at 26,738,994) via updateWithdrawFee(uint256) from 0x6d3be3f8; the S94/M-339
+                identity still holds wei-exactly at the new fee.
+            (5) M-357: the USDC vault's instant liquidity oscillates (M-343 reproduced at its own pin,
+                gone 133 blocks later, back again at 26,738,700) => market liquidity, not a parameter.
+            (6) M-358: DAI instant-withdraw bound measured for the first time (0.423982x).
+            (7) M-359: redeem ceilings per pool at the pin, observed through the treasury forwarder
+                called from the router.
+            (8) Verdict unchanged: NOT PAYABLE. S28 verdict stands.
+prior     : tick s70 = the AM-vault market surface is measured and closed (S97/M-350..M-354);
+            s69 = the redeem rounding is NEAREST, proven to the wei (S96); s68 = the stETH fee identity
+            is build-specific (S95); s67 = the exit-wall gap is the withdraw fee, exact to the wei (S94).

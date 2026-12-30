@@ -1,0 +1,104 @@
+# am-leg-accounting pin=26739438 (0x19802ee) rpc=https://eth.drpc.org
+
+## A. accounting identity: rate == division((lp + convertToWad(maxWithdraw) - vault)*1e18, supply)
+== USDC dec=6 0x7c0e72f431fd69560d951e4c04a4de3657621a88 treasury=0x137000352b4ed784e8fa8815d225c713ab2e7dc9
+   float=2750208094  maxWithdraw=90581698657  convertToAssets=90581698657  maxWithdraw-NAV=0
+   idle=11267850294  am.supply=70196480103912275467038
+   storage.getBalance raw = [0, 0, 91357971575726717683080, 89316402963000000000000]
+   soap indicators all-zero=True  raw=[0, 0, 0, 0, 1768917131, 0, 0, 0, 0, 1770884543]
+   accruedLP = 92623267269726717683080   [storage.liquidityPool + maxWithdraw_wad - storage.vault]
+   rate_pred = 1319485921980930284
+   rate_lens = 1319485921980930284   MATCH=True  delta=0
+== USDT dec=6 0x9bd2177027edee300dc9f1fb88f24db6e5e1edc6 treasury=0x28bc58e600ef718b9e97d294098abecb8c96b687
+   float=751222950  maxWithdraw=17203407270  convertToAssets=17203407270  maxWithdraw-NAV=0
+   idle=11111648450  am.supply=12839637170776289259984
+   storage.getBalance raw = [0, 0, 16872119761555879086551, 17019482702000000000000]
+   soap indicators all-zero=True  raw=[0, 0, 0, 0, 1767732971, 0, 0, 0, 0, 1770997643]
+   accruedLP = 17056044329555879086551   [storage.liquidityPool + maxWithdraw_wad - storage.vault]
+   rate_pred = 1328389899395004810
+   rate_lens = 1328389899395004810   MATCH=True  delta=0
+== DAI dec=18 0x8537b194bff354c4738e9f3c81d67e3371dadaf8 treasury=0xed7d74aa7eb1f12f83da36dfac1de2257b4e7523
+   float=1613593434066398692942  maxWithdraw=6214564115155890298835  convertToAssets=6214564115155890298835  maxWithdraw-NAV=0
+   idle=1075031521067770857853  am.supply=5755286950307719232436
+   storage.getBalance raw = [0, 0, 7678824516397794022987, 6065325956259469555046]
+   soap indicators all-zero=True  raw=[0, 0, 0, 0, 1733146583, 0, 0, 0, 0, 1720600763]
+   accruedLP = 7828062675294214766776   [storage.liquidityPool + maxWithdraw_wad - storage.vault]
+   rate_pred = 1360151586338483082
+   rate_lens = 1360151586338483082   MATCH=True  delta=0
+   [BaseV1] treasury.getLiquidityPoolBalance = 30367567217859978259
+      model float + maxWithdraw - cpf - crf - pubFee - treasury - liqDeposit = 30367567217859978259   residual = 0
+== stETH dec=18 0xc40431b6c510aeb45fbb5e21e40d49f12b0c1f0c treasury=0x63395edaf74a80aa1155db7cd9bba976a88dee4e
+   float=25630026264454309  maxWithdraw=31413707450971438146  convertToAssets=31413707450971438146  maxWithdraw-NAV=0
+   idle=2251443348425784830  am.supply=26099860015917816652
+   storage.getBalance raw = [0, 0, 360000000000000000, 711770259375914196, 0]
+   soap indicators all-zero=True  raw=[0, 0, 0, 0, 1775814983, 0, 0, 0, 0, 1775473595]
+   accruedLP = 30367567217859978259   [AmmTreasuryBaseV2.getLiquidityPoolBalance()]
+   rate_pred = 1163514562888052533
+   rate_lens = 1163514562888052533   MATCH=True  delta=0
+
+## B. AM instant-withdraw bound at this pin (withdraw() from=treasury)
+== USDC vault=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+   maxWithdraw(treasury) = 90581698657   idle = 11267850294
+   withdraw(1) from=treasury -> OK
+   withdraw(maxWithdraw) -> OK: no instant wall at this pin, bound := maxWithdraw
+== USDT vault=0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e
+   maxWithdraw(treasury) = 17203407270   idle = 11111648450
+   withdraw(1) from=treasury -> OK
+   withdraw(maxWithdraw) -> OK: no instant wall at this pin, bound := maxWithdraw
+== DAI vault=0x20e934c725b6703f0ac696f1689008057db9ac44
+   maxWithdraw(treasury) = 6214564115155890298835   idle = 1075031521067770857853
+   withdraw(1) from=treasury -> OK
+   largest OK withdraw = 2634863864096944682594   first reverting = 2634863864096944682595   steps=73
+   bound - idle = 1559832343029173824741   bound/maxWithdraw = 0.423982
+== stETH vault=0xb8a451107a9f87fde481d4d686247d6e43ed715e
+   maxWithdraw(treasury) = 31413707450971438146   idle = 2251443348425784830
+   withdraw(1) from=treasury -> OK
+   largest OK withdraw = 2275127575314467793   first reverting = 2275127575314467794   steps=65
+   bound - idle = 23684226888682963   bound/maxWithdraw = 0.072425
+   WithdrawManager.getWithdrawFee = 10410065415962150   ceil(idle/(1-fee)) = 2275127575314467793   measured bound - model = 0
+
+## C. redeem ceiling: op such that the rebalance withdraw R stays <= AM bound
+== USDC: params(maxLP=500000000000000000000000000, threshold=50, mult=1000 -> thr_wad=50000000000000000000000, ratio=500)
+   float_wad=2750208094000000000000 vault_wad=90581698657000000000000 total_wad=93331906751000000000000 AM bound=90581698657000000000000 [float+vault > op]
+   R(op=float_wad+1)  = 4529084933000000000000
+   R(op=5,000e18)     = 6666387244000000000000
+   largest redeem op  = 93331906750999999999999 wad (93331.906751 USDC)
+   pool LP balance    = 92623267269726717683080 wad (92623.267270 USDC)
+   ceiling / LP balance = 1.007651
+   [at ceiling] op=93331906750999999999999 -> R=90581698657000000000000 wad (90581.698657 USDC)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> OK
+   [ceiling + 1 unit] op=93331906751999999999999 -> R=90581698658000000000000 wad (90581.698658 USDC)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> OK
+== USDT: params(maxLP=500000000000000000000000000, threshold=50, mult=1000 -> thr_wad=50000000000000000000000, ratio=500)
+   float_wad=751222950000000000000 vault_wad=17203407270000000000000 total_wad=17954630220000000000000 AM bound=17203407270000000000000 [float+vault > op]
+   R(op=float_wad+1)  = 860170364000000000000
+   R(op=5,000e18)     = 4896508561000000000000
+   largest redeem op  = 17954630219999999999999 wad (17954.630220 USDT)
+   pool LP balance    = 17056044329555879086551 wad (17056.044330 USDT)
+   ceiling / LP balance = 1.052684
+   [at ceiling] op=17954630219999999999999 -> R=17203407270000000000000 wad (17203.407270 USDT)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> OK
+   [ceiling + 1 unit] op=17954630220999999999999 -> R=17203407271000000000000 wad (17203.407271 USDT)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> OK
+== DAI: params(maxLP=500000000000000000000000000, threshold=50, mult=1000 -> thr_wad=50000000000000000000000, ratio=500)
+   float_wad=1613593434066398692942 vault_wad=6214564115155890298835 total_wad=7828157549222288991777 AM bound=2634863864096944682594 [float+vault > op]
+   R(op=float_wad+1)  = 310728205757794514943
+   R(op=5,000e18)     = 3527814443394715756647
+   largest redeem op  = 4060052021791819922049 wad (4060.052022 DAI)
+   pool LP balance    = 7828062675294214766776 wad (7828.062675 DAI)
+   ceiling / LP balance = 0.518653
+   [at ceiling] op=4060052021791819922049 -> R=2634863864096944682594 wad (2634.863864 DAI)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> OK
+   [ceiling + 1 unit] op=4061052021791819922049 -> R=2635813864096944682594 wad (2635.813864 DAI)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: Dai/insufficient-balance', 'data': '0x08c379a00000000000000000000000000000000000000000
+== stETH: params(maxLP=4294967295000000000000000000, threshold=1, mult=1 -> thr_wad=1000000000000000000, ratio=10)
+   float_wad=25630026264454309 vault_wad=31413707450971438146 total_wad=31439337477235892455 AM bound=2275127575314467793 [no float gate (rebalance covers payout)]
+   R(op=float_wad+1)  = 31413707450971440
+   R(op=5,000e18)     = 4995005809311212781583
+   largest redeem op  = 2271589853955641851 wad (2.271590 stETH)
+   pool LP balance    = 30367567217859978259 wad (30.367567 stETH)
+   ceiling / LP balance = 0.074803
+   [at ceiling] op=2271589853955641851 -> R=2275127575314467793 wad (2.275128 stETH)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> OK
+   [ceiling + 1 unit] op=3271589853955641851 -> R=3274127575314467793 wad (3.274128 stETH)
+      treasury.withdrawFromAssetManagementInternal(R) from=router -> REVERT eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a0000000000000000000000000000000000000000000000000

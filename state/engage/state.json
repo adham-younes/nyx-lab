@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-29T05:4xZ (sandbox clock)",
+ "updated": "2026-12-30T00:0xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -3475,5 +3475,37 @@
    "51. an empty fuse array is a positive measurement of a dead code path (print the length next to the path it disables), not an absent measurement"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged (third-party vaults; surfaces closed, not exploited)"
+ },
+ "s71_watch_and_am_leg_accounting": {
+  "tick": "s71",
+  "stage": "post_window_readonly",
+  "head_hex": "0x19802da",
+  "pin_hex": "0x19802ee",
+  "pin_block": 26739438,
+  "rpc": "https://eth.drpc.org",
+  "finding": "findings/S98-AM-LEG-ACCOUNTING.md",
+  "harness": [
+   "findings/harness/am-leg-accounting.py",
+   "findings/harness/withdraw-fee-and-wall-history.py"
+  ],
+  "raw": [
+   "findings/snapshots/s71-20261230T0002Z/am-leg-accounting.raw",
+   "findings/snapshots/s71-20261230T0002Z/fee-wall-history.raw",
+   "findings/snapshots/s71-20261230T0002Z/treasury-impl-sourcify.json"
+  ],
+  "watch": "WATCH 0x19802da | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": "24 paused / 52 not-paused of 76 selectors, 0 DISAGREE, WIRING GREEN; coverage byte-identical to s65-s70 (USDC surplus 708.639481 / USDT 898.585890)",
+  "M-355": "OBSERVED: rate = division((lp + convertToWad(maxWithdraw) - vault)*1e18, supply) reproduced to the wei on USDC/USDT/DAI/stETH at pin 26,739,438 (delta 0 vs router.getIpTokenExchangeRate); SOAP amounts 0 on all four storages; maxWithdraw == convertToAssets gap 0 => S24/M-074 re-derived 34,372 blocks later on four pools",
+  "M-355b": "OBSERVED+source: AmmTreasuryBaseV2.getLiquidityPoolBalance() (impl 0x30ae182c, Sourcify matchId 55976093) = float + convertToWad(maxWithdraw) - cpf - crf - iporPublicationFee - treasury - liqDeposit, residual 0 at pins 26,733,967 / 26,736,000 / 26,739,438; stETH pubFee 0.36 + DAO treasury 0.71177 stETH",
+  "M-356": "OBSERVED: stETH WithdrawManager.getWithdrawFee() moved 1.092226012936145% -> 1.062247676922222% at block 26,737,209 (tx 0xeff9137a, from 0x6d3be3f8, selector 0xdaf635de = updateWithdrawFee(uint256)) -> 1.041006541596215% at block 26,738,994 (tx 0xadcf6009); S94/M-339 identity still wei-exact at the new fee (measured bound 2,275,127,575,314,467,793 = ceil(idle/(1-fee)), residual 0)",
+  "M-357": "OBSERVED: USDC vault withdraw(maxWithdraw) REVERTS at 26,733,767/26,733,800 (M-343 bound 11,267,228,930 reproduced exactly), OK at 26,733,900..26,738,100, REVERT again at 26,738,700/26,739,300, OK at 26,739,438 => instant liquidity is third-party market liquidity, oscillating, not a vault parameter",
+  "M-358": "OBSERVED (first measurement): DAI vault instant-withdraw bound 2,634,863,864,096,944,682,594 (width-1, 73 steps) vs maxWithdraw 6,214,564,115,155,890,298,835 => 0.423982; closes S95/M-343 UNMEASURED",
+  "M-359": "OBSERVED: redeem ceilings at pin - USDC 93,331.906751 (gate-bound, 1.007651x LP balance), USDT 17,954.630220 (1.052684x), DAI 4,060.052022 (0.518653, +1 unit -> Dai/insufficient-balance), stETH 2.271590 (0.074803, above -> BALANCE_EXCEEDED); verified through treasury.withdrawFromAssetManagementInternal from=router",
+  "method": [
+   "52. a getter written by a third party's tx is a snapshot, not a parameter - date it, name the setter and selector, re-read before quoting any derived percentage",
+   "53. reproduce a prior bound at ITS OWN pin before calling a change a change",
+   "54. the same struct name has different layouts across builds - decode by build (AmmBalancesMemory 4 words vs AmmTypesBaseV1.Balance 5 words)"
+  ],
+  "verdict": "no payable candidate; S28 verdict unchanged (third-party walls, liveness only)"
  }
 }
