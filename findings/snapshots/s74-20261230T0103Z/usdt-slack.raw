@@ -1,0 +1,21 @@
+block 26739700 maxWithdraw=17203389920
+   withdraw(mw+0) -> True
+   withdraw(mw+1) -> True
+   withdraw(mw+2) -> True
+   withdraw(mw+1000) -> True
+   withdraw(mw+1000000) -> False
+   withdraw(mw+1000000000) -> False
+block 26720000 maxWithdraw=17201320281
+   withdraw(mw+0) -> True
+   withdraw(mw+1) -> True
+   withdraw(mw+2) -> True
+   withdraw(mw+1000) -> True
+   withdraw(mw+1000000) -> False
+   withdraw(mw+1000000000) -> False
+block 26650000 maxWithdraw=17195577648
+   withdraw(mw+0) -> True
+   withdraw(mw+1) -> True
+   withdraw(mw+2) -> True
+   withdraw(mw+1000) -> True
+   withdraw(mw+1000000) -> False
+   withdraw(mw+1000000000) -> False

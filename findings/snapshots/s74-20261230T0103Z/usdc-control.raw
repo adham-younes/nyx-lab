@@ -1,0 +1,8 @@
+# usdt-pay-scan scan vault=USDC 0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 rpc=https://eth.drpc.org
+# window [26738600,26738750] step 50 (threshold = that block's own maxWithdraw)
+     block                   idle                    maxWithdraw   pay
+  26738600            11267334902                    90580630956 False
+  26738650            11267334902                    90580613717 False
+  26738700            11267334902                    90580596133 False
+  26738750            11267334902                    90580578548 False
+# RESULT pins=4 fails=4 first_fail=26738600 last_fail=26738750 blocks=[26738600, 26738650, 26738700, 26738750]

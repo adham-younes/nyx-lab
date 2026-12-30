@@ -1,0 +1,9 @@
+# USDT vault composition, two endpoint pins (read-only eth_call, drpc)
+block 26650000: idle=11110307971 totalAssets=73454405684 totalSupply=6611111401045 fee=4307453 bal_treasury=1547652293674 maxWithdraw=17195577648 convertToAssets(bal)=17195577648 gap=0
+block 26739700: idle=11111648450 totalAssets=73514541576 totalSupply=6613519161676 fee=9390807 bal_treasury=1547652293674 maxWithdraw=17203389920 convertToAssets(bal)=17203389920 gap=0
+delta totalAssets = 60135892
+delta fee         = 5083354
+delta net(ta-fee) = 55052538
+delta totalSupply = 2407760631
+delta maxWithdraw = 7812272
+delta idle        = 1340479

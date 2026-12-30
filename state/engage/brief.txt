@@ -2,80 +2,82 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s74 - the DAI drift is now CLOSED: it is smooth accrual (~2.34e6 wei/block), dated by a
-            block-crossing test to the model's predicted block +/-1.4 (S100/M-363, M-364), and the falling
-            NAV is exactly the linear management fee with gross bit-flat (S100/M-365).
+next      : s75 - USDT IS CLOSED: NOT A WALL, IT IS SHARE-BOUND WITH SLACK (S101/M-366..M-370).
             Work order:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s73 read: WATCH 0x1980399 (26,739,609) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s73-20261230T0041Z/.
+                s74 read: WATCH 0x1980404 (26,739,716) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s74-20261230T0102Z/.
                 ALSO read `getWithdrawFee()` every tick: M-361 predicts the stETH bound = ceil(idle/(1-fee))
                 at ANY fee; if the fee moved, re-measure the bound and check residual 0 (falsifiable, cheap).
-                GOTCHA (eleventh tick in a row): fresh sandbox lacks pycryptodome ->
+                GOTCHA (twelfth tick in a row): fresh sandbox lacks pycryptodome ->
                 `python3 -m pip install pycryptodome` first. urllib needs a user-agent (drpc 403s
-                otherwise); use https://eth.drpc.org. drpc refuses eth_call >1 block past head and serves
-                archive eth_call back at least ~5,500 blocks; eth_getBlockByNumber(...,true) IS available on
-                archive blocks (that is how M-362 got its calldata).
+                otherwise); use https://eth.drpc.org. drpc archive eth_call is DEEP - verified back to
+                26,600,000 (not the ~5,500 blocks older notes assumed); `header not found` means the block is
+                ABOVE head (re-read head; it is not an archive limit). Long scans: nohup + poll (~1 s/pin).
             (2) THE AM PICTURE, one line each (do not re-derive):
-                - three builds, three fee regimes: stETH 65-source build (withdraw fee is a LIVE operator
-                  parameter, now 1.041006541596215 % since 26,738,994 — S98/M-356); USDC/USDT/DAI 47-source
-                  build (no fee, no manager slot); weETH manager answers 0.
-                - rate = division((lp + maxWithdraw_wad - vault)*1e18, ipToken supply); BaseV1 uses treasury
-                  getLiquidityPoolBalance() = float + maxWithdraw - cpf - crf - pubFee - treasury - liqDeposit
-                  (S98/M-355, M-355b). SOAP = 0 on all four storages.
-                - maxWithdraw(treasury) == convertToAssets(balanceOf(treasury)) on all four pools (gap 0).
-                - instant-withdraw bounds, TWO pins (S99/M-360): USDC no wall at both 26,739,438 and
-                  26,739,510; USDT no wall at both; DAI +166,843,058 wei over 72 blocks (idle bit-identical =>
-                  market-side); stETH identical to the wei at both pins (idle+fee frozen).
-                - DAI drift CLOSED (S100/M-363..365): smooth +2,339,505.8 wei/block over 2,010 blocks (six
-                  pins, idle bit-identical at every pin); block-crossing test lands at 26,738,605 vs model
-                  26,738,606.4 (~1.4 blocks) => accrual, NOT a discrete flip. maxWithdraw FALLS by
-                  -23,875,024,213,309.6 wei/block because totalAssets falls, and Δ(net totalAssets) =
-                  -Δ(getUnrealizedManagementFee) to the wei (gross bit-flat) => NAV decline is the linear
-                  management fee, not a loss. bound/maxWithdraw drifts 0.423979094 -> 0.423982368 over 2,010 blk.
-                - stETH wall = fee 1:1, proven at THREE fee values with idle held bit-identical
-                  (2,251,443,348,425,784,830): residuals 0/0/0 (S99/M-361).
-                - USDC wall flip DATED: first payable block 26,739,308 (last non-payable 26,739,307), caused by
-                  tx 0xc548d5ad... from operator 0x6d3be3f8 calling vault `execute((address,bytes)[])`
-                  (0xbaae8abf) with 3 fuse calls on fuse 0xd08cb606 - S99/M-362.
-                - redeem ceilings at 26,739,438: USDC 93,331.906751 (gate-bound), USDT 17,954.630220,
-                  DAI 4,060.052022 (51.87 %), stETH 2.271590 (7.48 %) - S98/M-359; re-measured at 26,739,510:
-                  USDC 93,331.881925 (1.007651x), DAI 4,060.052111 (0.518654x), stETH 2.271590 - S99 raw.
+                - TAXONOMY OF THE FOUR LEGS (S101/M-370, measured): SHARE-BOUND WITH SLACK = USDC, USDT
+                  (withdraw succeeds ABOVE maxWithdraw by +488,584 / +253,751 wei); LIQUIDITY-BOUND BELOW THE
+                  CLAIM = DAI (0.423982x) and stETH (the fee wall). 47-source build (USDC/USDT/DAI: no fee, no
+                  manager slot) vs 65-source stETH build (live operator withdraw fee, 1.041006542 % since
+                  26,738,994 - S98/M-356).
+                - USDT: 291/291 pins paid their own maxWithdraw over 89,700 blocks (26,650,000..26,739,700);
+                  idle never >= maxWithdraw (0/291) so every success drew on market liquidity; pull
+                  (maxWithdraw - idle) = 6,084.99..6,091.84 USDT (0.11 % spread). Ceiling - idle ~ 6,092 USDT =
+                  market liquidity, which EXCEEDS the claim by 0.25..0.97 USDT (slack, non-monotone).
+                - USDC: the WALL IS REAL and oscillates - 27/123 pins FAILED at the moving threshold in the
+                  same window (fails 26,733,700-800 and 26,738,200-26,739,300; pays in between). At the
+                  False->True flip the pull is continuous (+860,077 wei) => market liquidity, not share value.
+                  Wall flip dated to 26,739,308 (M-362, operator fuse call).
+                - DAI: bound +2,339,505.8 wei/block over 2,010 blocks = smooth accrual (M-363/M-364);
+                  re-measured at 26,739,700 => 2,342,939 wei/block (0.15 %). maxWithdraw FALLS because
+                  totalAssets fall = exactly the linear management fee (M-365, gross bit-flat).
+                - USDT vault composition (M-369): maxWithdraw == convertToAssets(bal(treasury)) gap 0 at both
+                  ends 89,700 blocks apart; delta net +55,052,538 and delta fee +5,083,354 both POSITIVE
+                  (opposite sign to DAI) => the USDT market leg yields above the fee. totalSupply grew while
+                  bal(treasury) is bit-identical => an LP deposited; yield/inflow split UNMEASURED.
+                - stETH: ceiling = ceil(idle/(1-fee)) reproduced at THREE fees with idle bit-identical
+                  (residuals 0/0/0, M-361), and again this tick (2,275,127,575,314,467,793).
+                - redeem ceilings at 26,739,438 (S98/M-359): USDC 93,331.906751, USDT 17,954.630220,
+                  DAI 4,060.052022, stETH 2.271590; re-measured at 26,739,510 (S99 raw).
             (3) Open surfaces left, in the order I would spend the next ticks:
-                (a) USDT: has the USDT vault EVER failed to pay maxWithdraw in the last ~5,500 blocks? A block
-                    bisect / pay-scan over that window answers "is USDT a wall at all, or only a snapshot"
-                    (M-357 class; USDT paid the whole maxWithdraw at every pin so far). If it oscillates,
-                    sample then bisect the interval. Use `bound-drift-dating.py` / a pay-at-maxWithdraw scan.
-                (b) static pass on the ETH pool AmmTreasuryBaseV2 swap/close accounting ONLY if a valuation
-                    discrepancy appears in (a) - none has appeared so far, everything is wei-exact.
-                (c) LOW priority (S100/M-365): the DAI gross-vs-instant split (gross bit-flat while instant
-                    liquidity +4.7e9) - which non-instant market leg fell by the same amount. Not extractable,
-                    only if a future decision needs it.
+                (a) STILL OPEN: the one-line follow-up to (2). USDT's market headroom (ceiling - idle) exceeds
+                    its claim (maxWithdraw - idle) by 0.25..0.97 USDT, and that gap never closed in 89,700
+                    blocks. If it ever did, USDT would become a USDC-style wall. Cheap alarm: re-run
+                    `usdt-pay-scan.py ceiling USDT <pin>` every few ticks and watch the slack approach 0.
+                (b) LOW: why `withdraw > maxWithdraw` at all (share rounding vs explicit tolerance) - a static
+                    pass on the deployed-era `withdraw` path. No payability impact; only if a decision needs it.
+                (c) LOW (S100/M-365): the DAI gross-vs-instant split (gross bit-flat while instant +4.7e9) -
+                    which non-instant market leg fell by the same amount. Not extractable.
                 Do NOT re-open the router dispatch census (S87/M-311), the legacy numerator (S82/M-302), the
                 emergency-close fee/price treatment (S85/M-306), the pause reading (M-303), the redeem rounding
                 (S96), the gap identity (S94), the fee-identity generalisation (S95), the AM market surface
                 (S97), IPOR's AM accounting (S98), the stETH fee-vs-wall ratio (S99/M-361), the USDC flip cause
-                (S99/M-362), the four-bound drift (S99/M-360) or the DAI smooth-accrual dating (S100/M-363..365).
-            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..58).
-                New at s73: (57) to tell a slope from a step, bisect on block for a FIXED threshold - a
-                crossing at the constant-rate model's predicted block is accrual, a crossing far from it is a
-                discrete event to name from its block's txns (M-364 vs M-362); (58) a "declining NAV" can be a
-                fee, not a loss - reconcile net against fee before calling it a loss (M-365).
-updated   : tick s73 2026-12-30T00:4xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s73 = THE DAI DRIFT DATED: SMOOTH ACCRUAL, AND THE FALLING NAV IS THE FEE (S100).
-            (1) WATCH 0x1980399 (26,739,609) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s72.
-            (2) M-363: DAI bound +2,339,505.8 wei/block over 2,010 blocks (six pins, idle bit-identical);
-                maxWithdraw falls -23,875,024,213,309.6 wei/block so bound/maxWithdraw drifts up +3.274e-6.
-            (3) M-364: block-crossing test at a fixed threshold lands at 26,738,605 vs model 26,738,606.4
-                (~1.4 blocks) => smooth accrual, NOT a USDC-style discrete flip. Queued item (a) closed.
-            (4) M-365: Δ(net totalAssets) = -Δ(getUnrealizedManagementFee) to the wei (gross bit-flat);
-                totalSupply and bal(treasury) bit-identical => the NAV-per-share decline is the management fee.
-            (5) Verdict unchanged: NOT PAYABLE. S28 verdict stands.
-prior     : tick s72 = THE EXIT WALLS DATED: drift, fee-ratio, and the USDC flip's cause (S99/M-360..M-362);
+                (S99/M-362), the four-bound drift (S99/M-360), the DAI smooth-accrual dating (S100/M-363..365)
+                or the USDT wall-vs-snapshot question (S101/M-366..M-370).
+            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..60).
+                New at s74: (59) a "the vault paid X" test is only a wall test if X is the actual boundary -
+                bisect the true ceiling once and state the slack; (60) a null result is only reportable with a
+                positive control in the same window (USDT 0/291 vs USDC 27/123 on the same pins).
+updated   : tick s74 2026-12-30T01:0xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s74 = THE USDT WALL QUESTION ANSWERED: NOT A WALL, IT IS SHARE-BOUND (S101).
+            (1) WATCH 0x1980404 (26,739,716) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s73.
+            (2) M-366: USDT paid its own maxWithdraw at 291/291 pins over 89,700 blocks (0 fails); idle never
+                >= maxWithdraw; pull 6,084.99..6,091.84 USDT (0.11 % spread).
+            (3) M-367: the USDT true pay-ceiling EXCEEDS maxWithdraw at all 8 pins (slack 253,751..972,267
+                wei, non-monotone) and ceiling - idle = market liquidity => share-bound with headroom.
+            (4) M-368: USDC reproduces M-357 in the same window - 27/123 pins FAIL; at the flip the pull is
+                continuous => market-side. This is the positive control that makes M-366 reportable.
+            (5) M-369: USDT composition 89,700 blocks apart: gap 0 (M-074 identity), delta net +55,052,538 and
+                delta fee +5,083,354 both positive (opposite to DAI).
+            (6) M-370: the slack is build-wide (USDC +488,584 at a paying pin) and the two liquidity-bound legs
+                reproduce their slopes (DAI 2,342,939 wei/block; stETH exactly M-361's value).
+            (7) Verdict unchanged: NOT PAYABLE. S28 verdict stands.
+prior     : tick s73 = THE DAI DRIFT DATED: SMOOTH ACCRUAL, AND THE FALLING NAV IS THE FEE (S100);
+            s72 = THE EXIT WALLS DATED: drift, fee-ratio, and the USDC flip's cause (S99/M-360..M-362);
             s71 = IPOR's own accounting of the AM leg, wei-exact (S98/M-355..M-359); s70 = the AM-vault
             market surface measured and closed (S97/M-350..M-354); s69 = redeem rounding is NEAREST, proven to
             the wei (S96); s68 = the stETH fee identity is build-specific (S95); s67 = the exit-wall gap is the
