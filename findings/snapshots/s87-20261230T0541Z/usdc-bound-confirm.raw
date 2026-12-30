@@ -1,0 +1,14 @@
+# confirm usdc-bound block=26741102
+idle(balanceOf AM)=11267987135  maxWithdraw=90582019196  shares(trs)=8038834755073  totalAssets=167535643847  totalSupply=14868197556387
+withdraw( 11267987134) OK  shares_burned=0x000000000000000000000000000000000000000000000000000000e8d357e123  -> 999978164515
+withdraw( 11267987135) OK  shares_burned=0x000000000000000000000000000000000000000000000000000000e8d357e17c  -> 999978164604
+withdraw( 11267987136) OK  shares_burned=0x000000000000000000000000000000000000000000000000000000e8d357e1d4  -> 999978164692
+withdraw( 11267988620) OK  shares_burned=0x000000000000000000000000000000000000000000000000000000e8d359e446  -> 999978296390
+withdraw( 11267988621) REVERT eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c3
+withdraw( 90582019196) REVERT eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c3
+convertToShares(11267988620) = 999994252079
+convertToShares(11267988621) = 999994252168
+AM.getWithdrawFee() -> REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425
+AM.withdrawFee() -> REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425
+AM.feeConfig() -> REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425
+AM.getFeeConfig() -> REVERT eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425
