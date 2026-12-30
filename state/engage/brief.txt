@@ -2,59 +2,70 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s85 - s84 (S111) ran the three per-tick watches GREEN and CLOSED M-395, the last named
-            UNKNOWN: the stETH AM vault's WithdrawManager (0xad88f84c…) is an OZ v5 AccessManaged
-            contract whose fee authority is AccessManager 0xa3281cd6a4b7e4d324ba06e334861e867fa7238
-            role 902, held by exactly ONE EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 (0-byte code,
-            nonce 27,171), grant delay 0 / execution delay 0; that key is NOT the admin of its own role
-            (role 100's admin is role 1). Revert data 0x068ca9d8 = AccessManagedUnauthorized(address).
+next      : s86 - s85 (S112) closed M-398's last UNKNOWN: the whole AccessManager role graph is enumerated.
+            AccessManager (CORRECTED address) = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 — immutable OZ v5,
+            EIP-1967 zero, no owner, ADMIN_ROLE()=0.
+              role 0  : no member EVER (granted + revoked in the genesis tx, block 23,617,599)
+              role 1  : 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569 ONLY (exec delay 1,209,600 s = 14 d)
+              role 100: same account (exec delay 259,200 s = 3 d) — gates updateWithdrawWindow +
+                        updatePlasmaVaultAddress
+              role 902: 0x6d3be3f8…e6e6 (delay 0) + the Safe (3 d); 901/300 the same pair
+              role 3+1000: the in-scope stETH AM vault 0xb8a45110…;  role 6: the WithdrawManager;
+              role 200/600/700: the ops EOA;  role 2 (guardian): six EOAs
+            That account is a Gnosis Safe 1.5.0, 4-of-6 (masterCopy 0xff51a589…a44b, Safe nonce 624; owners =
+            exactly the six role-2 guardians). The s84 "single hot key" HYPOTHESIS is REFUTED. No in-scope
+            contract implements authority() (all 12 revert) => this AccessManager gates only out-of-scope
+            Fusion dependencies. NOT PAYABLE; S28 stands.
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s84 read: WATCH 0x19807e1 |
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s85 read: WATCH 0x1980847 |
                 all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; stETH 1.035293x, weETH
-                1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact. CAVEAT: a BLANK WATCH line with
-                sub-script rc=1 is a MISSING-DEP FAILURE (Crypto), not "all zeroes" — grep the snapshot for
-                ModuleNotFoundError first; `python3 -m pip install pycryptodome` fixes it (rule 78).
+                1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact. CAVEAT (rule 78): a BLANK WATCH
+                line with sub-script rc=1 is a MISSING-DEP FAILURE (Crypto), not "all zeroes" — grep the
+                snapshot for ModuleNotFoundError first; `python3 -m pip install pycryptodome` fixes it.
             (2) PER-TICK PARAMETERS: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
                 -> `PARAM <block> | keys=75 drift=<k> new=<m>` + one PARAMDRIFT line per change. Baseline
                 findings/harness/param-baseline.json (block 26,740,513); re-baseline ONLY with --update after the
-                drift is explained in decisions.md. s84 read: `PARAM 0x19807e2 | drift=0 new=0`.
+                drift is explained in decisions.md. s85 read: `PARAM 0x1980845 | drift=0 new=0`.
             (3) PER-TICK FEE: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s84 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
+                s85 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
                 2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect (re-bisect ONLY on a fee move).
             (4) FEE-EDGE THRESHOLD ALARM: `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py`
-                -> f* = 92.832917 % (closed form 1-idle/mw); s84 live fee 1.083195 % => 91.75 pp below; ALARM only if
-                live fee >= f*.
-            (5) AUTHORITY PROBE (new, one command): `RPC=https://eth.drpc.org python3
+                -> f* = 92.832916 %; s85 live fee 1.083195 % => 91.749720 pp below; ALARM only if live fee >= f*.
+            (5) AUTHORITY PROBE (every few ticks): `RPC=https://eth.drpc.org python3
                 findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census / gate matrix /
-                AccessManager roles. ALARM if role 902 membership or the setter EOA changes, or if role 902's
-                admin/guardian/delays move. Cheap enough to run every few ticks, not every tick.
-            (6) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the fee-edge and authority alarms;
-                (b) UNKNOWN - membership of AccessManager role 1 (super-admin) and role 100 (admin of 902/901/200):
-                not enumerable from getters, needs the RoleGranted event graph => archive eth_getLogs (drpc caps at
-                100 blocks; same wall as S2d/M-008); (c) LOW - wrapper-side flow via `steth-vault-idle-flow.py --from
-                <blk> --events` only if a decision needs it; (d) any new class must be NAMED first - structure is
-                proven complete (S106) and the economics reproduced (S108/S109/S110).
-                Do NOT re-open: S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
-                S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99, S98, S97,
-                S96, S95, S94, S87, S85, S83, S82, M-303, S28.
-            (7) method rules in force: see the METHOD RULES block in decisions.md (now 1..80).
-updated   : tick s84 2026-12-30T04:2xZ (sandbox clock; order by file position). s84 = GREEN BASELINE + M-395
-            RESOLVED (S111). (1) WATCH 0x19807e1 | all six terms 0; 24/52 of 76, 0 DISAGREE; WIRING GREEN;
-            coverage byte-identical since s65. (2) PARAM 0x19807e2 drift=0 new=0. (3) fee plateau; idle bit-identical;
-            no re-bisect. (4) f* 92.832917 %, live fee 1.083195 % (91.75 pp below), alarm not tripped. (5) M-398:
-            0x068ca9d8 = AccessManagedUnauthorized(address) => OZ v5 AccessManaged; authority() = 0xa3281cd6…7238;
-            updateWithdrawFee -> role 902 (grant delay 0, admin 100, guardian 2); role 902 members = exactly
-            0x6d3be3f8…e6e6 (0-byte code, nonce 27,171); canCall [1,0] only for it, [0,0] for manager EOA / router /
-            both treasuries / AM vault / control; role-gated surface mapped: 901 updateRequestFee, 902 updateWithdrawFee,
-            100 updateWithdrawWindow + updatePlasmaVaultAddress (admin role 1), 200 releaseFunds, 3 canWithdrawFrom*,
-            5 setup/clearContext. (6) M-399: multi-word returns must be printed word by word (canCall (1,0) collapsed
-            to 2^256 in the first run) - rule 79. (7) NOT PAYABLE; S28 stands. Raw:
-            findings/snapshots/watch-s84-20261230T0422Z/.
-prior     : tick s82 = new parameter/role watch + dated role set (S109); s81 = M-389 fee-bound reproduced a third
-            time at a fresh pin + harness half-up fix (S108); s79 = the dispatch surface is the ABI and the proxies
-            have no selectors (S106); s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED (S105);
-            s77 = DAI legs bit-static, 0.424x ceiling is liquidity (S104); s76 = withdraw-slack unknowns closed +
-            stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound (S101);
-            s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg accounting
-            wei-exact (S98); s70 = the AM-vault market surface closed (S97).
+                AccessManager roles. ALARM if role 902 membership or the setter EOA changes, or if role
+                902/100's admin/guardian/delays move.
+            (6) ROLE-GRAPH CRAWLER (only when (5) alarms): `python3 findings/harness/am-role-timeline.py
+                --rpc https://rpc.mevblocker.io --window 10000 --threads 8 --out /tmp/am-role-logs.json`
+                (mevblocker is the ONLY public endpoint found that serves ARCHIVE eth_getLogs at a usable window;
+                drpc caps at 100 blocks — rule 82). Role census helper: findings/harness/access-manager-role-census.py.
+            (7) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the fee-edge and authority alarms;
+                (b) LOW - wrapper-side flow via `steth-vault-idle-flow.py --from <blk> --events` only if a decision
+                needs it; (c) any new class must be NAMED first - structure is proven complete (S106), the
+                economics reproduced (S108/S109/S110) and the governance graph now closed (S112).
+                Do NOT re-open: S112/M-400..M-402, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395,
+                S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102,
+                S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, M-303, S28.
+            (8) method rules in force: see the METHOD RULES block in decisions.md (now 1..83); rule 81 (an address
+                from a note is not an address until it round-trips, 42 chars) came from the 39-char AccessManager
+                address that survived a whole tick.
+updated   : tick s85 2026-12-30T04:4xZ (sandbox clock; order by file position). s85 = GREEN BASELINE + the
+            AccessManager role graph CLOSED (S112/M-400..M-402). (1) WATCH 0x1980847 | all six terms 0;
+            24/52 of 76, 0 DISAGREE; WIRING GREEN; coverage byte-identical since s65. (2) PARAM 0x1980845
+            drift=0 new=0. (3) fee plateau; idle bit-identical; no re-bisect. (4) f* 92.832916 %, live fee
+            1.083195 % (91.75 pp below), alarm not tripped. (5) M-400: the S111 AccessManager address was 39 hex
+            chars (truncated); real = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 (18,539 B), immutable, no owner.
+            (6) M-401: archive getLogs via rpc.mevblocker.io (10k windows) walked [23,617,599..26,740,820] in 313
+            windows, 131 logs: role 0 empty for life; role 1 = role 100 = one 4-of-6 Safe; role 902 = ops EOA
+            (delay 0) + the Safe (3 d). (7) M-402: that Safe is Gnosis Safe 1.5.0 4-of-6, owners = the six role-2
+            guardians => the s84 single-key hypothesis is REFUTED. Raw: findings/snapshots/watch-s85-20261230T0442Z/,
+            findings/snapshots/s85-20261230T0443Z/.
+prior     : tick s84 = M-398/M-399 the WithdrawManager fee authority is OZ v5 AccessManaged, role 902 on one
+            EOA (S111); s82 = new parameter/role watch + dated role set (S109); s81 = M-389 fee-bound reproduced a
+            third time at a fresh pin + harness half-up fix (S108); s79 = the dispatch surface is the ABI and the
+            proxies have no selectors (S106); s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED
+            (S105); s77 = DAI legs bit-static, 0.424x ceiling is liquidity (S104); s76 = withdraw-slack unknowns
+            closed + stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound
+            (S101); s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg
+            accounting wei-exact (S98); s70 = the AM-vault market surface closed (S97).

@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-30T04:2xZ (sandbox clock)",
+ "updated": "2026-12-30T04:4xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -3772,5 +3772,55 @@
    "73. BALANCE_EXCEEDED at balanceOf+2 is Lido share flooring, not an off-by-one bug: transferFrom checks shares, so the last transferable wei is balanceOf+1 when getSharesByPooledEth(balance) == sharesOf-1"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged (role-gated protocol revenue, liveness only)"
+ },
+ "s85_watch_and_access_manager_role_graph": {
+  "tick": "s85",
+  "stage": "post_window_readonly",
+  "head_hex": "0x1980847",
+  "head_block": 26740807,
+  "pin_block": 26740811,
+  "rpc": "https://eth.drpc.org",
+  "log_rpc": "https://rpc.mevblocker.io",
+  "finding": "findings/S112-ACCESS-MANAGER-ROLE-GRAPH.md",
+  "harness": [
+   "findings/harness/access-manager-role-census.py",
+   "findings/harness/am-role-timeline.py",
+   "findings/harness/standing-watch.sh",
+   "findings/harness/param-watch.py",
+   "findings/harness/fee-update-watch.py",
+   "findings/harness/fee-edge-threshold.py"
+  ],
+  "raw": [
+   "findings/snapshots/watch-s85-20261230T0442Z/",
+   "findings/snapshots/s85-20261230T0443Z/am-role-census.raw",
+   "findings/snapshots/s85-20261230T0443Z/am-role-timeline.raw",
+   "findings/snapshots/s85-20261230T0443Z/am-role-logs.json",
+   "findings/snapshots/s85-20261230T0443Z/role1-holder-shape.raw"
+  ],
+  "watch": "WATCH 0x1980847 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": "24 paused / 52 not-paused of 76, 0 DISAGREE, WIRING GREEN; coverage byte-identical to s65-s84",
+  "param": "PARAM 0x1980845 | keys=75 drift=0 new=0",
+  "fee": {
+   "fee": "10831954427582520",
+   "idle": "2251443348425784830",
+   "bound": "2276097937558129049",
+   "note": "plateau since 26,739,885; idle bit-identical; no re-bisect"
+  },
+  "fee_edge": {
+   "f_star_wad": "928329157230343991",
+   "f_star_pct": 92.832916,
+   "live_fee_pct": 1.083195,
+   "distance_pp": 91.74972,
+   "alarm": false
+  },
+  "M-400": "OBSERVED address correction: AccessManager = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 (the S111 note had 39 hex chars); immutable OZ v5 AccessManager (EIP-1967 zero, no owner), ADMIN_ROLE()=0; role wiring 1 admin 1 guardian 2, 100 admin 1 guardian 2, 200/900/901/902 admin 100 guardian 2, all grant delays 0",
+  "M-401": "OBSERVED full role graph: archive eth_getLogs via rpc.mevblocker.io (10,000-block windows; drpc caps 100) over [23617599..26740820] = 313 windows, 0 failed, 131 logs; role 0 granted+revoked in genesis => never a member; role 1 = role 100 = 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569 only (exec delays 14 d / 3 d); role 902 = 0x6d3be3f8\u2026e6e6 (0 delay) + the Safe (3 d); role 3+1000 = in-scope stETH AM vault; role 6 = WithdrawManager; role 2 = six EOAs; 27/27 re-confirmed by hasRole",
+  "M-402": "OBSERVED role-1/100 holder is Gnosis Safe 1.5.0 4-of-6 (masterCopy 0xff51a589\u2026a44b, six owners = the six role-2 guardians, Safe nonce 624) => s84 single-key hypothesis REFUTED; no in-scope contract implements authority()",
+  "method": [
+   "81. an address copied from a note is not an address until it round-trips (assert 42 chars, re-read from the naming contract)",
+   "82. a getLogs block cap is a provider property, not a chain property - sweep providers before declaring an event graph unreachable (mevblocker 10k)",
+   "83. resolve an authority to its holder's TYPE (code size, threshold, execution delay), not just to an address"
+  ],
+  "verdict": "no payable candidate; S28 verdict unchanged (governance control fully mapped, no value discrepancy)"
  }
 }
