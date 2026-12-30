@@ -147,11 +147,15 @@ def main():
         for label, selector, frm, book in (
                 ("toTreasury", TREASURY_FEE, r["manager"], b["treasury"]),
                 ("toCharlie", CHARLIE_FEE, r["charlie_mgr"], b["pubFee"])):
-            # predicted bound = smaller of the two limits, quantised to asset decimals
-            # max wad input = min(book in wad, (cash_units+1)*q-1)   [convertWadToAssetDecimals floors]
-            cash_wad_max = (cash_units + 1) * q - 1 if q > 1 else cash_units
-            pred_wad = min(book, cash_wad_max)
-            bound = "BOOK" if book <= cash_wad_max else "CASH"
+            # predicted bound = smaller of the two limits, in the WAD-INPUT space.
+            # convertWadToAssetDecimals rounds HALF-UP (IporMath.division): a wad input x debits
+            # round_half_up(x/q) asset units, so the largest x that stays <= a limit L is
+            # L*q + q/2 - 1 (identity for q=1).  The raw book/cash are NOT the boundary.
+            half = q // 2
+            book_wad = (book // q) * q + half - 1 if q > 1 else book
+            cash_wad_max = cash_units * q + half - 1 if q > 1 else cash_units
+            pred_wad = min(book_wad, cash_wad_max)
+            bound = "BOOK" if book_wad <= cash_wad_max else "CASH"
             pred_units = pred_wad // q
             probes = [max(pred_wad - 1, 0), pred_wad, pred_wad + 1]
             print(f"          {label:9s} bound={bound} max_wad={pred_wad} ({pred_units} units)"
