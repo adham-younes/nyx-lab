@@ -100,11 +100,11 @@ apart, with the direction measured).
 
 ## 4. Method rules (binding, extends the set)
 
-- **(84) an "archive RPC" verdict is per-method, not per-provider** — `eth_getStorageAt` at
+- **(85) an "archive RPC" verdict is per-method, not per-provider** — `eth_getStorageAt` at
   block 26.70M is served by drpc but now returns **HTTP 403** from `ethereum-rpc.publicnode.com`
   (and drpc rejects *batched* JSON-RPC with 403 while single calls pass). Probe the method you need,
-  call-by-call, before concluding "no archive" (extends rule 82).
-- **(85) "margin == 100 % of assets" is not automatically the safer reading** — it is safe only if
+  call-by-call, before concluding "no archive" (extends rule 82; rule 84 = the s85 addendum's "an unfinished sweep is UNKNOWN, never a partial graph").
+- **(86) "margin == 100 % of assets" is not automatically the safer reading** — it is safe only if
   the subtracted terms have **no writer**. Prove writer absence **structurally** (router selector
   census + the writers' call graph), not by a pause flag: a pause can be flipped by an EOA, an absent
   selector cannot be called (extends rule 83 "resolve to the holder's type" into "resolve a gate to

@@ -47,7 +47,7 @@ next      : s87 - s86 (S113) re-measured the freeze margin at a second, later pi
                 Do NOT re-open: S113/M-403..M-404, S112/M-400..M-402 + its s85 addendum M-406..M-409, S111/M-398..M-399, S110/M-396..M-397,
                 S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381,
                 S104, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
-            (8) method rules in force: see the METHOD RULES block in decisions.md (now 1..86); rule 81 (an address
+            (8) method rules in force: see the METHOD RULES block in decisions.md (now 1..87); rule 81 (an address
                 from a note is not an address until it round-trips, 42 chars) came from the 39-char AccessManager
                 address that survived a whole tick; rule 86 (an int formatted through a float is not the value)
                 came from the freeze harness printing ...945177 for the int ...944584.
