@@ -2,23 +2,19 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s86 - s85 (S112) closed M-398's last UNKNOWN: the whole AccessManager role graph is enumerated.
-            AccessManager (CORRECTED address) = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 — immutable OZ v5,
-            EIP-1967 zero, no owner, ADMIN_ROLE()=0.
-              role 0  : no member EVER (granted + revoked in the genesis tx, block 23,617,599)
-              role 1  : 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569 ONLY (exec delay 1,209,600 s = 14 d)
-              role 100: same account (exec delay 259,200 s = 3 d) — gates updateWithdrawWindow +
-                        updatePlasmaVaultAddress
-              role 902: 0x6d3be3f8…e6e6 (delay 0) + the Safe (3 d); 901/300 the same pair
-              role 3+1000: the in-scope stETH AM vault 0xb8a45110…;  role 6: the WithdrawManager;
-              role 200/600/700: the ops EOA;  role 2 (guardian): six EOAs
-            That account is a Gnosis Safe 1.5.0, 4-of-6 (masterCopy 0xff51a589…a44b, Safe nonce 624; owners =
-            exactly the six role-2 guardians). The s84 "single hot key" HYPOTHESIS is REFUTED. No in-scope
-            contract implements authority() (all 12 revert) => this AccessManager gates only out-of-scope
-            Fusion dependencies. NOT PAYABLE; S28 stands.
+next      : s87 - s86 (S113) re-measured the freeze margin at a second, later pin and closed the freeze class
+            at the wording level; the standing alarm set was fully green. Freeze class is CLOSED (S32 + S113):
+            stETH margin 30.367510665769944584 stETH = 96.59098 % of (float+maxWithdraw) at 26,741,004, i.e.
+            +0.02096953 stETH versus S32's 96.5887 % at 26,711,146 => the margin GROWS with AM yield, it does not
+            erode; mechanism re-proven live (collatPF=lhs+1 => `SafeCast: value must be positive` through the
+            IN-SCOPE router; lhs-rhs => exactly 0; mapping slots 202/203 re-confirmed by sentinel). weETH margin
+            is 100.0000 % of its float but STRUCTURALLY invariant: the router's whole weETH surface is 3 selectors
+            (0xa1d8efe5 provideLiquidity / 0x8f8f7783 redeem / 0x6454aef2 rebalance, paused=0 call=0) with NO
+            openSwap/closeSwap selector, and the five bucket words are swap-write-only => no writer exists
+            (corroborated: weETH storage words 190..220 all zero at 26,700,000 / 26,720,000 / 26,741,000).
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s85 read: WATCH 0x1980847 |
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s86 read: WATCH 0x1980908 |
                 all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; stETH 1.035293x, weETH
                 1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact. CAVEAT (rule 78): a BLANK WATCH
                 line with sub-script rc=1 is a MISSING-DEP FAILURE (Crypto), not "all zeroes" — grep the
@@ -26,42 +22,56 @@ next      : s86 - s85 (S112) closed M-398's last UNKNOWN: the whole AccessManage
             (2) PER-TICK PARAMETERS: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
                 -> `PARAM <block> | keys=75 drift=<k> new=<m>` + one PARAMDRIFT line per change. Baseline
                 findings/harness/param-baseline.json (block 26,740,513); re-baseline ONLY with --update after the
-                drift is explained in decisions.md. s85 read: `PARAM 0x1980845 | drift=0 new=0`.
+                drift is explained in decisions.md. s86 read: `PARAM 0x1980909 | drift=0 new=0`.
             (3) PER-TICK FEE: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s85 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
-                2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect (re-bisect ONLY on a fee move).
+                s86 read: fee 10,831,954,427,582,520 (fourth identical read, plateau since 26,739,885), idle
+                bit-identical 2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect (re-bisect
+                ONLY on a fee move).
             (4) FEE-EDGE THRESHOLD ALARM: `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py`
-                -> f* = 92.832916 %; s85 live fee 1.083195 % => 91.749720 pp below; ALARM only if live fee >= f*.
+                -> f* = 92.832914 % (928,329,141,194,303,863 wad); s86 live fee 1.083195 % => 91.749719 pp below;
+                ALARM only if live fee >= f*. f* drifts at 1e-8 level through the mw term — that is normal.
             (5) AUTHORITY PROBE (every few ticks): `RPC=https://eth.drpc.org python3
                 findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census / gate matrix /
                 AccessManager roles. ALARM if role 902 membership or the setter EOA changes, or if role
-                902/100's admin/guardian/delays move.
+                902/100's admin/guardian/delays move. s86 read: unchanged from S112 (no crawler needed).
             (6) ROLE-GRAPH CRAWLER (only when (5) alarms): `python3 findings/harness/am-role-timeline.py
                 --rpc https://rpc.mevblocker.io --window 10000 --threads 8 --out /tmp/am-role-logs.json`
                 (mevblocker is the ONLY public endpoint found that serves ARCHIVE eth_getLogs at a usable window;
                 drpc caps at 100 blocks — rule 82). Role census helper: findings/harness/access-manager-role-census.py.
             (7) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the fee-edge and authority alarms;
-                (b) LOW - wrapper-side flow via `steth-vault-idle-flow.py --from <blk> --events` only if a decision
-                needs it; (c) any new class must be NAMED first - structure is proven complete (S106), the
-                economics reproduced (S108/S109/S110) and the governance graph now closed (S112).
-                Do NOT re-open: S112/M-400..M-402, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395,
-                S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102,
-                S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, M-303, S28.
-            (8) method rules in force: see the METHOD RULES block in decisions.md (now 1..83); rule 81 (an address
+                (b) the freeze class is CLOSED - do NOT re-measure the margin before ~50k blocks (S113);
+                (c) LOW - weETH bucket-word invariant watch (`RPC=https://eth.drpc.org PINS=a,b,c python3
+                findings/harness/weeth-bucket-word-watch.py`) as a cheap tripwire on the M-404 claim;
+                (d) any new class must be NAMED first - structure is proven complete (S106), the economics
+                reproduced (S108/S109/S110) and the governance graph closed (S112).
+                Do NOT re-open: S113/M-403..M-404, S112/M-400..M-402 + its s85 addendum M-406..M-409, S111/M-398..M-399, S110/M-396..M-397,
+                S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381,
+                S104, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
+            (8) method rules in force: see the METHOD RULES block in decisions.md (now 1..86); rule 81 (an address
                 from a note is not an address until it round-trips, 42 chars) came from the 39-char AccessManager
-                address that survived a whole tick.
-updated   : tick s85 2026-12-30T04:4xZ (sandbox clock; order by file position). s85 = GREEN BASELINE + the
-            AccessManager role graph CLOSED (S112/M-400..M-402). (1) WATCH 0x1980847 | all six terms 0;
-            24/52 of 76, 0 DISAGREE; WIRING GREEN; coverage byte-identical since s65. (2) PARAM 0x1980845
-            drift=0 new=0. (3) fee plateau; idle bit-identical; no re-bisect. (4) f* 92.832916 %, live fee
-            1.083195 % (91.75 pp below), alarm not tripped. (5) M-400: the S111 AccessManager address was 39 hex
-            chars (truncated); real = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 (18,539 B), immutable, no owner.
-            (6) M-401: archive getLogs via rpc.mevblocker.io (10k windows) walked [23,617,599..26,740,820] in 313
-            windows, 131 logs: role 0 empty for life; role 1 = role 100 = one 4-of-6 Safe; role 902 = ops EOA
-            (delay 0) + the Safe (3 d). (7) M-402: that Safe is Gnosis Safe 1.5.0 4-of-6, owners = the six role-2
-            guardians => the s84 single-key hypothesis is REFUTED. Raw: findings/snapshots/watch-s85-20261230T0442Z/,
-            findings/snapshots/s85-20261230T0443Z/.
-prior     : tick s84 = M-398/M-399 the WithdrawManager fee authority is OZ v5 AccessManaged, role 902 on one
+                address that survived a whole tick; rule 86 (an int formatted through a float is not the value)
+                came from the freeze harness printing ...945177 for the int ...944584.
+updated   : tick s86 2026-12-30T05:2xZ (sandbox clock; order by file position). s86 = GREEN ALARM SET + the
+            freeze class CLOSED at the wording level (S113/M-403..M-404). (1) WATCH 0x1980908 | all six terms 0;
+            24/52 of 76, 0 DISAGREE; WIRING GREEN; coverage byte-identical since s65. (2) PARAM 0x1980909 drift=0
+            new=0. (3) fee plateau (4th identical read); idle bit-identical; no re-bisect. (4) f* 92.832914 %,
+            live fee 1.083195 % (91.75 pp below), alarm not tripped. (5) authority unchanged from S112, no crawler.
+            (6) M-403: stETH freeze margin RE-MEASURED at 26,741,004 => 30.367510665769944584 stETH = 96.59098 %
+            of (float+maxWithdraw), +0.02096953 stETH vs S32 at 26,711,146 => the margin GROWS; mechanism re-proven
+            live through the in-scope router, bound exact (LP=0), slot map 202/203 re-confirmed by sentinel.
+            (7) M-404: weETH's 100 %-of-float margin is structurally invariant (3 router selectors, no swap
+            selector, swap-write-only buckets; 31/31 storage words zero at 3 pins over 41,000 blocks) => the
+            weETH freeze needs no pause flag and no AM health, stronger than the stETH statement. Raw:
+            findings/snapshots/watch-s86-20261230T0521Z/, findings/snapshots/s86-20261230T0521Z/.
+prior     : tick s85 addendum = S112 §8: creation-block config + canCall matrix + state-bisection dating
+            (M-406..M-409): the AM is IPOR Fusion's IporFusionAccessManager (243 logs, one deploy tx); vault roles
+            200 execute / 1000 updateMarketsBalances / 100 setters / 1 delays; the 0-byte ops EOA
+            0x6d3be3f8…e6e6 is (1,0) IMMEDIATE on vault.execute, vault.updateMarketsBalances, mgr.updateWithdrawFee
+            /updateRequestFee/releaseFunds and (0,0) on updateWithdrawWindow, while the Safe is (0,0) on execute and
+            (0,259200) on setPriceOracleMiddleware => a single hot key holds an immediate NAV-moving surface on the
+            third-party stETH PlasmaVault whose maxWithdraw is the in-scope AM term: CENTRALIZATION, NOT PAYABLE,
+            S28 stands (harness findings/harness/role-membership-dating.py; snapshots s85-20261230T0505Z/).
+            tick s84 = M-398/M-399 the WithdrawManager fee authority is OZ v5 AccessManaged, role 902 on one
             EOA (S111); s82 = new parameter/role watch + dated role set (S109); s81 = M-389 fee-bound reproduced a
             third time at a fresh pin + harness half-up fix (S108); s79 = the dispatch surface is the ABI and the
             proxies have no selectors (S106); s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED
