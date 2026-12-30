@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-30T01:1xZ (sandbox clock)",
+ "updated": "2026-12-30T01:4xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -383,6 +383,11 @@
    "status": "done",
    "note": "S101/M-366..M-370: USDT paid its own maxWithdraw at 291/291 pins over 89,700 blocks (26,650,000..26,739,700, three runs unioned; idle never >= maxWithdraw so every success drew on market liquidity; pull 6,084.99..6,091.84 USDT, 0.11% spread). True pay-ceiling EXCEEDS maxWithdraw at 8/8 pins (slack 253,751..972,267 wei, non-monotone) and ceiling-idle = market liquidity => USDT is SHARE-BOUND WITH SLACK, not liquidity-bound. Positive control: USDC on the same 123 pins FAILS 27 (fails 26,733,700-800 and 26,738,200-26,739,300), reproducing M-357; at the False->True flip the pull is continuous (+860,077 wei) => market-side. Composition 89,700 blocks apart: gap convertToAssets(bal)-maxWithdraw = 0 both ends (M-074 identity), delta net +55,052,538 and delta fee +5,083,354 both positive (opposite to DAI). M-370: slack is build-wide (USDC +488,584 at a paying pin); DAI ceiling 2,634,863,864,097,558,747,713 => 2,342,939 wei/block vs M-363's 2,339,505.8; stETH ceiling exactly M-361's value. Watch all six terms 0; fee unchanged. Verdict NOT PAYABLE, S28 stands. Harness findings/harness/usdt-pay-scan.py (scan/pins/cross/ceiling). Raw findings/snapshots/s74-20261230T0103Z/.",
    "at": "2026-12-30T01:1xZ"
+  },
+  "s76_residual_and_fee": {
+   "status": "done",
+   "note": "S103/M-375: the last two S102 remainders (280 / 10,535 wei) are the management-fee share price - updateManagementFeeData() zeroes the unrealized fee BEFORE convertToShares(F), so fs_mgmt = floor(F*(TS+100)/(gross+1)); predicted inside maxWithdraw == observed on USDC 90,582,095,870 and USDT 17,203,643,671, residual 0 both. Harness withdraw-ceiling-static-model.py corrected in place. S103/M-376: getWithdrawFee() (on the withdraw manager 0xad88f84c...ee79) is operator-writable; it stepped 10,410,065,415,962,150 -> 10,831,954,427,582,520 at block 26,739,885 (tx 0x56ac89fb...c5ec, updateWithdrawFee(uint256)); idle bit-identical, bound 2,275,127,575,314,467,793 -> 2,276,097,937,558,129,049; bisected bound at the new fee == ceil(idle/(1-fee)) (residual 0, 65 steps). New harness fee-update-watch.py. Watch s76 green (WATCH 0x19804c2, all six terms 0, 24/52, WIRING GREEN). NOT PAYABLE; S28 stands.",
+   "at": "2026-12-30T01:4xZ"
   }
  },
  "next": "s70: per-tick watch first (`env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s70`; install pycryptodome first, use eth.drpc.org). Open surfaces left, in spend order: (a) `PlasmaVaultMarketsLib` + `AssetDistributionProtectionLib.checkLimits` on the stETH AM vault - the only paths that can move value during a flow through an in-scope pool (still UNMEASURED); (b) DAI vault instant bound ONLY if a share holder is found cheaply (one Transfer scan), else keep UNMEASURED. CLOSED this tick: `AmmPoolsService._redeem` rounding direction = NEAREST at every step, symmetric with mint, worst case < ~1 smallest unit, not loopable (S96/M-346..M-349). Do NOT re-open: gap identity (S94), the fee-identity generalisation (S95 - three builds), the router census (S87), the legacy numerator (S82), the emergency-close fee/price treatment (S85), the pause reading (M-303), or the exit-wall payability (S28).",

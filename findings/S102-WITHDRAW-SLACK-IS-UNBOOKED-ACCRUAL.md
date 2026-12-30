@@ -147,3 +147,12 @@ that NAV by the unbooked market accrual (measured 1.2 USDT on a 73.5 M vault at 
 3. Still open from s73: the DAI gross-vs-instant split (which non-instant market leg fell) — LOW.
 4. Do NOT re-open: S102/M-371..M-374, S101/M-366..M-370, S100, S99, S98, S97, S96, S95, S94, S87, S82,
    S85, M-303, S28.
+
+## Closed at s76
+
+- Item 2 is **closed to residual 0** by S103/M-375: the residual was never the market leg — the
+  management-fee shares are minted at the post-realization NAV (`updateManagementFeeData()` zeroes the
+  fee before `convertToShares(F)`), so the denominator is `gross = TA_pub + F`, not `TA_pub`.
+- Item 1's premise was a **plateau**: `getWithdrawFee()` stepped 10,410,065,415,962,150 →
+  10,831,954,427,582,520 at block 26,739,885 via `updateWithdrawFee(uint256)` (S103/M-376), and the
+  M-361 bound follows the fee exactly (bisected residual 0 at the new fee).

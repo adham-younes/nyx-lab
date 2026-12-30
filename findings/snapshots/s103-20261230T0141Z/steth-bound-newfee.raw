@@ -1,0 +1,3 @@
+# steth-wall-fee-drift rpc=https://eth.drpc.org
+       pin                fee         fee%                     idle              maxWithdraw                    bound       ceil(idle/(1-fee)) residual steps
+  26739935  10831954427582520  1.083195443      2251443348425784830     31413689448974483863      2276097937558129049      2276097937558129049      0    65  first_bad=2276097937558129050

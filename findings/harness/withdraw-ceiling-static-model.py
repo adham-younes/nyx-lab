@@ -141,7 +141,9 @@ def model_mode(name, block):
     stored_market = read(vault, "totalAssetsInMarket(uint256)", block, market_id)
     delta = (idle_after - idle0) + (fresh_after - stored_market)
     ta_in = gross + delta
-    fs_mgmt = fee_unreal * (ts + 10 ** off) // (ta_pub + 1)
+    # _realizeManagementFee() calls updateManagementFeeData() (zeroes the unrealized fee)
+    # BEFORE convertToShares(F), so the shares are priced on the post-realization NAV (gross).
+    fs_mgmt = fee_unreal * (ts + 10 ** off) // (gross + 1)
     fee_perf = (ta_in - gross) * perf // 10000 if ta_in > gross else 0
     fs_perf = fee_perf * (ts + fs_mgmt + 10 ** off) // (ta_in + 1)
     m_pred = bal * (ta_in + 1) // (ts + fs_mgmt + fs_perf + 10 ** off)
@@ -176,7 +178,8 @@ def withdraw_ok(vault, treasury, amount, block):
 
 def model(ta_pub, fee_unrealized, ts, bal, off):
     gross = ta_pub + fee_unrealized
-    fs = fee_unrealized * (ts + 10 ** off) // (ta_pub + 1)
+    # post-realization NAV: updateManagementFeeData() zeroes the fee before convertToShares(F)
+    fs = fee_unrealized * (ts + 10 ** off) // (gross + 1)
     ceil_inside = bal * (gross + 1) // (ts + fs + 10 ** off)
     ceil_public = bal * (ta_pub + 1) // (ts + 10 ** off)
     return gross, fs, ceil_public, ceil_inside

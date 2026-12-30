@@ -1,0 +1,6 @@
+  bisected ceiling=90582095870 (slack 488584), first_bad=90582095871
+  maxWithdraw=90581607286 inside=90582095870 slack=488584
+  idle 11267850294 -> 90582095881; fresh market 74627816629 vs stored 153941079466 (delta -79313262837)
+  price=999740950000000000 pdec=18 off=2 perf_fee=1000 fs_mgmt=5070400485 fee_perf=98275 fs_perf=8721547
+  TA_in=167592832896 (gross 167591850146, delta 982750)
+  predicted inside maxWithdraw=90582095870  residual=0
