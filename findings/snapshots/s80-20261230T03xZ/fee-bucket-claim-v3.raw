@@ -1,0 +1,54 @@
+# fee-bucket-claim rpc=https://eth.drpc.org block=26740333 (0x198066d)
+
+## A. per-asset governance config (role holders)  [router.getAmmGovernancePoolConfiguration]
+   stETH  poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 poolsTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+          charlieTreasury=0x75dc10597861b687ea1c6f955cdda0c913e2299f charlieTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+   weETH  poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 poolsTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+          charlieTreasury=0x75dc10597861b687ea1c6f955cdda0c913e2299f charlieTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+   USDC   poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 poolsTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+          charlieTreasury=0x75dc10597861b687ea1c6f955cdda0c913e2299f charlieTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+   USDT   poolsTreasury=0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0 poolsTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+          charlieTreasury=0x75dc10597861b687ea1c6f955cdda0c913e2299f charlieTreasuryManager=0xb7be82790d40258fd028beef2f2007dc044f3459
+
+## B. booked buckets, cash cover, and the binding bound (wad)
+   stETH  float=25630026264454309 (0.025630026) cash_units=25630026264454309 collatPF=0 collatRF=0
+          pubFee=360000000000000000 (0.360000000 wad) treasury=711770259375914196 (0.711770259 wad) liqDeposits=0
+          claim(pub+treasury)=1071770259375914196 wad (1.071770259 tokens)  cash_cover=0.023914x
+          toTreasury pred=25630026264454309 units / 25630026264454309 wad [book_units=711770259375914196 cash_units=25630026264454309] -> CASH-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 25630026264454309=OK | 25630026264454310=OK | 25630026264454310=OK
+                    EOA control(1e12 wad)=execution reverted: IPOR_404 | IPOR_404
+          toCharlie pred=25630026264454309 units / 25630026264454309 wad [book_units=360000000000000000 cash_units=25630026264454309] -> CASH-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 25630026264454309=OK | 25630026264454310=OK | 25630026264454310=OK
+                    EOA control(1e12 wad)=execution reverted: IPOR_406 | IPOR_406
+   weETH  float=486320372188819783 (0.486320372) cash_units=486320372188819783 collatPF=0 collatRF=0
+          pubFee=0 (0.000000000 wad) treasury=0 (0.000000000 wad) liqDeposits=0
+          toTreasury pred=0 units / 0 wad [book_units=0 cash_units=486320372188819783] -> BOOK-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 0=REVERT(execution reverted: IPOR_006 | IPOR_006) | 1=REVERT(execution reverted: IPOR_326 | IPOR_326) | 1=REVERT(execution reverted: IPOR_326 | IPOR_326)
+                    EOA control(1e12 wad)=execution reverted: IPOR_404 | IPOR_404
+          toCharlie pred=0 units / 0 wad [book_units=0 cash_units=486320372188819783] -> BOOK-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 0=REVERT(execution reverted: IPOR_006 | IPOR_006) | 1=REVERT(execution reverted: IPOR_322 | IPOR_322) | 1=REVERT(execution reverted: IPOR_322 | IPOR_322)
+                    EOA control(1e12 wad)=execution reverted: IPOR_406 | IPOR_406
+   USDC   float=2750208094 (2750.208094000) cash_units=2750208094 collatPF=0 collatRF=0 storedLP=91357971575726717683080
+          pubFee=380000000000000000000 (380.000000000 wad) treasury=323624163078294877047 (323.624163078 wad) liqDeposits=0
+          claim(pub+treasury)=703624163078294877047 wad (703.624163078 tokens)  cash_cover=3.908632x
+          toTreasury pred=323624163 units / 323624163999999999999 wad [book_units=323624163 cash_units=2750208094] -> BOOK-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 323624163999999999999=REVERT(execution reverted: IPOR_326 | IPOR_326) | 323624164000000000000=REVERT(execution reverted: IPOR_326 | IPOR_326) | 323624164999999999999=REVERT(execution reverted: IPOR_326 | IPOR_326)
+                    EOA control(1e12 wad)=execution reverted: IPOR_404 | IPOR_404
+          toCharlie pred=380000000 units / 380000000999999999999 wad [book_units=380000000 cash_units=2750208094] -> BOOK-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 380000000999999999999=REVERT(execution reverted: IPOR_322 | IPOR_322) | 380000001000000000000=REVERT(execution reverted: IPOR_322 | IPOR_322) | 380000001999999999999=REVERT(execution reverted: IPOR_322 | IPOR_322)
+                    EOA control(1e12 wad)=execution reverted: IPOR_406 | IPOR_406
+   USDT   float=751222950 (751.222950000) cash_units=751222950 collatPF=0 collatRF=0 storedLP=16872119761555879086551
+          pubFee=460000000000000000000 (460.000000000 wad) treasury=435560885665680743737 (435.560885666 wad) liqDeposits=0
+          claim(pub+treasury)=895560885665680743737 wad (895.560885666 tokens)  cash_cover=0.838830x
+          toTreasury pred=435560885 units / 435560885999999999999 wad [book_units=435560885 cash_units=751222950] -> BOOK-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 435560885999999999999=REVERT(execution reverted: IPOR_326 | IPOR_326) | 435560886000000000000=REVERT(execution reverted: IPOR_326 | IPOR_326) | 435560886999999999999=REVERT(execution reverted: IPOR_326 | IPOR_326)
+                    EOA control(1e12 wad)=execution reverted: IPOR_404 | IPOR_404
+          toCharlie pred=460000000 units / 460000000999999999999 wad [book_units=460000000 cash_units=751222950] -> BOOK-bound
+                    from 0xb7be82790d40258fd028beef2f2007dc044f3459: 460000000999999999999=REVERT(execution reverted: IPOR_322 | IPOR_322) | 460000001000000000000=REVERT(execution reverted: IPOR_322 | IPOR_322) | 460000001999999999999=REVERT(execution reverted: IPOR_322 | IPOR_322)
+                    EOA control(1e12 wad)=execution reverted: IPOR_406 | IPOR_406
+
+## C. the stETH cash edge is Lido share rounding (balances are shares, not wei)
+   stETH.balanceOf(treasury)=25630026264454309   sharesOf(treasury)=20450118870131425
+   getSharesByPooledEth(balance+0)=20450118870131424 -> sharesNeeded-held=-1 -> transferable
+   getSharesByPooledEth(balance+1)=20450118870131425 -> sharesNeeded-held=+0 -> transferable
+   getSharesByPooledEth(balance+2)=20450118870131426 -> sharesNeeded-held=+1 -> BALANCE_EXCEEDED

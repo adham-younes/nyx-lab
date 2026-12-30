@@ -1,0 +1,46 @@
+# files 22
+
+=====  contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol  size 9827
+function transferToTreasury(address asset, uint256 wadAssetAmountInput) external override {
+        StorageLibBaseV1.AssetGovernancePoolConfigValue memory poolConfig = StorageLibBaseV1
+            .getAssetGovernancePoolConfigStorage()
+            .value[asset];
+
+        require(msg.sender == poolConfig.ammPoolsTreasuryManager, AmmPoolsErrors.CALLER_NOT_TREASURY_MANAGER);
+
+        uint256 assetAmountAssetDecimals = IporMath.convertWadToAssetDecimals(wadAssetAmountInput, poolConfig.decimals);
+        uint256 wadAssetAmount = IporMath.convertToWad(assetAmountAssetDecimals, poolConfig.decimals);
+
+        IAmmStorage(poolConfig.ammStorage).updateStorageWhenTransferToTreasuryInternal(wadAssetAmount);
+
+        IERC20Upgradeable(asset).safeTransferFrom(
+            poolConfig.ammTreasury,
+            poolConfig.ammPoolsTreasury,
+            assetAmountAssetDecimals
+        );
+    }
+function transferToCharlieTreasury(address asset, uint256 wadAssetAmountInput) external override {
+        StorageLibBaseV1.AssetGovernancePoolConfigValue memory poolConfig = StorageLibBaseV1
+            .getAssetGovernancePoolConfigStorage()
+            .value[asset];
+
+        require(
+            msg.sender == poolConfig.ammCharlieTreasuryManager,
+            AmmPoolsErrors.CALLER_NOT_PUBLICATION_FEE_TRANSFERER
+        );
+
+        uint256 assetAmountAssetDecimals = IporMath.convertWadToAssetDecimals(wadAssetAmountInput, poolConfig.decimals);
+        uint256 wadAssetAmount = IporMath.convertToWad(assetAmountAssetDecimals, poolConfig.decimals);
+
+        IAmmStorage(poolConfig.ammStorage).updateStorageWhenTransferToCharlieTreasuryInternal(wadAssetAmount);
+
+        IERC20Upgradeable(asset).safeTransferFrom(
+            poolConfig.ammTreasury,
+            poolConfig.ammCharlieTreasury,
+            assetAmountAssetDecimals
+        );
+    }
+
+=====  contracts/interfaces/IAmmGovernanceService.sol  size 5236
+
+# files with hits: ['contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol', 'contracts/interfaces/IAmmGovernanceService.sol']

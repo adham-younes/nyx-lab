@@ -1,0 +1,86 @@
+# fee-bucket-claim rpc=https://eth.drpc.org block=26740326 (0x1980666)
+# selectors: gov=0x6e8b13c4 transferToTreasury=0x9dd267e6 transferToCharlie=0xdb3454ea
+
+## A. per-asset governance configuration (role holders)  [router.getAmmGovernancePoolConfiguration]
+   stETH  type=996101235222674412020337938588541139382869425796 words=9
+      [0] 0xae7ab96520de3a18e5e111b5eaab095312d7fe84
+      [1] 0x0000000000000000000000000000000000000012
+      [2] 0x08a8ec037df2e54194b397cd7c761631440197c6  <- storage
+      [3] 0x63395edaf74a80aa1155db7cd9bba976a88dee4e  <- treasury
+      [4] 0xb8a451107a9f87fde481d4d686247d6e43ed715e  <- AM
+      [5] 0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0
+      [6] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      [7] 0x75dc10597861b687ea1c6f955cdda0c913e2299f
+      [8] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      identified slots: 2:storage, 3:treasury, 4:AM
+   weETH  type=1172481386783772740786035154923478299416999868398 words=9
+      [0] 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee
+      [1] 0x0000000000000000000000000000000000000012
+      [2] 0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5  <- storage
+      [3] 0xcc2ff2d38666723ea56c122097f6215b90d74196  <- treasury
+      [4] 0x087b40429637f5366175b1c9379613b01d00a860  <- AM
+      [5] 0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0
+      [6] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      [7] 0x75dc10597861b687ea1c6f955cdda0c913e2299f
+      [8] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      identified slots: 2:storage, 3:treasury, 4:AM
+   USDC   type=917551056842671309452305380979543736893630245704 words=9
+      [0] 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+      [1] 0x0000000000000000000000000000000000000006
+      [2] 0xb3d1c1ab4d30800162da40eb18b3024154924ba5  <- storage
+      [3] 0x137000352b4ed784e8fa8815d225c713ab2e7dc9  <- treasury
+      [4] 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2
+      [5] 0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0
+      [6] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      [7] 0x75dc10597861b687ea1c6f955cdda0c913e2299f
+      [8] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      identified slots: 2:storage, 3:treasury
+   USDT   type=1248875146012964071876423320777688075155124985543 words=9
+      [0] 0xdac17f958d2ee523a2206206994597c13d831ec7
+      [1] 0x0000000000000000000000000000000000000006
+      [2] 0x364f116352eb95033d73822ba81257b8c1f5b1ce  <- storage
+      [3] 0x28bc58e600ef718b9e97d294098abecb8c96b687  <- treasury
+      [4] 0xabab980f0ecb232d52f422c6b68d25c3d0c18e3e
+      [5] 0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0
+      [6] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      [7] 0x75dc10597861b687ea1c6f955cdda0c913e2299f
+      [8] 0xb7be82790d40258fd028beef2f2007dc044f3459
+      identified slots: 2:storage, 3:treasury
+
+## B. booked buckets vs liquid float and LP claim
+   stETH  float=25630026264454309 (0.025630) liqDeposits=0 zero_buckets=3/5
+          collatPF=0 collatRF=0 iporPublicationFee=360000000000000000 treasuryBucket=711770259375914196
+          protocol_claim(pub+treasury)=1071770259375914196 (1.071770259)  = 3.529329 % of LP  cover_by_float=0.0239x
+   weETH  float=486320372188819783 (0.486320) liqDeposits=0 zero_buckets=5/5
+          collatPF=0 collatRF=0 iporPublicationFee=0 treasuryBucket=0
+          protocol_claim(pub+treasury)=0 (0.000000000)  = 0.000000 % of LP
+   USDC   float=2750208094 (2750.208094) liqDeposits=None zero_buckets=2/5
+          collatPF=0 collatRF=0 iporPublicationFee=91357971575726717683080 treasuryBucket=89316402963000000000000
+          protocol_claim(pub+treasury)=180674374538726717683080 (180674374538726720.000000000)  (legacy: no getLiquidityPoolBalance)  cover_by_float=0.0000x
+   USDT   float=751222950 (751.222950) liqDeposits=None zero_buckets=2/5
+          collatPF=0 collatRF=0 iporPublicationFee=16872119761555879086551 treasuryBucket=17019482702000000000000
+          protocol_claim(pub+treasury)=33891602463555879086551 (33891602463555880.000000000)  (legacy: no getLiquidityPoolBalance)  cover_by_float=0.0000x
+
+## C. claim path simulated from the role holder (eth_call only, nothing broadcast)
+   stETH  transferToTreasury(1)        from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_404 | IPOR_404
+   stETH  transferToTreasury(1)        from role holder 0xb7be82790d40258fd028beef2f2007dc044f3459 -> OK ret=0x
+   stETH  transferToCharlieTreasury(1) from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_406 | IPOR_406
+   stETH  transferToCharlieTreasury(1) from role holder 0x75dc10597861b687ea1c6f955cdda0c913e2299f -> REVERT execution reverted: IPOR_406 | IPOR_406
+   weETH  transferToTreasury(1)        from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_404 | IPOR_404
+   weETH  transferToTreasury(1)        from role holder 0xb7be82790d40258fd028beef2f2007dc044f3459 -> REVERT execution reverted: IPOR_326 | IPOR_326
+   weETH  transferToCharlieTreasury(1) from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_406 | IPOR_406
+   weETH  transferToCharlieTreasury(1) from role holder 0x75dc10597861b687ea1c6f955cdda0c913e2299f -> REVERT execution reverted: IPOR_406 | IPOR_406
+   USDC   transferToTreasury(1)        from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_404 | IPOR_404
+   USDC   transferToTreasury(1)        from role holder 0xb7be82790d40258fd028beef2f2007dc044f3459 -> REVERT execution reverted: IPOR_006 | IPOR_006
+   USDC   transferToCharlieTreasury(1) from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_406 | IPOR_406
+   USDC   transferToCharlieTreasury(1) from role holder 0x75dc10597861b687ea1c6f955cdda0c913e2299f -> REVERT execution reverted: IPOR_406 | IPOR_406
+   USDT   transferToTreasury(1)        from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_404 | IPOR_404
+   USDT   transferToTreasury(1)        from role holder 0xb7be82790d40258fd028beef2f2007dc044f3459 -> REVERT execution reverted: IPOR_006 | IPOR_006
+   USDT   transferToCharlieTreasury(1) from EOA control 0x000000000000000000000000000000000000dEaD -> REVERT execution reverted: IPOR_406 | IPOR_406
+   USDT   transferToCharlieTreasury(1) from role holder 0x75dc10597861b687ea1c6f955cdda0c913e2299f -> REVERT execution reverted: IPOR_406 | IPOR_406
+
+## D. magnitude bisection on the treasury fee claim (role holder, stETH + weETH)
+   stETH  max claimable (wad) = 25630026264454310  first_reverting = 25630026264454311  steps=80
+          boundary revert: execution reverted: BALANCE_EXCEEDED | BALANCE_EXCEEDED
+   weETH  max claimable (wad) = 0  first_reverting = 1  steps=79
+          boundary revert: execution reverted: IPOR_326 | IPOR_326

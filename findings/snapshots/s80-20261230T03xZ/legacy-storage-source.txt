@@ -1,0 +1,35 @@
+# match match compiler 0.8.26+commit.8a97fa7a
+
+===== lib/ipor-protocol/contracts/amm/AmmStorage.sol 34902
+function updateStorageWhenTransferToCharlieTreasuryInternal(
+        uint256 transferredAmount
+    ) external override onlyRouter {
+        require(transferredAmount > 0, IporErrors.NOT_ENOUGH_AMOUNT_TO_TRANSFER);
+
+        uint256 balance = _balances.iporPublicationFee;
+
+        require(transferredAmount <= balance, AmmErrors.PUBLICATION_FEE_BALANCE_IS_TOO_LOW);
+
+        balance = balance - transferredAmount;
+
+        _balances.iporPublicationFee = balance.toUint128();
+    }
+function updateStorageWhenTransferToTreasuryInternal(uint256 transferredAmount) external override onlyRouter {
+        require(transferredAmount > 0, IporErrors.NOT_ENOUGH_AMOUNT_TO_TRANSFER);
+
+        uint256 balance = _balances.treasury;
+
+        require(transferredAmount <= balance, AmmErrors.TREASURY_BALANCE_IS_TOO_LOW);
+
+        balance = balance - transferredAmount;
+
+        _balances.treasury = balance.toUint128();
+    }
+[lib/ipor-protocol/contracts/amm/AmmStorage.sol] require(transferredAmount <= balance, AmmErrors.TREASURY_BALANCE_IS_TOO_LOW);
+[lib/ipor-protocol/contracts/amm/AmmStorage.sol] require(transferredAmount <= balance, AmmErrors.PUBLICATION_FEE_BALANCE_IS_TOO_LOW);
+
+===== lib/ipor-protocol/contracts/interfaces/IAmmStorage.sol 12070
+[lib/ipor-protocol/contracts/libraries/errors/AmmErrors.sol] string public constant TREASURY_BALANCE_IS_TOO_LOW = "IPOR_326";
+[lib/ipor-protocol/contracts/libraries/errors/AmmErrors.sol] string public constant PUBLICATION_FEE_BALANCE_IS_TOO_LOW = "IPOR_322";
+[lib/ipor-protocol/contracts/libraries/errors/AmmErrors.sol] string public constant TREASURY_BALANCE_IS_TOO_LOW = "IPOR_326";
+[lib/ipor-protocol/contracts/libraries/errors/AmmErrors.sol] string public constant PUBLICATION_FEE_BALANCE_IS_TOO_LOW = "IPOR_322";

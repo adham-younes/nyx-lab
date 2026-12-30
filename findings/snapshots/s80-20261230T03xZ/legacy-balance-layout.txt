@@ -1,0 +1,26 @@
+
+===== lib/ipor-protocol/contracts/amm/AmmStorage.sol
+function getExtendedBalance() external view override returns (AmmStorageTypes.ExtendedBalancesMemory memory) {
+        return
+            AmmStorageTypes.ExtendedBalancesMemory(
+                _balances.totalCollateralPayFixed,
+                _balances.totalCollateralReceiveFixed,
+                _balances.liquidityPool,
+                _balances.vault,
+                _balances.iporPublicationFee,
+                _balances.treasury
+            );
+    }
+function getBalance() external view virtual override returns (IporTypes.AmmBalancesMemory memory) {
+        return
+            IporTypes.AmmBalancesMemory(
+                _balances.totalCollateralPayFixed,
+                _balances.totalCollateralReceiveFixed,
+                _balances.liquidityPool,
+                _balances.vault
+            );
+    }
+
+===== lib/ipor-protocol/contracts/interfaces/IAmmStorage.sol
+
+===== lib/ipor-protocol/contracts/amm/libraries/types/StorageInternalTypes.sol

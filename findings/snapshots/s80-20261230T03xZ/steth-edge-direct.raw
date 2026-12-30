@@ -1,0 +1,9 @@
+# block 26740332 0x198066c
+balanceOf=25630026264454309 sharesOf=20450118870131425
+  amount=balance-2 (25630026264454307)  sharesNeeded=-3  claim=OK
+  amount=balance-1 (25630026264454308)  sharesNeeded=-2  claim=OK
+  amount=balance+0 (25630026264454309)  sharesNeeded=-1  claim=OK
+  amount=balance+1 (25630026264454310)  sharesNeeded=+0  claim=OK
+  amount=balance+2 (25630026264454311)  sharesNeeded=+1  claim=REVERT execution reverted: BALANCE_EXCEEDED
+  amount=balance+3 (25630026264454312)  sharesNeeded=+1  claim=REVERT execution reverted: BALANCE_EXCEEDED
+  amount=balance+4 (25630026264454313)  sharesNeeded=+2  claim=REVERT execution reverted: BALANCE_EXCEEDED

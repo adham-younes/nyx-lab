@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-30T02:5xZ (sandbox clock)",
+ "updated": "2026-12-30T03:1xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -3611,5 +3611,100 @@
   },
   "taxonomy_correction": "all four AM legs are NAV-bound at the REFRESHED NAV; the public maxWithdraw/totalAssets understate it by the unbooked market accrual. S101/M-370 'share-bound with slack' = the getter lags the check. DAI (0.423982x) and stETH (fee wall) remain bound BELOW their claim.",
   "verdict": "no payable candidate; S28 verdict unchanged"
+ },
+ "s80_watch_and_fee_bucket_claim": {
+  "tick": "s80",
+  "stage": "post_window_readonly",
+  "head_hex": "0x198066b",
+  "pin_block": 26740335,
+  "finding": "findings/S107-FEE-BUCKET-CLAIM.md",
+  "harness": [
+   "findings/harness/fee-bucket-claim.py",
+   "findings/harness/standing-watch.sh",
+   "findings/harness/fee-update-watch.py"
+  ],
+  "raw": [
+   "findings/snapshots/watch-s80-20261230T0302Z/",
+   "findings/snapshots/s80-20261230T03xZ/"
+  ],
+  "watch": "WATCH 0x1980659 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": {
+   "pause": "24 paused / 52 not-paused of 76, 0 DISAGREE",
+   "wiring": "GREEN",
+   "coverage": {
+    "stETH": 1.035293,
+    "weETH": 1.0,
+    "USDC": 1.007651,
+    "USDT": 1.052684
+   },
+   "note": "USDC surplus 708.639481 / USDT 898.585890 byte-identical since M-045"
+  },
+  "fee_read": {
+   "getWithdrawFee": "10831954427582520",
+   "steth_idle": "2251443348425784830",
+   "bound": "2276097937558129049",
+   "note": "plateau since the s76 step at 26,739,885; idle bit-identical => no re-bisect"
+  },
+  "M-387": {
+   "kind": "OBSERVED",
+   "claim": "the protocol fee buckets leave only through AmmGovernanceServiceBaseV1.transferToTreasury/transferToCharlieTreasury (delegatecalled by the router): role gate (IPOR_404/IPOR_406) -> BOOK (updateStorageWhenTransferTo*Internal, IPOR_326/IPOR_322/IPOR_006) -> CASH (safeTransferFrom treasury->poolsTreasury|charlieTreasury); the path never touches the AM. The same address 0xb7be8279\u20263459 holds both manager roles on all four assets (getAmmGovernancePoolConfiguration).",
+   "roles": {
+    "poolsTreasury": "0x558c8eb91f6fd83fc5c995572c3515e2daf7b7e0",
+    "charlieTreasury": "0x75dc10597861b687ea1c6f955cdda0c913e2299f",
+    "manager_both": "0xb7be82790d40258fd028beef2f2007dc044f3459"
+   }
+  },
+  "M-388": {
+   "kind": "OBSERVED, wei-exact",
+   "pin": 26740332,
+   "steth": {
+    "float": "25630026264454309",
+    "treasuryBucket": "711770259375914196",
+    "iporPublicationFee": "360000000000000000",
+    "claim": "1071770259375914196",
+    "claim_pct_of_LP": 3.529329,
+    "cash_cover": 0.023914,
+    "max_claimable": "25630026264454310",
+    "binding": "CASH",
+    "edge_revert": "BALANCE_EXCEEDED at float+2"
+   },
+   "explanation": "the +1 wei is Lido share flooring: sharesOf(treasury)=20450118870131425, getSharesByPooledEth(balance+1) == sharesOf, balance+2 = sharesOf+1 -> BALANCE_EXCEEDED",
+   "claim_2": "97.6 % of the booked stETH fee revenue is not claimable in cash; it needs withdrawFromAssetManagement first. Revenue liveness, not a loss (the booking is already excluded from the LP claim)."
+  },
+  "M-389": {
+   "kind": "OBSERVED, wei-exact",
+   "pin": 26740336,
+   "usdc": {
+    "float": "2750208094",
+    "treasury_book": "323624163078294877047",
+    "pubFeebook": "380000000000000000000",
+    "max_toTreasury": "323624163499999999999",
+    "max_toCharlie": "380000000499999999999",
+    "binding": "BOOK per path",
+    "cash_cover": 3.908632
+   },
+   "usdt": {
+    "float": "751222950",
+    "treasury_book": "435560885665680743737",
+    "pubFeebook": "460000000000000000000",
+    "max_toTreasury": "435560885499999999999",
+    "max_toCharlie": "460000000499999999999",
+    "binding": "BOOK per path",
+    "cash_cover": 0.83883
+   },
+   "rule": "boundary = unit*1e12 + 5e11 - 1 with unit=floor(bucket/1e12) => convertWadToAssetDecimals rounds HALF-UP; <=1 asset unit of dust stays booked (USDC 0.078294877047, USDT 0.165680743737)",
+   "inferred": "USDT's two buckets total 895.560885666 against 751.222950 cash => a FULL sweep is cash-blocked in aggregate although each path is book-bound"
+  },
+  "M-390": {
+   "kind": "OBSERVED",
+   "weeth": "all five buckets 0 (collatPF/collatRF/pubFee/treasury/liqDeposits); claim(0)=IPOR_006, claim(1)=IPOR_326 (toTreasury) / IPOR_322 (toCharlie)",
+   "liqDeposits": "0 on stETH, weETH, USDC, USDT"
+  },
+  "method": [
+   "71. 'booked' is not 'claimable': the bound is min(book, cash) and the two live in different units - measure both and name which binds (stETH book is 42x its cash cover; USDC cash covers 3.9x)",
+   "72. a role-gated value path is measurable read-only with eth_call under from=<role> - no impersonation, no tx, and the EOA control proves the gate",
+   "73. BALANCE_EXCEEDED at balanceOf+2 is Lido share flooring, not an off-by-one bug: transferFrom checks shares, so the last transferable wei is balanceOf+1 when getSharesByPooledEth(balance) == sharesOf-1"
+  ],
+  "verdict": "no payable candidate; S28 verdict unchanged (role-gated protocol revenue, liveness only)"
  }
 }

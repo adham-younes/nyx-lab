@@ -2,58 +2,64 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s80 - s79 CLOSED the "hidden / un-ABI'd selector" class with a measured empty diff (S106).
-            (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
-                findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
+next      : s81 - s80 measured the FEE-BUCKET CLAIM PATH end to end (S107). The structural surface is closed
+            (S106: dispatch==ABI, proxies carry zero selectors), so the open dimension is ECONOMIC and s80 has
+            now measured its last named sub-question: who can move the protocol's booked fees, and which
+            limit binds.
+            (1) PER-TICK WATCH, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
+                -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s79 read:
-                WATCH 0x19805ed (26,740,205-ish) all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
-                WIRING GREEN; raw findings/snapshots/watch-s79-20261230T0241Z/.
-            (2) THEN the fee, ONE command: `RPC=https://eth.drpc.org python3
-                findings/harness/fee-update-watch.py`. s79 read: fee still 10,831,954,427,582,520 at
-                26,740,204 (plateau since the 26,739,885 step), idle bit-identical 2,251,443,348,425,784,830,
-                bound 2,276,097,937,558,129,049 => no re-bisect; re-bisect ONLY when the fee moves.
-                GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install pycryptodome` first;
-                drpc needs a user-agent; pass `RPC=https://eth.drpc.org` for debug_trace*.
-            (3) OPEN SURFACES LEFT (thin by design - 79 ticks, no payable candidate):
-                (a) standing fee/idle read + watch every tick; (b) LOW - the stETH fee-cut edge, only if a
-                future updateWithdrawFee pushes fee > ~92.8 % (where ceil(idle/(1-fee)) drops BELOW
-                maxWithdraw); (c) LOW - the wrapper-side flow only if a later decision needs it
-                (`steth-vault-idle-flow.py --from <blk> --events`, 100-block chunks for drpc); (d) LOW -
-                a NEW class has to be named before more static review: the dispatch/ABI surface is now
-                proven complete (S106), so the remaining unmeasured thing is ECONOMIC (fee/cap/price
-                parameters), not structural.
-                Do NOT re-open: S106/M-383..M-386 (dispatch==ABI, proxies have zero selectors),
-                S105/M-379..M-381, S104/M-377..M-378, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94,
-                S87, S85, S83, S82, M-303, S28.
-            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..70).
-updated   : tick s79 2026-12-30T02:4xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s79 = THE DISPATCH SURFACE IS THE ABI, AND THE PROXIES HAVE NO SELECTORS (S106).
-            (1) WATCH 0x19805ed | all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN;
-                stETH coverage 1.035293x, weETH 1.000000x; USDC surplus 708.639481 / USDT 898.585890 wei-exact
-                unchanged since M-045. Fee plateau 10,831,954,427,582,520 at 26,740,204; idle bit-identical
-                => no re-bisect.
-            (2) M-383: opcode-aligned PUSH4 census vs the verified (Sourcify v2) ABI on all 9 impls + 4
-                ipTokens at three pins (26,740,213 / 223 / 224): ABI-only = 0 and bytecode-only = 0 on 12/12,
-                except the mask 0xffffffff.
-            (3) M-384: all 8 in-scope UUPS proxies carry ZERO PUSH4 in their own runtime (177 / 183 / 680 B)
-                => every call, upgradeToAndCall included, is delegated to the impl; there is no proxy-level
-                admin entry point to reach.
-            (4) M-385: 0xffffffff decodes as `PUSH4 ffffffff; DUP3; GT; ISZERO; PUSH2` = a uint32 bounds
-                mask, and it behaves exactly like a random selector on all four storages (empty revert) =>
-                not an entry point.
-            (5) M-386: the FIRST pass (byte-wise scan + tuple-less signatures) produced 6 phantom "hidden"
-                selectors and 4 phantom "missing" functions per storage; the corrected pass recovers 100 %
-                of every ABI (recall is the positive control). Class 'hidden/un-ABI'd selector' CLOSED.
-            (6) NOT PAYABLE; S28 verdict stands. No finding candidate opened.
-            New harness: findings/harness/dispatch-vs-abi.py [--probe]. Raw: findings/snapshots/s79-20261230T0243Z/.
-prior     : tick s77 = THE DAI LEGS ARE BIT-STATIC AND THE 0.424x CEILING IS LIQUIDITY (S104);
-            s76 = THE WITHDRAW-SLACK UNKNOWNS CLOSED + THE stETH FEE STEP DATED (S103/M-375..M-376);
-            s75 = THE WITHDRAW-SLACK MECHANISM MEASURED (S102/M-371..M-374);
-            s74 = USDT IS SHARE-BOUND, NOT A WALL (S101/M-366..M-370);
-            s73 = THE DAI DRIFT DATED: SMOOTH ACCRUAL, AND THE FALLING NAV IS THE FEE (S100);
-            s72 = THE EXIT WALLS DATED: drift, fee-ratio, and the USDC flip's cause (S99/M-360..M-362);
-            s71 = IPOR's own accounting of the AM leg, wei-exact (S98/M-355..M-359); s70 = the AM-vault
-            market surface measured and closed (S97/M-350..M-354); s69 = redeem rounding is NEAREST,
-            proven to the wei (S96); s68 = the stETH fee identity is build-specific (S95); s67 = the
-            exit-wall gap is the withdraw fee, exact to the wei (S94).
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s80 read:
+                WATCH 0x1980659 | all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN;
+                stETH coverage 1.035293x, weETH 1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact.
+            (2) PER-TICK FEE, one command: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
+                s80 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
+                2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect; re-bisect ONLY
+                when the fee moves. GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install
+                pycryptodome` first (17 ticks running); drpc needs a user-agent; pass RPC=https://eth.drpc.org
+                for debug_trace*.
+            (3) WHAT S80 FOUND (S107/M-387..M-390): the fee claim path is role-gated (manager
+                0xb7be8279…3459 holds both roles on all four assets; EOA -> IPOR_404/IPOR_406) and it never
+                touches the AM. stETH: booked claim 1.071770259 stETH (3.529329 % of LP) vs CASH 0.025630026
+                => CASH-bound, max claimable = float+1 wei (Lido share floor; BALANCE_EXCEEDED at float+2) =>
+                97.6 % of booked stETH fee revenue is not claimable without a withdrawFromAssetManagement.
+                Legacy: BOOK-bound per path, boundary `unit*1e12 + 5e11 - 1` (convertWadToAssetDecimals is
+                half-up), USDC claim 703.624163078 covered 3.909x, USDT claim 895.560885666 covered 0.839x
+                (a full sweep is cash-blocked in aggregate). weETH books nothing (all five buckets 0).
+                liqDeposits = 0 on all four pools.
+            (4) OPEN SURFACES LEFT (thin by design - 80 ticks, no payable candidate): (a) watch + fee read every
+                tick; (b) LOW - the stETH fee-cut edge, only if a future updateWithdrawFee pushes fee > ~92.8 %
+                (where ceil(idle/(1-fee)) drops BELOW maxWithdraw); (c) LOW - wrapper-side flow via
+                `steth-vault-idle-flow.py --from <blk> --events` (100-block chunks) only if a decision needs it;
+                (d) any new class must be NAMED first — structure is proven complete and the economics is now
+                measured through the claim path, so the remaining risk is a *change* (fee step, param setter,
+                upgrade), which the watch covers.
+                Do NOT re-open: S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104/M-377..M-378,
+                S103, S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, M-303, S28.
+            (5) method rules in force: see the METHOD RULES block in decisions.md (now 1..73).
+updated   : tick s80 2026-12-30T03:0xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s80 = BOOKED != CLAIMABLE: THE FEE BUCKETS ARE GATED AND PARTLY ILLIQUID (S107).
+            (1) WATCH 0x1980659 | all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN.
+                Fee plateau 10,831,954,427,582,520; idle bit-identical => no re-bisect.
+            (2) M-387: source-read claim path (AmmGovernanceServiceBaseV1) = role gate -> BOOK
+                (updateStorageWhenTransferTo*Internal; IPOR_326 / IPOR_322 / IPOR_006) -> CASH
+                (safeTransferFrom treasury->poolsTreasury|charlieTreasury). No AM leg. Same manager address
+                for both roles on all four assets.
+            (3) M-388: stETH claim is CASH-bound at float+1 wei (25,630,026,264,454,310) against a book of
+                1,071,770,259,375,914,196; +1 wei = Lido share flooring (sharesOf 20450118870131425;
+                getSharesByPooledEth(balance+1) == sharesOf; +2 -> BALANCE_EXCEEDED).
+            (4) M-389: legacy maxima 323.6241635 / 380.0000005 (USDC) and 435.5608855 / 460.0000005 (USDT);
+                boundary is unit*1e12+5e11-1 => convertWadToAssetDecimals rounds HALF-UP, <=1 unit dust stays
+                booked. USDT aggregate cover 0.839x.
+            (5) M-390: weETH five buckets all 0 (IPOR_006 at 0, IPOR_326/IPOR_322 at 1); liqDeposits 0 on all
+                four pools.
+            (6) NOT PAYABLE; S28 verdict stands. New harness: findings/harness/fee-bucket-claim.py.
+                Raw: findings/snapshots/s80-20261230T03xZ/.
+prior     : tick s79 = THE DISPATCH SURFACE IS THE ABI AND THE PROXIES HAVE NO SELECTORS (S106);
+            s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED (S105);
+            s77 = DAI legs bit-static, 0.424x ceiling is liquidity (S104); s76 = withdraw-slack unknowns closed
+            + stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound
+            (S101); s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg
+            accounting wei-exact (S98); s70 = the AM-vault market surface closed (S97); s69 = redeem rounding
+            is NEAREST to the wei (S96); s68 = the stETH fee identity is build-specific (S95); s67 = the
+            exit-wall gap is the withdraw fee (S94).
