@@ -11,6 +11,11 @@ Also re-derives the max single redeem (the exit wall) in ipstETH at the head pin
 carried as a number rather than a phrase.
 
 usage: python3 steth-vault-idle-flow.py [blocks]
+       python3 steth-vault-idle-flow.py --from <frm> [--to <to>] [--events]
+
+The --from form decides a dated window in the past (drpc getLogs is limited to 100-block ranges on
+the free plan, so the scan is chunked at 100). --events lists every vault-involving transfer with its
+block, direction, amount and counterparty, which is what a cadence prediction needs.
 """
 import json
 import sys
@@ -68,7 +73,7 @@ def addr_from_topic(t):
     return "0x" + t[-40:]
 
 
-def logs_chunked(addr, frm, to, chunk=400):
+def logs_chunked(addr, frm, to, chunk=100):
     out, cur = [], frm
     while cur <= to:
         hi = min(cur + chunk - 1, to)
@@ -79,19 +84,27 @@ def logs_chunked(addr, frm, to, chunk=400):
 
 
 def main():
-    span = int(sys.argv[1]) if len(sys.argv) > 1 else 1900
+    args = sys.argv[1:]
     head = int(rpc("eth_blockNumber", []), 16)
     hdr = rpc("eth_getBlockByNumber", [hex(head), False])
-    frm = head - span
-    print(f"# head={head} ({hex(head)}) ts={int(hdr['timestamp'], 16)} window=[{frm},{head}] span={span}")
+    show_events = "--events" in args
+    args = [a for a in args if a != "--events"]
+    if args[:1] == ["--from"]:
+        frm = int(args[1])
+        to = int(args[3]) if args[2:3] == ["--to"] else head
+    else:
+        span = int(args[0]) if args else 1900
+        frm, to = head - span, head
+    print(f"# head={head} ({hex(head)}) ts={int(hdr['timestamp'], 16)} window=[{frm},{to}] span={to-frm}")
     print(f"# stETH={STETH} vault={VAULT} treasury={TREASURY}")
 
-    logs = logs_chunked(STETH, frm, head)
+    logs = logs_chunked(STETH, frm, to)
     print(f"# Transfer logs on stETH in window: {len(logs)}")
 
     vlow = VAULT.lower()
     inflow = outflow = 0
     n_in = n_out = 0
+    events = []
     for lg in logs:
         f = addr_from_topic(lg["topics"][1]).lower()
         t = addr_from_topic(lg["topics"][2]).lower()
@@ -99,27 +112,34 @@ def main():
         if t == vlow:
             inflow += v
             n_in += 1
+            events.append((int(lg["blockNumber"], 16), "in", v, f, lg["transactionHash"]))
         if f == vlow:
             outflow += v
             n_out += 1
+            events.append((int(lg["blockNumber"], 16), "out", v, t, lg["transactionHash"]))
     print(f"# vault inflows  : n={n_in} sum={inflow} ({inflow/1e18:.18f} stETH)")
     print(f"# vault outflows : n={n_out} sum={outflow} ({outflow/1e18:.18f} stETH)")
     print(f"# net flow       : {inflow - outflow} ({ (inflow-outflow)/1e18:+.18f} stETH)")
 
+    if show_events:
+        print("# vault-involving transfers (block, dir, stETH, counterparty, tx):")
+        for b, d, v, c, tx in sorted(events):
+            print(f"  {b}  {d:3s}  {v/1e18:.18f}  {c}  {tx}")
+
     idle_fn = sel("balanceOf(address)")
-    idle_head = uint(call(STETH, idle_fn + "00" * 12 + VAULT[2:].lower(), head))
+    idle_head = uint(call(STETH, idle_fn + "00" * 12 + VAULT[2:].lower(), to))
     idle_frm = call(STETH, idle_fn + "00" * 12 + VAULT[2:].lower(), frm)
     idle_frm = uint(idle_frm) if isinstance(idle_frm, str) and idle_frm.startswith("0x") else None
     print(f"# idle at {frm}: {idle_frm} ({'n/a' if idle_frm is None else f'{idle_frm/1e18:.18f}'})")
-    print(f"# idle at {head}: {idle_head} ({idle_head/1e18:.18f})")
+    print(f"# idle at {to}: {idle_head} ({idle_head/1e18:.18f})")
     if idle_frm is not None:
         d = idle_head - idle_frm
         print(f"# idle delta     : {d} ({d/1e18:+.18f} stETH) | explained by net flow: {d == inflow - outflow}")
 
     rate_fn = sel("getIpTokenExchangeRate(address)")
-    rate = uint(call("0x16d104009964e694761C0bf09d7Be49B7E3C26fd", rate_fn + "00" * 12 + STETH[2:].lower(), head))
-    supply = uint(call(IPSTETH, sel("totalSupply()"), head))
-    tfloat = uint(call(STETH, idle_fn + "00" * 12 + TREASURY[2:].lower(), head))
+    rate = uint(call("0x16d104009964e694761C0bf09d7Be49B7E3C26fd", rate_fn + "00" * 12 + STETH[2:].lower(), to))
+    supply = uint(call(IPSTETH, sel("totalSupply()"), to))
+    tfloat = uint(call(STETH, idle_fn + "00" * 12 + TREASURY[2:].lower(), to))
     bound = 2277276098728179930  # measured: largest OK IERC4626.withdraw from the treasury at this pin
     print(f"# rate={rate} supply={supply} treasury_float={tfloat}")
     print(f"# withdraw bound (measured) = {bound} ({bound/1e18:.18f} stETH)")

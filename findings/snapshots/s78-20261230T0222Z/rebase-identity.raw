@@ -1,0 +1,22 @@
+#    block                 value(wei)
+idle_frm 26733168: 2252404742230677845
+idle_to  26740110: 2251443348425784830
+shares_at_frm (stETH shares of the vault's idle): 1797305827847424870
+rebased idle predicted at `to` (shares->eth at `to`): 2252553927217844747
+observed idle_to - predicted: -1110578792059917
+netflow from Transfer logs: -1110567109473351
+residual = idle_delta - netflow - rebase = -11682586566
+tokensPerShare frm: 1.253211727983050139
+tokensPerShare to : 1.253294732769912434
+shares held at 26733168: 1797305827847424870
+shares held at 26740110: 1796419700456140441
+share delta observed: -886127391284429
+share delta from the 7 logged transfers (each at its own block price): -886127391283148
+residual shares: -1281
+net stETH amount from logs: -1110567109471744
+idle value delta: -961393804893015   vs net amount: -1110567109471744
+shares_frm+flows = 1796419700456141722
+value at `to` of that share count = 2251443348425786434
+observed idle at `to`              = 2251443348425784828
+residual (wei)                     = -1606
+residual relative                  = -7.133e-16
