@@ -2,81 +2,84 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s75 - USDT IS CLOSED: NOT A WALL, IT IS SHARE-BOUND WITH SLACK (S101/M-366..M-370).
-            Work order:
+next      : s76 - THE LAST M-367 UNKNOWN IS CLOSED (S102/M-371..M-374): the "pays above maxWithdraw"
+            slack is NOT headroom and NOT the fee - it is the UNBOOKED MARKET ACCRUAL, booked by
+            `withdraw` itself before the ERC-4626 check. Work order:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
                 emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s74 read: WATCH 0x1980404 (26,739,716) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s74-20261230T0102Z/.
-                ALSO read `getWithdrawFee()` every tick: M-361 predicts the stETH bound = ceil(idle/(1-fee))
-                at ANY fee; if the fee moved, re-measure the bound and check residual 0 (falsifiable, cheap).
-                GOTCHA (twelfth tick in a row): fresh sandbox lacks pycryptodome ->
+                s75 read: WATCH 0x1980462 (26,739,810) | all six terms 0; 24 paused / 52 not-paused of
+                76, 0 DISAGREE; WIRING GREEN; raw: findings/snapshots/watch-s75-20261230T0121Z/.
+                ALSO read `getWithdrawFee()` every tick: M-361 predicts the stETH bound =
+                ceil(idle/(1-fee)) at ANY fee; s75 re-read 10,410,065,415,962,150 (unchanged) with
+                idle bit-identical => bound 2,275,127,575,314,467,793 reproduced (16th pin).
+                GOTCHA (thirteenth tick in a row): fresh sandbox lacks pycryptodome ->
                 `python3 -m pip install pycryptodome` first. urllib needs a user-agent (drpc 403s
-                otherwise); use https://eth.drpc.org. drpc archive eth_call is DEEP - verified back to
-                26,600,000 (not the ~5,500 blocks older notes assumed); `header not found` means the block is
-                ABOVE head (re-read head; it is not an archive limit). Long scans: nohup + poll (~1 s/pin).
+                otherwise); use https://eth.drpc.org. drpc archive eth_call is DEEP (verified to
+                26,600,000). NEW CAPABILITY (M-371/rule 63): `debug_traceCall` with callTracer WORKS
+                on drpc for archive blocks - use it to attribute a revert instead of guessing.
+                NOTE: drpc returns HTTP 400 (not a JSON-RPC error) for a reverted eth_call, and the
+                correct `withdraw` selector is 0xb460af94 (0x2e1a7d4d is WETH's withdraw(uint256) and
+                reverts FailedInnerCall through the proxy - cost me one wrong trace this tick).
             (2) THE AM PICTURE, one line each (do not re-derive):
-                - TAXONOMY OF THE FOUR LEGS (S101/M-370, measured): SHARE-BOUND WITH SLACK = USDC, USDT
-                  (withdraw succeeds ABOVE maxWithdraw by +488,584 / +253,751 wei); LIQUIDITY-BOUND BELOW THE
-                  CLAIM = DAI (0.423982x) and stETH (the fee wall). 47-source build (USDC/USDT/DAI: no fee, no
-                  manager slot) vs 65-source stETH build (live operator withdraw fee, 1.041006542 % since
-                  26,738,994 - S98/M-356).
-                - USDT: 291/291 pins paid their own maxWithdraw over 89,700 blocks (26,650,000..26,739,700);
-                  idle never >= maxWithdraw (0/291) so every success drew on market liquidity; pull
-                  (maxWithdraw - idle) = 6,084.99..6,091.84 USDT (0.11 % spread). Ceiling - idle ~ 6,092 USDT =
-                  market liquidity, which EXCEEDS the claim by 0.25..0.97 USDT (slack, non-monotone).
-                - USDC: the WALL IS REAL and oscillates - 27/123 pins FAILED at the moving threshold in the
-                  same window (fails 26,733,700-800 and 26,738,200-26,739,300; pays in between). At the
-                  False->True flip the pull is continuous (+860,077 wei) => market liquidity, not share value.
-                  Wall flip dated to 26,739,308 (M-362, operator fuse call).
-                - DAI: bound +2,339,505.8 wei/block over 2,010 blocks = smooth accrual (M-363/M-364);
-                  re-measured at 26,739,700 => 2,342,939 wei/block (0.15 %). maxWithdraw FALLS because
-                  totalAssets fall = exactly the linear management fee (M-365, gross bit-flat).
-                - USDT vault composition (M-369): maxWithdraw == convertToAssets(bal(treasury)) gap 0 at both
-                  ends 89,700 blocks apart; delta net +55,052,538 and delta fee +5,083,354 both POSITIVE
-                  (opposite sign to DAI) => the USDT market leg yields above the fee. totalSupply grew while
-                  bal(treasury) is bit-identical => an LP deposited; yield/inflow split UNMEASURED.
-                - stETH: ceiling = ceil(idle/(1-fee)) reproduced at THREE fees with idle bit-identical
-                  (residuals 0/0/0, M-361), and again this tick (2,275,127,575,314,467,793).
+                - THE TAXONOMY IS NOW CORRECTED (S102/M-373): all four legs are NAV-bound at the
+                  REFRESHED NAV; the public `maxWithdraw`/`totalAssets` UNDERSTATE it by the unbooked
+                  market accrual. USDT slack 253,751 wei reproduced by the model to 280 wei
+                  (Delta_TA = +1,203,646 wei = 1.2 USDT on a 73.5 M vault); USDC slack 488,584 to
+                  10,535 wei (single-fuse trace parse; USDC has 6 instant-withdraw fuses).
+                  The management-fee realization explains 1 wei (M-372, refuted).
+                - So "share-bound with slack" (S101/M-370) must be read as "the getter lags the
+                  check". DAI (0.423982x) and stETH (fee wall) remain bound BELOW their claim.
+                - Deposits are priced on the STALE nav (`_deposit` never refreshes markets), withdraws
+                  on the fresh one => a permissioned LP's deposit->redeem captures Delta/NAV
+                  (1.64e-5 USDT / 5.9e-6 USDC at the pin). Gated: `restricted` + canCallAndUpdate
+                  returns 1 only for the treasury. NOT PAYABLE (M-374).
                 - redeem ceilings at 26,739,438 (S98/M-359): USDC 93,331.906751, USDT 17,954.630220,
-                  DAI 4,060.052022, stETH 2.271590; re-measured at 26,739,510 (S99 raw).
+                  DAI 4,060.052022, stETH 2.271590.
+                - 47-source build (USDC/USDT/DAI) has NO withdraw fee and NO manager slot; the
+                  65-source stETH build has a live operator withdraw fee (1.041006542 %, M-356).
             (3) Open surfaces left, in the order I would spend the next ticks:
-                (a) STILL OPEN: the one-line follow-up to (2). USDT's market headroom (ceiling - idle) exceeds
-                    its claim (maxWithdraw - idle) by 0.25..0.97 USDT, and that gap never closed in 89,700
-                    blocks. If it ever did, USDT would become a USDC-style wall. Cheap alarm: re-run
-                    `usdt-pay-scan.py ceiling USDT <pin>` every few ticks and watch the slack approach 0.
-                (b) LOW: why `withdraw > maxWithdraw` at all (share rounding vs explicit tolerance) - a static
-                    pass on the deployed-era `withdraw` path. No payability impact; only if a decision needs it.
-                (c) LOW (S100/M-365): the DAI gross-vs-instant split (gross bit-flat while instant +4.7e9) -
-                    which non-instant market leg fell by the same amount. Not extractable.
-                Do NOT re-open the router dispatch census (S87/M-311), the legacy numerator (S82/M-302), the
-                emergency-close fee/price treatment (S85/M-306), the pause reading (M-303), the redeem rounding
-                (S96), the gap identity (S94), the fee-identity generalisation (S95), the AM market surface
-                (S97), IPOR's AM accounting (S98), the stETH fee-vs-wall ratio (S99/M-361), the USDC flip cause
-                (S99/M-362), the four-bound drift (S99/M-360), the DAI smooth-accrual dating (S100/M-363..365)
-                or the USDT wall-vs-snapshot question (S101/M-366..M-370).
-            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..60).
-                New at s74: (59) a "the vault paid X" test is only a wall test if X is the actual boundary -
-                bisect the true ceiling once and state the slack; (60) a null result is only reportable with a
-                positive control in the same window (USDT 0/291 vs USDC 27/123 on the same pins).
-updated   : tick s74 2026-12-30T01:0xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s74 = THE USDT WALL QUESTION ANSWERED: NOT A WALL, IT IS SHARE-BOUND (S101).
-            (1) WATCH 0x1980404 (26,739,716) | all six terms 0; 24 paused / 52 not-paused of 76,
-                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s73.
-            (2) M-366: USDT paid its own maxWithdraw at 291/291 pins over 89,700 blocks (0 fails); idle never
-                >= maxWithdraw; pull 6,084.99..6,091.84 USDT (0.11 % spread).
-            (3) M-367: the USDT true pay-ceiling EXCEEDS maxWithdraw at all 8 pins (slack 253,751..972,267
-                wei, non-monotone) and ceiling - idle = market liquidity => share-bound with headroom.
-            (4) M-368: USDC reproduces M-357 in the same window - 27/123 pins FAIL; at the flip the pull is
-                continuous => market-side. This is the positive control that makes M-366 reportable.
-            (5) M-369: USDT composition 89,700 blocks apart: gap 0 (M-074 identity), delta net +55,052,538 and
-                delta fee +5,083,354 both positive (opposite to DAI).
-            (6) M-370: the slack is build-wide (USDC +488,584 at a paying pin) and the two liquidity-bound legs
-                reproduce their slopes (DAI 2,342,939 wei/block; stETH exactly M-361's value).
+                (a) LOW: close the two S102 remainders (280 / 10,535 wei) by summing ALL refreshed
+                    markets from one trace (per-fuse MARKET_ID() + balanceOf() pairs). No verdict
+                    depends on it - do it only if a decision needs the last wei.
+                (b) LOW (S100/M-365): the DAI gross-vs-instant split (gross bit-flat while instant
+                    +4.7e9) - which non-instant market leg fell by the same amount. Not extractable.
+                (c) The `usdt-pay-scan.py ceiling USDT <pin>` alarm from s74 is now SUPERSEDED: the
+                    slack is explained (M-373), so a shrinking slack means the markets were touched
+                    recently, not that a wall is forming. Keep reading it only as a market-activity
+                    signal.
+                Do NOT re-open the router dispatch census (S87/M-311), the legacy numerator (S82/M-302),
+                the emergency-close fee/price treatment (S85/M-306), the pause reading (M-303), the
+                redeem rounding (S96), the gap identity (S94), the fee-identity generalisation (S95),
+                the AM market surface (S97), IPOR's AM accounting (S98), the stETH fee-vs-wall ratio
+                (S99/M-361), the USDC flip cause (S99/M-362), the four-bound drift (S99/M-360), the DAI
+                smooth-accrual dating (S100/M-363..365), the USDT wall-vs-snapshot question
+                (S101/M-366..M-370) or the withdraw-slack mechanism (S102/M-371..M-374).
+            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..63).
+                New at s75: (61) decode the revert payload to attribute a bisected ceiling; (62) a
+                public view is only a boundary if it reads the same state as the mutating path;
+                (63) debug_traceCall works on drpc archive.
+updated   : tick s75 2026-12-30T01:2xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s75 = THE WITHDRAW-SLACK MECHANISM MEASURED (S102/M-371..M-374).
+            (1) WATCH 0x1980462 (26,739,810) | all six terms 0; 24 paused / 52 not-paused of 76,
+                0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s74.
+            (2) M-371: the bisected ceiling IS the ERC-4626 check - the revert payload decodes to
+                ERC4626ExceededMaxWithdraw(owner, assets, maxAssets=17,203,643,671) (sel 0xfe9cceec),
+                identical to the bisected ceiling. Attribution was inferred before, measured now.
+            (3) M-372: fee realization predicts +1 wei of a 253,751-wei slack => REFUTED as the cause.
+            (4) M-373: the slack = unbooked market accrual booked by _updateMarketsBalances inside
+                withdraw, minus the 10 % performance-fee shares minted on that delta. Model reproduces
+                the inside cap to 280 wei (USDT) / 10,535 wei (USDC); Delta_TA = +1,203,646 / +982,750.
+            (5) M-374: deposits are priced on the STALE NAV (`_deposit` never refreshes markets) while
+                withdraws use the fresh one => a permissioned LP captures Delta/NAV (1.64e-5 USDT) from
+                other LPs. Gated by `restricted` + canCallAndUpdate (treasury only). NOT PAYABLE.
+            (6) Taxonomy corrected: all four legs are NAV-bound at the REFRESHED nav; the public
+                getter lags the check. DAI/stETH stay bound BELOW their claim.
             (7) Verdict unchanged: NOT PAYABLE. S28 verdict stands.
-prior     : tick s73 = THE DAI DRIFT DATED: SMOOTH ACCRUAL, AND THE FALLING NAV IS THE FEE (S100);
+prior     : tick s74 = USDT IS SHARE-BOUND, NOT A WALL (S101, read with S102/M-371..374 which
+            re-attributes the slack to unbooked accrual); s73 = THE DAI DRIFT DATED: SMOOTH ACCRUAL,
+            AND THE FALLING NAV IS THE FEE (S100);
             s72 = THE EXIT WALLS DATED: drift, fee-ratio, and the USDC flip's cause (S99/M-360..M-362);
             s71 = IPOR's own accounting of the AM leg, wei-exact (S98/M-355..M-359); s70 = the AM-vault
             market surface measured and closed (S97/M-350..M-354); s69 = redeem rounding is NEAREST, proven to

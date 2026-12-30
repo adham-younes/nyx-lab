@@ -1,0 +1,9 @@
+# withdraw-ceiling-static-model pool=USDT vault=0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e treasury=0x28BC58e600eF718B9E97d294098abecb8c96b687 block=26739700 rpc=https://eth.drpc.org
+  TA_pub=73514541576  F_unrealized=9390807  gross=73523932383  TS=6613519161676  bal(treasury)=1547652293674
+  decimals vault=8 token=6 offset=2  fee_shares_fs=844816286
+  maxWithdraw=17203389920  convertToAssets(bal)=17203389920  identity maxWithdraw==convertToAssets: True
+  model_public_ceiling=17203389920 (== maxWithdraw: True)
+  model_inside_ceiling=17203389921  model_slack=1
+  measured_ceiling=17203643671  measured_first_bad=17203643672  measured_slack=253751  steps=36
+  RESIDUAL measured_ceiling - model_inside_ceiling = 253750
+  VERDICT model_reproduces=False  first_bad_matches=False

@@ -3522,5 +3522,69 @@
    "54. the same struct name has different layouts across builds - decode by build (AmmBalancesMemory 4 words vs AmmTypesBaseV1.Balance 5 words)"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged (third-party walls, liveness only)"
+ },
+ "s75_watch_and_withdraw_slack_mechanism": {
+  "tick": "s75",
+  "stage": "post_window_readonly",
+  "head_hex": "0x1980462",
+  "pin_block": 26739700,
+  "finding": "findings/S102-WITHDRAW-SLACK-IS-UNBOOKED-ACCRUAL.md",
+  "harness": [
+   "findings/harness/withdraw-ceiling-static-model.py"
+  ],
+  "raw": [
+   "findings/snapshots/watch-s75-20261230T0121Z/",
+   "findings/snapshots/s102-20261230T0124Z/usdt-model.raw",
+   "findings/snapshots/s102-20261230T0124Z/usdt-model-trace.raw",
+   "findings/snapshots/s102-20261230T0124Z/usdc-model-trace.raw"
+  ],
+  "watch": "WATCH 0x1980462 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": "24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s74 (stETH 1.035293x, weETH 1.000000x, USDC 1.007651x, USDT 1.052684x)",
+  "fee_read": {
+   "getWithdrawFee": "10410065415962150",
+   "steth_idle": "2251443348425784830",
+   "ceil_idle_over_1_minus_fee": "2275127575314467793",
+   "note": "M-361 reproduced at the 16th pin; fee unchanged since M-356, idle bit-identical"
+  },
+  "M-371": {
+   "kind": "OBSERVED",
+   "claim": "the bisected ceiling is the OZ ERC-4626 maxWithdraw check; revert payload at ceiling+1 decodes to ERC4626ExceededMaxWithdraw(treasury, 17203643672, 17203643671) (selector 0xfe9cceec), maxAssets == the bisected ceiling",
+   "tool": "debug_traceCall callTracer (available on drpc for archive blocks; first use)"
+  },
+  "M-372": {
+   "kind": "OBSERVED (refutation)",
+   "claim": "management-fee realization predicts inside cap 17,203,389,921 (+1 wei over the public getter) vs observed 17,203,643,671 => not the cause",
+   "residual_wei": 253750
+  },
+  "M-373": {
+   "kind": "OBSERVED",
+   "claim": "slack = unbooked market accrual booked by _updateMarketsBalances inside withdraw, minus the 10% performance-fee shares minted on that delta",
+   "usdt": {
+    "TA_in": 73525136029,
+    "delta_TA": 1203646,
+    "fs_mgmt": 844816286,
+    "fee_perf": 120364,
+    "fs_perf": 10828015,
+    "predicted_inside": 17203643391,
+    "observed_inside": 17203643671,
+    "residual_wei": -280
+   },
+   "usdc": {
+    "delta_TA": 982750,
+    "fee_perf": 98275,
+    "fs_perf": 8721548,
+    "predicted_inside": 90582085335,
+    "observed_inside": 90582095870,
+    "residual_wei": -10535
+   },
+   "unknown": "the 280 / 10,535-wei remainders (USDC trace parse collapses to one of 6 instant-withdraw fuses)"
+  },
+  "M-374": {
+   "kind": "OBSERVED source + INFERRED economics",
+   "claim": "_deposit never refreshes markets (stale NAV) while withdraw/redeem refresh first => a permissioned LP captures delta/NAV from other LPs (1.64e-5 USDT, 5.9e-6 USDC at the pin); gated by restricted + canCallAndUpdate (treasury only)",
+   "payable": false
+  },
+  "taxonomy_correction": "all four AM legs are NAV-bound at the REFRESHED NAV; the public maxWithdraw/totalAssets understate it by the unbooked market accrual. S101/M-370 'share-bound with slack' = the getter lags the check. DAI (0.423982x) and stETH (fee wall) remain bound BELOW their claim.",
+  "verdict": "no payable candidate; S28 verdict unchanged"
  }
 }
