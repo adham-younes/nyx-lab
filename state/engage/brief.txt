@@ -2,55 +2,57 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s83 - s82 (S109) opened the last unmeasured dimension: the NUMBERS and the ROLE HOLDERS.
-            The standing watch covers structure (pointers, code, pause, SOAP); it never read caps, ratios,
-            thresholds, redeem fees or the manager addresses - the only levers that can turn a non-payable
-            state payable. The new harness + committed baseline close that gap.
+next      : s84 - s83 (S110) ran the three per-tick watches GREEN and CLOSED the last named open edge:
+            the stETH withdraw-fee edge is a bound-crossing solved to f* = 92.8329 % (M-396), the live fee
+            is 91.75 pp below it, and the brief's inequality direction had flip-flopped across ticks (M-397).
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s82 read: WATCH 0x1980718 |
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s83 read: WATCH 0x1980784 |
                 all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; stETH 1.035293x, weETH
-                1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact.
+                1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact. CAVEAT: a BLANK WATCH line with
+                sub-script rc=1 is a MISSING-DEP FAILURE (Crypto), not "all zeroes" — grep the snapshot for
+                ModuleNotFoundError first; `python3 -m pip install pycryptodome` fixes it (rule 78).
             (2) PER-TICK PARAMETERS, one command: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
                 -> `PARAM <block> | keys=75 drift=<k> new=<m>` plus one `PARAMDRIFT key: old -> new` line per change.
                 Baseline `findings/harness/param-baseline.json` (block 26,740,513); re-baseline ONLY with --update
-                after the drift is explained and written into decisions.md. s82 highlights: legacy cap 500M wad,
-                BaseV1 cap SATURATED at 4,294,967,295e18 (uint32 max), redeemFee 0.5 % on all five, legacy
-                collatRatio 100 %, ratio 500/500/500/10/0, threshold 50/50/50/1/0, one manager 0xb7be...3459 for
-                BOTH treasuries on all five pools.
+                after the drift is explained and written into decisions.md. s83 read: `PARAM 0x1980785 | drift=0 new=0`.
             (3) PER-TICK FEE, one command: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s82 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
+                s83 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
                 2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect (re-bisect ONLY on a fee move).
-                GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install pycryptodome` first (19 ticks running);
-                fee-bucket-claim.py needs it, the others are pure urllib; pass RPC=https://eth.drpc.org.
-            (4) FEE-BOUND REPRO (on demand): `RPC=https://eth.drpc.org python3 findings/harness/fee-bucket-claim.py <blk>`
-                predicts the HALF-UP wad boundary `(book//q)*q + q/2 - 1` and prints [bound-1=OK, bound=OK, bound+1=REVERT].
-                Reproduced 3x (26,740,336 / 26,740,408 / 26,740,504).
-            (5) OPEN SURFACES LEFT (thin by design - 82 ticks, no payable candidate): (a) the three per-tick reads above;
-                (b) LOW - the stETH fee-cut edge, only if a future updateWithdrawFee pushes fee > ~92.8 % (where
-                ceil(idle/(1-fee)) drops BELOW maxWithdraw); (c) LOW - wrapper-side flow via
-                `steth-vault-idle-flow.py --from <blk> --events` only if a decision needs it; (d) any new class must be
-                NAMED first - structure is proven complete (S106) and the economics reproduced (S108/S109), so the
-                remaining risk is a *change*, which the structure + parameter + fee watches cover.
-                Do NOT re-open: S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386,
-                S105/M-379..M-381, S104/M-377..M-378, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94, S87,
-                S85, S83, S82, M-303, S28.
-            (6) method rules in force: see the METHOD RULES block in decisions.md (now 1..76).
-updated   : tick s82 2026-12-30T03:5xZ (sandbox clock; order by file position). s82 = GREEN WATCH + FEE PLATEAU +
-            NEW PARAMETER/ROLE WATCH (S109). (1) WATCH 0x1980718 | all six terms 0; 24/52 of 76, 0 DISAGREE;
-            WIRING GREEN; coverage byte-identical since s65. (2) fee plateau; idle bit-identical; no re-bisect.
-            (3) M-393: the S107 claim bounds reproduced a third time at 26,740,504 (wei-exact). (4) M-394: BaseV1
-            maxLiquidityPoolBalance = 4,294,967,295e18 = uint32 max => the cap is saturated by construction, so
-            IPOR_304 is inert on stETH/weETH; only a legacy cap change is economically meaningful. (5) M-395:
-            governance role set dated at 26,740,513 (one manager 0xb7be...3459, shared poolsTreasury 0x558c...,
-            charlieTreasury 0x75dc...); WithdrawManager exposes NO owner()/admin()/getOwner() -> fee authority
-            UNKNOWN from state. (6) Rule 76: the governance struct has no ipToken (idx2 = ammStorage) while the
-            pools-service struct does - read layouts from behaviour, not positions. (7) NOT PAYABLE; S28 stands.
-            Raw: findings/snapshots/watch-s82-20261230T0341Z/.
-prior     : tick s81 = M-389 reproduced at a fresh pin + harness half-up fix (S108);
-            s79 = the dispatch surface is the ABI and the proxies have no selectors (S106);
-            s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED (S105);
-            s77 = DAI legs bit-static, 0.424x ceiling is liquidity (S104); s76 = withdraw-slack unknowns closed
-            + stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound
-            (S101); s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg
-            accounting wei-exact (S98); s70 = the AM-vault market surface closed (S97).
+                GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install pycryptodome` first (20 ticks);
+                four standing-watch sub-scripts need it; pass RPC=https://eth.drpc.org to every harness.
+            (4) FEE-EDGE THRESHOLD ALARM (solved): `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py`
+                prints f* (crossing of bound=ceil(idle/(1-fee)) and mw=maxWithdraw) + distance. s83: f*=92.832917 %
+                (== closed form 1-idle/mw), live fee 1.083195 % => 91.75 pp below. Alarm ONLY if live fee >= f*.
+                VERDICT (M-397): bound is monotone INCREASING in fee and is ALREADY below mw at every realistic fee;
+                crossing to bound>mw happens only on a fee INCREASE to f*; role-gated, swaps which honest ceiling
+                binds, no value leak => stETH fee edge NOT a payable vector, item retired to the threshold alarm.
+            (5) OPEN SURFACES LEFT (thin by design - 83 ticks, no payable candidate): (a) the three per-tick reads
+                + the fee-edge threshold alarm; (b) LOW - wrapper-side flow via `steth-vault-idle-flow.py --from
+                <blk> --events` only if a decision needs it; (c) UNKNOWN - the WithdrawManager fee authority
+                (M-395) is unreadable from state (reverts owner()/getOwner()/admin()/getAdmin()/governance());
+                resolving it needs proxy-slot / tx-graph work; (d) any new class must be NAMED first - structure is
+                proven complete (S106) and the economics reproduced (S108/S109), so the remaining risk is a *change*,
+                which the structure + parameter + fee watches cover.
+                Do NOT re-open: S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390,
+                S106/M-383..M-386, S105/M-379..M-381, S104/M-377..M-378, S103, S102, S101, S100, S99, S98, S97, S96,
+                S95, S94, S87, S85, S83, S82, M-303, S28.
+            (6) method rules in force: see the METHOD RULES block in decisions.md (now 1..78).
+updated   : tick s83 2026-12-30T04:0xZ (sandbox clock; order by file position). s83 = GREEN BASELINE + FEE-EDGE
+            SOLVED + DIRECTION CORRECTED (S110). (1) WATCH 0x1980784 | all six terms 0; 24/52 of 76, 0 DISAGREE;
+            WIRING GREEN; coverage byte-identical since s65. (2) PARAM drift=0 new=0. (3) fee plateau; idle
+            bit-identical; no re-bisect. (4) M-396: deployed bound=ceil(idle*1e18/(1e18-fee)) is monotone increasing;
+            crossing with mw=maxWithdraw solved by binary search at f*=92.832917 % (two pins, closed form 1-idle/mw).
+            (5) M-397: the queued "fee-cut edge" (S103 prose) and the s79+ "fee>92.8% drops below" are BOTH inverted;
+            bound is already << mw at the live fee (2.276e18 vs 31.41e18) and only crosses on a fee INCREASE to f*;
+            live fee 1.083195 % is 91.75 pp below; role-gated; no value leak => NOT a payable vector. (6) Rule 77:
+            solve a two-bound threshold for the crossing, never quote the inequality direction from memory. Rule 78:
+            a blank WATCH with rc=1 is a missing-dep failure, not green. (7) NOT PAYABLE; S28 stands.
+            Raw: findings/snapshots/watch-s83-20261230T0403Z/ and findings/snapshots/fee-edge-s83-20261230T0404Z/.
+prior     : tick s82 = new parameter/role watch + dated role set (S109); s81 = M-389 fee-bound reproduced a third
+            time at a fresh pin + harness half-up fix (S108); s79 = the dispatch surface is the ABI and the proxies
+            have no selectors (S106); s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED (S105);
+            s77 = DAI legs bit-static, 0.424x ceiling is liquidity (S104); s76 = withdraw-slack unknowns closed +
+            stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound (S101);
+            s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg accounting
+            wei-exact (S98); s70 = the AM-vault market surface closed (S97).
