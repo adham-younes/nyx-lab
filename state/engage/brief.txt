@@ -2,42 +2,51 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s79 - s78 closed the oldest open HYPOTHESIS (M-317, carried since s63) and named the M-329b gap source (S105).
+next      : s80 - s79 CLOSED the "hidden / un-ABI'd selector" class with a measured empty diff (S106).
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s78 read:
-                WATCH 0x198058b (26,740,106-ish) all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
-                WIRING GREEN; raw findings/snapshots/watch-s78-20261230T0221Z/.
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s79 read:
+                WATCH 0x19805ed (26,740,205-ish) all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
+                WIRING GREEN; raw findings/snapshots/watch-s79-20261230T0241Z/.
             (2) THEN the fee, ONE command: `RPC=https://eth.drpc.org python3
-                findings/harness/fee-update-watch.py`. s78 read: fee still 10,831,954,427,582,520 (plateau
-                since the 26,739,885 step), idle bit-identical 2,251,443,348,425,784,830, bound
-                2,276,097,937,558,129,049 => no re-bisect. Only re-bisect when the fee moves.
+                findings/harness/fee-update-watch.py`. s79 read: fee still 10,831,954,427,582,520 at
+                26,740,204 (plateau since the 26,739,885 step), idle bit-identical 2,251,443,348,425,784,830,
+                bound 2,276,097,937,558,129,049 => no re-bisect; re-bisect ONLY when the fee moves.
                 GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install pycryptodome` first;
                 drpc needs a user-agent; pass `RPC=https://eth.drpc.org` for debug_trace*.
-            (3) OPEN SURFACES LEFT: (a) LOW - the stETH fee-cut edge, only if a future updateWithdrawFee
-                pushes fee < ~92.8 % (where ceil(idle/(1-fee)) < maxWithdraw); (b) standing fee/idle read
-                every tick; (c) LOW - if a future tick needs the wrapper-side flow, re-run
-                `steth-vault-idle-flow.py --from <blk> --events` (now range + per-event capable, 100-block
-                chunks for drpc). Do NOT re-open the S105/M-379..M-381 vault-flow items (M-317 REFUTED,
-                share identity closed, M-329b gap sourced), S104/M-377..M-378, S103, S102, S101, S100, S99,
-                S98, S97, S96, S95, S94, S87, S82, S85, M-303, S28.
-            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..71).
-updated   : tick s78 2026-12-30T02:2xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s78 = M-317 REFUTED + THE SHARE IDENTITY + THE M-329b GAP SOURCED (S105).
-            (1) WATCH 0x198058b | all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN;
-                coverage byte-identical to s65-s77.
-            (2) M-379: complete vault-flow census of [26,733,168..26,740,110] (6,942 blocks, 2,527 Transfer
-                logs, 7 vault events). NO transfer at 26,737,154/26,737,204 (M-317's predicted pair) =>
-                M-317 REFUTED; the real cycle is 26,735,679 in 31.0874 stETH / 26,735,710 out 31.0723 to
-                wstETH = M-330's revised model to 121 blocks, but M-330's "next is dust" clause REFUTED.
-            (3) M-380: the vault idle reconciles in SHARES to 7.1e-16 (residual 1,281 shares / 1,606 wei);
-                the token-level residual +149,173,304,578,729 wei is the Lido rebase (tokensPerShare
-                1.253211727983050139 -> 1.253294732769912434). Method rule: reconcile stETH in shares.
-            (4) M-381: the M-329b 'internal buffer' HYPOTHESIS is REFUTED - the vault's stETH-equivalent is
-                9,425.32 stETH as aEthWstETH (Aave v3) vs 2.2514 idle stETH, and 0x67725119 is an
-                ETH->stETH->vault.deposit zap (stETH.submit 0xa1903eab + 0x6e553f65), an INFLOW source.
-            (5) NOT PAYABLE; the S28 verdict stands. No finding candidate opened.
+            (3) OPEN SURFACES LEFT (thin by design - 79 ticks, no payable candidate):
+                (a) standing fee/idle read + watch every tick; (b) LOW - the stETH fee-cut edge, only if a
+                future updateWithdrawFee pushes fee > ~92.8 % (where ceil(idle/(1-fee)) drops BELOW
+                maxWithdraw); (c) LOW - the wrapper-side flow only if a later decision needs it
+                (`steth-vault-idle-flow.py --from <blk> --events`, 100-block chunks for drpc); (d) LOW -
+                a NEW class has to be named before more static review: the dispatch/ABI surface is now
+                proven complete (S106), so the remaining unmeasured thing is ECONOMIC (fee/cap/price
+                parameters), not structural.
+                Do NOT re-open: S106/M-383..M-386 (dispatch==ABI, proxies have zero selectors),
+                S105/M-379..M-381, S104/M-377..M-378, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94,
+                S87, S85, S83, S82, M-303, S28.
+            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..70).
+updated   : tick s79 2026-12-30T02:4xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s79 = THE DISPATCH SURFACE IS THE ABI, AND THE PROXIES HAVE NO SELECTORS (S106).
+            (1) WATCH 0x19805ed | all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN;
+                stETH coverage 1.035293x, weETH 1.000000x; USDC surplus 708.639481 / USDT 898.585890 wei-exact
+                unchanged since M-045. Fee plateau 10,831,954,427,582,520 at 26,740,204; idle bit-identical
+                => no re-bisect.
+            (2) M-383: opcode-aligned PUSH4 census vs the verified (Sourcify v2) ABI on all 9 impls + 4
+                ipTokens at three pins (26,740,213 / 223 / 224): ABI-only = 0 and bytecode-only = 0 on 12/12,
+                except the mask 0xffffffff.
+            (3) M-384: all 8 in-scope UUPS proxies carry ZERO PUSH4 in their own runtime (177 / 183 / 680 B)
+                => every call, upgradeToAndCall included, is delegated to the impl; there is no proxy-level
+                admin entry point to reach.
+            (4) M-385: 0xffffffff decodes as `PUSH4 ffffffff; DUP3; GT; ISZERO; PUSH2` = a uint32 bounds
+                mask, and it behaves exactly like a random selector on all four storages (empty revert) =>
+                not an entry point.
+            (5) M-386: the FIRST pass (byte-wise scan + tuple-less signatures) produced 6 phantom "hidden"
+                selectors and 4 phantom "missing" functions per storage; the corrected pass recovers 100 %
+                of every ABI (recall is the positive control). Class 'hidden/un-ABI'd selector' CLOSED.
+            (6) NOT PAYABLE; S28 verdict stands. No finding candidate opened.
+            New harness: findings/harness/dispatch-vs-abi.py [--probe]. Raw: findings/snapshots/s79-20261230T0243Z/.
 prior     : tick s77 = THE DAI LEGS ARE BIT-STATIC AND THE 0.424x CEILING IS LIQUIDITY (S104);
             s76 = THE WITHDRAW-SLACK UNKNOWNS CLOSED + THE stETH FEE STEP DATED (S103/M-375..M-376);
             s75 = THE WITHDRAW-SLACK MECHANISM MEASURED (S102/M-371..M-374);

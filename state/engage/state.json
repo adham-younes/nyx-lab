@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-30T02:3xZ (sandbox clock)",
+ "updated": "2026-12-30T02:5xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -403,6 +403,11 @@
    "status": "done",
    "note": "WATCH 0x198058b all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; coverage byte-identical to s65-s77; fee 10,831,954,427,582,520 unchanged at 26,740,106 (idle bit-identical)",
    "at": "2026-12-30T02:22:00+00:00"
+  },
+  "s79_dispatch_abi_sweep": {
+   "status": "done",
+   "note": "S106/M-383..M-386: deployed dispatch tables equal the verified ABIs on 12/12 in-scope contracts (abi-only 0, bytecode-only only 0xffffffff, which decodes as PUSH4 ffffffff; DUP3; GT; ISZERO; PUSH2 = a uint32 bounds mask and behaves like a random selector on all four storages). The 8 in-scope UUPS proxies carry ZERO PUSH4 in their own runtime (177/183/680 B) => every call, upgradeToAndCall included, is delegated to the impl; no proxy-level admin surface. Recall control: the opcode-aligned extractor recovers 100% of each ABI's selectors (35/35, 25/25, 25/25, 22/22, 22/22, 40/40, 40/40, 26/26, 26/26, 19/19, 19/19, 20/20, 20/20), so the empty diff is a measurement, not a miss. Class 'hidden/un-ABI'd selector' CLOSED for the current build. Also re-confirms the four updateStorageWhen*Internal(tuple,...) mutators ARE dispatched (consistent with S45 IPOR_008 router-only). New harness findings/harness/dispatch-vs-abi.py (--probe). Raw findings/snapshots/s79-20261230T0243Z/. No payability change.",
+   "at": "2026-12-30T02:5xZ"
   }
  },
  "next": "s78 - tick s77 closed S100 item (a): the DAI stored legs are BIT-STATIC across the drift window (M-377) and the 0.424x exit ceiling is a LIQUIDITY wall (Dai/insufficient-balance at bound+1), not the ERC-4626 value check, which pays ~1.0002x public maxWithdraw at ~6,215.8 DAI (M-378). Work order: (1) FIRST the per-tick watch: env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s78; any non-zero term is the alarm, quote verbatim. (2) per-tick fee: RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py -> re-bisect only if getWithdrawFee() moves (last 10,831,954,427,582,520 since 26,739,885). (3) Open LOW surfaces left, in order: (a) the fee-cut edge on stETH - only worth a line if a fee event approaches fee < ~92.8% (the threshold where ceil(idle/(1-fee)) drops below maxWithdraw); (b) standing fee/idle read every tick. Do NOT re-open: S104/M-377..M-378, S103/M-375..M-376, S102/M-371..M-374, S101/M-366..M-370, S100/M-363..M-365, S99/M-360..M-362, S98/M-355..M-359, S97, S96, S95, S94, S87, S82, S85, M-303, S28.",
