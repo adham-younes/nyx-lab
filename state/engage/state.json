@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-30T00:0xZ (sandbox clock)",
+ "updated": "2026-12-30T00:2xZ (sandbox clock)",
  "stages": {
   "intel": {
    "status": "done",
@@ -368,6 +368,11 @@
    "status": "done",
    "note": "M-308 exact compile match; M-309 corrected selectors; M-309b route matrix with owner differential; M-310 RESOLVED (negated constants)",
    "at": "2026-12-29T01:5xZ"
+  },
+  "s72_wall_drift_and_cause": {
+   "status": "done",
+   "note": "S99/M-360..M-362. Watch 0x1980338 green (six terms 0, 24/52 paused, 0 DISAGREE). Four bounds at 26,739,510: USDC and USDT no wall (pay full maxWithdraw), DAI +166,843,058 wei vs 26,739,438 with idle bit-identical, stETH identical to the wei (idle+fee frozen). M-361: stETH bound = ceil(idle/(1-fee)) residual 0 at three fee values with idle bit-identical => 1:1, no second term. M-362: USDC flip dated to block 26,739,308, caused by operator tx 0xc548d5ad execute((address,bytes)[]) from 0x6d3be3f8 with 3 fuse calls on fuse 0xd08cb606 (idle +515,392 wei = fee gap). Verdict NOT PAYABLE, unchanged.",
+   "at": "2026-12-30T00:2xZ (sandbox clock)"
   }
  },
  "next": "s70: per-tick watch first (`env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s70`; install pycryptodome first, use eth.drpc.org). Open surfaces left, in spend order: (a) `PlasmaVaultMarketsLib` + `AssetDistributionProtectionLib.checkLimits` on the stETH AM vault - the only paths that can move value during a flow through an in-scope pool (still UNMEASURED); (b) DAI vault instant bound ONLY if a share holder is found cheaply (one Transfer scan), else keep UNMEASURED. CLOSED this tick: `AmmPoolsService._redeem` rounding direction = NEAREST at every step, symmetric with mint, worst case < ~1 smallest unit, not loopable (S96/M-346..M-349). Do NOT re-open: gap identity (S94), the fee-identity generalisation (S95 - three builds), the router census (S87), the legacy numerator (S82), the emergency-close fee/price treatment (S85), the pause reading (M-303), or the exit-wall payability (S28).",
