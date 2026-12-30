@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-30T05:4xZ (sandbox clock; order by file position)",
+ "updated": "2026-12-30T06:0xZ (sandbox clock; order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -474,6 +474,11 @@
    "status": "done",
    "note": "S111/M-398: M-395 closed. 0x068ca9d8=AccessManagedUnauthorized(address) => OZ v5 AccessManaged; authority()=0xa3281cd6a4b7e4d324ba06e334861e867fa7238; updateWithdrawFee -> role 902 (grantDelay 0, admin 100, guardian 2); role 902 members = exactly 0x6d3be3f8\u2026e6e6 (code 0 B, nonce 27171); canCall [1,0] only for it; manager not a proxy, slots 0..47 zero; role-gated surface 901/902/100/200/3/5; role 100 membership UNKNOWN (needs archive logs). Watches green: WATCH 0x19807e1 all 0, PARAM 0x19807e2 drift=0 new=0, fee plateau, f* 92.832917% vs live 1.083195%.",
    "at": "2026-12-30T04:2xZ"
+  },
+  "s88_watch_and_ceiling_staticity": {
+   "status": "done",
+   "note": "WATCH 0x19809d1 all six terms 0 (24 paused/52 not-paused of 76, 0 DISAGREE, WIRING GREEN); PARAM drift=0 new=0; fee 10,831,954,427,582,520 sixth identical read; f* 92.832912 % (91.749717 pp above live). S115/M-410: per-lane bound at three pins (26,740,100/26,741,102/26,741,204) => X_obs is a function of `idle`, bit-static, while mw falls monotonically (stETH -39,948,654,595,760 wei, USDC -384,106, USDT -72,934); stETH residual 0 x3, USDC X_obs=idle+1,485 x3, USDT X_obs=mw x3, weETH 0/0/0. S115/M-411: authority probe at 26,741,200 unchanged from S112 (role 902 sole member setter EOA, delays 0, authority() 0xa3281cd6..7238) => s87 role-902 UNKNOWN closed, crawler not run. NOT PAYABLE; S28 stands.",
+   "at": "2026-12-30T06:0xZ"
   }
  },
  "next": "s88 - tick s87 (S114/M-405) closed the per-lane instant-bound question: the S94 fee identity holds ONLY on the stETH lane (residual 0 at 26741102) and is refuted on the Legacy lanes (USDC mw unpayable, ceiling = idle+1485 raw units; USDT pays mw and sources 6091.649092 from markets). Authority probe due at s88 (skipped at s87). Freeze class CLOSED - do not re-measure before ~50k blocks. Any new class must be NAMED first.",

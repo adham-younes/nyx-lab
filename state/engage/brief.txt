@@ -2,80 +2,84 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s88 - tick s87 (S114/M-405) measured the instant-withdraw ceiling on ALL FOUR lanes at ONE pin
-            (26,741,102) and showed the S94 fee identity is LANE-SPECIFIC: stETH reproduces
-            ceil(idle/(1-fee)) with residual EXACTLY 0 (third independent pin, X_obs 2,276,097,937,558,129,049,
-            +1 => BALANCE_EXCEEDED); weETH idle=mw=0; USDC's wall has RETURNED (withdraw(mw)=90,582,019,196
-            REVERTS "ERC20: transfer amount exceeds balance"; payable ceiling 11,267,988,620 = idle+1,485 raw
-            units = 12.439543 % of mw => instant market liquidity ~ dust, a -123.389403 USDC miss vs the fee
-            model); USDT has NO wall (withdraw(mw)=17,203,297,542 pays the whole NAV, 6,091.649092 sourced from
-            markets, +5,969.970202 vs the fee model). NOT PAYABLE, S28 stands. Alarm set fully green (WATCH six
-            terms 0, PARAM drift=0 new=0, fee fifth identical read, f* 91.749718 pp away, weETH bucket words
-            31/31 zero at 3 pins). Authority probe SKIPPED at s87 => due first at s88.
+next      : s89 - tick s88 (S115/M-410..M-411) measured the per-lane instant bound at THREE pins
+            (26,740,100 / 26,741,102 / 26,741,204) and closed the s87 authority UNKNOWN:
+            the ceiling is a function of `idle`, NOT of NAV. stETH X_obs = ceil(idle/(1-fee)) =
+            2,276,097,937,558,129,049 residual 0 at all three pins (pins 3-5 of the S94 identity) with
+            idle bit-identical; USDC X_obs = 11,267,988,620 = idle + 1,485 raw units at all three
+            (mw - X_obs = 79,314.378/79,314.030/79,313.994 USDC, withdraw(mw) still REVERTS
+            "ERC20: transfer amount exceeds balance"); USDT X_obs == mw at all three (17,203,363,536 /
+            17,203,297,542 / 17,203,290,602); weETH 0/0/0. Across the 1,104-block window `idle` is
+            bit-identical on all four lanes while `mw` FALLS monotonically (stETH -39,948,654,595,760 wei,
+            USDC -384,106, USDT -72,934) => the mw-X_obs gap widens by exactly the NAV fall; the
+            stETH/USDC ceiling cannot be moved by timing NAV. NOT PAYABLE, S28 stands.
+            Authority probe (due from s87) at 26,741,200: role 902 sole member still the setter EOA
+            0x6d3be3f8..e6e6 [1,0], all seven other candidates [0,0], authority() = 0xa3281cd6..7238,
+            role 100 admin 1 / guardian 2 / grantDelay 0, 9 of 28 PUSH4 gated => NO drift, crawler NOT run.
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s87 read: WATCH 0x198096b |
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s88 read: WATCH 0x19809d1 |
                 all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; stETH 1.035293x, weETH
                 1.000000x, USDC surplus 708.639481 / USDT 898.585890. CAVEAT (rule 78): a BLANK WATCH line with
                 sub-script rc=1 is a MISSING-DEP FAILURE (Crypto), not "all zeroes" - grep the snapshot for
-                ModuleNotFoundError first; `python3 -m pip install pycryptodome` fixes it.
+                ModuleNotFoundError first; `python3 -m pip install pycryptodome` fixes it (25th tick in a row).
             (2) PER-TICK PARAMETERS: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
                 -> `PARAM <block> | keys=75 drift=<k> new=<m>` + one PARAMDRIFT line per change. Baseline
                 findings/harness/param-baseline.json; re-baseline ONLY with --update after the drift is
-                explained in decisions.md. s87 read: `PARAM 0x198096b | drift=0 new=0`.
+                explained in decisions.md. s88 read: `PARAM 0x19809d1 | drift=0 new=0`.
             (3) PER-TICK FEE: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s87 read: fee 10,831,954,427,582,520 (FIFTH identical read, plateau since 26,739,885), idle
+                s88 read: fee 10,831,954,427,582,520 (SIXTH identical read, plateau since 26,739,885), idle
                 bit-identical 2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect
                 (re-bisect ONLY on a fee move).
             (4) FEE-EDGE THRESHOLD ALARM (stETH): `RPC=https://eth.drpc.org python3
-                findings/harness/fee-edge-threshold.py` -> f* = 92.832913 % (928,329,133,012,647,972 wad); live
-                fee 1.083195 % => 91.749718 pp below; ALARM only if live fee >= f*.
-            (5) AUTHORITY PROBE - DUE AT s88 (skipped at s87): `RPC=https://eth.drpc.org python3
-                findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census / gate matrix /
-                AccessManager roles. ALARM if role 902 membership or the setter EOA changes, or if role
-                902/100's admin/guardian/delays move. Last read (s86): unchanged from S112.
-            (6) ROLE-GRAPH CRAWLER (only when (5) alarms): `python3 findings/harness/am-role-timeline.py
+                findings/harness/fee-edge-threshold.py` -> f* = 928,329,124,503,723,864 wad (92.832912 %);
+                live fee 1.083195 % => 91.749717 pp below; ALARM only if live fee >= f*.
+            (5) PER-LANE BOUND ROW (~7 s): `RPC=https://eth.drpc.org python3
+                findings/harness/fee-edge-four-pool.py [block]` -> idle / mw / X_obs / residual per lane.
+                RULE 90: pass the pin explicitly as `blockNumber-1`; head-adjacent pins (26,741,600+) return
+                `header not found` -32000 from drpc AND mevblocker while eth_blockNumber is current.
+                ALARM = a CHANGE in a lane's failure mode or in X_obs-idle. s88 baseline: stETH X_obs-idle
+                24,654,589,132,344,219 (residual 0), USDC +1,485 (residual -123,389,403), USDT X_obs = mw
+                (market-sourced 6,091.64), weETH 0. The USDC oscillation itself is M-362 (do not re-date).
+                Rule 89: assert a wall with withdraw(mw) succeeding, never by reading mw.
+            (6) AUTHORITY PROBE (every few ticks; last run s88 = unchanged): `RPC=https://eth.drpc.org
+                python3 findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census /
+                gate matrix / AccessManager roles. ALARM if role 902 membership or the setter EOA changes,
+                or if role 902/100's admin/guardian/delays move.
+            (7) ROLE-GRAPH CRAWLER (only when (6) alarms): `python3 findings/harness/am-role-timeline.py
                 --rpc https://rpc.mevblocker.io --window 10000 --threads 8 --out /tmp/am-role-logs.json`
-                (mevblocker is the ONLY public endpoint found that serves ARCHIVE eth_getLogs at a usable window;
-                drpc caps at 100 blocks - rule 82). Census helper: findings/harness/access-manager-role-census.py.
-            (7) PER-LANE BOUND WATCH (new s87, ~7 s): `RPC=https://eth.drpc.org python3
-                findings/harness/fee-edge-four-pool.py [block]` -> one row per lane: idle / mw / X_obs / residual
-                vs the S94 fee model. s87 baseline (pin 26,741,102): stETH residual 0; weETH 0/0; USDC X_obs
-                11,267,988,620 (mw 90,582,019,196 NOT payable, +1,485 over idle); USDT X_obs = mw 17,203,297,542
-                (payable). Only a CHANGE in a lane's failure mode or in X_obs-vs-idle is an alarm; the USDC
-                oscillation itself is M-362 (do not re-date it). Rule 89: assert a wall with withdraw(mw)
-                succeeding, never by reading mw.
+                (mevblocker is the ONLY public endpoint found that serves ARCHIVE eth_getLogs at a usable
+                window; drpc caps at 100 blocks - rule 82). Census helper: findings/harness/access-manager-role-census.py.
             (8) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the fee-edge, authority and
                 per-lane bound alarms; (b) the freeze class is CLOSED - do NOT re-measure the margin before
                 ~50k blocks (S113); (c) LOW - weETH bucket-word invariant watch (`RPC=https://eth.drpc.org
                 PINS=a,b,c python3 findings/harness/weeth-bucket-word-watch.py`), s87: 31/31 zero at 3 pins;
                 (d) any new class must be NAMED first - structure is proven complete (S106), the economics
                 reproduced (S108..S110) and the governance graph closed (S112).
-                Do NOT re-open: S114/M-405, S113/M-403..M-404, S112/M-400..M-402 + its s85 addendum
-                M-406..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
-                S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99, S98,
-                S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
-            (9) method rules in force: see the METHOD RULES block in decisions.md (now 1..89); rule 88 (an
-                identity is proven for its object, not its class) and rule 89 (maxWithdraw can exceed what
-                withdraw(maxWithdraw) pays) are new at s87. Still binding: rule 81 (an address from a note is
-                not an address until it round-trips, 42 chars), rule 86 (an int formatted through a float is
-                not the value), rule 87 (never quote the float-formatted margin).
-updated   : tick s87 2026-12-30T05:4xZ (sandbox clock; order by file position). s87 = GREEN ALARM SET +
-            ONE NEW MEASUREMENT (S114/M-405). (1) WATCH 0x198096b | all six terms 0; 24/52 of 76, 0 DISAGREE;
-            WIRING GREEN. (2) PARAM 0x198096b drift=0 new=0. (3) fee plateau (5th identical read). (4) f*
-            92.832913 %, live fee 1.083195 % (91.749718 pp below). (5) authority probe NOT run - due at s88.
-            (6) M-405: the S94 identity `ceil(idle/(1-fee))` is LANE-SPECIFIC. stETH residual 0 at 26,741,102
-            (X_obs = model = 2,276,097,937,558,129,049; +1 => BALANCE_EXCEEDED; implied fee = fee_global + 1
-            wei); weETH idle = mw = 0; USDC withdraw(mw) REVERTS (ERC20 transfer exceeds balance), payable
-            ceiling = idle + 1,485 raw units = 12.439543 % of mw, the fee model overstates it by 123.389403
-            USDC; USDT withdraw(mw) PAYS (17,203,297,542 = full NAV, 6,091.649092 sourced from markets, model
-            understates by 5,969.970202 USDT). The USDC wall thus oscillates BOTH ways within 1,592 blocks of
-            S99's "no wall" pin - M-362 stands, its magnitude measured now. NOT PAYABLE; S28 stands.
-            Raw: findings/snapshots/watch-s87-20261230T0541Z/, findings/snapshots/s87-20261230T0541Z/.
-prior     : tick s86 = S113/M-403..M-404: the stETH freeze margin was re-measured 29,858 blocks after S32 and
-            it GREW (30.367510665769944584 stETH = 96.59098 % of float+maxWithdraw, +0.02096953 stETH) and the
-            weETH 100 %-of-float margin is STRUCTURALLY invariant; freeze class CLOSED at the wording level.
-prior2    : tick s85 addendum = S112 §8: creation-block config + canCall matrix + state-bisection dating
+                Do NOT re-open: S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-402 + its
+                s85 addendum M-406..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395,
+                S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103,
+                S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
+            (9) method rules in force: see the METHOD RULES block in decisions.md (now 1..91); rule 90 (the
+                eth_call archive head lags eth_blockNumber and it moves) and rule 91 (a ceiling that is a
+                function of `idle` is invariant to NAV timing) are new at s88. Still binding: rule 81 (an
+                address from a note is not an address until it round-trips, 42 chars), rule 86 (an int
+                formatted through a float is not the value), rule 87 (never quote the float-formatted margin).
+updated   : tick s88 2026-12-30T06:0xZ (sandbox clock; order by file position). s88 = GREEN ALARM SET +
+            TWO MEASUREMENTS (S115/M-410..M-411). (1) WATCH 0x19809d1 | all six terms 0; 24/52 of 76, 0
+            DISAGREE; WIRING GREEN. (2) PARAM 0x19809d1 drift=0 new=0. (3) fee plateau (6th identical read).
+            (4) f* 92.832912 %, live fee 1.083195 % (91.749717 pp below). (5) per-lane row + three-pin run:
+            the ceiling is IDLE-derived and bit-static while NAV falls (M-410, table in S115). (6) authority
+            probe at 26,741,200: unchanged from S112, s87's UNKNOWN closed (M-411). NOT PAYABLE; S28 stands.
+            Raw: findings/snapshots/watch-s88-20261230T0602Z/, findings/snapshots/s88-20261230T0602Z/.
+prior     : tick s87 = S114/M-405: the instant-withdraw ceiling measured on ALL FOUR lanes at ONE pin
+            (26,741,102) - the S94 fee identity is LANE-SPECIFIC (stETH residual 0; weETH idle=mw=0; USDC
+            withdraw(mw) REVERTS with a payable ceiling of idle+1,485 raw units; USDT pays the whole NAV).
+            NOT PAYABLE; S28 stands.
+prior2    : tick s86 = S113/M-403..M-404: the stETH freeze margin was re-measured 29,858 blocks after S32
+            and it GREW (30.367510665769944584 stETH = 96.59098 % of float+maxWithdraw) while the weETH
+            100 %-of-float margin is STRUCTURALLY invariant; freeze class CLOSED at the wording level.
+prior3    : tick s85 addendum = S112 §8: creation-block config + canCall matrix + state-bisection dating
             (M-406..M-409): the AM is IPOR Fusion's IporFusionAccessManager (243 logs, one deploy tx); vault roles
             200 execute / 1000 updateMarketsBalances / 100 setters / 1 delays; the 0-byte ops EOA
             0x6d3be3f8…e6e6 is (1,0) IMMEDIATE on vault.execute, vault.updateMarketsBalances, mgr.updateWithdrawFee
