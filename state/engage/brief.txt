@@ -2,53 +2,55 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s84 - s83 (S110) ran the three per-tick watches GREEN and CLOSED the last named open edge:
-            the stETH withdraw-fee edge is a bound-crossing solved to f* = 92.8329 % (M-396), the live fee
-            is 91.75 pp below it, and the brief's inequality direction had flip-flopped across ticks (M-397).
+next      : s85 - s84 (S111) ran the three per-tick watches GREEN and CLOSED M-395, the last named
+            UNKNOWN: the stETH AM vault's WithdrawManager (0xad88f84c…) is an OZ v5 AccessManaged
+            contract whose fee authority is AccessManager 0xa3281cd6a4b7e4d324ba06e334861e867fa7238
+            role 902, held by exactly ONE EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 (0-byte code,
+            nonce 27,171), grant delay 0 / execution delay 0; that key is NOT the admin of its own role
+            (role 100's admin is role 1). Revert data 0x068ca9d8 = AccessManagedUnauthorized(address).
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s83 read: WATCH 0x1980784 |
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s84 read: WATCH 0x19807e1 |
                 all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; stETH 1.035293x, weETH
                 1.000000x, USDC surplus 708.639481 / USDT 898.585890 wei-exact. CAVEAT: a BLANK WATCH line with
                 sub-script rc=1 is a MISSING-DEP FAILURE (Crypto), not "all zeroes" — grep the snapshot for
                 ModuleNotFoundError first; `python3 -m pip install pycryptodome` fixes it (rule 78).
-            (2) PER-TICK PARAMETERS, one command: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
-                -> `PARAM <block> | keys=75 drift=<k> new=<m>` plus one `PARAMDRIFT key: old -> new` line per change.
-                Baseline `findings/harness/param-baseline.json` (block 26,740,513); re-baseline ONLY with --update
-                after the drift is explained and written into decisions.md. s83 read: `PARAM 0x1980785 | drift=0 new=0`.
-            (3) PER-TICK FEE, one command: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s83 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
+            (2) PER-TICK PARAMETERS: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
+                -> `PARAM <block> | keys=75 drift=<k> new=<m>` + one PARAMDRIFT line per change. Baseline
+                findings/harness/param-baseline.json (block 26,740,513); re-baseline ONLY with --update after the
+                drift is explained in decisions.md. s84 read: `PARAM 0x19807e2 | drift=0 new=0`.
+            (3) PER-TICK FEE: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
+                s84 read: fee 10,831,954,427,582,520 (plateau since 26,739,885), idle bit-identical
                 2,251,443,348,425,784,830, bound 2,276,097,937,558,129,049 => no re-bisect (re-bisect ONLY on a fee move).
-                GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install pycryptodome` first (20 ticks);
-                four standing-watch sub-scripts need it; pass RPC=https://eth.drpc.org to every harness.
-            (4) FEE-EDGE THRESHOLD ALARM (solved): `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py`
-                prints f* (crossing of bound=ceil(idle/(1-fee)) and mw=maxWithdraw) + distance. s83: f*=92.832917 %
-                (== closed form 1-idle/mw), live fee 1.083195 % => 91.75 pp below. Alarm ONLY if live fee >= f*.
-                VERDICT (M-397): bound is monotone INCREASING in fee and is ALREADY below mw at every realistic fee;
-                crossing to bound>mw happens only on a fee INCREASE to f*; role-gated, swaps which honest ceiling
-                binds, no value leak => stETH fee edge NOT a payable vector, item retired to the threshold alarm.
-            (5) OPEN SURFACES LEFT (thin by design - 83 ticks, no payable candidate): (a) the three per-tick reads
-                + the fee-edge threshold alarm; (b) LOW - wrapper-side flow via `steth-vault-idle-flow.py --from
-                <blk> --events` only if a decision needs it; (c) UNKNOWN - the WithdrawManager fee authority
-                (M-395) is unreadable from state (reverts owner()/getOwner()/admin()/getAdmin()/governance());
-                resolving it needs proxy-slot / tx-graph work; (d) any new class must be NAMED first - structure is
-                proven complete (S106) and the economics reproduced (S108/S109), so the remaining risk is a *change*,
-                which the structure + parameter + fee watches cover.
-                Do NOT re-open: S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390,
-                S106/M-383..M-386, S105/M-379..M-381, S104/M-377..M-378, S103, S102, S101, S100, S99, S98, S97, S96,
-                S95, S94, S87, S85, S83, S82, M-303, S28.
-            (6) method rules in force: see the METHOD RULES block in decisions.md (now 1..78).
-updated   : tick s83 2026-12-30T04:0xZ (sandbox clock; order by file position). s83 = GREEN BASELINE + FEE-EDGE
-            SOLVED + DIRECTION CORRECTED (S110). (1) WATCH 0x1980784 | all six terms 0; 24/52 of 76, 0 DISAGREE;
-            WIRING GREEN; coverage byte-identical since s65. (2) PARAM drift=0 new=0. (3) fee plateau; idle
-            bit-identical; no re-bisect. (4) M-396: deployed bound=ceil(idle*1e18/(1e18-fee)) is monotone increasing;
-            crossing with mw=maxWithdraw solved by binary search at f*=92.832917 % (two pins, closed form 1-idle/mw).
-            (5) M-397: the queued "fee-cut edge" (S103 prose) and the s79+ "fee>92.8% drops below" are BOTH inverted;
-            bound is already << mw at the live fee (2.276e18 vs 31.41e18) and only crosses on a fee INCREASE to f*;
-            live fee 1.083195 % is 91.75 pp below; role-gated; no value leak => NOT a payable vector. (6) Rule 77:
-            solve a two-bound threshold for the crossing, never quote the inequality direction from memory. Rule 78:
-            a blank WATCH with rc=1 is a missing-dep failure, not green. (7) NOT PAYABLE; S28 stands.
-            Raw: findings/snapshots/watch-s83-20261230T0403Z/ and findings/snapshots/fee-edge-s83-20261230T0404Z/.
+            (4) FEE-EDGE THRESHOLD ALARM: `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py`
+                -> f* = 92.832917 % (closed form 1-idle/mw); s84 live fee 1.083195 % => 91.75 pp below; ALARM only if
+                live fee >= f*.
+            (5) AUTHORITY PROBE (new, one command): `RPC=https://eth.drpc.org python3
+                findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census / gate matrix /
+                AccessManager roles. ALARM if role 902 membership or the setter EOA changes, or if role 902's
+                admin/guardian/delays move. Cheap enough to run every few ticks, not every tick.
+            (6) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the fee-edge and authority alarms;
+                (b) UNKNOWN - membership of AccessManager role 1 (super-admin) and role 100 (admin of 902/901/200):
+                not enumerable from getters, needs the RoleGranted event graph => archive eth_getLogs (drpc caps at
+                100 blocks; same wall as S2d/M-008); (c) LOW - wrapper-side flow via `steth-vault-idle-flow.py --from
+                <blk> --events` only if a decision needs it; (d) any new class must be NAMED first - structure is
+                proven complete (S106) and the economics reproduced (S108/S109/S110).
+                Do NOT re-open: S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
+                S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99, S98, S97,
+                S96, S95, S94, S87, S85, S83, S82, M-303, S28.
+            (7) method rules in force: see the METHOD RULES block in decisions.md (now 1..80).
+updated   : tick s84 2026-12-30T04:2xZ (sandbox clock; order by file position). s84 = GREEN BASELINE + M-395
+            RESOLVED (S111). (1) WATCH 0x19807e1 | all six terms 0; 24/52 of 76, 0 DISAGREE; WIRING GREEN;
+            coverage byte-identical since s65. (2) PARAM 0x19807e2 drift=0 new=0. (3) fee plateau; idle bit-identical;
+            no re-bisect. (4) f* 92.832917 %, live fee 1.083195 % (91.75 pp below), alarm not tripped. (5) M-398:
+            0x068ca9d8 = AccessManagedUnauthorized(address) => OZ v5 AccessManaged; authority() = 0xa3281cd6…7238;
+            updateWithdrawFee -> role 902 (grant delay 0, admin 100, guardian 2); role 902 members = exactly
+            0x6d3be3f8…e6e6 (0-byte code, nonce 27,171); canCall [1,0] only for it, [0,0] for manager EOA / router /
+            both treasuries / AM vault / control; role-gated surface mapped: 901 updateRequestFee, 902 updateWithdrawFee,
+            100 updateWithdrawWindow + updatePlasmaVaultAddress (admin role 1), 200 releaseFunds, 3 canWithdrawFrom*,
+            5 setup/clearContext. (6) M-399: multi-word returns must be printed word by word (canCall (1,0) collapsed
+            to 2^256 in the first run) - rule 79. (7) NOT PAYABLE; S28 stands. Raw:
+            findings/snapshots/watch-s84-20261230T0422Z/.
 prior     : tick s82 = new parameter/role watch + dated role set (S109); s81 = M-389 fee-bound reproduced a third
             time at a fresh pin + harness half-up fix (S108); s79 = the dispatch surface is the ABI and the proxies
             have no selectors (S106); s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED (S105);
