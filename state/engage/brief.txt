@@ -69,3 +69,10 @@ prior     : tick s84 = M-398/M-399 the WithdrawManager fee authority is OZ v5 Ac
             closed + stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound
             (S101); s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg
             accounting wei-exact (S98); s70 = the AM-vault market surface closed (S97).
+addendum : s85 second run (same tick) -> S112 §8: creation-block config decoded (243 logs, one tx, ADMIN
+            revoked at genesis, vault selector->role map incl. role 200 execute / role 1000
+            updateMarketsBalances), canCall matrix (ops EOA immediate on execute/updateMarketsBalances/fees,
+            Safe schedule-only on setPriceOracleMiddleware), and state-bisection dating that reproduces the
+            log sweep's dates to the block and adds the granter of every edge. Harness
+            `findings/harness/role-membership-dating.py`; raw `findings/snapshots/s85-20261230T0505Z/`.
+            Do not re-run the full log sweep (rule 84) - the §2 8-thread enumeration is authoritative.

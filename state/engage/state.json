@@ -3822,5 +3822,16 @@
    "83. resolve an authority to its holder's TYPE (code size, threshold, execution delay), not just to an address"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged (governance control fully mapped, no value discrepancy)"
+ },
+ "s85_addendum_creation_config_and_cancall": {
+  "tick": "s85 (second run)",
+  "finding": "findings/S112-ACCESS-MANAGER-ROLE-GRAPH.md \u00a78",
+  "harness": "findings/harness/role-membership-dating.py",
+  "raw": "findings/snapshots/s85-20261230T0505Z/{NOTE.md,role-census-creation-v2.raw,membership-dating.raw}",
+  "M-406": "OBSERVED: 243 AM logs at genesis block 23,617,599 from one tx 0x80fbc142 (EOA 0xa21603c2 -> 163-B deployer 0xcd05909c); contract = IporFusionAccessManager; ADMIN_ROLE revoked in the same tx",
+  "M-407": "OBSERVED: vault selector->role: 200 execute((address,bytes)[]) 0xbaae8abf; 1000 updateMarketsBalances(uint256[]) 0xe9a2e778; 100 setTotalSupplyCap/setPriceOracleMiddleware/setupMarketsLimits/convertToPublicVault/enableTransferShares/(de)activateMarketsLimits; 1 setMinimalExecutionDelaysForRoles",
+  "M-408": "OBSERVED canCall: ops EOA 0x6d3be3f8 (1,0) on vault.execute / vault.updateMarketsBalances / mgr.updateWithdrawFee / updateRequestFee / releaseFunds; (0,0) on updateWithdrawWindow; Safe (0,0) on vault.execute and (0,259200) on vault.setPriceOracleMiddleware; 0xDeaDBeef (0,0)",
+  "M-409": "OBSERVED: state-bisection dating agrees with the log sweep to the block and adds the granter (902 granted 24,526,150 via Safe exec; 200/600/700/1000 granted 23,667,946/948/950/951 by direct grantRole from deployer EOA 0xa21603c2, which held 100/300/1200 then and renounced 100 at 23,732,679; 100 -> Safe at 23,743,177)",
+  "verdict": "centralization on a third-party vault; NOT PAYABLE; S28 stands"
  }
 }

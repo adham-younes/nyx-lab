@@ -103,3 +103,86 @@ RPC=https://eth.drpc.org python3 findings/harness/access-manager-role-census.py 
 python3 findings/harness/am-role-timeline.py --rpc https://rpc.mevblocker.io \
         --window 10000 --threads 8 --out /tmp/am-role-logs.json
 ```
+
+---
+
+## 8. Addendum (same tick, second independent run) — creation-block config, canCall matrix, state-bisection cross-check
+
+A parallel s85 run (snapshots `s85-20261230T0505Z/`) reached the same §2–§4 conclusions by a different
+route (state bisection instead of log sweep) and measured three things the sweep does not carry.
+Harness: `findings/harness/role-membership-dating.py`.
+
+### 8.1 The deployment-time configuration, decoded from the creation block (OBSERVED)
+
+Genesis block 23,617,599 contains **202 receipts**; every log from the AccessManager (`0xa3281cd6…7238`)
+belongs to the single tx `0x80fbc1426f26b071473d710a5b96a5b22fc39fdf665742854a2bb8352f33e424`
+(`from=0xa21603c2…b40a`, `to=0xcd05909c4a1f8e501e4ed554cef4ed5e48d9b852` — a 163 B deployer/factory,
+`nonce=662`, selector `0xfad77464`). 243 logs, every topic identified (openchain/4byte), 0 unknown:
+12 `RoleGranted`, 1 `RoleRevoked`, **72 `TargetFunctionRoleUpdated`**, 64 `RoleGuardianChanged`,
+20 `RoleAdminChanged`, 72 `MinimalExecutionDelayForRoleUpdated`, 1 `Initialized(uint64)`,
+1 `IporFusionAccessManagerInitialized()` — i.e. the contract is IPOR Fusion's
+`IporFusionAccessManager` (role ids = `Roles.sol`: 1 OWNER, 2 GUARDIAN, 3 TECH_PLASMA_VAULT,
+4 IPOR_DAO, 5/6/7 technical, 100 ATOMIST, 200 ALPHA, 300 FUSE_MANAGER, 400/500 fee managers,
+600/601 rewards, 700, 800 WHITELIST, 900, 901 REQUEST_FEE, **902 WITHDRAW_FEE**,
+1000 UPDATE_MARKETS_BALANCES, 1200 PRICE_ORACLE).
+
+Deployment grants (all executionDelay 0): `ADMIN_ROLE`→factory **then revoked in the same tx** (§2
+confirms no member ever); `OWNER`+`IPOR_DAO`→Safe `0xf6a9bd8f…5569`; `TECH_PLASMA_VAULT` and
+`UPDATE_MARKETS_BALANCES`→the AM vault `0xb8a45110…715e`; `TECH_WITHDRAW_MANAGER`→the WithdrawManager;
+`400/500/7`→`0xf73a8fb2…1954`; `5`→`0x1bd63e38…6893`; `601`→`0x2adf0b1f…90ce`.
+`TargetFunctionRoleUpdated` on the **vault** (resolved with openchain): role 200 →
+`execute((address,bytes)[])` `0xbaae8abf`; role 1000 → `updateMarketsBalances(uint256[])` `0xe9a2e778`;
+role 1 → `setMinimalExecutionDelaysForRoles(uint64[],uint256[])`; role 100 → `setTotalSupplyCap`,
+`setPriceOracleMiddleware`, `setupMarketsLimits`, `convertToPublicVault`, `enableTransferShares`,
+`activate/deactivateMarketsLimits`; role 7 → `transfer`/`transferFrom`; 800 →
+`deposit`/`mint`/`depositWithPermit`; PUBLIC_ROLE → `withdraw`/`redeem`/`redeemFromRequest`.
+On the WithdrawManager the map reproduces S111 exactly (100 → `updatePlasmaVaultAddress` `0x2eb6be66` +
+`updateWithdrawWindow` `0x99fd908c`; 200 → `releaseFunds`; 3 → `canWithdrawFrom*`; 901/902 → the fee setters).
+
+### 8.2 `canCall` at head — the exact authorization answer (OBSERVED)
+
+`canCall(caller,target,selector)` → `(bool immediate, uint32 delay)`:
+
+```
+ops EOA 0x6d3be3f8…e6e6  -> vault.execute                     (1,0)  immediate
+ops EOA                  -> vault.updateMarketsBalances       (1,0)  immediate
+ops EOA                  -> mgr.updateWithdrawFee             (1,0)  immediate
+ops EOA                  -> mgr.updateRequestFee              (1,0)  immediate
+ops EOA                  -> mgr.releaseFunds                  (1,0)  immediate
+ops EOA                  -> mgr.updateWithdrawWindow          (0,0)  denied (needs role 100)
+Safe 0xf6a9bd8f…5569     -> vault.execute                     (0,0)  denied (holds 100, not 200)
+Safe                     -> vault.setPriceOracleMiddleware     (0,259200)  schedule + 3 d
+0x…DeaDBeef              -> vault.execute / mgr.updateWithdrawFee       (0,0)  denied (control)
+```
+
+So the zero-delay lever belongs to the single 0-byte EOA (role 200 `execute` + role 1000
+`updateMarketsBalances` + roles 901/902), while the multisig reaches the ATOMIST selectors only through
+a scheduled 3-day operation. This sharpens §4: the s84 hypothesis is refuted for role 1/100, but a
+different single key does hold an immediate NAV-moving surface on the third-party vault.
+
+### 8.3 Independent dating (state bisection + the granting tx's `from`) — agrees with §2
+
+```
+role  902 -> ops EOA   first member 24,526,150  tx 0x2b1d13c5… from 0xa21603c2 (Safe execTransaction)
+role 1000 -> ops EOA   first member 23,667,951  tx 0x54ca94c1… direct grantRole(0x25c471a0) from 0xa21603c2
+role  200 -> ops EOA   first member 23,667,946  tx 0x5ea5eb3e… direct grantRole from 0xa21603c2
+role  600 -> ops EOA   first member 23,667,948  tx 0x4be22376… direct grantRole from 0xa21603c2
+role  700 -> ops EOA   first member 23,667,950  tx 0xcefb7284… direct grantRole from 0xa21603c2
+role  100 -> Safe      first member 23,743,177  tx 0xb16798c2… Safe execTransaction from 0xcd6f9596
+role  100 -> deployer  last  member 23,732,679  tx 0x9f79a5a4… self-call renounce (0xfe0776f5)
+```
+
+The deployer EOA `0xa21603c2…b40a` (0 bytes, nonce 919 today) held **100 + 300 + 1200** at block
+23,667,945 (measured by point query at that block) — it minted the four ops roles in a 2025-10-27 burst
+and renounced ATOMIST 65 days later; the Safe minted 901/902 on 2026-02-24. Dates agree with §2 to the
+block (the revocation appears at 23,732,680 in the log sweep, i.e. the next block after the last
+member block, as expected).
+
+### 8.4 Method limits recorded
+
+A `hasRole` bisection finds only memberships that **survive to head**; a revoked one needs the
+`--date-last` mode plus a block where it is known to hold (rule 83). A full-history log sweep is a
+budget item: this run measured the endpoint windows (mevblocker 10k, tenderly 1.5k, flashbots 2k but
+pruned at 25 M, drpc 100, nodies 50, blockrazor 25) and abandoned its own 313-chunk sweep when
+throughput fell below 1 chunk / 3 s — no partial graph is kept (rule 84). The §2 sweep (8 threads,
+0 failures) supersedes it and is the authoritative enumeration.
