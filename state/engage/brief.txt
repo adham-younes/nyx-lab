@@ -2,87 +2,39 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s77 - BOTH OPEN S102 REMAINDERS ARE CLOSED, AND THE stETH FEE IS NOT A CONSTANT (S103/M-375..M-376).
-            Work order:
+next      : s78 - tick s77 closed S100 item (a): the DAI stored legs are BIT-STATIC across the drift window (S104/M-377) and the 0.424x exit ceiling is a LIQUIDITY wall (Dai/insufficient-balance at bound+1), not the ERC-4626 value check, which pays ~1.0002x public maxWithdraw at ~6,215.8 DAI (S104/M-378). Work order:
             (1) FIRST, the per-tick watch, ONE command: `env -u RPC -u NYX_RPC bash
                 findings/harness/standing-watch.sh s<N>` -> one snapshot dir + one verdict line
                 `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote the line verbatim.
-                s76 read: WATCH 0x19804c2 (26,739,906) | all six terms 0; 24 paused / 52 not-paused of
-                76, 0 DISAGREE; WIRING GREEN; raw: findings/snapshots/s103-20261230T0141Z/.
-                THEN the fee, ONE command: `RPC=https://eth.drpc.org python3
-                findings/harness/fee-update-watch.py` -> fee/idle/maxWithdraw/bound at 3 pins + head.
-                s76 read: fee stepped at 26,739,885 from 10,410,065,415,962,150 to 10,831,954,427,582,520
-                (S103/M-376) and the bound moved with it; only re-bisect when the fee moves
-                (`... fee-update-watch.py --bisect <prev_pin> <new_pin>` then
-                `RPC=... python3 findings/harness/steth-wall-fee-drift.py <pin>`).
-                GOTCHA (fourteenth tick): fresh sandbox lacks pycryptodome -> `python3 -m pip install
-                pycryptodome` first. drpc needs a user-agent (drpc 403s otherwise). The DEFAULT RPC in
-                pools-am-nav-probe.py is publicnode, which has NO debug_traceCall -> always pass
-                `RPC=https://eth.drpc.org` when tracing (new rule 66). drpc archive eth_call/trace is
-                DEEP (verified to 26,600,000); `debug_traceCall` callTracer works for archive blocks.
-                NOTE: drpc returns HTTP 400 (not a JSON-RPC error) for a reverted eth_call; the correct
-                `withdraw` selector is 0xb460af94; `getWithdrawFee()` lives on the WITHDRAW MANAGER
-                0xad88f84c152f9a65f71472235f9e8f3f63abee79, not on the AM vault.
-            (2) THE AM PICTURE, one line each (do not re-derive):
-                - THE TAXONOMY (S102/M-373, now wei-exact on BOTH pools): all four legs are NAV-bound at
-                  the REFRESHED NAV; the public `maxWithdraw`/`totalAssets` UNDERSTATE it by the unbooked
-                  market accrual. The last 280 / 10,535 wei are closed: management-fee shares are minted
-                  at the POST-realization NAV because updateManagementFeeData() zeroes the fee before
-                  convertToShares(F) -> denominator `gross = TA_pub + F`, residual 0 on USDC and USDT
-                  (S103/M-375). Consequence: each realization under-mints the protocol's own fee by
-                  ~F/TA (19,490 wei-USDC / 1,199 wei-USDT at the pin), LPs keep it -> NOT PAYABLE.
-                - THE stETH WALL IS POLICY-DRIVEN (S103/M-376): the withdraw fee is operator-writable via
-                  `updateWithdrawFee(uint256)` (event WithdrawFeeUpdated 0x9a1f74ae); it stepped +4.05 %
-                  at 26,739,885 (tx 0x56ac89fb...c5ec, from 0x6d3be3f8...e6e6) with idle bit-identical,
-                  so bound 2,275,127,575,314,467,793 -> 2,276,097,937,558,129,049. M-361's identity is
-                  fee-parametric and reproduced at the new fee to residual 0 (65 steps). Watch the fee,
-                  not only the idle.
-                - "share-bound with slack" (S101/M-370) = "the getter lags the check". DAI (0.423982x)
-                  and stETH (fee wall) remain bound BELOW their claim.
-                - Deposits are priced on the STALE nav (`_deposit` never refreshes markets), withdraws on
-                  the fresh one; a permissioned LP captures Delta/NAV, gated by `restricted` +
-                  canCallAndUpdate (treasury only). NOT PAYABLE (M-374).
-                - redeem ceilings at 26,739,438 (S98/M-359): USDC 93,331.906751, USDT 17,954.630220,
-                  DAI 4,060.052022, stETH 2.271590.
-                - 47-source build (USDC/USDT/DAI) has NO withdraw fee and NO manager slot; the 65-source
-                  stETH build has a live operator withdraw fee. `updateMarketsBalances(uint256[])` is
-                  externally callable with NO modifier (source review, S103) — refreshes markets and mints
-                  the 10 % performance fee; no third-party value path found, do not re-open.
-            (3) Open surfaces left, in the order I would spend the next ticks:
-                (a) LOW (S100/M-365): the DAI gross-vs-instant split (gross bit-flat while instant
-                    +4.7e9) - which non-instant market leg fell by the same amount. Not extractable.
-                (b) LOW: the fee-cut edge on stETH - a cut large enough to push
-                    ceil(idle/(1-fee)) below maxWithdraw would turn the leg into the USDC/USDT
-                    "pays above maxWithdraw" shape; implied threshold today is fee < ~92.8 %, i.e. a
-                    >91-point cut. Only worth a line if a future fee event gets anywhere near it.
-                (c) Standing: re-run the fee read every tick; a fee step changes the wall, so re-bisect
-                    on change and record the new bound as a pin.
-                Do NOT re-open the router dispatch census (S87/M-311), the legacy numerator (S82/M-302),
-                the emergency-close fee/price treatment (S85/M-306), the pause reading (M-303), the
-                redeem rounding (S96), the gap identity (S94), the fee-identity generalisation (S95),
-                the AM market surface (S97), IPOR's AM accounting (S98), the stETH fee-vs-wall ratio
-                (S99/M-361), the USDC flip cause (S99/M-362), the four-bound drift (S99/M-360), the DAI
-                smooth-accrual dating (S100/M-363..365), the USDT wall-vs-snapshot question
-                (S101/M-366..M-370), the withdraw-slack mechanism (S102/M-371..M-374) or the
-                management-fee share price (S103/M-375).
-            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..66).
-                New at s76: (64) an "unchanged" value is a plateau until its edges are bisected;
-                (65) close a wei-level residual from the mutator's order of state changes, not by
-                fitting a term; (66) the harness default RPC is publicnode and has no debug_traceCall.
-updated   : tick s76 2026-12-30T01:4xZ (sandbox clock; order by file position, see the clock note in
-            decisions.md). s76 = THE LAST WITHDRAW-SLACK UNKNOWN CLOSED + THE stETH FEE STEP DATED (S103).
-            (1) WATCH 0x19804c2 (26,739,906) | all six terms 0; 24 paused / 52 not-paused of 76, 0
-                DISAGREE; WIRING GREEN; coverage byte-identical to s65-s75.
-            (2) M-375: fs_mgmt = floor(F*(TS+100)/(gross+1)) (post-realization NAV) => predicted inside
-                cap == observed on USDC 90,582,095,870 and USDT 17,203,643,671, residual 0 both.
-                Harness corrected in place (withdraw-ceiling-static-model.py), rerun raw saved.
-            (3) M-376: getWithdrawFee() stepped 10,410,065,415,962,150 -> 10,831,954,427,582,520 at
-                block 26,739,885 via updateWithdrawFee(uint256); idle bit-identical; bound
-                2,275,127,575,314,467,793 -> 2,276,097,937,558,129,049; bisected bound at the new fee
-                equals ceil(idle/(1-fee)) to residual 0. New harness fee-update-watch.py.
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s77 read:
+                WATCH 0x198052e (26,740,014) all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN;
+                raw findings/snapshots/s77-20261230T0203Z/.
+            (2) THEN the fee, ONE command: `RPC=https://eth.drpc.org python3
+                findings/harness/fee-update-watch.py`. s77 read: fee still 10,831,954,427,582,520 (plateau since
+                the 26,739,885 step), idle bit-identical, bound 2,276,097,937,558,129,049 => no re-bisect. Only
+                re-bisect when the fee moves (`--bisect <prev> <new>` then `steth-wall-fee-drift.py <pin>`).
+                GOTCHA: fresh sandbox lacks pycryptodome -> `python3 -m pip install pycryptodome` first; drpc
+                needs a user-agent; pass `RPC=https://eth.drpc.org` for debug_traceCall (publicnode lacks it).
+            (3) OPEN SURFACES LEFT: (a) LOW - the stETH fee-cut edge, only if a future updateWithdrawFee pushes
+                fee < ~92.8 % (where ceil(idle/(1-fee)) < maxWithdraw); (b) standing fee/idle read every tick.
+                Do NOT re-open the S104/M-377..M-378 DAI legs/walls, S103/M-375..M-376, S102/M-371..M-374,
+                S101/M-366..M-370, S100/M-363..M-365, S99/M-360..M-362, S98/M-355..M-359, S97, S96, S95, S94,
+                S87, S82, S85, M-303, S28.
+            (4) method rules in force: see the METHOD RULES block in decisions.md (currently 1..68).
+
+updated   : tick s77 2026-12-30T02:0xZ (sandbox clock; order by file position, see the clock note in
+            decisions.md). s77 = THE DAI LEGS ARE BIT-STATIC AND THE 0.424x CEILING IS LIQUIDITY (S104).
+            (1) WATCH 0x198052e (26,740,014) | all six terms 0; 24 paused / 52 not-paused of 76, 0 DISAGREE;
+                WIRING GREEN; coverage byte-identical to s65-s76.
+            (2) M-377: DAI totalAssets == idle + Sum(markets) + rcm - fee, residual 0 at 26,737,600 and
+                26,739,610; ALL stored legs bit-identical across 2010 blocks, only the fee moved => M-365's
+                'a non-instant leg fell 4.70e9' clause REFUTED; the instant-bound rise is live/unbooked.
+            (3) M-378: DAI value wall (ERC4626 inside maxAssets ~6,215.8 DAI, ratio 1.0002) sits far above the
+                liquidity wall (withdraw(bound+1) = Dai/insufficient-balance; bounds reproduce S100 exactly).
             (4) NOT PAYABLE; the S28 verdict stands. No finding candidate opened.
-prior     : tick s75 = THE WITHDRAW-SLACK MECHANISM MEASURED (S102/M-371..M-374);
+
+prior     : tick s76 = THE WITHDRAW-SLACK UNKNOWNS CLOSED + THE stETH FEE STEP DATED (S103/M-375..M-376);
+            s75 = THE WITHDRAW-SLACK MECHANISM MEASURED (S102/M-371..M-374);
             s74 = USDT IS SHARE-BOUND, NOT A WALL (S101/M-366..M-370);
             s73 = THE DAI DRIFT DATED: SMOOTH ACCRUAL, AND THE FALLING NAV IS THE FEE (S100);
             s72 = THE EXIT WALLS DATED: drift, fee-ratio, and the USDC flip's cause (S99/M-360..M-362);

@@ -1,0 +1,142 @@
+# S97 am-market-surface  block=26739610 (0x198039a)  eth_call/getStorageAt only, no tx
+# slots: instantFuses=0xd243afa3..ac00 supplyFuses=0xad43e358..ab00 marketLimits=0xc2733c18..f000 (verified in both Sourcify builds)
+
+===== stETH vault=0xb8a451107a9f87fde481d4d686247d6e43ed715e build=23839746 asset=0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84 dec=18
+  A. impl                 = 0x0000000000000000000000000000000000000000
+     asset()              = 0xae7ab96520de3a18e5e111b5eaab095312d7fe84 (MATCH)
+     idle (asset.balanceOf)= 2251443348425784830  (2.251443)
+     totalAssets()        = 2007640963640831844924  (2007.640964)
+     totalSupply()        = 181798330841053547714453
+  B. instant-withdrawal fuses = 0  (slot CFG_PLASMA_VAULT_INSTANT_WITHDRAWAL_FUSES_ARRAY)
+       => PlasmaVaultMarketsLib.withdrawFromMarkets loops 0 times: no delegatecall, no value moved
+  C. supply fuses             = 15  (slot CFG_FUSES_ARRAY)
+       [0] 0x79e8b115bd41baee318c1940f42f1a2d94d29ab4  MARKET_ID()=115792089237316195423570985008687907853269984665640564039457584007913129639935
+       [1] 0xcbb5ca86db1e237bfa364a817f31f0812d88bf34  MARKET_ID()=115792089237316195423570985008687907853269984665640564039457584007913129639935
+       [2] 0x08dfdbb6ecf19f1fc974e0675783e1150b2b650f  MARKET_ID()=12
+       [3] 0xee9a18f0de64e8eb399a3baef0550aa50a218768  MARKET_ID()=12
+       [4] 0x4a6e3f7305a331ff85359e2a3e45c42ed9db52ac  MARKET_ID()=19
+       [5] 0xfda2872da9661c939f84c0a006c53ee05aff7c46  MARKET_ID()=14
+       [6] 0x4310eb823393cab58160b6a39d4d528594411a54  MARKET_ID()=14
+       [7] 0xc41dc9cb578f45dd1903882fa4749619854890c1  MARKET_ID()=1
+       [8] 0x2826240d465b0c807d5941afa274cca0b3b7caf3  MARKET_ID()=1
+       [9] 0xeb3ed46347278e6c345652c74ea6c51e7ab97f19  MARKET_ID()=44
+  D. sum totalAssetsInMarket over 15 candidate ids = 2005378545524979659866
+     non-zero ids: {1: 942517226886052528808, 7: 3, 14: 320863728056485696396, 44: 741997590582441434659}
+     identity totalAssets - (idle + markets) = 10974767426400228   RESIDUAL (ids outside the candidate set)
+  E. limits sentinel limitInPercentage[0] = 0  (not activated -> checkLimits returns immediately)
+       limitInPercentage[1] = 0
+       limitInPercentage[7] = 0
+       limitInPercentage[12] = 0
+       limitInPercentage[14] = 0
+       limitInPercentage[19] = 0
+       limitInPercentage[44] = 0
+       limitInPercentage[115792089237316195423570985008687907853269984665640564039457584007913129639935] = 0
+  F. treasury 0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E
+     shares=2844611436591447877984  maxWithdraw=31413701211235442040  (31.413701)
+     treasury NAV = shares*TA/TS = 31413701211235442040
+
+===== weETH vault=0x087b40429637F5366175b1C9379613b01d00a860 build=? (stETH family) asset=0xCd5fE23C85820F7B72D0926FC9b05b43E359b7ee dec=18
+  A. impl                 = 0x0000000000000000000000000000000000000000
+     asset()              = 0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee (MATCH)
+     idle (asset.balanceOf)= 0  (0.000000)
+     totalAssets()        = 0  (0.000000)
+     totalSupply()        = 0
+  B. instant-withdrawal fuses = 0  (slot CFG_PLASMA_VAULT_INSTANT_WITHDRAWAL_FUSES_ARRAY)
+       => PlasmaVaultMarketsLib.withdrawFromMarkets loops 0 times: no delegatecall, no value moved
+  C. supply fuses             = 1  (slot CFG_FUSES_ARRAY)
+       [0] 0x79e8b115bd41baee318c1940f42f1a2d94d29ab4  MARKET_ID()=115792089237316195423570985008687907853269984665640564039457584007913129639935
+  D. sum totalAssetsInMarket over 12 candidate ids = 0
+     non-zero ids: (all zero)
+     identity totalAssets - (idle + markets) = 0   HOLDS
+  E. limits sentinel limitInPercentage[0] = 0  (not activated -> checkLimits returns immediately)
+       limitInPercentage[115792089237316195423570985008687907853269984665640564039457584007913129639935] = 0
+  F. treasury 0xcC2fF2D38666723ea56c122097F6215B90d74196
+     shares=0  maxWithdraw=0  (0.000000)
+
+===== USDC vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 build=5453398 asset=0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48 dec=6
+  A. impl                 = 0x0000000000000000000000000000000000000000
+     asset()              = 0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 (MATCH)
+     idle (asset.balanceOf)= 11267850294  (11267.850294)
+     totalAssets()        = 167534755404  (167534.755404)
+     totalSupply()        = 14868181171210
+  B. instant-withdrawal fuses = 6  (slot CFG_PLASMA_VAULT_INSTANT_WITHDRAWAL_FUSES_ARRAY)
+       [0] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+       [1] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+       [2] 0x9425cc51e61f04942008b7caff129c2c6e57f217  MARKET_ID()=11
+       [3] 0xf6016a183745c86dd584488c9e75c00bbd61c34e  MARKET_ID()=4
+       [4] 0x95acdf1c8f4447e655a097aea3f92fb15035485d  MARKET_ID()=3
+       [5] 0x465d639eb964158bee11f35e8fc23f704ec936a2  MARKET_ID()=1
+  C. supply fuses             = 5  (slot CFG_FUSES_ARRAY)
+       [0] 0x465d639eb964158bee11f35e8fc23f704ec936a2  MARKET_ID()=1
+       [1] 0x9425cc51e61f04942008b7caff129c2c6e57f217  MARKET_ID()=11
+       [2] 0x95acdf1c8f4447e655a097aea3f92fb15035485d  MARKET_ID()=3
+       [3] 0xf6016a183745c86dd584488c9e75c00bbd61c34e  MARKET_ID()=4
+       [4] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+  D. sum totalAssetsInMarket over 13 candidate ids = 153941079466
+     non-zero ids: {14: 153941079466}
+     identity totalAssets - (idle + markets) = 2325825644   RESIDUAL (ids outside the candidate set)
+  E. limits sentinel limitInPercentage[0] = 0  (not activated -> checkLimits returns immediately)
+       limitInPercentage[1] = 0
+       limitInPercentage[3] = 0
+       limitInPercentage[4] = 0
+       limitInPercentage[11] = 0
+       limitInPercentage[14] = 0
+  F. treasury 0x137000352B4ed784e8fa8815d225c713AB2e7Dc9
+     shares=8038834755073  maxWithdraw=90581638662  (90581.638662)
+     treasury NAV = shares*TA/TS = 90581638662
+
+===== USDT vault=0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e build=5453248 asset=0xdAC17F958D2ee523a2206206994597C13D831ec7 dec=6
+  A. impl                 = 0x0000000000000000000000000000000000000000
+     asset()              = 0xdac17f958d2ee523a2206206994597c13d831ec7 (MATCH)
+     idle (asset.balanceOf)= 11111648450  (11111.648450)
+     totalAssets()        = 73514567035  (73514.567035)
+     totalSupply()        = 6613519161676
+  B. instant-withdrawal fuses = 7  (slot CFG_PLASMA_VAULT_INSTANT_WITHDRAWAL_FUSES_ARRAY)
+       [0] 0x465d639eb964158bee11f35e8fc23f704ec936a2  MARKET_ID()=1
+       [1] 0xf6016a183745c86dd584488c9e75c00bbd61c34e  MARKET_ID()=4
+       [2] 0x95acdf1c8f4447e655a097aea3f92fb15035485d  MARKET_ID()=3
+       [3] 0x9425cc51e61f04942008b7caff129c2c6e57f217  MARKET_ID()=11
+       [4] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+       [5] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+       [6] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+  C. supply fuses             = 5  (slot CFG_FUSES_ARRAY)
+       [0] 0x465d639eb964158bee11f35e8fc23f704ec936a2  MARKET_ID()=1
+       [1] 0x9425cc51e61f04942008b7caff129c2c6e57f217  MARKET_ID()=11
+       [2] 0x95acdf1c8f4447e655a097aea3f92fb15035485d  MARKET_ID()=3
+       [3] 0xf6016a183745c86dd584488c9e75c00bbd61c34e  MARKET_ID()=4
+       [4] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+  D. sum totalAssetsInMarket over 13 candidate ids = 62054939954
+     non-zero ids: {1: 62054939830, 11: 124}
+     identity totalAssets - (idle + markets) = 347978631   RESIDUAL (ids outside the candidate set)
+  E. limits sentinel limitInPercentage[0] = 0  (not activated -> checkLimits returns immediately)
+       limitInPercentage[1] = 0
+       limitInPercentage[3] = 0
+       limitInPercentage[4] = 0
+       limitInPercentage[11] = 0
+       limitInPercentage[14] = 0
+  F. treasury 0x28BC58e600eF718B9E97d294098abecb8c96b687
+     shares=1547652293674  maxWithdraw=17203395878  (17203.395878)
+     treasury NAV = shares*TA/TS = 17203395878
+
+===== DAI vault=0x20e934c725b6703f0ac696f1689008057db9ac44 build=5453xxx asset=0x6B175474E89094C44Da98b954EedeAC495271d0F dec=18
+  A. impl                 = 0x0000000000000000000000000000000000000000
+     asset()              = 0x6b175474e89094c44da98b954eedeac495271d0f (MATCH)
+     idle (asset.balanceOf)= 1075031521067770857853  (1075.031521)
+     totalAssets()        = 6434446004816684201937  (6434.446005)
+     totalSupply()        = 580714290357012329398735
+  B. instant-withdrawal fuses = 4  (slot CFG_PLASMA_VAULT_INSTANT_WITHDRAWAL_FUSES_ARRAY)
+       [0] 0xb48cf802c2d648c46ac7f752c81e29fa2c955e9b  MARKET_ID()=15
+       [1] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+       [2] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+       [3] 0x5e58d1f3c9155c74fc43dbbd0157ef49bafa6a88  MARKET_ID()=200001
+  C. supply fuses             = 3  (slot CFG_FUSES_ARRAY)
+       [0] 0xb48cf802c2d648c46ac7f752c81e29fa2c955e9b  MARKET_ID()=15
+       [1] 0x5e58d1f3c9155c74fc43dbbd0157ef49bafa6a88  MARKET_ID()=200001
+       [2] 0xd08cb606cee700628e55b0b0159ad65421e6c8df  MARKET_ID()=14
+  D. sum totalAssetsInMarket over 15 candidate ids = 5348481203547208643450
+     non-zero ids: {14: 5348481203547208643421, 200001: 29}
+     identity totalAssets - (idle + markets) = 10933280201704700634   RESIDUAL (ids outside the candidate set)
+  E. limits sentinel limitInPercentage[0] = 0  (not activated -> checkLimits returns immediately)
+       limitInPercentage[14] = 0
+       limitInPercentage[15] = 0
+       limitInPercentage[200001] = 0

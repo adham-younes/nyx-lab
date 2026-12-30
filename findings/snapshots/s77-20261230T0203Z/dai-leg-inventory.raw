@@ -1,0 +1,32 @@
+# S104 dai-leg-inventory rpc=https://eth.drpc.org vault=0x20e934c725b6703f0ac696f1689008057db9ac44 treasury=0xed7d74aa7eb1f12f83da36dfac1de2257b4e7523
+
+===== pin 26737600
+  idle (DAI.balanceOf(vault)) = 1075031521067770857853
+  non-zero totalAssetsInMarket = {14: 5348481203547208643421, 200001: 29}
+  rewardsClaimManager 0x1f8397de7c32cc7f042477326892953ca102ded0 balanceOf() = 12012063205806181119
+  unrealizedManagementFee      = 1029096246892620614
+  totalAssets()                = 6434495691573893061808
+  identity idle+markets+rcm-fee == totalAssets : 6434495691573893061808 residual 0
+  [value wall] maxWithdraw(public)=6214607988601691449844  ERC4626 inside maxAssets=6215845528485228221250  (assets=18643823965805074349532)
+               slack inside-public = 1237539883536771406 wei  (ratio 1.000199)
+  [liquidity wall] withdraw(bound-1)=True  withdraw(bound)=True  withdraw(bound+1)=False  reason(bound+1)=eth_call: {'code': 3, 'message': 'execution reverted: Dai/insufficient-balance', 'data': '
+
+===== pin 26739610
+  idle (DAI.balanceOf(vault)) = 1075031521067770857853
+  non-zero totalAssetsInMarket = {14: 5348481203547208643421, 200001: 29}
+  rewardsClaimManager 0x1f8397de7c32cc7f042477326892953ca102ded0 balanceOf() = 12012063205806181119
+  unrealizedManagementFee      = 1078783004101480485
+  totalAssets()                = 6434446004816684201937
+  identity idle+markets+rcm-fee == totalAssets : 6434446004816684201937 residual 0
+  [value wall] maxWithdraw(public)=6214559999803022697609  ERC4626 inside maxAssets=6215824081210901779513  (assets=18643679999409068092827)
+               slack inside-public = 1264081407879081904 wei  (ratio 1.000203)
+  [liquidity wall] withdraw(bound-1)=True  withdraw(bound)=True  withdraw(bound+1)=False  reason(bound+1)=eth_call: {'code': 3, 'message': 'execution reverted: Dai/insufficient-balance', 'data': '
+
+===== delta 26737600 -> 26739610  (2010 blocks)
+  delta idle        = 0
+  delta market[    14] = 0   (5348481203547208643421 -> 5348481203547208643421)
+  delta market[200001] = 0   (29 -> 29)
+  delta rcm         = 0
+  delta fee         = 49686757208859871
+  delta totalAssets = -49686757208859871
+  => any stored leg (idle / markets / rcm) non-zero delta? False
