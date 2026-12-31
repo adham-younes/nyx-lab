@@ -1,0 +1,10 @@
+pin 26746769
+0x586d0bce codelen=8551
+0x6f3334ec codelen=0
+soETH balanceOf(0x586d0bce) raw = 0
+vault sharesOf(0x586d0bce)        = 0
+vault sharesOf(EOA)               = 0
+stETH balanceOf(0x586d0bce)       = 0
+vault totalSupply                 = 181799323715334653194940
+PUSH4 hits in 0x586d0bce: ['totalSupply()', 'transfer(address,uint256)']
+has 0x244b0f6a: True
