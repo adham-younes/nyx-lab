@@ -2,54 +2,56 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s104 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
-            (a) TWO ARMED FALSIFIERS ON THE SAME EVENT. Due on chain 2026-12-31T12:21:47Z..12:23:11Z
-                (reportTimestamp 1798718411 = 12:00:11Z; oracle block window [26,750,253, 26,750,261];
-                frozen DUE_WINDOW [26,750,228, 26,750,277]). s103 pin 26,747,955 => 2,273..2,322 blocks
-                away, unreachable before ~12:19Z, so a flat read at s104 is the tripwire working.
+next      : s105 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
+            (a) *** THE EVENT IS DUE INSIDE THE NEXT 2..3 TICKS: 2026-12-31T12:21:47Z..12:23:11Z ***
+                At s104 head 26,748,053 the frozen window [26,750,228, 26,750,277] was 2,175..2,224
+                blocks away (unreachable before ~12:19Z). RUN THESE TWO FIRST AND READ THE CLOCK:
                 1) `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`
-                   -> FLAT_CONSISTENT (before the window) / CONFIRMED / FALSIFIED / FLOW_OR_BROKEN.
+                   -> FLAT_CONSISTENT / CONFIRMED / FALSIFIED / FLOW_OR_BROKEN.
                    pre_pin 26,746,657 (hash 0x509921cb..) - DO NOT re-record (rule 98).
-                   s103 read: FLAT_CONSISTENT (16th flat read).
+                   s104 read: FLAT_CONSISTENT (17th flat read).
                 2) `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`
                    -> MARGIN_GREW / BUCKET_STEP / FLOAT_MISMATCH / MARGIN_FELL / MW_STEP_OUT_OF_BAND.
-                   pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record. s103: FLAT_CONSISTENT.
-                Absence before 12:21:47Z is FLAT_CONSISTENT, never "late"; the frozen block window is a
+                   pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record. s104: FLAT_CONSISTENT.
+                Before 12:21:47Z absence is FLAT_CONSISTENT, never "late"; the frozen block window is a
                 SUFFICIENT trigger, never a necessary one (rule 108). If the wall window closes with no
                 event, run `RPC=https://rpc.mevblocker.io CHUNK=9000 python3
                 findings/harness/steth-rebase-locate.py 26743087 <head>` BEFORE any "late" language.
-            (b) AUTHORITY PROBE DUE s104 (3-tick cadence; green at s101, deliberately not run s102/s103):
-                `python3 findings/harness/withdraw-manager-authority.py` -> role 902 set, canCall matrix,
-                9-of-28 gated map; crawler ONLY on a membership change (rule 84).
-            (c) SECOND CLOCK, BOUNDED (`timeout 420`): `RPC=https://eth.drpc.org
-                LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/lido-oracle-clock.py`
-                - s103 MEASURED (rc=0 on completion): 30 events / d_report_ts [86400] / 12:00:11Z on
-                30/30 / latency
-                [1296, 1380] / oracle window [26,750,253, 26,750,261] inside the frozen DUE_WINDOW.
-                Alarm if report_ts stops being 12:00:11Z (rule 102: bound it).
+                A TokenRebased with shares unchanged + idle bit-identical = FALSIFIED.
+            (b) AUTHORITY PROBE NOT DUE until s107 (3-tick cadence; run at s104, unchanged, crawler not run).
+            (c) SECOND CLOCK, BOUNDED (`timeout 400`): `RPC=https://eth.drpc.org
+                LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3 -u findings/harness/lido-oracle-clock.py`
+                - s104 MEASURED on completion (rc=0): 30 events / d_report_ts {86400} / 12:00:11Z 30/30 /
+                latency [1296,1380] / oracle window [26,750,253, 26,750,261] inside the frozen DUE_WINDOW /
+                overlap YES / 2,146..2,195 blocks from head 26,748,082. Run it backgrounded with `-u` and
+                POLL the file; an empty file is UNMEASURED only at the moment it is read - check `ps` first
+                (rule 102 corollary, added s104).
             (d) PER-LANE BOUND ROW: `RPC=https://eth.drpc.org python3
                 findings/harness/fee-edge-four-pool.py [blockNumber-1]` (rule 90; quote the per-lane
-                lines, never the `# TABLE` row). s103 baseline (26,747,955): stETH liquidity-bound
-                X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,457,302; USDT
-                17,203,981,154; weETH 0/0/0.
-            (e) PER-TICK ALARM SET (all green at s103): standing-watch, param-watch, fee-update-watch,
+                lines, never the `# TABLE` row). s104 baseline (26,748,058): stETH liquidity-bound
+                X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,421,096 (idle
+                11,268,535,883 < mw => the binding constraint on that lane moved from idle to mw);
+                USDT 17,203,974,279; weETH 0/0/0.
+            (e) PER-TICK ALARM SET (all green at s104): standing-watch, param-watch, fee-update-watch,
                 fee-edge-threshold. Install pycryptodome first (`python3 -m pip install pycryptodome`);
                 ModuleNotFoundError / rc=1 = UNMEASURED, never flat (rule 102).
             (f) CLOSED CLASSES - do not re-measure: freeze (S32+S113+S123+S124+S125+S126), AM fee family
-                (S125), H-100 / per-bucket open-swap cursor (S128), C-102 dual index (S129), and now
-                **C-103 UNCHECKED ARITHMETIC (S130/M-461..M-463)**.
+                (S125), H-100 / per-bucket open-swap cursor (S128), C-102 dual index (S129),
+                C-103 unchecked arithmetic (S130/M-461..M-463), and now
+                **C-104 SWAP-PATH ARITHMETIC (S131/M-464..M-466)** - the S130 scope caveat is closed.
             (g) **THERE IS NO OPEN HYPOTHESIS, NO OPEN UNKNOWN AND NO OPEN STRUCTURAL CLASS LEFT.** A new
-                class must be NAMED before it is measured and must SPAN functions.
+                class must be NAMED before it is measured, must SPAN functions, and must enumerate every
+                route out of the property, not every instance of a keyword (rule 126).
             --- command reference (unchanged, still accurate) ---
             (1) `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
-                s102: WATCH 0x19823cf | all six 0; WIRING GREEN; stETH 1.035286x, weETH 1.000000x,
-                USDC surplus 708.639481 / USDT 898.585890 (byte-identical to s99..s101).
+                s104: WATCH 0x198249a | all six 0; WIRING GREEN; stETH 1.035286x, weETH 1.000000x,
+                USDC surplus 708.639481 / USDT 898.585890 (byte-identical to s99..s103).
                 CAVEAT (rule 78 + 102): a BLANK WATCH line with sub-script rc=1 is a FAILURE, not zeroes.
-            (2) `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py` -> s102 `drift=0 new=0`.
-            (3) `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py` -> s102 fee
-                11,011,733,042,269,290 (14th identical read).
-            (4) `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py` -> s102
-                f* 929,154,965,481,135,081 (92.915497 %), live fee 1.101173 % => 91.814323 pp below.
+            (2) `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py` -> s104 `drift=0 new=0`.
+            (3) `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py` -> s104 fee
+                11,011,733,042,269,290 (16th identical read).
+            (4) `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-threshold.py` -> s104
+                f* 929,154,948,902,034,518 (92.915495 %), live fee 1.101173 % => 91.814322 pp below.
             (5) `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-four-pool.py [blockNumber-1]`.
             (6) `RPC=https://eth.drpc.org python3 findings/harness/am-rebase-legs.py [event_block]` (rule 112).
             (7) `RPC=https://eth.drpc.org python3 findings/harness/am-vault-fee-drag.py [head] [--n 8]`.
@@ -61,71 +63,73 @@ next      : s104 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S1
                 (ALWAYS through the proxy - rule 121).
             (11) `RPC=https://eth.drpc.org python3 findings/harness/open-swap-cursor-probe.py`
                 (getLastSwapId vs getLastOpenedSwap vs getSwap, per (tenor,direction) bucket, era pins).
-            (12) NEW at s102: `RPC=https://eth.drpc.org python3 findings/harness/dual-index-reconcile.py`
-                (bucket cursor list vs per-account index: 6 invariants incl. the complete set test; the
-                bucket list is walkable only ONE HOP because getSwap carries no next/prev).
-            (15) `python3 findings/harness/unchecked-arithmetic-census.py [file.sol ...]` (S130; per-file
-                unchecked/assembly counts + every block with its enclosing function and guard).
-            (13) OPEN SURFACES LEFT: (a) the armed falsifiers + the alarm set; (b) LOW - weETH bucket-word
+            (12) `RPC=https://eth.drpc.org python3 findings/harness/dual-index-reconcile.py`
+                (bucket cursor list vs per-account index: 6 invariants incl. the complete set test).
+            (13) `python3 findings/harness/unchecked-arithmetic-census.py [file.sol ...]` (S130/S131; per-file
+                unchecked/assembly counts + every block with its enclosing function and guard). The
+                `value_touching` flag is a NAME DENYLIST and a LOWER BOUND - read the block dump (rule 127).
+            (14) `python3 findings/harness/withdraw-manager-authority.py` (due s107).
+            (15) OPEN SURFACES LEFT: (a) the armed falsifiers + the alarm set; (b) LOW - weETH bucket-word
                 invariant watch (`PINS=a,b,c python3 findings/harness/weeth-bucket-word-watch.py`), s92:
-                62/62 zero; (c) any new class must be NAMED first and must SPAN functions.
-                Do NOT re-open: S129/M-458..M-460, S128/M-453..M-457, S127/M-450..M-452, S126/M-448..M-449,
-                S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431,
-                S120/M-424..M-427, S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415,
-                S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399,
-                S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386,
-                S105/M-379..M-381, S104, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83,
-                S82, S32, M-303, S28.
-            (14) method rules in force: see the METHOD RULES block in decisions.md (now 1..125); 121 (never
-                call an implementation to read state), 122 (a monotonic name is not a monotonic quantity),
-                123 (decode by returndata SHAPE), 124 (a linked list whose nodes expose no next/prev is
-                walkable one hop per call - the complete set must come from the second index) are newest.
+                62/62 zero; (c) any new class must be NAMED first, SPAN functions, and enumerate every
+                escape route (rule 126).
+                Do NOT re-open: S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
+                S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
+                S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422,
+                S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404,
+                S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
+                S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99,
+                S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
+            (16) method rules in force: see the METHOD RULES block in decisions.md (now 1..127); 125 (a
+                keyword census is not a measurement until it names the guard), 126 (enumerate every route
+                out of the property, not every instance of the keyword), 127 (a keyword flag is a lower
+                bound - the classifier's value list is a denylist and missed `oldAllowance - value`) are
+                newest.
 
-updated   : tick s103 2026-12-31T04:4xZ (sandbox clock; order by file position). s103 = C-103
-            UNCHECKED ARITHMETIC IS CLOSED (S130/M-461..M-463). With the mention surface (S127) and the
-            swap ledger (S128/S129) closed, the only class left that can span functions is the mechanism
-            that lets a balance underflow on Solidity >= 0.8. OBSERVED/M-461: 57 `unchecked` blocks in 52
-            unique source files across the code of all 12 in-scope contracts, 11 value-touching - and all
-            11 are OpenZeppelin ERC20Upgradeable `_transfer`/`_mint`/`_burn`/`_spendAllowance`, each with
-            its own preceding `require` printed alongside (IpToken.sol 1100/1154/1198; IpTokenUsdt.sol
-            1006/1055/1106). AmmTreasury, AmmTreasuryBaseV2, AmmPoolsService, AmmPoolsServiceStEth: ZERO.
-            OBSERVED/M-462: the protocol-authored blocks are loop counters (AmmStorage 236/477,
-            AmmStorageBaseV1 5329/5484, PauseManager 36/56, AccessControl 85/97, RouterAbstract 46) and 31
-            ABDKMathQuad internals; the assembly census (the other escape hatch) is 12 StorageLibBaseV1
-            slot accessors + 10 AmmStorageBaseV1 (ABDK switch / revert bubbling / StorageSlot) + 1 each in
-            router, Address, AddressUpgradeable, ipTokens - no assembly add/sub on a balance. INFERRED/
-            M-463: with M-021 (0 unguarded write paths) and M-107 (all five bucket writers onlyRouter) both
-            routes to a sub-zero bucket are closed. VERDICT `NO_UNCHECKED_VALUE_ARITHMETIC`; NOT PAYABLE.
-            Alarm set fully green: WATCH 0x198242e all six 0 (pause rc=0 first try, 76/76 AGREE, 24 paused),
-            WIRING GREEN, coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x, surplus 708.639481 /
-            898.585890 byte-identical to s99..s102; PARAM 0x1982434 drift=0 new=0; fee 15th identical read
-            11,011,733,042,269,290 with idle bit-identical; f* 92.915496 % (91.814322 pp below); per-lane
-            modes identical; both armed falsifiers FLAT_CONSISTENT (16th flat read; no prereg re-recorded).
-            Second clock MEASURED on completion (rc=0): 30 events, d_report_ts [86400], 12:00:11Z on 30/30,
-            latency [1296,1380], oracle window [26,750,253, 26,750,261] inside the frozen DUE_WINDOW
-            (overlap YES, 2,271..2,320 blocks from head 26,747,957) - identical to s101/s102.
-            Authority probe not due (s104). NOT PAYABLE; S28 stands.
-prior_s103 : (this tick)
+updated   : tick s104 2026-12-31T05:1xZ (sandbox clock; order by file position). s104 = C-104
+            SWAP-PATH ARITHMETIC CLOSED (S131/M-464..M-466), which closes the scope caveat S130 left
+            open: the swap/close-swap services are not among the 12 but they are reachable through the
+            in-scope router and they are where collateral/notional/SOAP are actually added and
+            subtracted. OBSERVED/M-464: 21 cached swap-path paths -> 15 unique files, 46 `unchecked`
+            blocks, of which exactly 2 are protocol-authored and are the same loop counter
+            (AmmCloseSwapServiceStable.sol:397, AmmCloseSwapServiceBaseV1.sol:342,
+            `unchecked { ++i; }` under `for (uint256 i; i != swapIdsLength; )`); the other 44 are
+            OpenZeppelin/ABDK internals in the flattened open-swap service (SafeERC20, ABDKMath64x64
+            x31, Math.mulDiv/sqrt/log2/log10/log256, SignedMath, Strings). SwapLogicBaseV1.sol and
+            SwapCloseLogicLib(BaseV1).sol - the two files that compute swap economics - have 0
+            unchecked and 0 assembly. OBSERVED/M-465: the one value subtraction outside checked
+            arithmetic is OZ safeDecreaseAllowance (`oldAllowance - value`) with
+            `require(oldAllowance >= value)` one line above, and the harness printed it V='.' because
+            its value list omits `allowance`/`value` => the flag is a lower bound (rule 127).
+            OBSERVED/M-466: 13/13 swap-path sources are pragma 0.8.20/0.8.26 (the third escape route,
+            pre-0.8, is absent); the path's 11 assembly blocks (10 with an arithmetic opcode) are all
+            library internals. Provenance re-checked at Sourcify v2 this tick: 0x4EF45ECc match=match,
+            0x11a02a63 exact_match. VERDICT NO_UNCHECKED_VALUE_ARITHMETIC_ON_SWAP_PATH; NOT PAYABLE.
+            Alarm set fully green: WATCH 0x198249a all six 0 (pause rc=0 first try, 76/76 AGREE, 24
+            paused), WIRING GREEN, coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x, surplus
+            708.639481 / 898.585890 byte-identical to s99..s103; PARAM drift=0 new=0; fee 16th identical
+            read 11,011,733,042,269,290; f* 92.915495 % (91.814322 pp below); per-lane modes identical;
+            both armed falsifiers FLAT_CONSISTENT (17th flat read); second clock MEASURED on completion,
+            identical to s101..s103. Authority probe DUE and run: unchanged (role 902 sole member setter
+            EOA, delays 0, 9/28 gated, no membership change => crawler not run); next due s107.
+            NOT PAYABLE; S28 stands.
+prior_s103 : tick s103 = C-103 UNCHECKED ARITHMETIC IS CLOSED (S130/M-461..M-463): 57 unchecked blocks
+            in 52 unique files across the 12 in-scope contracts' code, 11 value-touching, all 11 OZ
+            ERC20Upgradeable with their own preceding require; AmmTreasury/AmmTreasuryBaseV2/
+            AmmPoolsService/AmmPoolsServiceStEth ZERO; assembly is slot accessors + ABDK, no add/sub on a
+            balance. VERDICT NO_UNCHECKED_VALUE_ARITHMETIC; scope caveat = the swap path (closed s104).
 prior_s102 : tick s102 = C-102 DUAL-INDEX DIVERGENCE CLOSED (S129/M-458..M-460): 17 populated bucket
-            cells, nextSwapId==0 on 17/17, record (tenor,dir) == bucket key on 17/17, accountRows[idsIndex].id
-            == swapId 17/17, 7 previousSwapId hops all open same-bucket, 0 orphan buckets, account array
-            shrinks on close; positive control on 0x..DeaDBeef = total 0.
+            cells, nextSwapId==0 on 17/17, record (tenor,dir) == bucket key on 17/17,
+            accountRows[idsIndex].id == swapId 17/17, 7 previousSwapId hops all open same-bucket,
+            0 orphan buckets, account array shrinks on close; positive control on 0x..DeaDBeef = total 0.
 prior_s101 : tick s101 = H-100 CONFIRMED (S128). getLastSwapId monotone vs getLastOpenedSwap per-bucket
-            cursor; tenor >= 3 reverts => key space exactly 6, all probed; cursor == highest-id open swap of
-            its bucket (18 cells, 0 contradictions); USDC@23.5M counter 1371 (closed) vs cursor 1370 (open);
-            per-bucket doubly linked list (node {1325, next 0, prev 1323}); getSwap has TWO deployed layouts
-            (12 vs 11 words) - decode by returndata length (rule 123). Alarm set green; both falsifiers
-            FLAT_CONSISTENT; authority probe byte-identical to s98; second clock unchanged. NOT PAYABLE.
-prior_s99 : tick s99 = THE LAST OPEN UNKNOWN CLOSED TO THE WEI (S126/M-448..M-449). The TokenRebased share
-            deficit at 26,743,087 (-799,106,176,484,444,557,432 shares) is the withdrawal-queue burn, not a
-            fourth writer: the report tx also finalizes request 144,298, the queue emits WithdrawalsFinalized
-            (sharesToBurn 799,106,176,484,444,557,432) and the burner emits SharesBurnt; pre + fees - burned
-            - post = 0 on 29/29 reports, 0 counterexamples. Neither armed falsifier is weakened (both read
-            post_shares on chain).
+            cursor; tenor >= 3 reverts => key space exactly 6, all probed; cursor == highest-id open swap
+            of its bucket (18 cells, 0 contradictions); getSwap has TWO deployed layouts (12 vs 11 words)
+            - decode by returndata length (rule 123).
+prior_s99 : tick s99 = THE LAST OPEN UNKNOWN CLOSED TO THE WEI (S126/M-448..M-449). The TokenRebased
+            share deficit at 26,743,087 is the withdrawal-queue burn, not a fourth writer (29/29 reports
+            reconcile, 0 counterexamples).
 prior_s98 : tick s98 = the per-block AM fee drag is a FAMILY with two rates (S125/M-444..M-447): stETH
-            0.300001 %/yr, DAI 1.000198 %/yr, USDC 1.000721 %, USDT 1.000901 %; identity now OBSERVED through
-            `getUnrealizedManagementFee()` 0x3032403a (d(fee)/6 == -d(totalAssets)/blk wei-for-wei, 4 vaults);
-            the weETH AM vault 0x087b..a860 is EMPTY_VAULT (code + asset() control), not unmeasured.
+            0.300001 %/yr, DAI 1.000198 %, USDC 1.000721 %, USDT 1.000901 %.
 prior_s96 : tick s96 = rule 102 was born: a blank/rc=1 sub-script is a FAILURE, never zeroes.
-prior_s92 : tick s92 = freeze class CLOSED (S32 + S113); stETH freeze margin 96.59 % of NAV, weETH 100 %,
-            both static and role-gated; the IPOR_304 cap is saturated (uint32 max) on BaseV1.
+prior_s92 : tick s92 = freeze class CLOSED (S32 + S113); stETH freeze margin 96.59 % of NAV, weETH 100 %.

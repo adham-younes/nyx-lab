@@ -4629,7 +4629,7 @@
   "second_clock": "30 events, d=86400, 12:00:11Z 30/30, window [26750253,26750261]",
   "verdict": "NOT PAYABLE; S28 stands"
  },
- "updated": "2026-12-31T04:2xZ",
+ "updated": "2026-12-31T05:1xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -4736,5 +4736,36 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
+ },
+ "tick_s104": {
+  "at": "2026-12-31T05:1xZ",
+  "authority_probe": "DUE and run at block 26748053 - unchanged (role 902 sole member setter EOA 0x6d3b..e6e6, delays 0, 9/28 gated, hasRole(100) all 0) => crawler not run; next due s107",
+  "falsifiers": "both FLAT_CONSISTENT (17th flat read; neither prereg re-recorded)",
+  "fee": "11011733042269290 (16th identical)",
+  "fstar": "929154948902034518 (92.915495%)",
+  "finding": "S131",
+  "head_watch": "WATCH 0x198249a all six 0; WIRING GREEN; pause rc=0 first try (76/76 AGREE, 24 paused)",
+  "pin": 26748053,
+  "second_clock": "MEASURED on completion: 30 events, d=86400, 12:00:11Z 30/30, latency [1296,1380], window [26750253,26750261]",
+  "verdict": "NOT PAYABLE; S28 stands",
+  "per_lane": "stETH X_obs 2250755676068630790 residual 0; USDC mw-payable 90586421096 (idle<mw); USDT 17203974279; weETH 0/0/0"
+ },
+ "M-464_swap_path_unchecked": {
+  "artifact": "findings/S131-SWAP-PATH-ARITHMETIC.md",
+  "at": "2026-12-31T05:1xZ",
+  "claim": "OBSERVED: 21 cached swap-path source paths dedupe to 15 unique files with 46 unchecked blocks. Exactly 2 are protocol-authored, the same loop counter (AmmCloseSwapServiceStable.sol:397, AmmCloseSwapServiceBaseV1.sol:342: `unchecked { ++i; }` under `for (uint256 i; i != swapIdsLength; )`). The other 44 are OpenZeppelin/ABDK internals in the flattened open-swap service (SafeERC20, ABDKMath64x64 x31, Math.mulDiv/sqrt/log2/log10/log256, SignedMath, Strings). SwapLogicBaseV1.sol and SwapCloseLogicLib(BaseV1).sol - the files that compute swap economics - have 0 unchecked and 0 assembly.",
+  "kind": "OBSERVED"
+ },
+ "M-465_allowance_subtraction_guarded": {
+  "artifact": "findings/snapshots/s104-20261231T0503Z/safedecreaseallowance.txt",
+  "at": "2026-12-31T05:1xZ",
+  "claim": "OBSERVED: the only value subtraction outside checked arithmetic on the swap path is OZ SafeERC20.safeDecreaseAllowance `oldAllowance - value`, guarded by `require(oldAllowance >= value, \"SafeERC20: decreased allowance below zero\")` on the line above. The census harness printed it V='.' because VALUE_ID is a name denylist that omits allowance/value => the value_touching flag is a LOWER BOUND (rule 127).",
+  "kind": "OBSERVED"
+ },
+ "M-466_swap_path_pragmas": {
+  "artifact": "findings/snapshots/s104-20261231T0503Z/swap-pragmas.txt",
+  "at": "2026-12-31T05:1xZ",
+  "claim": "OBSERVED: 13/13 swap-path sources are pragma solidity 0.8.26 (flattened AmmOpenSwapService 0.8.20), so checked arithmetic is the default everywhere on the path - the third escape route (pre-0.8 pragma) is absent. Assembly: 11 blocks, 10 with an arithmetic opcode, all library internals (revert bubbling x2, ABDK pow_2, Math.mulDiv x3, Strings.toString, ECDSA.tryRecover, EIP-191/EIP-712). Sourcify v2 provenance re-checked: 0x4EF45ECc match=match, 0x11a02a63 exact_match. C-104 CLOSED.",
+  "kind": "OBSERVED"
  }
 }

@@ -1,0 +1,12 @@
+assembly_blocks=11 with_arithmetic_opcode=10
+  line   236 arith=Y  { let returndata_size := mload(returndata) revert(add(32, returndata), returndata_size) }
+  line   614 arith=Y  { let returndata_size := mload(returndata) revert(add(32, returndata), returndata_size) }
+  line  2061 arith=Y  { switch x case 0 { switch n case 0 { z := RAY } default { z := 0 } } default { switch mod(n, 2) case 0 { z :=
+  line  5092 arith=Y  { let mm := mulmod(x, y, not(0)) prod0 := mul(x, y) prod1 := sub(sub(mm, prod0), lt(mm, prod0)) }
+  line  5115 arith=Y  { // Compute remainder using mulmod. remainder := mulmod(x, y, denominator) // Subtract 256 bit number from 51
+  line  5129 arith=Y  { // Divide denominator by twos. denominator := div(denominator, twos) // Divide [prod1 prod0] by twos. prod0 
+  line  5428 arith=Y  { ptr := add(buffer, add(32, length)) }
+  line  5434 arith=Y  { mstore8(ptr, byte(mod(value, 10), _SYMBOLS)) }
+  line  5545 arith=Y  { r := mload(add(signature, 0x20)) s := mload(add(signature, 0x40)) v := byte(0, mload(add(signature, 0x60))) 
+  line  5651 arith=n  { mstore(0x00, "\x19Ethereum Signed Message:\n32") mstore(0x1c, hash) message := keccak256(0x00, 0x3c) }
+  line  5681 arith=Y  { let ptr := mload(0x40) mstore(ptr, "\x19\x01") mstore(add(ptr, 0x02), domainSeparator) mstore(add(ptr, 0x22)

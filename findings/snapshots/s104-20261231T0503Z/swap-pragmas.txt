@@ -1,0 +1,13 @@
+AmmCloseSwapServiceBaseV1.sol :: pragma solidity 0.8.26
+AmmCloseSwapServiceBaseV2.sol :: pragma solidity 0.8.26
+AmmCloseSwapServicePoolConfigurationLib.sol :: pragma solidity 0.8.26
+AmmCloseSwapServiceStEthBaseV2.sol :: pragma solidity 0.8.26
+AmmCloseSwapServiceStable.sol :: pragma solidity 0.8.26
+AmmCloseSwapServiceUsdc.sol :: pragma solidity 0.8.26
+AmmCloseSwapServiceUsdt.sol :: pragma solidity 0.8.26
+AmmOpenSwapService.sol :: pragma solidity 0.8.20
+AmmOpenSwapServiceBaseV1.sol :: pragma solidity 0.8.26
+AmmOpenSwapServiceStEth.sol :: pragma solidity 0.8.26
+SwapCloseLogicLib.sol :: pragma solidity 0.8.26
+SwapCloseLogicLibBaseV1.sol :: pragma solidity 0.8.26
+SwapLogicBaseV1.sol :: pragma solidity 0.8.26

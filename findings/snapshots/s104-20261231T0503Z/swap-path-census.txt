@@ -1,0 +1,72 @@
+# 20261225T0422Z/src/0x0ccccdc5b809c71ce5cd298907aad117513ab361/contracts/base/amm/libraries/SwapLogicBaseV1.sol  sha256:17f0f958d044  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x0ccccdc5b809c71ce5cd298907aad117513ab361/contracts/base/amm/services/AmmOpenSwapServiceBaseV1.sol  sha256:ec608aa6b9cd  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x0ccccdc5b809c71ce5cd298907aad117513ab361/contracts/chains/ethereum/amm-stEth/AmmOpenSwapServiceStEth.sol  sha256:9a9528190d08  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9/lib/ipor-protocol/contracts/amm/AmmCloseSwapServiceStable.sol  sha256:c28bdc035ea6  unchecked=1  assembly=0
+# 20261225T0422Z/src/0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9/lib/ipor-protocol/contracts/amm/AmmCloseSwapServiceUsdt.sol  sha256:e3649384e856  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9/lib/ipor-protocol/contracts/amm/libraries/SwapCloseLogicLib.sol  sha256:232bbf9ae33f  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9/lib/ipor-protocol/contracts/base/amm/libraries/SwapCloseLogicLibBaseV1.sol  sha256:3739a000fa9d  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9/lib/ipor-protocol/contracts/base/amm/libraries/SwapLogicBaseV1.sol  sha256:c420a6ddae24  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x11a02a63E9142ED929B9Fd95357762Fc7bab56F9/lib/ipor-protocol/contracts/libraries/AmmCloseSwapServicePoolConfigurationLib.sol  sha256:ba9bb168b1ca  unchecked=0  assembly=0
+# 20261225T0422Z/src/0x4EF45ECcc64E4Bb36b9C46B9AD353855A48016d1/AmmOpenSwapService.sol  sha256:a564435672f6  unchecked=44  assembly=11
+# dup  20261225T0422Z/src/0x9A9f60349E2dA59250433276B3eF474F1f69f8E8/lib/ipor-protocol/contracts/amm/AmmCloseSwapServiceStable.sol  sha256:c28bdc035ea6 (skipped)
+# 20261225T0422Z/src/0x9A9f60349E2dA59250433276B3eF474F1f69f8E8/lib/ipor-protocol/contracts/amm/AmmCloseSwapServiceUsdc.sol  sha256:cce07f3a5b88  unchecked=0  assembly=0
+# dup  20261225T0422Z/src/0x9A9f60349E2dA59250433276B3eF474F1f69f8E8/lib/ipor-protocol/contracts/amm/libraries/SwapCloseLogicLib.sol  sha256:232bbf9ae33f (skipped)
+# dup  20261225T0422Z/src/0x9A9f60349E2dA59250433276B3eF474F1f69f8E8/lib/ipor-protocol/contracts/base/amm/libraries/SwapCloseLogicLibBaseV1.sol  sha256:3739a000fa9d (skipped)
+# dup  20261225T0422Z/src/0x9A9f60349E2dA59250433276B3eF474F1f69f8E8/lib/ipor-protocol/contracts/base/amm/libraries/SwapLogicBaseV1.sol  sha256:c420a6ddae24 (skipped)
+# dup  20261225T0422Z/src/0x9A9f60349E2dA59250433276B3eF474F1f69f8E8/lib/ipor-protocol/contracts/libraries/AmmCloseSwapServicePoolConfigurationLib.sol  sha256:ba9bb168b1ca (skipped)
+# 20261225T0422Z/src/0xa07f30cb9797b537f7bc4739477ab3a650292734/contracts/base/amm-stEth/services/AmmCloseSwapServiceStEthBaseV2.sol  sha256:1ccd1c0a8f86  unchecked=0  assembly=0
+# 20261225T0422Z/src/0xa07f30cb9797b537f7bc4739477ab3a650292734/contracts/base/amm/libraries/SwapCloseLogicLibBaseV1.sol  sha256:c8d59959a78e  unchecked=0  assembly=0
+# dup  20261225T0422Z/src/0xa07f30cb9797b537f7bc4739477ab3a650292734/contracts/base/amm/libraries/SwapLogicBaseV1.sol  sha256:17f0f958d044 (skipped)
+# 20261225T0422Z/src/0xa07f30cb9797b537f7bc4739477ab3a650292734/contracts/base/amm/services/AmmCloseSwapServiceBaseV1.sol  sha256:6741752aeb69  unchecked=1  assembly=0
+# 20261225T0422Z/src/0xa07f30cb9797b537f7bc4739477ab3a650292734/contracts/base/amm/services/AmmCloseSwapServiceBaseV2.sol  sha256:62019d8a898d  unchecked=0  assembly=0
+
+# ---- unchecked blocks (all files) ----
+file                                   ln fn                                  V  body
+AmmCloseSwapServiceStable.sol         397 _closeSwapsPerLeg                   .  ++i;
+AmmOpenSwapService.sol                684 safeDecreaseAllowance               .  uint256 oldAllowance = token.allowance(address(this), spender); require(oldAllowance >= value, ); _callOptionalReturn(token, abi.encodeWithSelector(token.approv
+AmmOpenSwapService.sol               1985 divisionInt                         .  divAbs = absX / absY; remainder = absX % absY;
+AmmOpenSwapService.sol               2002 divisionInt                         .  z = int256(divAbs) * (sign | 1);
+AmmOpenSwapService.sol               3492 fromInt                             .  if (x == 0) return bytes16 (0); else { uint256 result = uint256 (x > 0 ? x : -x); uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb
+AmmOpenSwapService.sol               3518 toInt                               .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; require (exponent <= 16638); if (exponent < 16383) return 0; uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFF
+AmmOpenSwapService.sol               3547 fromUInt                            .  if (x == 0) return bytes16 (0); else { uint256 result = x; uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb; else if (msb > 112) r
+AmmOpenSwapService.sol               3573 toUInt                              .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; if (exponent < 16383) return 0; require (uint128 (x) < 0x80000000000000000000000000000000); require (exponent <=
+AmmOpenSwapService.sol               3599 from128x128                         .  if (x == 0) return bytes16 (0); else { uint256 result = uint256 (x > 0 ? x : -x); uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb
+AmmOpenSwapService.sol               3625 to128x128                           .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; require (exponent <= 16510); if (exponent < 16255) return 0; uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFF
+AmmOpenSwapService.sol               3655 from64x64                           .  if (x == 0) return bytes16 (0); else { uint256 result = uint128 (x > 0 ? x : -x); uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb
+AmmOpenSwapService.sol               3681 to64x64                             .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; require (exponent <= 16446); if (exponent < 16319) return 0; uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFF
+AmmOpenSwapService.sol               3710 fromOctuple                         .  bool negative = x & 0x8000000000000000000000000000000000000000000000000000000000000000 > 0; uint256 exponent = uint256 (x) >> 236 & 0x7FFFF; uint256 significand
+AmmOpenSwapService.sol               3747 toOctuple                           .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; uint256 result = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF; if (exponent == 0x7FFF) exponent = 0x7FFFF; else 
+AmmOpenSwapService.sol               3779 fromDouble                          .  uint256 exponent = uint64 (x) >> 52 & 0x7FF; uint256 result = uint64 (x) & 0xFFFFFFFFFFFFF; if (exponent == 0x7FF) exponent = 0x7FFF; else if (exponent == 0) { 
+AmmOpenSwapService.sol               3811 toDouble                            .  bool negative = uint128 (x) >= 0x80000000000000000000000000000000; uint256 exponent = uint128 (x) >> 112 & 0x7FFF; uint256 significand = uint128 (x) & 0xFFFFFFF
+AmmOpenSwapService.sol               3854 isNaN                               .  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF > 0x7FFF0000000000000000000000000000;
+AmmOpenSwapService.sol               3868 isInfinity                          .  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF == 0x7FFF0000000000000000000000000000;
+AmmOpenSwapService.sol               3882 sign                                .  uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF; require (absoluteX <= 0x7FFF0000000000000000000000000000); if (absoluteX == 0) return 0; e
+AmmOpenSwapService.sol               3902 cmp                                 .  uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF; require (absoluteX <= 0x7FFF0000000000000000000000000000); uint128 absoluteY = uint128 (y)
+AmmOpenSwapService.sol               3939 eq                                  .  if (x == y) { return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF < 0x7FFF0000000000000000000000000000; } else return false;
+AmmOpenSwapService.sol               3962 add                                 .  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 yExponent = uint128 (y) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) { if (yExponent == 0x7FFF) { if (x ==
+AmmOpenSwapService.sol               4081 sub                                 .  return add (x, y ^ 0x80000000000000000000000000000000);
+AmmOpenSwapService.sol               4106 mul                                 .  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 yExponent = uint128 (y) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) { if (yExponent == 0x7FFF) { if (x ==
+AmmOpenSwapService.sol               4207 div                                 .  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 yExponent = uint128 (y) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) { if (yExponent == 0x7FFF) return NaN
+AmmOpenSwapService.sol               4287 neg                                 .  return x ^ 0x80000000000000000000000000000000;
+AmmOpenSwapService.sol               4299 abs                                 .  return x & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+AmmOpenSwapService.sol               4311 sqrt                                .  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN; else { uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) return x; els
+AmmOpenSwapService.sol               4370 log_2                               .  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN; else if (x == 0x3FFF0000000000000000000000000000) return POSITIVE_ZERO; else { uint256 xExpone
+AmmOpenSwapService.sol               4435 ln                                  .  return mul (log_2 (x), 0x3FFE62E42FEFA39EF35793C7673007E5);
+AmmOpenSwapService.sol               4447 pow_2                               .  bool xNegative = uint128 (x) > 0x80000000000000000000000000000000; uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 xSignifier = uint128 (x) & 0xFFFFFFF
+AmmOpenSwapService.sol               4630 exp                                 .  return pow_2 (mul (x, 0x3FFF71547652B82FE1777D0FFDA0D23A));
+AmmOpenSwapService.sol               4643 mostSignificantBit                  .  require (x > 0); uint256 result = 0; if (x >= 0x100000000000000000000000000000000) { x >>= 128; result += 128; } if (x >= 0x10000000000000000) { x >>= 64; resul
+AmmOpenSwapService.sol               5086 mulDiv                              .  uint256 prod0; uint256 prod1; assembly { let mm := mulmod(x, y, not(0)) prod0 := mul(x, y) prod1 := sub(sub(mm, prod0), lt(mm, prod0)) } if (prod1 == 0) { retur
+AmmOpenSwapService.sol               5203 sqrt                                .  result = (result + a / result) >> 1; result = (result + a / result) >> 1; result = (result + a / result) >> 1; result = (result + a / result) >> 1; result = (re
+AmmOpenSwapService.sol               5219 sqrt                                .  uint256 result = sqrt(a); return result + (rounding == Rounding.Up && result * result < a ? 1 : 0);
+AmmOpenSwapService.sol               5231 log2                                .  if (value >> 128 > 0) { value >>= 128; result += 128; } if (value >> 64 > 0) { value >>= 64; result += 64; } if (value >> 32 > 0) { value >>= 32; result += 32; 
+AmmOpenSwapService.sol               5272 log2                                .  uint256 result = log2(value); return result + (rounding == Rounding.Up && 1 << result < value ? 1 : 0);
+AmmOpenSwapService.sol               5284 log10                               .  if (value >= 10 ** 64) { value /= 10 ** 64; result += 64; } if (value >= 10 ** 32) { value /= 10 ** 32; result += 32; } if (value >= 10 ** 16) { value /= 10 ** 
+AmmOpenSwapService.sol               5321 log10                               .  uint256 result = log10(value); return result + (rounding == Rounding.Up && 10 ** result < value ? 1 : 0);
+AmmOpenSwapService.sol               5335 log256                              .  if (value >> 128 > 0) { value >>= 128; result += 16; } if (value >> 64 > 0) { value >>= 64; result += 8; } if (value >> 32 > 0) { value >>= 32; result += 4; } i
+AmmOpenSwapService.sol               5364 log256                              .  uint256 result = log256(value); return result + (rounding == Rounding.Up && 1 << (result << 3) < value ? 1 : 0);
+AmmOpenSwapService.sol               5405 abs                                 .  return uint256(n >= 0 ? n : -n);
+AmmOpenSwapService.sol               5423 toString                            .  uint256 length = Math.log10(value) + 1; string memory buffer = new string(length); uint256 ptr; assembly { ptr := add(buffer, add(32, length)) } while (true) { 
+AmmOpenSwapService.sol               5455 toHexString                         .  return toHexString(value, Math.log256(value) + 1);
+AmmCloseSwapServiceBaseV1.sol         342 _closeSwapsPerLeg                   .  ++i;
+
+# SUMMARY unchecked_blocks=46 value_touching=0 files=15

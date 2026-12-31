@@ -1,0 +1,5 @@
+362-        uint256 swapId;
+363-
+364:        for (uint256 i; i != swapIdsLength; ) {
+365-            swapId = swapIds[i];
+366-            require(swapId > 0, AmmErrors.INCORRECT_SWAP_ID);
