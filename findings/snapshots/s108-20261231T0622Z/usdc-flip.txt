@@ -1,0 +1,6 @@
+FIXED AMOUNT 30,000.000000 USDC: payable at 26748386, reverts at 26748387 -> flip block = 26748387
+Traceback (most recent call last):
+  File "/workspace/project/nyx-lab/findings/snapshots/s108-20261231T0622Z/usdc-flip.py", line 20, in <module>
+    blk = nav.rpc("eth_getBlockByNumber",[hex(hi),True])["result"]
+          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+KeyError: 'result'

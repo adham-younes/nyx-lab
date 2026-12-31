@@ -1,0 +1,25 @@
+== control 1: positive span, must find the S118/M-422 flow pair in [26744000, 26744500]
+# vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e sharesOf over [26744000, 26744500] step=25 rpc=https://eth.drpc.org
+  shares(lo) = 1796419700456140442
+  shares(hi) = 1775983051750197739
+  change blocks = 2
+    26744303  d_shares +35283631435281  (1796419700456140442 -> 1796454984087575723)  d_balance +44223585748351
+    26744468  d_shares -20471932337377984  (1796454984087575723 -> 1775983051750197739)  d_balance -25658987420756387
+  span 500 blocks, 4.0000 flow events / 1,000 blocks, 2.7s
+  change blocks [26744303, 26744468]
+  PASS - both legs of the known pair located
+
+== control 2: negative span, the rebase at 26,743,087 must NOT move shares
+# vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e sharesOf over [26743000, 26743200] step=25 rpc=https://eth.drpc.org
+  shares(lo) = 1796419700456140442
+  shares(hi) = 1796419700456140442
+  change blocks = 0
+  span 200 blocks, 0.0000 flow events / 1,000 blocks, 0.7s
+  change blocks []
+  PASS - shares bit-identical across a rebase while the balance steps
+
+== control 3: block-exactness - the change block must be the flow block, not a neighbour
+  26744303: d_balance +44223585748351  d_shares +35283631435281
+  26744468: d_balance -25658987420756387  d_shares -20471932337377984
+
+SELFTEST PASS

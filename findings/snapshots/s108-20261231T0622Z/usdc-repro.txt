@@ -1,0 +1,12 @@
+=== pin 26748356 ===
+   idle=11268535883  mw=90586317992  nav(convertToAssets)=90586317992  NAV==mw
+   X_obs (largest non-reverting withdraw) = 90586317992   residual=79192314382   [mw-payable]
+   implied fee from X_obs = 875604438586463306 (87.560444%)  vs global 11011733042269290 (1.101173%)
+=== pin 26748457 ===
+   idle=11268586860  mw=90590163472  nav(convertToAssets)=90590163472  NAV==mw
+   X_obs (largest non-reverting withdraw) = 26665019414   residual=15270964260   [next fails: eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000]
+   implied fee from X_obs = 577401888029992342 (57.740189%)  vs global 11011733042269290 (1.101173%)
+=== pin 26748457 ===
+   idle=11268586860  mw=90590163472  nav(convertToAssets)=90590163472  NAV==mw
+   X_obs (largest non-reverting withdraw) = 26665019414   residual=15270964260   [next fails: eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000]
+   implied fee from X_obs = 577401888029992342 (57.740189%)  vs global 11011733042269290 (1.101173%)

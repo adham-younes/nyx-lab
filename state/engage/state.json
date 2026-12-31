@@ -4900,5 +4900,51 @@
   "authority_probe": "DUE and run at block 26,748,351: diff vs s104 empty except block number => role 902 membership unchanged (sole member EOA 0x6d3b..e6e6, delays 0), 9/28 gated, isTargetClosed 0, control 0xDeaDBeef [0,0] => no membership change, crawler not run; next due s110",
   "new_instrument": "findings/harness/rebase-detect-nologs.py - getLogs-free rebase detector, SELFTEST PASS (positive 26743087 block-exact, negative flow span silent, deposit confound separated)",
   "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "M-477_flow_census_logfree": {
+  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "at": "2026-12-31T06:2xZ",
+  "kind": "OBSERVED",
+  "claim": "OBSERVED: new harness findings/harness/vault-flow-nologs.py censuses stETH.sharesOf(AM_VAULT 0xb8a4..715e) with eth_call only (coarse scan + bisect). SELFTEST PASS rc=0: positive pair 26,744,303 (d_shares +35,283,631,435,281, d_balance +44,223,585,748,351) / 26,744,468 (d_shares -20,471,932,337,377,984, d_balance -25,658,987,420,756,387) block-exact; negative span [26,743,000,26,743,200] across the 26,743,087 rebase -> 0 share changes (a rebase moves balance, not shares); every located block has a non-zero balance delta. Census [26,700,000, 26,748,445] = 48,445 blocks: 16 flow blocks, rate 0.3303 flows/1,000 blocks (1 per ~3,028), gaps median 1,624 / max 9,248, last flow 26,744,468 (current flow-free run 3,977 blocks). Reproduces S92/M-327's log census block-for-block on the overlap and M-413's 26,744,303 inflow to 1 wei; S134's '26,744,308' is a transcription (the vault block is 26,744,303)."
+ },
+ "M-478_exposure_span_confound_and_hedge": {
+  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "at": "2026-12-31T06:2xZ",
+  "kind": "INFERRED",
+  "claim": "INFERRED: the prereg requires `shares SAME` across its WHOLE span (pre_pin 26,746,657 -> due 26,750,233 = 3,576 blocks), so at the measured 0.3303 flows/1,000 blocks P(a vault flow lands in the span) = 1 - e^-1.181 = 0.69, i.e. a 69% chance the CONFIRMED/FALSIFIED branches are unreachable and the due read prints FLOW_OR_BROKEN for a reason unrelated to idle = shares*rate. Mitigation pre-registered BEFORE the event: hedge pin recorded 2026-12-31T06:23:48Z at 26,748,445 (findings/harness/steth-rebase-prereg-s108hedge.json, PREREG_FILE override, rc=0, identical frozen shares 1,775,983,051,750,197,739 and bit-identical idle; committed prereg untouched, rule 98) -> 1,788-block span, P = 0.45; if BOTH spans carry a flow, re-pin at the last flow-free block <= DUE_WINDOW start (vault-flow-nologs.py span) and evaluate across the ~50-block window, P ~1.6%. A FLOW_OR_BROKEN caused by a flow is not a finding; a residual != 0 from the prereg on a flow-free span still is (rules 130/131)."
+ },
+ "M-479_usdc_lane_flip_third_instance": {
+  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "at": "2026-12-31T06:2xZ",
+  "kind": "OBSERVED",
+  "pin": 26748457,
+  "claim": "OBSERVED: the USDC lane's failure mode flipped from [mw-payable] (X_obs = mw = 90,586,317,992 at 26,748,356) to WALL-CLOSED (X_obs 26,665,019,414 at 26,748,457; next step reverts 'ERC20: transfer amount exceeds balance'; model ceil(idle/(1-fee)) 11,394,055,154, residual +15,270,964,260; implied fee 57.740189%), deterministic across two runs per pin. Block-bisected on a fixed 30,000 USDC withdraw: payable at 26,748,386, reverts at 26,748,387 (ts 2026-12-31T06:10:11Z). Block 26,748,387 (298 txs) contains exactly ONE tx touching the USDC vault/treasury: 0x9ee7ebb919ca161e03d263f546a373fae3a07727479bd81d1586b81caf451c56 from the ops EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 sel 0xbaae8abf = execute((address,bytes)[]) nonce 27,220. INFERRED: THIRD instance of the M-362 (26,739,308) / M-415 (26,742,181) mechanism - operator reallocation of the third-party Fusion PlasmaVault's USDC, after which the token layer rather than IPOR's BALANCE_EXCEEDED guard binds. New detail vs s88: wall at X_obs - idle = 15,396,432,554 (s88 was idle + 1,485 wei) and M-362's inner 0x11802451 15,394,044,500 is within 2,388 wei of it (mechanism of the residual UNKNOWN). NOT news (rule 135): surplus 708.639481 / 898.585890, coverage 1.035286x/1.000000x/1.007650x/1.052683x, pause 24/52 of 76, WIRING GREEN all unchanged to the wei."
+ },
+ "tick_s108": {
+  "at": "2026-12-31T06:2xZ",
+  "finding": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "head": 26748445,
+  "mode": "post_window_readonly",
+  "no_tx": true,
+  "falsifiers": {
+   "prereg1": "FLAT_CONSISTENT (21st flat read), head 26748445, due block 26750233, window [26750228,26750277], 1783..1832 away",
+   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748446], buckets bit-identical True, identity residual 0",
+   "wall_clock_at_start": "2026-12-31T06:22:06Z",
+   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
+   "blocks_to_window": [
+    1783,
+    1832
+   ],
+   "note": "early by 1,783..1,832 blocks; flat is the CORRECT reading, never evidence of absence"
+  },
+  "param": "PARAM 0x1982629 | keys=75 drift=0 new=0",
+  "head_watch": "WATCH 0x1982629 | all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s107; USDC AM and LP both +3.845825 (both legs => out-of-scope vault NAV)",
+  "fee": "11,011,733,042,269,290 (20th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
+  "fstar": "929,154,916,633,421,418 (92.915492%); live 1.101173% = 91.814318 pp below; bound<mw (liquidity binds)",
+  "per_lane": "26,748,457: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC WALL-CLOSED X_obs 26,665,019,414 idle 11,268,586,860 (flip dated 26,748,387, M-479); USDT mw-payable 17,203,948,089; weETH 0/0/0",
+  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,780..1,829 from head 26,748,448, 12.05450 s/block",
+  "authority_probe": "not due (s110, 3-tick cadence from s107)",
+  "new_instrument": "findings/harness/vault-flow-nologs.py - log-free stETH AM vault flow census (sharesOf scan + bisect), SELFTEST PASS; plus findings/harness/steth-rebase-prereg-s108hedge.json (pre-event hedge pin at 26,748,445)",
+  "verdict": "NOT PAYABLE; S28 stands"
  }
 }

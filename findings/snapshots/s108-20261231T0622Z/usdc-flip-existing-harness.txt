@@ -1,0 +1,6 @@
+# usdc-wall-flip-bisect rpc=https://eth.drpc.org
+lo 26748300: idle=11268535883 maxWithdraw=90586337303 pay=True 
+hi 26748460: idle=11268586860 maxWithdraw=90590162438 pay=False eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balan
+FLIP: last block with pay=True = 26748386; first block with pay=False = 26748387
+      at 26748387: idle=11268586860 maxWithdraw=90590187611 bound=n/a
+      idle move across the flip = 50977 wei

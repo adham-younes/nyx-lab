@@ -1,0 +1,16 @@
+pin 26748356
+  USDC.balanceOf(AM)       = 11268535883
+  USDC.balanceOf(treasury) = 2750208094
+  AM.maxWithdraw(tr)       = 90586317992  AM.totalAssets = 167544996034
+  treasury.getLiquidityPool() = REVERT(eth_call: {'code': 3, 'message': 'execution reverted', 'data)
+  withdraw(30,000e6) -> OK
+  withdraw(mw)       -> OK
+  withdraw(mw-1)     -> OK
+pin 26748457
+  USDC.balanceOf(AM)       = 11268586860
+  USDC.balanceOf(treasury) = 2750208094
+  AM.maxWithdraw(tr)       = 90590163472  AM.totalAssets = 167552905912
+  treasury.getLiquidityPool() = REVERT(eth_call: {'code': 3, 'message': 'execution reverted', 'data)
+  withdraw(30,000e6) -> message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a00000
+  withdraw(mw)       -> message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a00000
+  withdraw(mw-1)     -> message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a00000
