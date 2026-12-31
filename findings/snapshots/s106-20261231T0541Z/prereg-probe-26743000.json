@@ -1,0 +1,25 @@
+{
+ "am_vault": "0xb8a451107a9f87fde481d4d686247d6e43ed715e",
+ "apr_band_pct": [
+  2.0,
+  3.5
+ ],
+ "due_block": 26743087,
+ "last_rebase_block": 26735941,
+ "pre": {
+  "fee": 10831954427582520,
+  "identity_residual": 0,
+  "model_idle": 2251443348425784830,
+  "total_pooled": 9618870630546892264030266,
+  "total_shares": 7674867195275114207338667,
+  "vault_idle": 2251443348425784830,
+  "vault_shares": 1796419700456140442
+ },
+ "pre_block_hash": "0xab3d20bf80041fdec8cb7d6d6f59ba279534cd4f041b8e6499a750921bd6c758",
+ "pre_pin": 26743000,
+ "prediction": "idle steps by floor(s*pooled_after//shares_after) - floor(s*pooled_before//shares_before); a flat idle at the due block with no vault transfer FALSIFIES idle=shares*rate",
+ "rate": 1.2532947327699124,
+ "rebase_period_blocks": 7146,
+ "recorded_utc": "2026-12-31T05:42:59Z",
+ "steth": "0xae7ab96520DE3A18E5e111B5EaAb095312D7fE84"
+}
