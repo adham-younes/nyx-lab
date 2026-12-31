@@ -50,6 +50,9 @@ AM_VAULT = "0xb8a451107a9f87fde481d4d686247d6e43ed715e"
 WITHDRAW_MANAGER = "0xad88f84c152f9a65f71472235f9e8f3f63abee79"
 PREREG = os.environ.get("PREREG_FILE", os.path.join(_here, "steth-rebase-prereg.json"))
 REBASE_PERIOD = 7146          # M-417, measured 26,735,941 -> 26,743,087
+# S121/M-430: the block interval is a random variable (timeElapsed == 86,400 s in 29/29 events,
+# block interval 7,141..7,190 over 29 intervals) -> the due block is a WINDOW, not a point.
+DUE_WINDOW = (26750228, 26750277)   # 26,743,087 + [7,141, 7,190]
 APR_BAND = (2.0, 3.5)         # S117 §2 pre-registered band
 
 
@@ -202,7 +205,12 @@ def cmd_check(blk=None):
         if idle_delta == 0:
             due = rec.get("due_block") or (rec["last_rebase_block"] + REBASE_PERIOD)
             print(f"\nVERDICT FLAT_CONSISTENT - no rebase in window, idle unchanged; due block ~{due} "
-                  f"(head {pin}, {due - pin if due else '?'} blocks away). Re-run at the due block.")
+                  f"(head {pin}, {due - pin if due else '?'} blocks away). Re-run at the due block.\n"
+                  f"  due block {due} is the MODE; the measured due WINDOW is "
+                  f"[{DUE_WINDOW[0]}, {DUE_WINDOW[1]}] (S121/M-430: 29 intervals, block spread 49), "
+                  f"i.e. {DUE_WINDOW[0] - pin if pin else '?'}..{DUE_WINDOW[1] - pin if pin else '?'} "
+                  f"blocks from this pin. Flat inside the window with zero TokenRebased is "
+                  f"FLAT_CONSISTENT, never 'late'.")
             return 0
         print(f"\nVERDICT FLOW_OR_BROKEN - idle stepped {idle_delta:+d} with NO TokenRebased in the "
               f"window -> a transfer or an unnamed writer; chase (rule 95/97).")

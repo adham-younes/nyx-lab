@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-31T01:2xZ (sandbox clock; order by file position)",
+ "updated": "2026-12-31T01:5xZ (sandbox clock; order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -482,7 +482,7 @@
    "at": "2026-12-30T06:0xZ"
   }
  },
- "next": "s94 - (a) THE ONLY LIVE FALSIFIER, one command: `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`; pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) in findings/harness/steth-rebase-prereg.json - DO NOT delete or re-record (rule 98). NEW at s93 (rule 103): the due block is a WINDOW, not a point - observed interval spread 7,141..7,152 blocks => window [26,750,228, 26,750,239], wall clock 2026-12-31T12:21:00Z..12:23:11Z, mode 26,750,233 @ 12:21:59Z (timeElapsed is 86,400 s in 8/8 events). FLAT with ZERO TokenRebased = FLAT_CONSISTENT (not late, not falsified); FALSIFIED still needs a TokenRebased with shares unchanged + idle bit-identical. If the window closes with no event, run steth-rebase-locate.py 26743087 <head> before any 'late' language. (b) per-tick watch + param + fee (re-bisect ONLY on a fee move; fee flat at 11,011,733,042,269,290 for six identical reads) + fee-edge + per-lane row at blockNumber-1 (rule 90). (c) authority probe next due s95 (s92 unchanged); crawler ONLY on a membership change. (d) rule 102 on every rc=1 sub-script. (e) freeze class stays CLOSED (S32 + S113); any NEW class must be NAMED first (structure S106, economics S108..S110, governance S112).",
+ "next": "s95 - (a) THE ONLY LIVE FALSIFIER, one command: `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`; pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) in findings/harness/steth-rebase-prereg.json (never re-record, rule 98). Due WINDOW corrected at s94 (S121/M-430): [26,750,228, 26,750,277] = 2026-12-31T12:19Z..12:31Z, mode 26,750,233 @12:21:59Z; head 26,747,096 => 3,132..3,181 blocks. FLAT_CONSISTENT until the window; FALSIFIED only if a TokenRebased EXISTS with shares unchanged + idle bit-identical; if the window closes with no event run steth-rebase-locate.py 26743087 <head> BEFORE any 'late' language. (b) per-tick watch+param+fee+fee-edge+per-lane at blockNumber-1 (re-bisect only on a fee move; fee flat for 7 identical reads); (c) authority probe DUE at s95; (d) freeze class CLOSED; any new class must be NAMED first.",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -4171,5 +4171,78 @@
   ],
   "verdict": "NOT PAYABLE; S28 stands",
   "raw": "findings/snapshots/s93-20261231T0123Z/ + findings/snapshots/watch-s93-20261231T0121Z/"
+ },
+ "s94_rebase_window_widened": {
+  "finding": "S121",
+  "measurements": [
+   "M-428",
+   "M-429",
+   "M-430",
+   "M-431",
+   "M-431b"
+  ],
+  "falsifier": "FLAT_CONSISTENT at check pins 26747055 and 26747096; shares/idle/rate/fee bit-identical to pre_pin 26746657; identity residual 0; 0 TokenRebased",
+  "cadence_30d": {
+   "span": [
+    26533000,
+    26747086
+   ],
+   "events": 30,
+   "intervals": 29,
+   "timeElapsed_set": [
+    86400
+   ],
+   "d_blocks": [
+    7141,
+    7190
+   ],
+   "block_spread": 49,
+   "d_seconds": [
+    86328,
+    86472
+   ],
+   "wall_jitter_s": 144,
+   "span_blocks": 207856,
+   "span_seconds": 2505600,
+   "mean_block_time_s": 12.0545,
+   "time_of_day_mode": "12:21:59Z (12 of 30)"
+  },
+  "m425_window_refuted": {
+   "old": [
+    26750228,
+    26750239
+   ],
+   "old_sample_intervals": 7,
+   "new": [
+    26750228,
+    26750277
+   ],
+   "new_sample_intervals": 29,
+   "upper_bound_shift_blocks": 38,
+   "wall_clock_utc": [
+    "2026-12-31T12:19Z",
+    "2026-12-31T12:31Z"
+   ],
+   "block_count_is_blocktime_integral": [
+    "7190*12.01836=86412",
+    "7141*12.09915=86400"
+   ]
+  },
+  "alarm_set": {
+   "watch": "0x19820b2 all six 0, pause rc=0 first try 76 rows/76 AGREE/24 paused",
+   "param": "0x19820b3 drift=0 new=0",
+   "fee": "11011733042269290 (7th identical read)",
+   "idle": "2225970955420390693 bit-identical",
+   "bound": "2250755676068630790",
+   "f_star_wad": "929155030584357349",
+   "live_fee_pp": 1.101173,
+   "distance_pp": 91.81433,
+   "lanes_pin": 26747063,
+   "lanes_modes": "identical to s89..s93",
+   "block_time_20k_s": 12.087
+  },
+  "trap": "bare urllib eth_blockNumber to drpc => HTTP 403; empty head => pin -1 => HTTP 400 (rule 106)",
+  "verdict": "NOT PAYABLE; S28 stands",
+  "raw": "findings/snapshots/s94-20261231T0141Z/"
  }
 }

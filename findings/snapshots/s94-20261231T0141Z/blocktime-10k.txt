@@ -1,0 +1,8 @@
+# head 26747086 utc 2026-12-31T01:47:47Z
+  span [26746086,26747086] blocks=1000 seconds=12060 mean_block_time=12.06000
+  span [26742086,26747086] blocks=5000 seconds=60384 mean_block_time=12.07680
+  span [26737086,26747086] blocks=10000 seconds=120912 mean_block_time=12.09120
+  span [26727086,26747086] blocks=20000 seconds=241740 mean_block_time=12.08700
+  last600 mean_block_time=12.04000
+  proj[20k] bt=12.08700s  blocks_to_window=3142..3153  eta 2026-12-31T12:20:44Z .. 2026-12-31T12:22:57Z
+  proj[600] bt=12.04000s  blocks_to_window=3142..3153  eta 2026-12-31T12:18:16Z .. 2026-12-31T12:20:29Z
