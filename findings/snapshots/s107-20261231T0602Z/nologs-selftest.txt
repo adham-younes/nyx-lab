@@ -1,0 +1,30 @@
+CMD: RPC=https://eth.drpc.org python3 findings/harness/rebase-detect-nologs.py selftest
+== control 1: positive span, must find the independently dated event 26,743,087
+# rebase-detect-nologs rpc=https://eth.drpc.org span=[26743000, 26743200]
+  26743000: deposited=505049 beaconValidators=505049 beaconBalance=9611325494689892000000000
+  26743200: deposited=505052 beaconValidators=505052 beaconBalance=9611910328826813000000000
+  d_beaconBalance = +584834136921000000000   d_validators = +3
+  legacy_oracle getLastCompletedReportDelta 26743000 = (9712033027760740633827249, 9750705483524764079948551, 86400)
+  legacy_oracle getLastCompletedReportDelta 26743200 = (9712033027760740633827249, 9750705483524764079948551, 86400)
+  first changed block = 26743087  (beaconBalance 9611325494689892000000000 -> 9611910328826813000000000, +584834136921000000000)
+VERDICT REBASE_DETECTED at 26743087 - beaconBalance stepped; no eth_getLogs used
+  expected 26743087, got 26743087 -> PASS
+
+== control 2: negative span (flow only), must stay silent
+# rebase-detect-nologs rpc=https://eth.drpc.org span=[26744000, 26745000]
+  26744000: deposited=505054 beaconValidators=505054 beaconBalance=9611910328826813000000000
+  26745000: deposited=505054 beaconValidators=505054 beaconBalance=9611910328826813000000000
+  d_beaconBalance = +0   d_validators = +0
+  legacy_oracle getLastCompletedReportDelta 26744000 = (9712033027760740633827249, 9750705483524764079948551, 86400)
+  legacy_oracle getLastCompletedReportDelta 26745000 = (9712033027760740633827249, 9750705483524764079948551, 86400)
+VERDICT NO_REBASE - beaconBalance bit-identical across the span
+  expected NO_REBASE, got None -> PASS
+
+== control 3: block-exactness around the event
+  26743086: deposited=505049 beaconValidators=505049 beaconBalance=9611325494689892000000000
+  26743087: deposited=505049 beaconValidators=505049 beaconBalance=9611910328826813000000000
+  26743088: deposited=505049 beaconValidators=505049 beaconBalance=9611910328826813000000000
+  26743089: deposited=505052 beaconValidators=505052 beaconBalance=9611910328826813000000000
+
+SELFTEST PASS
+rc=0

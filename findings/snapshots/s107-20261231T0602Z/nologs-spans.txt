@@ -1,0 +1,44 @@
+CMD: RPC=https://ethereum-rpc.publicnode.com python3 findings/harness/rebase-detect-nologs.py span 26743000 26743200   (second provider)
+Traceback (most recent call last):
+  File "/workspace/project/nyx-lab/findings/harness/rebase-detect-nologs.py", line 134, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/workspace/project/nyx-lab/findings/harness/rebase-detect-nologs.py", line 126, in main
+    return 0 if report(int(sys.argv[2]), int(sys.argv[3])) is None else 0
+                ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/project/nyx-lab/findings/harness/rebase-detect-nologs.py", line 79, in report
+    dep_lo, bev_lo, bal_lo = beacon_stat(lo)
+                             ~~~~~~~~~~~^^^^
+  File "/workspace/project/nyx-lab/findings/harness/rebase-detect-nologs.py", line 56, in beacon_stat
+    w = words(call(STETH, SEL_BEACON_STAT, block))
+              ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/project/nyx-lab/findings/harness/rebase-detect-nologs.py", line 43, in call
+    with urllib.request.urlopen(req, timeout=30) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: Forbidden
+rc=1
+
+CMD: RPC=https://eth.drpc.org python3 findings/harness/rebase-detect-nologs.py span 26746657 26748373   (pre_pin of armed falsifier 1 -> head 26748373)
+# rebase-detect-nologs rpc=https://eth.drpc.org span=[26746657, 26748373]
+  26746657: deposited=505054 beaconValidators=505054 beaconBalance=9611910328826813000000000
+  26748373: deposited=505054 beaconValidators=505054 beaconBalance=9611910328826813000000000
+  d_beaconBalance = +0   d_validators = +0
+  legacy_oracle getLastCompletedReportDelta 26746657 = (9712033027760740633827249, 9750705483524764079948551, 86400)
+  legacy_oracle getLastCompletedReportDelta 26748373 = (9712033027760740633827249, 9750705483524764079948551, 86400)
+VERDICT NO_REBASE - beaconBalance bit-identical across the span
+rc=0

@@ -1,0 +1,3 @@
+CMD: curl eth_call getBeaconStat on ethereum-rpc.publicnode.com at pins 26743086 / 26743087 (second provider)
+  publicnode pin 26743086  Archive requests require a personal token. Get one at: https://crypto.allnodes.com/publicnode
+  publicnode pin 26743087  Archive requests require a personal token. Get one at: https://crypto.allnodes.com/publicnode

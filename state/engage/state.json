@@ -4849,5 +4849,56 @@
   "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,984..2,033 from head 26,748,244, 12.0545 s/block",
   "authority_probe": "not due (s107, 3-tick cadence from s104)",
   "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "M-473_nologs_rebase_detector": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "kind": "OBSERVED",
+  "claim": "OBSERVED: Lido.getBeaconStat() 0xae2e3538 -> (depositedValidators, beaconValidators, beaconBalance); beaconBalance is written only by the oracle report, so it changes between two pins iff a report landed. New harness findings/harness/rebase-detect-nologs.py bisects the first changed block with eth_call only. Positive control [26743000,26743200] -> first changed block 26743087 = the block S117/S133 dated from TokenRebased (tx 0x0ddc621a..1d206ba), d_beaconBalance +584,834,136,921,000,000,000. Negative control [26744000,26745000] (flow span of S118/M-422) -> NO_REBASE, bit-identical. Confound separated: at 26743089 a deposit moves both validator counters +3 and leaves beaconBalance bit-identical. SELFTEST PASS rc=0. The due-tick verdict therefore no longer depends on eth_getLogs."
+ },
+ "M-474_legacy_oracle_delta_is_frozen": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "kind": "OBSERVED+INFERRED",
+  "claim": "OBSERVED: LegacyOracle 0x442af784..43fb getLastCompletedReportDelta() 0x534649c4 returns (9712033027760740633827249, 9750705483524764079948551, 86400) at pins 26600000, 26700000, 26740000, 26743000, 26743200 (across the known event 26743087), 26744000, 26745000, 26748356 - identical, i.e. frozen across 148k blocks. INFERRED: it is a stale field in this era and a detector built on it answers NO_REBASE on a real rebase (false negative on the one read that matters). Recorded as a TRAP, not used. The getter is well-formed and silent, so only a positive control that moves exposes it."
+ },
+ "M-475_pins_provider_independent_but_archive_is_not": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "kind": "OBSERVED",
+  "claim": "OBSERVED: at block 0x19825c4 (26,748,356) stETH.balanceOf(0xb8a4..715e) = 2225970955420390693 byte-identical from eth.drpc.org and ethereum-rpc.publicnode.com, and getBeaconStat() words are byte-identical at 0x19825c4 and head 0x19825d5 on both -> the flat read is not one provider's opinion. LIMIT measured: publicnode serves only the recent window; the same call at 26,743,086 returns 'Archive requests require a personal token'. Historical reproducibility still depends on drpc (calls) and mevblocker (logs), and mevblocker timed out on a plain block read this tick (multi-rpc-pin 2/3 ok, byte-equality PASS)."
+ },
+ "M-476_s107_tick": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "kind": "OBSERVED",
+  "claim": "OBSERVED s107: both armed falsifiers FLAT_CONSISTENT (20th flat read, wall clock 06:02:31Z, due window 12:21:47Z..12:23:11Z, 1,881..1,930 blocks away) with neither prereg re-recorded; alarm set green (WATCH 0x19825c5 all six 0, 24 paused / 52 not-paused of 76, WIRING GREEN, coverage 1.035286x/1.000000x/1.007650x/1.052683x, surplus 708.639481/898.585890); PARAM drift=0 new=0; fee 11,011,733,042,269,290 (19th identical read); f* 929,154,924,720,795,883 (92.915492%, 91.814319 pp below); per-lane at 26,748,356 identical modes (stETH X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,317,992 with idle 11,268,535,883 < mw; USDT 17,203,954,702; weETH 0/0/0); second clock MEASURED rc=0 (30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253,26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,869..1,918 from head 26,748,359); authority probe DUE and run - diff vs s104 empty except block number, role 902 sole member the EOA 0x6d3b..e6e6, delays 0, 9/28 gated, no membership change => crawler not run, next due s110. NOT PAYABLE; S28 stands."
+ },
+ "tick_s107": {
+  "at": "2026-12-31T06:1xZ",
+  "finding": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "head": 26748359,
+  "mode": "post_window_readonly",
+  "no_tx": true,
+  "falsifiers": {
+   "prereg1": "FLAT_CONSISTENT (20th flat read), head 26748347, due block 26750233, window [26750228,26750277], 1881..1930 away",
+   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748352], buckets bit-identical True, identity residual 0",
+   "wall_clock_at_start": "2026-12-31T06:02:31Z",
+   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
+   "blocks_to_window": [
+    1881,
+    1930
+   ],
+   "note": "early by 1,881..1,930 blocks; flat is the CORRECT reading, never evidence of absence"
+  },
+  "param": "PARAM 0x19825c5 | keys=75 drift=0 new=0",
+  "head_watch": "WATCH 0x19825c5 | all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s106",
+  "fee": "11,011,733,042,269,290 (19th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
+  "fstar": "929,154,924,720,795,883 (92.915492%); live 1.101173% = 91.814319 pp below; bound<mw (liquidity binds)",
+  "per_lane": "26,748,356: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC mw-payable 90,586,317,992 idle 11,268,535,883 < mw; USDT 17,203,954,702; weETH 0/0/0 - modes identical to s99..s106",
+  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,869..1,918 from head 26,748,359, 12.0545 s/block",
+  "authority_probe": "DUE and run at block 26,748,351: diff vs s104 empty except block number => role 902 membership unchanged (sole member EOA 0x6d3b..e6e6, delays 0), 9/28 gated, isTargetClosed 0, control 0xDeaDBeef [0,0] => no membership change, crawler not run; next due s110",
+  "new_instrument": "findings/harness/rebase-detect-nologs.py - getLogs-free rebase detector, SELFTEST PASS (positive 26743087 block-exact, negative flow span silent, deposit confound separated)",
+  "verdict": "NOT PAYABLE; S28 stands"
  }
 }

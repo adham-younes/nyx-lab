@@ -1,0 +1,27 @@
+CMD: NYX_RPCS=https://eth.drpc.org,https://rpc.mevblocker.io,https://ethereum-rpc.publicnode.com python3 findings/harness/multi-rpc-pin.py 26748356
+pin=0x19825c4  providers_ok=2/3
+  https://eth.drpc.org                       ok  f05aa686b1a3ed64
+  https://rpc.mevblocker.io                  FAIL The read operation timed out
+  https://ethereum-rpc.publicnode.com        ok  f05aa686b1a3ed64
+
+cross-provider byte-equality: PASS
+block 26748356 hash 0x42d1759e2f794733c52a0ae16763cf708b1c5ec1ad5ce1e44345c4d6220455c9 ts 1798697039
+
+pool                      supply                        lp                  rate   gap(lp-gross)   bound  trigger3
+stETH       26099860015917816652      30374125204789928879   1163765828102729969              -7      14  ok
+weETH         438684912160995870        486320372188819783   1108586957762390199               0       1  ok
+USDC     70196480103912275467038   92627886604726717683080   1319551727773374036            3094   35099  ok
+USDT     12839637170776289259984   17056591761555879086551   1328432535490769727           -2064    6420  ok
+
+pool         open swaps (cpf/npf/crf/nrf) — all zero => lp carries no swap liability
+stETH  0 / 0 / 0 / 0
+weETH  0 / 0 / 0 / 0
+USDC   0 / 0 / 0 / 0
+USDT   0 / 0 / 0 / 0
+
+pool               storage.getBalance() words [0..4]  lp-in-buckets
+stETH  [0, 0, 360000000000000000, 711770259375914196, 0]  not a raw bucket
+weETH                                 [0, 0, 0, 0, 0]  not a raw bucket
+USDC   [0, 0, 91357971575726717683080, 89316402963000000000000]  not a raw bucket
+USDT   [0, 0, 16872119761555879086551, 17019482702000000000000]  not a raw bucket
+rc=0
