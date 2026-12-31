@@ -1,0 +1,141 @@
+# open-swap-cursor-probe rpc=https://eth.drpc.org head=26747758 pins=[20000000, 22000000, 23500000, 24500000, 26500000, 26747758]
+
+## A. getLastSwapId() (lifetime) vs getLastOpenedSwap(0,0) (cursor)
+       pin | pool  |   lastSwapId | cursor |   next |   prev | openSwapTimestamp
+  20000000 | stETH |           76 |     72 |      0 |      0 | 1715066555
+  20000000 | weETH |            0 |      0 |      0 |      0 | 0
+  20000000 | USDC  |         1326 |   1325 |      0 |   1323 | 1715593547
+  20000000 | USDT  |          405 |      0 |      0 |      0 | 0
+  22000000 | stETH |          131 |    130 |      0 |      0 | 1739827643
+  22000000 | weETH |            0 |      0 |      0 |      0 | 0
+  22000000 | USDC  |         1354 |      0 |      0 |      0 | 0
+  22000000 | USDT  |          435 |      0 |      0 |      0 | 0
+  23500000 | stETH |          161 |    161 |      0 |      0 | 1758203555
+  23500000 | weETH |            0 |      0 |      0 |      0 | 0
+  23500000 | USDC  |         1371 |   1370 |      0 |      0 | 1758203531
+  23500000 | USDT  |          455 |      0 |      0 |      0 | 0
+  24500000 | stETH |          169 |      0 |      0 |      0 | 0
+  24500000 | weETH |            0 |      0 |      0 |      0 | 0
+  24500000 | USDC  |         1378 |      0 |      0 |      0 | 0
+  24500000 | USDT  |          463 |      0 |      0 |      0 | 0
+  26500000 | stETH |          172 |      0 |      0 |      0 | 0
+  26500000 | weETH |            0 |      0 |      0 |      0 | 0
+  26500000 | USDC  |         1378 |      0 |      0 |      0 | 0
+  26500000 | USDT  |          463 |      0 |      0 |      0 | 0
+  26747758 | stETH |          172 |      0 |      0 |      0 | 0
+  26747758 | weETH |            0 |      0 |      0 |      0 | 0
+  26747758 | USDC  |         1378 |      0 |      0 |      0 | 0
+  26747758 | USDT  |          463 |      0 |      0 |      0 | 0
+
+## B. getSwap(0, id) for the id the cursor pointed at (state trajectory)
+
+stETH proxy=0x08a8Ec037DF2e54194B397cd7c761631440197c6 following swap id=161
+    20000000 id=0      buyer=0x0000000000000000000000000000000000000000 openTs=0 state=0 notional=0 cursor_here=72
+    22000000 id=0      buyer=0x0000000000000000000000000000000000000000 openTs=0 state=0 notional=0 cursor_here=130
+    23500000 id=161    buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203555 state=1 notional=600000000000000000000 cursor_here=161
+    24500000 id=161    buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203555 state=0 notional=600000000000000000000 cursor_here=0
+    26500000 id=161    buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203555 state=0 notional=600000000000000000000 cursor_here=0
+    26747758 id=161    buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203555 state=0 notional=600000000000000000000 cursor_here=0
+  getSwapsPayFixed(0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35,0,10) @23500000 totalCount=1 rows=1 [id=161 state=1]
+
+weETH: no non-zero cursor at any pin -> nothing to follow
+
+USDC proxy=0xB3d1c1aB4D30800162da40eb18B3024154924bA5 following swap id=1370
+    20000000 id=0      buyer=0x0000000000000000000000000000000000000000 openTs=0 state=0 notional=0 cursor_here=1325
+    22000000 id=0      buyer=0x0000000000000000000000000000000000000000 openTs=0 state=0 notional=0 cursor_here=0
+    23500000 id=1370   buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203531 state=1 notional=1026803411664447403338750 cursor_here=1370
+    24500000 id=1370   buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203531 state=0 notional=1026803411664447403338750 cursor_here=0
+    26500000 id=1370   buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203531 state=0 notional=1026803411664447403338750 cursor_here=0
+    26747758 id=1370   buyer=0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 openTs=1758203531 state=0 notional=1026803411664447403338750 cursor_here=0
+  getSwapsPayFixed(0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35,0,10) @23500000 totalCount=1 rows=1 [id=1370 state=1]
+
+USDT: no non-zero cursor at any pin -> nothing to follow
+
+## D. getLastOpenedSwap sweep over tenor x direction at the era pins
+       pin | pool  | (0,0) | (0,1) | (1,0) | (1,1) | (2,0) | (2,1) | (3,0) | (3,1) | (4,0) | (4,1) | (5,0) | (5,1)
+  20000000 | stETH |    72 |    76 |    75 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  20000000 | weETH |     0 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  20000000 | USDC  |  1325 |  1324 |  1319 |     0 |  1326 |  1321 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  20000000 | USDT  |     0 |   405 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  22000000 | stETH |   130 |   131 |     0 |     0 |     0 |   127 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  22000000 | weETH |     0 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  22000000 | USDC  |     0 |  1354 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  22000000 | USDT  |     0 |   435 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  23500000 | stETH |   161 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  23500000 | weETH |     0 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  23500000 | USDC  |  1370 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  23500000 | USDT  |     0 |   455 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  24500000 | stETH |     0 |   169 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  24500000 | weETH |     0 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  24500000 | USDC  |     0 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+  24500000 | USDT  |     0 |     0 |     0 |     0 |     0 |     0 |   ERR |   ERR |   ERR |   ERR |   ERR |   ERR
+
+## E. witness: state of the last three ids ISSUED vs the bucket that names them
+
+stETH @20000000 lastSwapId=76 bucket_cursors=72:(0,0), 75:(1,0), 76:(0,1)
+  swap    74: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id74 state=1 buyer=0xfd9f45f1 openTs=1716454199
+  swap    75: dir0=id75 state=1 buyer=0x96900ee6 openTs=1716454307 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap    76: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id76 state=1 buyer=0x5150effc openTs=1716454391
+
+weETH @20000000 lastSwapId=0 (no swap ever issued)
+
+USDC @20000000 lastSwapId=1326 bucket_cursors=1319:(1,0), 1321:(2,1), 1324:(0,1), 1325:(0,0), 1326:(2,0)
+  swap  1324: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id1324 state=1 buyer=0x8f3c386d openTs=1715353067
+  swap  1325: dir0=id1325 state=1 buyer=0x8f3c386d openTs=1715593547 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap  1326: dir0=id1326 state=1 buyer=0x8f3c386d openTs=1715807543 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+
+USDT @20000000 lastSwapId=405 bucket_cursors=405:(0,1)
+  swap   403: dir0=id403 state=0 buyer=0x5150effc openTs=1713028715 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap   404: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id404 state=0 buyer=0x0b5e27c0 openTs=1714845383
+  swap   405: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id405 state=1 buyer=0xe387a573 openTs=1715353103
+
+stETH @22000000 lastSwapId=131 bucket_cursors=127:(2,1), 130:(0,0), 131:(0,1)
+  swap   129: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id129 state=1 buyer=0x5150effc openTs=1739186819
+  swap   130: dir0=id130 state=1 buyer=0xfd9f45f1 openTs=1739827643 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap   131: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id131 state=1 buyer=0xfd9f45f1 openTs=1741213451
+
+weETH @22000000 lastSwapId=0 (no swap ever issued)
+
+USDC @22000000 lastSwapId=1354 bucket_cursors=1354:(0,1)
+  swap  1352: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id1352 state=1 buyer=0x742b2785 openTs=1740771143
+  swap  1353: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id1353 state=1 buyer=0x742b2785 openTs=1740799523
+  swap  1354: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id1354 state=1 buyer=0x742b2785 openTs=1741043003
+
+USDT @22000000 lastSwapId=435 bucket_cursors=435:(0,1)
+  swap   433: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id433 state=1 buyer=0x742b2785 openTs=1739486663
+  swap   434: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id434 state=1 buyer=0x742b2785 openTs=1739549951
+  swap   435: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id435 state=1 buyer=0x742b2785 openTs=1740694187
+
+stETH @23500000 lastSwapId=161 bucket_cursors=161:(0,0)
+  swap   159: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id159 state=0 buyer=0x96900ee6 openTs=1756897871
+  swap   160: dir0=id160 state=0 buyer=0x5150effc openTs=1756898555 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap   161: dir0=id161 state=1 buyer=0xfd9f45f1 openTs=1758203555 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+
+weETH @23500000 lastSwapId=0 (no swap ever issued)
+
+USDC @23500000 lastSwapId=1371 bucket_cursors=1370:(0,0)
+  swap  1369: dir0=id1369 state=0 buyer=0x96900ee6 openTs=1756897235 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap  1370: dir0=id1370 state=1 buyer=0xfd9f45f1 openTs=1758203531 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap  1371: dir0=id1371 state=0 buyer=0x4dfeb300 openTs=1758295199 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+
+USDT @23500000 lastSwapId=455 bucket_cursors=455:(0,1)
+  swap   453: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id453 state=0 buyer=0xfd9f45f1 openTs=1756212311
+  swap   454: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id454 state=0 buyer=0x96900ee6 openTs=1756212779
+  swap   455: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id455 state=1 buyer=0xfd9f45f1 openTs=1758203483
+
+stETH @24500000 lastSwapId=169 bucket_cursors=169:(0,1)
+  swap   167: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id167 state=0 buyer=0x96900ee6 openTs=1763972027
+  swap   168: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id168 state=0 buyer=0x5150effc openTs=1763974139
+  swap   169: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id169 state=1 buyer=0xfd9f45f1 openTs=1770376247
+
+weETH @24500000 lastSwapId=0 (no swap ever issued)
+
+USDC @24500000 lastSwapId=1378 bucket_cursors=none
+  swap  1376: dir0=id1376 state=0 buyer=0xfd9f45f1 openTs=1765313723 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap  1377: dir0=id1377 state=0 buyer=0xfd9f45f1 openTs=1766497919 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap  1378: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id1378 state=0 buyer=0xfd9f45f1 openTs=1768465271
+
+USDT @24500000 lastSwapId=463 bucket_cursors=none
+  swap   461: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id461 state=0 buyer=0xfd9f45f1 openTs=1765182287
+  swap   462: dir0=id462 state=0 buyer=0xfd9f45f1 openTs=1765313735 | dir1=id0 state=0 buyer=0x00000000 openTs=0
+  swap   463: dir0=id0 state=0 buyer=0x00000000 openTs=0 | dir1=id463 state=0 buyer=0xfd9f45f1 openTs=1765813523

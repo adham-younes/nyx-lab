@@ -1,0 +1,25 @@
+# tenor/direction of every id near the cursors, at the same pin (rule 122: name the bucket)
+
+stETH @20000000
+  id=   72 dirArg=0 -> id=72 tenor=0 direction=0 state=1 openTs=1715066555 notional=1000000000000000000000
+  id=   73 dirArg=1 -> id=73 tenor=0 direction=1 state=1 openTs=1715807507 notional=250000000000000000000
+  id=   74 dirArg=1 -> id=74 tenor=0 direction=1 state=1 openTs=1716454199 notional=750000000000000000000
+  id=   75 dirArg=0 -> id=75 tenor=1 direction=0 state=1 openTs=1716454307 notional=250000000000000000000
+  id=   76 dirArg=1 -> id=76 tenor=0 direction=1 state=1 openTs=1716454391 notional=500000000000000000000
+
+USDC @20000000
+  id= 1319 dirArg=0 -> id=1319 tenor=1 direction=- state=1 openTs=1713860603 notional=276578383135933934601624
+  id= 1320 dirArg=1 -> id=1320 tenor=0 direction=- state=0 openTs=1714377011 notional=84620144374829746627350
+  id= 1321 dirArg=1 -> id=1321 tenor=2 direction=- state=1 openTs=1714992899 notional=465009018157363819702500
+  id= 1322 dirArg=1 -> id=1322 tenor=0 direction=- state=1 openTs=1714995155 notional=79207783982566058261250
+  id= 1323 dirArg=0 -> id=1323 tenor=0 direction=- state=1 openTs=1715353007 notional=320162966494143285073200
+  id= 1324 dirArg=1 -> id=1324 tenor=0 direction=- state=1 openTs=1715353067 notional=158660579155853025588450
+  id= 1325 dirArg=0 -> id=1325 tenor=0 direction=- state=1 openTs=1715593547 notional=524999999955053118819450
+  id= 1326 dirArg=0 -> id=1326 tenor=2 direction=- state=1 openTs=1715807543 notional=294717640717588512111064
+
+stETH @22000000
+  id=  127 dirArg=1 -> id=127 tenor=2 direction=1 state=1 openTs=1738663607 notional=265135489907479136100
+  id=  128 dirArg=1 -> id=128 tenor=0 direction=1 state=1 openTs=1739186735 notional=1373573963458662279000
+  id=  129 dirArg=1 -> id=129 tenor=0 direction=1 state=1 openTs=1739186819 notional=500000000000000000000
+  id=  130 dirArg=0 -> id=130 tenor=0 direction=0 state=1 openTs=1739827643 notional=300000000000000000000
+  id=  131 dirArg=1 -> id=131 tenor=0 direction=1 state=1 openTs=1741213451 notional=899999999999999999000

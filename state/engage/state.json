@@ -193,6 +193,40 @@
    "122 a monotonic name is not a monotonic quantity"
   ]
  },
+ "M-453_lifetime_counter_vs_cursor": {
+  "artifact": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "getLastSwapId() is the monotone lifetime counter and getLastOpenedSwap is not: stETH 76/131/161/169/172/172 vs cursor(0,0) 72/130/161/0/0/0; USDC 1326/1354/1371/1378/1378/1378 vs 1325/0/1370/0/0/0; USDT 405/435/455/463/463/463 vs 0 in every bucket probed; weETH lastSwapId=0 at every pin incl. head. tenor in {0,1,2} answers, tenor in {3,4,255} REVERTS with empty returndata => the bucket key space is exactly 3 tenors x 2 directions = 6, all six probed => S127 named UNKNOWN closed (a 0 is a bucket fact).",
+  "harness": "findings/harness/open-swap-cursor-probe.py",
+  "kind": "OBSERVED"
+ },
+ "M-454_cursor_is_highest_open_in_its_bucket": {
+  "artifact": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "cell-by-cell reconstruction at three pins using getSwap tenor/direction/state: USDC@20,000,000 explains all six buckets (1319->(1,0), 1321->(2,1), 1324->(0,1), 1325->(0,0), 1326->(2,0), (1,1)=0) with 1320 state=0 correctly absent; stETH@20,000,000 (72->(0,0), 76 highest of {73,74,76}->(0,1), 75->(1,0)); stETH@22,000,000 (130->(0,0), 131 highest of {128,129,131}->(0,1), 127->(2,1)). 18 bucket cells, 0 contradictions.",
+  "kind": "OBSERVED"
+ },
+ "M-455_counter_and_cursor_disagree_by_a_closed_swap": {
+  "artifact": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "USDC@23,500,000: lastSwapId=1371 (buyer 0x4dfeb300.., openTs 1758295199, state=0) while cursor(0,0)=1370 (buyer 0xfd9f45f1.., openTs 1758203531, state=1) - the last id ever ISSUED is closed and the cursor names a lower open one. Replicated on stETH@23.5M (161 open, 159/160 state 0) and USDT@23.5M (455 open in (0,1)). At 24.5M no bucket names any of 1376/1377/1378 or 461/462/463 (all state 0) while the counter reads 1378/463. Account path control: getSwapsPayFixed(0xfd9f45f1..,0,10)@23.5M => totalCount=1, id=161 state=1 (stETH) / id=1370 state=1 (USDC).",
+  "kind": "OBSERVED"
+ },
+ "M-456_ledger_is_a_per_bucket_doubly_linked_list": {
+  "artifact": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "USDC@20,000,000 getLastOpenedSwap(0,0) node = {swapId 1325, nextSwapId 0, previousSwapId 1323, openSwapTimestamp 1715593547}; 1323 is the previous OPEN swap in the SAME bucket while 1324 (higher id, open) belongs to direction 1 and is skipped => one doubly linked list per (tenor,direction), nextSwapId=0 on the returned tail. openSwapTimestamp on the node equals the swap record openTimestamp in every node cross-checked.",
+  "kind": "OBSERVED"
+ },
+ "M-457_getSwap_has_two_deployed_layouts": {
+  "artifact": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "stETH returns AmmTypesBaseV1.Swap (12 words, carries direction) and USDC/USDT return AmmTypes.Swap (11 words, no direction, 352 bytes). Decoding with the 12-word layout reported USDC/USDT as undecodable, which reads like UNMEASURED but is a decoder bug; key the decoder off returndata length. The IporTypes.SwapState ordinal is NOT asserted (only two values 0/1 observed; the finding rests on the correlation, not on \"1 = OPEN\").",
+  "kind": "OBSERVED",
+  "method_rules": [
+   123
+  ]
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -1052,6 +1086,13 @@
   "raw": "findings/snapshots/fee-attrib-20261226T0504Z/{fee-attrib-v1,fee-attrib-v2}.txt",
   "resid_quantum": "25 tokens, 16/16, max dev 7.22 asset wei"
  },
+ "h100_status": {
+  "artifact": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "H-100 CONFIRMED: getLastOpenedSwap(tenor,direction) is a per-bucket cursor over the open-swap linked list. The falsifier (a cursor naming a state-0 swap) is absent in 18/18 reconstructed bucket cells and 12/12 pool-pin witness rows.",
+  "kind": "CONFIRMED",
+  "payable": false
+ },
  "impl_code_baseline_26718543": {
   "note": "first measurement of code identity at the pinned impl addresses (dimension x); compare on every later tick",
   "router": [
@@ -1419,7 +1460,7 @@
   "42. to separate a STOCK from a FLOW, use a zero-event window and show the flow quantity moving while the stock does not (S93/M-333)"
  ],
  "mode": "post_window_readonly",
- "next": "s101 - (a) the two armed falsifiers in wall clock (event due on chain 2026-12-31T12:21:47Z..12:23:11Z): `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check` and `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`; absence before the window is FLAT_CONSISTENT; do not re-record either prereg (rule 98); if the wall window closes with no event run steth-rebase-locate.py 26743087 <head> BEFORE any 'late' language. (b) second clock `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/lido-oracle-clock.py` - UNMEASURED at s100, so it is the first duty of s101. (c) authority probe due s101 (3-tick cadence). (d) per-lane bound row `fee-edge-four-pool.py <blockNumber-1>` (rule 90), not run at s100. (e) H-100 falsifier is available but costs its own tick (SwapOpened log scan 22.0M..23.5M ~170 chunks at LOG_RPC=mevblocker). (f) freeze class CLOSED; AM fee family CLOSED; S126 closed the last open UNKNOWN; no unnamed state-changing entry point exists (S127/M-450), so a new class must be NAMED from a property that SPANS functions. NOT PAYABLE; S28 stands.",
+ "next": "s102 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107). (a) TWO ARMED FALSIFIERS ON THE SAME EVENT. The event is due on chain 2026-12-31T12:21:47Z..12:23:11Z (reportTimestamp 1798718411 = 12:00:11Z; oracle block window [26,750,253, 26,750,261] at s101, frozen DUE_WINDOW [26,750,228, 26,750,277]): 1) `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check` -> FLAT_CONSISTENT (before the window) / CONFIRMED / FALSIFIED / FLOW_OR_BROKEN; pre_pin 26,746,657 (hash 0x509921cb..) - DO NOT re-record (rule 98); s101 = 14th flat read. 2) `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check` -> MARGIN_GREW / BUCKET_STEP / FLOAT_MISMATCH / MARGIN_FELL / MW_STEP_OUT_OF_BAND; pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record; s101 flat, buckets bit-identical. Absence before 12:21:47Z is FLAT_CONSISTENT (rule 108); if the wall window closes with no event run `RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/steth-rebase-locate.py 26743087 <head>` BEFORE any \"late\" language. (b) second clock (unchanged at s101): `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/lido-oracle-clock.py` - bound it with timeout (rule 102); alarm if report_ts stops being 12:00:11Z. (c) authority probe NOT due until s104 (green s98, byte-identical s101). (d) per-lane row `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-four-pool.py [blockNumber-1]` (rule 90); s101 baseline (26,747,762): stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,523,509; USDT 17,203,993,725; weETH 0/0/0. (e) per-tick alarm set (all green at s101): standing-watch, param-watch, fee-update-watch, fee-edge-threshold. (f) freeze class CLOSED; AM FEE FAMILY CLOSED; H-100 CONFIRMED and CLOSED (S128/M-453..M-457). **NO OPEN HYPOTHESIS AND NO OPEN UNKNOWN REMAIN ON THE FUNCTION-LEVEL SURFACE** (S127 named it exhausted, S128 closed the last two items). A new class must SPAN functions and be NAMED first. --- command reference (unchanged): (1) `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`; (2) param-watch.py; (3) fee-update-watch.py; (4) fee-edge-threshold.py; (5) fee-edge-four-pool.py [pin]; (6) am-rebase-legs.py [event_block] (rule 112); (7) am-vault-fee-drag.py [head] [--n 8]; (8) steth-rebase-locate.py <lo> <hi>; (9) rebase-share-deficit-decode.py one <block> | scan <lo> <hi> 9000; (10) coverage-matrix.py and legacy-swap-ledger-probe.py [head|<pin>]; (11) NEW open-swap-cursor-probe.py (getLastSwapId vs getLastOpenedSwap vs getSwap, per-bucket). OPEN SURFACES LEFT: (a) the armed falsifiers + the alarm set; (b) LOW weETH bucket-word invariant watch (PINS=a,b,c python3 findings/harness/weeth-bucket-word-watch.py); (c) any new class must be NAMED first and must SPAN functions. Do NOT re-open: S128/M-453..M-457, S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28. (12) method rules in force: see the METHOD RULES block in decisions.md (now 1..123); 121 (never call an implementation to read state), 122 (a monotonic name is not a monotonic quantity), 123 (decode by returndata shape, not by an assumed build - the same name has two deployed layouts) are new at s100/s101.",
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "rpc_capability_update_20261226T0355Z": {
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction",
@@ -1469,6 +1510,56 @@
   "second_clock_note": "first attempt hung and is not evidence (rule 102); the bounded retry reproduced the s99 table exactly",
   "snapshot": "findings/snapshots/s100-20261231T0341Z",
   "watch": "WATCH 0x19822ff | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0"
+ },
+ "s101_tick": {
+  "at": "2026-12-31T04:2xZ",
+  "authority_probe": "DUE and run: byte-identical to s98 except header block (26747762 vs 26747460) => no role/delay/setter change",
+  "fee": "11011733042269290 (13th identical read)",
+  "fee_edge_distance_pp": "91.814324",
+  "fee_edge_fstar": "929154973002383021 (92.915497%)",
+  "finding": "findings/S128-OPEN-SWAP-CURSOR-CONFIRMED.md",
+  "head": 26747758,
+  "mode": "post_window_readonly",
+  "no_tx": true,
+  "param": "0x1982373 keys=75 drift=0 new=0",
+  "payable": false,
+  "per_lane": {
+   "USDC": "mw-payable 90586523509",
+   "USDT": "17203993725",
+   "stETH": "liquidity-bound X_obs 2250755676068630790 residual 0",
+   "weETH": "0/0/0"
+  },
+  "per_lane_pin": 26747762,
+  "prereg1": "FLAT_CONSISTENT (14th flat read; no rebase in (26746657, 26747761]; due block ~26750233)",
+  "prereg2": "FLAT_CONSISTENT (no rebase in (26747262, 26747762]; buckets bit-identical, identity residual 0)",
+  "second_clock": {
+   "blocks_to_window": [
+    2463,
+    2512
+   ],
+   "d_report_ts": [
+    86400
+   ],
+   "events": 30,
+   "frozen_due_window": [
+    26750228,
+    26750277
+   ],
+   "head": 26747765,
+   "latency_band": [
+    1296,
+    1380
+   ],
+   "oracle_window": [
+    26750253,
+    26750261
+   ],
+   "overlap": true,
+   "report_tod": "12:00:11Z"
+  },
+  "snapshot": "findings/snapshots/s101-20261231T0403Z",
+  "tick": "s101",
+  "watch": "0x198236a all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN"
  },
  "s40_rebase_vs_flow": {
   "M-207_rebase_not_flow": {
@@ -4483,7 +4574,7 @@
    }
   }
  },
- "updated": "2026-12-31T03:44:03.583254+00:00",
+ "updated": "2026-12-31T04:2xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
