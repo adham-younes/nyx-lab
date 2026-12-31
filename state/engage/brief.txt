@@ -2,7 +2,26 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s89 - tick s88 (S115/M-410..M-411) measured the per-lane instant bound at THREE pins
+next      : s90 - tick s89 (S116/M-412..M-415) BROKE THE BASELINE IN TWO PLACES: the withdraw fee stepped
+            FOUR times in 1,190 blocks (26,745,246 -> 11,424,147,653,813,550; 26,745,849 -> 11,072,828,175,384,140;
+            26,746,140 -> 11,431,726,081,318,150; 26,746,436 -> 11,011,733,042,269,290 = 1.101173 %), every step
+            from the sole role-902 EOA 0x6d3be3f8..e6e6 / selector 0xdaf635de / event WithdrawFeeUpdated, status 1,
+            arg = the new fee; and stETH idle MOVED for the first time since s65 (2,251,443,348,425,784,830 ->
+            2,225,970,955,420,390,693, -0.025472393005394137 stETH) with both flows dated (in +44,223,585,748,352
+            from wstETH inside vault.execute at 26,744,303; out -25,658,987,420,756,389 to 0xf9039d4f.. "Solid ETH"
+            at 26,744,468) and a +142,370,829,613,899-wei residual INFERRED as Lido rebase (+0.006325 %/22 h).
+            At the NEW idle + NEW fee the S94 identity holds wei-exactly: X_obs = ceil(idle/(1-fee)) =
+            2,250,755,676,068,630,790, residual 0, +1 -> BALANCE_EXCEEDED => rule 91 confirmed POSITIVELY (first
+            test with idle as the free variable). The USDC lane FLIPPED wall-closed -> mw-payable, dated
+            last-closed 26,742,180 / first-open 26,742,181 and attributed to a vault.execute (0xbaae8abf) from the
+            ops EOA. NOT PAYABLE; S28 stands. Param baseline RE-TAKEN at 26,746,582 (0x1981ed6).
+            Priority for s90: (a) the s89 REBASE PREDICTION - read stETH idle after ~7,200 blocks with no vault
+            transfer and check +0.0063 %; if flat, the 142,370,829,613,899-wei residual is a mis-accounted fuse
+            credit and must be chased; (b) the fee is moving OFTEN - re-bisect the stETH bound on every fee move
+            and attribute each step; (c) authority probe (last s88, unchanged); (d) per-lane row: quote the
+            per-lane lines, never the `# TABLE` row (harness defect recorded in S116 §4).
+            --- superseded detail below (still the command reference) ---
+            tick s88 (S115/M-410..M-411) measured the per-lane instant bound at THREE pins
             (26,740,100 / 26,741,102 / 26,741,204) and closed the s87 authority UNKNOWN:
             the ceiling is a function of `idle`, NOT of NAV. stETH X_obs = ceil(idle/(1-fee)) =
             2,276,097,937,558,129,049 residual 0 at all three pins (pins 3-5 of the S94 identity) with
@@ -60,12 +79,24 @@ next      : s89 - tick s88 (S115/M-410..M-411) measured the per-lane instant bou
                 s85 addendum M-406..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395,
                 S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103,
                 S102, S101, S100, S99, S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
-            (9) method rules in force: see the METHOD RULES block in decisions.md (now 1..91); rule 90 (the
+            (9) method rules in force: see the METHOD RULES block in decisions.md (now 1..94); rule 90 (the
                 eth_call archive head lags eth_blockNumber and it moves) and rule 91 (a ceiling that is a
-                function of `idle` is invariant to NAV timing) are new at s88. Still binding: rule 81 (an
+                function of `idle` is invariant to NAV timing) are new at s88; rules 92-94 (an idle epoch is
+                not a property; a plateau is not a constant; read the failure MODE, not the number) are new at
+                s89. Still binding: rule 81 (an
                 address from a note is not an address until it round-trips, 42 chars), rule 86 (an int
                 formatted through a float is not the value), rule 87 (never quote the float-formatted margin).
-updated   : tick s88 2026-12-30T06:0xZ (sandbox clock; order by file position). s88 = GREEN ALARM SET +
+updated   : tick s89 2026-12-31T00:0xZ (sandbox clock; order by file position). s89 = TWO BASELINE BREAKS +
+            TWO MEASUREMENTS (S116/M-412..M-415). (1) WATCH 0x1981ec6 | all six terms 0; 24/52 of 76, 0
+            DISAGREE; WIRING GREEN; USDC/USDT surpluses unchanged to the wei. (2) PARAM drift=1 = the fee
+            (explained; baseline RE-TAKEN at 26,746,582 / 0x1981ed6). (3) fee stepped FOUR times in 1,190
+            blocks (M-412), all dated and attributed to the role-902 EOA. (4) stETH idle moved for the first
+            time (M-413), both flows dated. (5) the S94 identity re-confirmed wei-exactly at the NEW idle and
+            NEW fee, residual 0 (M-414) => rule 91 confirmed positively. (6) the USDC lane flipped
+            wall-closed -> mw-payable, dated 26,742,181 and attributed to vault.execute (M-415). (7) f* =
+            92.915507 %, live fee 1.101173 % (91.814334 pp below). NOT PAYABLE; S28 stands.
+            Raw: findings/snapshots/watch-s89-20261231T0002Z/, findings/snapshots/s89-20261231T0002Z/.
+prior0    : tick s88 2026-12-30T06:0xZ (sandbox clock; order by file position). s88 = GREEN ALARM SET +
             TWO MEASUREMENTS (S115/M-410..M-411). (1) WATCH 0x19809d1 | all six terms 0; 24/52 of 76, 0
             DISAGREE; WIRING GREEN. (2) PARAM 0x19809d1 drift=0 new=0. (3) fee plateau (6th identical read).
             (4) f* 92.832912 %, live fee 1.083195 % (91.749717 pp below). (5) per-lane row + three-pin run:

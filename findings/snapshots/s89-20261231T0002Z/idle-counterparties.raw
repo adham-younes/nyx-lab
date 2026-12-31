@@ -1,0 +1,7 @@
+0x586d0bce566abcd4081818c32c216510985211c6 codesize 8551
+    name() err eth_call: {'code': 3, 'message': 'execution reverted', 'data
+    symbol() err eth_call: {'code': 3, 'message': 'execution reverted', 'data
+0xf9039d4f49686f34936b6937d13bbbe413f910c4 codesize 7706
+    name() = Solid ETH
+    symbol() = soETH
+0x6f3334ec6355ed6f70100cd1cd6736505cd0f9b5 codesize 0
