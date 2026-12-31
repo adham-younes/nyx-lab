@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-31T00:0xZ (sandbox clock; order by file position)",
+ "updated": "2026-12-31T00:2xZ (sandbox clock; order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -3960,5 +3960,60 @@
    "94: an alarm defined as 'a change in a lane's failure mode' must read the failure MODE, not the number - USDC X_obs rose for the opposite reason than at s88 (mw-payable vs idle+1,485)"
   ],
   "verdict": "no payable candidate; S28 verdict unchanged (operator-tuned fee + operator-managed idle; the ceiling moved with idle exactly as the identity predicts, and no party can withdraw above fair value)"
+ },
+ "s90_steth_rebase_dated_and_residual_closed": {
+  "tick": "s90",
+  "stage": "post_window_readonly",
+  "head_hex": "0x1981f22",
+  "head_block": 26746658,
+  "rpc": "https://eth.drpc.org (pins/logs also https://rpc.mevblocker.io — wide getLogs + archive eth_call; publicnode requires a token for archive)",
+  "finding": "findings/S117-STETH-IDLE-REBASE-DATED-RESIDUAL-CLOSED.md",
+  "harness_new": [
+   "findings/harness/steth-rebase-locate.py"
+  ],
+  "harness": [
+   "findings/harness/standing-watch.sh",
+   "findings/harness/param-watch.py",
+   "findings/harness/fee-update-watch.py",
+   "findings/harness/fee-edge-threshold.py",
+   "findings/harness/fee-edge-four-pool.py",
+   "findings/harness/withdraw-manager-authority.py"
+  ],
+  "raw": [
+   "findings/snapshots/watch-s90-20261231T0021Z/",
+   "findings/snapshots/s90-20261231T0021Z/"
+  ],
+  "watch": "WATCH 0x1981f22 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+  "watch_detail": "24 paused / 52 not-paused of 76, 0 DISAGREE, WIRING GREEN; stETH 1.035286x, weETH 1.000000x, USDC surplus 708.639481 / USDT 898.585890 (unchanged to the wei)",
+  "param": "PARAM 0x1981f6e | keys=75 drift=0 new=0",
+  "fee": {
+   "fee": "11011733042269290",
+   "idle": "2225970955420390693",
+   "bound": "2250755676068630790",
+   "note": "UNCHANGED since the 26,746,436 step => no re-bisect; idle bit-identical to s89"
+  },
+  "fee_edge": {
+   "f_star_wad": "929155058647448552",
+   "f_star_pct": 92.915506,
+   "live_fee_pct": 1.101173,
+   "distance_pp": 91.814333,
+   "alarm": false
+  },
+  "lanes": {
+   "stETH": "X_obs = model = 2250755676068630790, residual 0, +1 reverts BALANCE_EXCEEDED (liquidity binds)",
+   "weETH": "idle = mw = X_obs = 0",
+   "USDC": "mw-payable, X_obs = mw = 90586884197 (same mode as s89; 4,545 blocks since the 26,742,181 flip)",
+   "USDT": "mw-payable, X_obs = mw = 17204062211"
+  },
+  "authority": "UNCHANGED from s88/s86/S112: manager 8872 B, no EIP-1967 slots, authority()=0xa3281cd6..7238 (18539 B), role 902 admin 100 / guardian 2 / grantDelay 0, canCall+hasRole [1,0] for setter EOA 0x6d3be3f8..e6e6 ONLY, 9 of 28 PUSH4 gated => crawler NOT run",
+  "M-416": "OBSERVED wei-exact: the s89 residual +142,370,829,613,899 wei is the Lido TokenRebased at block 26,743,087 (tx 0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba, timeElapsed 86,400) on a CONSTANT vault share count 1,796,419,700,456,140,442: rate 1.253294732769912434 -> 1.253373985312944416 (+0.006323535953645 %) and floor(shares*totalPooled//totalShares) steps 2,251,443,348,425,784,830 -> 2,251,585,719,255,398,729 = +142,370,829,613,899 exactly. Full idle step -25,472,393,005,394,137 = rebase +142,370,829,613,899 + in 44,223,585,748,351 (log 44,223,585,748,352) - out 25,658,987,420,756,387 (log 25,658,987,420,756,388), residual 0. S116 §2 falsifier RESOLVED as CONFIRMED",
+  "M-417": "OBSERVED: rebase period 7,146 blocks / 86,400 s exactly (26,735,941 -> 26,743,087; both timeElapsed=86,400); the stETH idle has exactly THREE dated writers (in-transfer, out-transfer, TokenRebased) and no fourth; a flat idle is bounded by one rebase period (~23.8 h) which is why the s65..s88 flat epoch was legal (it began after 26,735,941: 1,796,419,700,456,140,442 * 1.253294732769912434 = the recorded idle). Next rebase due ~26,750,233 with idle step ~+140,236,170,191,484 wei (band +122,428,402,548,121 .. +213,693,211,720,357) — the live falsifier for s91",
+  "M-419": "OBSERVED: the first event (26,735,941) carries pre/post rates 1.253211727983050139 / 1.253294732769912434 = exactly S105/M-380's pair, so M-380's 'the +149,173,304,578,729-wei token residual is the Lido rebase' is now BLOCK-DATED to 26,735,941",
+  "method_new": [
+   "95: a residual that matches a RATE step on an unchanged share count is a rebase, but only the event block makes it a fact — date it by the log, never by fitting the residual",
+   "96: shares*totalPooled//totalShares is the balance (residual 0 at every pin); the 1e18-scaled getPooledEthByShares form is off by 1 wei at every pin",
+   "97: a flat balance of a rebasing asset is bounded by the rebase period — a longer flat span falsifies the model and implies an unnamed writer"
+  ],
+  "verdict": "no payable candidate; S28 verdict unchanged (a rebase raises idle, the ceiling and every claim pro-rata — not extractable)"
  }
 }
