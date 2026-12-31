@@ -1,0 +1,29 @@
+# legacy-swap-ledger-probe rpc=https://eth.drpc.org head=26747654 pin=26747654 (0x1982306)
+
+stETH storage=0x08a8Ec037DF2e54194B397cd7c761631440197c6 account=0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E
+  getLastOpenedSwap(0,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(0,1)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,1)                       bytes=128 words[0:4]=0 0 0 0
+  last_opened_swap(0,0) = 0
+
+weETH storage=0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3B5 account=0xcC2fF2D38666723ea56c122097F6215B90d74196
+  getLastOpenedSwap(0,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(0,1)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,1)                       bytes=128 words[0:4]=0 0 0 0
+  last_opened_swap(0,0) = 0
+
+USDC storage=0xB3d1c1aB4D30800162da40eb18B3024154924bA5 account=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9
+  getLastOpenedSwap(0,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(0,1)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,1)                       bytes=128 words[0:4]=0 0 0 0
+  last_opened_swap(0,0) = 0
+
+USDT storage=0x364f116352EB95033D73822bA81257B8c1f5B1CE account=0x28BC58e600eF718B9E97d294098abecb8c96b687
+  getLastOpenedSwap(0,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(0,1)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,0)                       bytes=128 words[0:4]=0 0 0 0
+  getLastOpenedSwap(1,1)                       bytes=128 words[0:4]=0 0 0 0
+  last_opened_swap(0,0) = 0

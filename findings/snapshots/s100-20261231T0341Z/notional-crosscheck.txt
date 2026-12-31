@@ -1,0 +1,21 @@
+# getTotalOutstandingNotional() 0x5842f994 vs getLastOpenedSwap(0,0) - same pins
+pin  20000000 stETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=72
+pin  20000000 USDC   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=1325
+pin  20000000 USDT   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  20000000 weETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  23500000 stETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=161
+pin  23500000 USDC   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=1370
+pin  23500000 USDT   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  23500000 weETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  24500000 stETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  24500000 USDC   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  24500000 USDT   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  24500000 weETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  25500000 stETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  25500000 USDC   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  25500000 USDT   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  25500000 weETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  26747656 stETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  26747656 USDC   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  26747656 USDT   notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0
+pin  26747656 weETH  notional=REVERT:{'code': 3, 'message': 'execution revert lastOpenedSwap=0

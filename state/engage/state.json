@@ -161,6 +161,38 @@
   "tick": "s99",
   "verdict": "FAMILY_EXPLAINED"
  },
+ "M-450_coverage_matrix": {
+  "artifact": "findings/S127-COVERAGE-MATRIX-AND-THE-TWO-UNNAMED-GETTERS.md",
+  "at": "2026-12-31T03:44:03.583254+00:00",
+  "claim": "ABI census x findings corpus over the 12 in-scope contracts: 339 functions (162 view/pure, 177 state-changing), corpus 284 files / 2,698,165 bytes. Never named anywhere: 8 rows = 2 DISTINCT signatures, both view: getLastOpenedSwap(uint8,uint256) 0x66a40a53 and getSwapsPayFixed(address,uint256,uint256) 0x282ecbf0 (same two on all four AmmStorage impls). NEVER-NAMED STATE-CHANGING FUNCTIONS = 0. Mention census, so the positive side is INFERRED; the negative side is strong (a name absent from the corpus is certainly unreviewed). Harness findings/harness/coverage-matrix.py.",
+  "counts": {
+   "abi_functions": 339,
+   "never_named_distinct": 2,
+   "never_named_rows": 8,
+   "never_named_state_changing": 0,
+   "state_changing": 177,
+   "view_or_pure": 162
+  },
+  "kind": "OBSERVED"
+ },
+ "M-451_unnamed_getters_read_a_cursor": {
+  "artifact": "findings/S127-COVERAGE-MATRIX-AND-THE-TWO-UNNAMED-GETTERS.md",
+  "at": "2026-12-31T03:44:03.583254+00:00",
+  "claim": "The two never-named getters are live and read a NON-MONOTONIC ledger through the proxies. getLastOpenedSwap(0,0): stETH 72/130/161 at 20.0M/22.0M/23.5M then 0 at 24.5M/25.5M/26.5M/head; USDC 1325/0/1370 at 20.0M/22.0M/23.5M then 0; USDT and weETH 0 at every AmmStorage-era pin. The fall to 0 and rise again REFUTES a lifetime counter => HYPOTHESIS H-100: it returns the last swap STILL OPEN (a cursor, 0 when none). Control that the getter validates input rather than zeroing: getSwapsPayFixed(treasury,lastId-2,lastId) reverts IPOR_010. At head all four (type,direction) combos return a well-formed 128-byte all-zero struct on all four storages. No payability: both view.",
+  "h100_status": "HYPOTHESIS (falsifier: recover an opener from a SwapOpened log in 22.0M..23.5M and read getSwapsPayFixed(opener,161,161) at 23.5M and 24.5M)",
+  "kind": "OBSERVED"
+ },
+ "M-452_impl_is_not_the_contract": {
+  "artifact": "findings/S127-COVERAGE-MATRIX-AND-THE-TWO-UNNAMED-GETTERS.md",
+  "at": "2026-12-31T03:44:03.583254+00:00",
+  "claim": "Three fake-measurement traps caught in one tick: (1) the first pass called the IMPLEMENTATIONS and got a well-formed 128-byte zero struct that looked like a clean measurement - an impl answers from its own empty storage; corrected to the proxies (0x08a8/stETH, 0x77Fe/weETH, 0xB3d1/USDC, 0x364f/USDT) which return 72/130/161/1325/1370. (2) A pre-deployment pin returns '0x', not zeros (16,750,000 = Milton era). (3) getTotalOutstandingNotional() 0x5842f994 reverts on all four AmmStorage-era proxies incl. head (MiltonStorage-only) => the notional cross-check is NOT PERFORMABLE, not zero. Raw kept as *-SUPERSEDED-impl-target.txt.",
+  "kind": "OBSERVED",
+  "method_rules": [
+   "120 function-level coverage needs a complete entry-point set + a recorded corpus",
+   "121 never call an implementation to read state",
+   "122 a monotonic name is not a monotonic quantity"
+  ]
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -1387,11 +1419,27 @@
   "42. to separate a STOCK from a FLOW, use a zero-event window and show the flow quantity moving while the stock does not (S93/M-333)"
  ],
  "mode": "post_window_readonly",
- "next": "s100 - (a) the two armed falsifiers in wall clock (event due 2026-12-31T12:21:47Z..12:23:11Z): `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check` and `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`; absence before the window is FLAT_CONSISTENT; do not re-record either prereg (rule 98). (b) per-tick alarm set: standing-watch.sh, param-watch, fee-update-watch, fee-edge-threshold, fee-edge-four-pool <block-1>, lido-oracle-clock (LOG_RPC=mevblocker for getLogs, rule 119). (c) authority probe due s101. (d) NO open hypotheses remain in the freeze/rebase/AM-fee families (S126 closed the last); a new class must be NAMED first. NOT PAYABLE; S28 stands; freeze class CLOSED.",
+ "next": "s101 - (a) the two armed falsifiers in wall clock (event due on chain 2026-12-31T12:21:47Z..12:23:11Z): `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check` and `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`; absence before the window is FLAT_CONSISTENT; do not re-record either prereg (rule 98); if the wall window closes with no event run steth-rebase-locate.py 26743087 <head> BEFORE any 'late' language. (b) second clock `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/lido-oracle-clock.py` - UNMEASURED at s100, so it is the first duty of s101. (c) authority probe due s101 (3-tick cadence). (d) per-lane bound row `fee-edge-four-pool.py <blockNumber-1>` (rule 90), not run at s100. (e) H-100 falsifier is available but costs its own tick (SwapOpened log scan 22.0M..23.5M ~170 chunks at LOG_RPC=mevblocker). (f) freeze class CLOSED; AM fee family CLOSED; S126 closed the last open UNKNOWN; no unnamed state-changing entry point exists (S127/M-450), so a new class must be NAMED from a property that SPANS functions. NOT PAYABLE; S28 stands.",
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "rpc_capability_update_20261226T0355Z": {
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction",
   "getLogs": "UNUSABLE: publicnode 403 -32602 'Archive requests require a personal token' at ANY range incl. 37k-behind-head; drpc 408 code 30 free-plan timeout at 100 blocks; 1rpc -32000 'method not available'"
+ },
+ "s100_tick": {
+  "authority_probe": "not due until s101",
+  "fee": 11011733042269290,
+  "fee_edge_distance_pp": 91.814325,
+  "fee_edge_fstar": 929154982383722300,
+  "fee_read_identical": 12,
+  "finding": "findings/S127-COVERAGE-MATRIX-AND-THE-TWO-UNNAMED-GETTERS.md",
+  "head": 26747654,
+  "param": "PARAM 0x19822ff | keys=75 drift=0 new=0",
+  "per_lane": "not run this tick (fee-edge-threshold run instead; per-lane due s101)",
+  "prereg1": "FLAT_CONSISTENT @26747647 (13th flat read)",
+  "prereg2": "FLAT_CONSISTENT @26747648",
+  "second_clock": "UNMEASURED this tick (job still running when the finding was written) - re-read at s101",
+  "snapshot": "findings/snapshots/s100-20261231T0341Z",
+  "watch": "WATCH 0x19822ff | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0"
  },
  "s40_rebase_vs_flow": {
   "M-207_rebase_not_flow": {
@@ -4406,7 +4454,7 @@
    }
   }
  },
- "updated": "2026-12-31T03:27:27.398677+00:00",
+ "updated": "2026-12-31T03:44:03.583254+00:00",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
