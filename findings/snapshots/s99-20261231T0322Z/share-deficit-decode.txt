@@ -1,0 +1,37 @@
+# rpc=https://eth.drpc.org block=26743087
+# reportTimestamp 1798632011  tx 0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba
+  timeElapsed        86400
+  preTotalShares     7674867282416807741621202
+  preTotalEther      9618870739761117775196510
+  postTotalShares    7674121925939590714867782
+  postTotalEther     9618544782092353935219237
+  sharesMintedAsFees 53749699267417804012
+  INVARIANT post - (pre + fees) = -799106176484444557432
+# receipt status=0x1 logs=40 gasUsed=1219878
+  MINT  67368474780175706455 shares -> 0x23ed611be0e1a820978875c0122f92260804cddf
+# event census (address, event, count, summed-value-if-Transfer)
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0x9d9c9092             n=11  
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 Transfer               n=11  sum=1154662205787182513621
+  0x55032650b14df07b85bf18a3a3ec8e0af2e028d5 0x7545d380             n=1   
+  0x5db427080200c235f2ae8cd17a7be87921f7ad6c 0x8ee99bf8             n=1   
+  0x6220212a33a87ed7cc386b67eb2c393974f28c38 0x4aae784d             n=1   
+  0x852ded011285fe67063a08005c71a85690503cee 0xf73febde             n=1   
+  0x889edc2edab5f40e902b864ad4d7ade8e412f9b1 0x6bd5c950             n=1   
+  0x889edc2edab5f40e902b864ad4d7ade8e412f9b1 WithdrawalsFinalized   n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0x257937ce             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0x6e5086f7             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0x92dd3cb1             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0xaf00d86b             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0xc091cf4d             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0xd27f9b0c             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 0xd87d7ff1             n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 SharesBurnt            n=1   
+  0xae7ab96520de3a18e5e111b5eaab095312d7fe84 TokenRebased           n=1   
+  0xae7b191a31f627b4eb1d4dac64eab9976995b433 0x7545d380             n=1   
+  0xe76c52750019b80b43e36df30bf4060eb73f573a 0x8959e4c8             n=1   
+  0xe76c52750019b80b43e36df30bf4060eb73f573a 0xd2282bfa             n=1   
+  total minted (from 0x0) = 67368474780175706455
+  total burned (to   0x0) = 0
+  minted - burned        = 67368474780175706455
+  burned + deficit       = -799106176484444557432
+VERDICT UNEXPLAINED - deficit -799106176484444557432 vs burned 0

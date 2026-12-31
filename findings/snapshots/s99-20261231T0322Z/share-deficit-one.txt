@@ -1,0 +1,17 @@
+# rpc=https://eth.drpc.org block=26743087 tx=0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba
+  ts           1798632011
+  timeElapsed  86400
+  preShares    7674867282416807741621202
+  preEther     9618870739761117775196510
+  postShares   7674121925939590714867782
+  postEther    9618544782092353935219237
+  fees         53749699267417804012
+  deficit post-(pre+fees) = -799106176484444557432
+  SharesBurnt total       = 799106176484444557432
+  queue sharesToBurn      = 799106176484444557432
+  minted                  = 53749699267417804012
+  pre+fees-burned-post    = 0  (0 = invariant closes)
+   - SharesBurnt(0xe76c52750019b80b43e36df30bf4060eb73f573a, shares=799106176484444557432)
+   - WithdrawalsFinalized(144298..144298, ethLocked=1000000000000000000000, sharesToBurn=799106176484444557432)
+   - mint 53749699267417804012 -> 0x23ed611be0e1a820978875c0122f92260804cddf
+VERDICT EXPLAINED

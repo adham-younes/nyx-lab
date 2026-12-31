@@ -1,0 +1,11 @@
+# prereg pin 26746657 (0x509921cb7ba7451a573253f6b323e3764ddf72f6266925a0deb01d24c59714bf)  check pin 26747555
+  shares  pre 1775983051750197739  now 1775983051750197739  SAME
+  idle    pre 2225970955420390693  now 2225970955420390693  delta +0
+  rate    pre 1.253373985312944416  now 1.253373985312944416  delta +0.000000000000000000e+00 (+0.000000000%)
+  identity residual now 0 (0 = balance == shares*pooled//shares)
+  fee     pre 11011733042269290  now 11011733042269290  SAME
+  X_obs   model pre 2250755676068630790  now 2250755676068630790  delta 0
+  TokenRebased in (26746657, 26747555]: 0
+
+VERDICT FLAT_CONSISTENT - no rebase in window, idle unchanged; due block ~26750233 (head 26747555, 2678 blocks away). Re-run at the due block.
+  due block 26750233 is the MODE; the measured due WINDOW is [26750228, 26750277] (S121/M-430: 29 intervals, block spread 49), i.e. 2673..2722 blocks from this pin. Flat inside the window with zero TokenRebased is FLAT_CONSISTENT, never 'late'.
