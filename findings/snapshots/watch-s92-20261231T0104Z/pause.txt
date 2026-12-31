@@ -1,0 +1,41 @@
+# block=latest rpc=https://eth.drpc.org router=0x16d104009964e694761C0bf09d7Be49B7E3C26fd impl=0xcc735caf5354415308dbd826e9734a70b69461d6 pauseSlot=1000005
+# impl runtime 20089 bytes, 148 routeable selector constants
+0xa9c659c3  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed28daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0xbf9645cc  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed60daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x53ee8fa0  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed90daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0xa8e36d85  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapReceiveFixed28daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x6e407333  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapReceiveFixed60daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0xb82ebe87  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapReceiveFixed90daysStEth(address,address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0xb60aebf9  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed60daysUsdt(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0xe48acfc2  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed28daysUsdt(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x92f91ca1  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed90daysUsdt(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x33cb3bc0  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapReceiveFixed28daysUsdt(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x8420dd48  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapReceiveFixed60daysUsdt(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x54fa3169  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapReceiveFixed90daysUsdt(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+0x57a4aa30  nonreentrant  routed=Y paused=1 call=1 AGREE  openSwapPayFixed28daysUsdc(address,uint256,uint256,uint256,(uint256,uint256,uint256,int256,uint256,uint256,uint256,bytes))
+Traceback (most recent call last):
+  File "/workspace/project/nyx-lab/findings/harness/full-pause-census.py", line 128, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/project/nyx-lab/findings/harness/full-pause-census.py", line 111, in main
+    stored = int(rpc("eth_getStorageAt", [ROUTER, pause_slot(sel), block]) or "0x0", 16)
+                 ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/project/nyx-lab/findings/harness/full-pause-census.py", line 59, in rpc
+    with urllib.request.urlopen(req, timeout=90) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 408: Request Timeout

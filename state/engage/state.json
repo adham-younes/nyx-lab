@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-31T00:4xZ (sandbox clock; order by file position)",
+ "updated": "2026-12-31T01:0xZ (sandbox clock; order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -4090,5 +4090,44 @@
    "findings/snapshots/watch-s91-20261231T0041Z",
    "findings/snapshots/s91-20261231T0041Z"
   ]
+ },
+ "s92_tripwire_flat_and_pause_census_rescued": {
+  "finding": "findings/S119-TRIPWIRE-FLAT-AND-PAUSE-CENSUS-NEEDED-SECOND-RPC.md",
+  "pins": {
+   "structure": "0x1981ff8 (26746872)",
+   "params": "0x1981fff (26746879)",
+   "fee": 26746878,
+   "lanes_authority": 26746877,
+   "prereg_check": 26746864
+  },
+  "M-420_followup": {
+   "verdict": "FLAT_CONSISTENT",
+   "shares": "1775983051750197739 (SAME as pre_pin)",
+   "idle": "2225970955420390693 (delta +0)",
+   "rate": "1.253373985312944416 (delta 0)",
+   "fee": "11011733042269290 (SAME)",
+   "identity_residual": 0,
+   "token_rebased_in_window": 0,
+   "blocks_to_due": 3355,
+   "due_block": 26750233,
+   "eta_utc": "~2026-12-31T12:26Z at measured 12.09068 s/block",
+   "flat_epoch_blocks": 2409,
+   "prereg_rerecorded": false
+  },
+  "M-423": {
+   "claim": "OBSERVED the standing watch printed pause rc=1: full-pause-census died on HTTP 408 (drpc) and HTTP 504 (mevblocker); the WATCH line pause_disagree=0 was a failed-default, NOT a measurement. Third attempt (drpc) rc=0: 76 rows, 76 AGREE, 0 DISAGREE, 24 paused / 52 not-paused of 76 - same partition as S23/s91.",
+   "new_rule": 102
+  },
+  "alarms": {
+   "watch": "WATCH 0x1981ff8 | all six terms 0 (pause term UNMEASURED on first pass, re-measured green)",
+   "param": "PARAM 0x1981fff | keys=75 drift=0 new=0",
+   "fee": "11011733042269290 flat (5th identical read); idle bit-identical; bound 2250755676068630790",
+   "fee_edge": "f* 929155045222456687 (92.915505%) vs live 1.101173% => 91.814331 pp below",
+   "lanes": "stETH liquidity-bound residual 0; USDC mw-payable (X_obs=mw=90586832128, idle 11268535883); USDT mw-payable (17204052325); weETH 0/0/0 => no mode change"
+  },
+  "authority": "UNCHANGED at 26746877: role 902 admin 100 guardian 2 grantDelay 0; canCall/hasRole [1,0] only setter EOA 0x6d3be3f8..e6e6; isTargetClosed 0; authority() 0xa3281cd6..; 9 of 28 gated; crawler not run",
+  "weeth_bucket_words": "all zero at 26746800 and 26746877 (62/62) => M-404 invariant holds at a 4th/5th pin",
+  "verdict": "NOT PAYABLE; S28 stands",
+  "raw": "findings/snapshots/watch-s92-20261231T0104Z/, findings/snapshots/s92-20261231T0103Z/"
  }
 }

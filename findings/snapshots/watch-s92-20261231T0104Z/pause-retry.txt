@@ -1,0 +1,26 @@
+# block=latest rpc=https://rpc.mevblocker.io router=0x16d104009964e694761C0bf09d7Be49B7E3C26fd impl=0xcc735caf5354415308dbd826e9734a70b69461d6 pauseSlot=1000005
+Traceback (most recent call last):
+  File "/workspace/project/nyx-lab/findings/harness/full-pause-census.py", line 128, in <module>
+    main()
+    ~~~~^^
+  File "/workspace/project/nyx-lab/findings/harness/full-pause-census.py", line 99, in main
+    code = rpc("eth_getCode", [ROUTER_IMPL, block])
+  File "/workspace/project/nyx-lab/findings/harness/full-pause-census.py", line 59, in rpc
+    with urllib.request.urlopen(req, timeout=90) as r:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 189, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/usr/local/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/usr/local/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 504: Gateway Timeout
