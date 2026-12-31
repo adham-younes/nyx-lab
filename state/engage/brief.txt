@@ -19,8 +19,8 @@ next      : s101 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S1
                 SUFFICIENT trigger, never a necessary one (rule 108). If the wall window closes with no
                 event, run `RPC=https://rpc.mevblocker.io CHUNK=9000 python3
                 findings/harness/steth-rebase-locate.py 26743087 <head>` before any "late" language.
-            (b) THE SECOND CLOCK WAS **UNMEASURED AT s100** (the job was still running when S127 was
-                written) - it is the FIRST duty of s101, and rule 102 says unmeasured != flat:
+            (b) THE SECOND CLOCK was measured at s100 on a bounded retry and is unchanged (the first
+                run hung >35 min and is not evidence, rule 102). Re-read it at s101 as usual:
                 `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3
                 findings/harness/lido-oracle-clock.py`
                 - last good read (s99): 30 events / d_report_ts [86400] / 12:00:11Z on 30/30 / latency
@@ -104,9 +104,11 @@ updated   : tick s100 2026-12-31T03:4xZ (sandbox clock; order by file position).
             AmmStorage-era proxies incl. head (MiltonStorage-only) => that cross-check is NOT PERFORMABLE,
             not zero. Alarm set green: WATCH 0x19822ff all six 0, PARAM 0x19822ff drift=0 new=0, fee 12th
             identical read 11,011,733,042,269,290, f* 92.915498 % (91.814325 pp below), both armed
-            falsifiers FLAT_CONSISTENT (13th flat read; neither prereg re-recorded). **SECOND CLOCK
-            UNMEASURED at s100** (job still running when the finding was written) - first duty of s101,
-            because unmeasured is not flat (rule 102). Authority probe not due until s101. NOT PAYABLE;
+            falsifiers FLAT_CONSISTENT (13th flat read; neither prereg re-recorded). SECOND CLOCK
+            MEASURED on retry and IDENTICAL to s99 on every field (30 events, d_report_ts [86400],
+            12:00:11Z 30/30, latency [1296, 1380], oracle window [26,750,253, 26,750,261] inside the
+            frozen DUE_WINDOW, 2,566..2,615 blocks from head 26,747,662); the first run hung >35 min and
+            was killed, never read (rule 102). Authority probe not due until s101. NOT PAYABLE;
             S28 stands; freeze class CLOSED.
 
 prior_s99 : tick s99 2026-12-31T03:3xZ (sandbox clock; order by file position). s99 = THE LAST OPEN

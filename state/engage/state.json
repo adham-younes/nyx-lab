@@ -1437,7 +1437,36 @@
   "per_lane": "not run this tick (fee-edge-threshold run instead; per-lane due s101)",
   "prereg1": "FLAT_CONSISTENT @26747647 (13th flat read)",
   "prereg2": "FLAT_CONSISTENT @26747648",
-  "second_clock": "UNMEASURED this tick (job still running when the finding was written) - re-read at s101",
+  "second_clock": {
+   "blocks_to_window": [
+    2566,
+    2615
+   ],
+   "d_report_ts": [
+    86400
+   ],
+   "events": 30,
+   "frozen_due_window": [
+    26750228,
+    26750277
+   ],
+   "head": 26747662,
+   "latency": [
+    1296,
+    1380
+   ],
+   "next_block_window_oracle": [
+    26750253,
+    26750261
+   ],
+   "next_report_ts": 1798718411,
+   "overlap": true,
+   "raw": "findings/snapshots/s100-20261231T0341Z/second-clock-retry.txt",
+   "status": "MEASURED on retry (first run hung >35 min and was killed, not read)",
+   "tod": "12:00:11Z",
+   "unchanged_vs_s99": true
+  },
+  "second_clock_note": "first attempt hung and is not evidence (rule 102); the bounded retry reproduced the s99 table exactly",
   "snapshot": "findings/snapshots/s100-20261231T0341Z",
   "watch": "WATCH 0x19822ff | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0"
  },

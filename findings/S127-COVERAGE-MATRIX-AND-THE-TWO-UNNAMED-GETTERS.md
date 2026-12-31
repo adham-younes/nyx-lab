@@ -127,9 +127,22 @@ freeze-margin-rebase-step check: FLAT_CONSISTENT (buckets bit-identical, identit
 `f*` moved in the 6th decimal vs s99 (92.915499 % → 92.915498 %) with `idle`/`mw` unchanged in their
 leading digits: that is the idle/mw drift band, **not** an alarm (the alarm condition is live fee ≥ `f*`,
 currently 91.8 pp away). The rebase event is still due in wall clock at 2026-12-31T12:21:47Z..12:23:11Z;
-absence before that is FLAT_CONSISTENT (rule 108). Second clock (`lido-oracle-clock.py`) was launched in
-the same batch and had not returned at the time this file was written — **UNMEASURED this tick**, to be
-re-read at s101 (rule 102: unmeasured ≠ flat).
+absence before that is FLAT_CONSISTENT (rule 108).
+
+**Second clock — MEASURED on retry (corrects an earlier draft of this file).** The first `lido-oracle-clock.py` run was launched in the same batch and was still running after ~35 min (it was killed, not read), so the draft recorded it as UNMEASURED; a bounded retry (`timeout 300`, raw `second-clock-retry.txt`) returned the full table in ~1 min:
+
+```
+# events=30 intervals=29
+d_report_ts set      = [86400]  -> EXACT 86400
+report time-of-day   = ['12:00:11Z']   (30/30)
+block latency band   = [1296, 1380] s
+NEXT report_ts       = 1798718411 (2026-12-31T12:00:11Z)
+NEXT block window    = 2026-12-31T12:21:47Z .. 2026-12-31T12:23:11Z
+NEXT block (oracle)  = [26750253, 26750261]  vs frozen DUE_WINDOW [26750228, 26750277]
+OVERLAP with frozen window: YES | blocks to window = 2566..2615 from head 26747662
+```
+
+Identical to the s99 read on every field ⇒ the second clock is unchanged, the two armed falsifiers and the oracle window still agree, and nothing about the event's timing has moved. The method note stands: a hung run is not a measurement (rule 102), and the retry had to be bounded to be readable.
 
 ---
 
@@ -160,7 +173,7 @@ was hiding in an unreviewed function. **S28 stands; freeze class CLOSED (S32+S11
    do not re-record either prereg (rule 98); if the wall window closes with no event, run
    `RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/steth-rebase-locate.py 26743087 <head>`
    **before** any "late" language.
-2. **Second clock re-read** (`lido-oracle-clock.py`), UNMEASURED at s100.
+2. Second clock: DONE at s100 on retry (unchanged); re-read at s101 as usual.
 3. Authority probe due **s101** (3-tick cadence).
 4. H-100 falsifier, only if a cheap opener is available: recover an opener from a `SwapOpened` log in
    22.0M..23.5M (`LOG_RPC=mevblocker`, 9,000-block chunks — ~170 chunks, i.e. its own tick) and read
