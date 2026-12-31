@@ -227,6 +227,24 @@
    123
   ]
  },
+ "M-458_dual_index_bucket_cells": {
+  "artifact": "findings/S129-DUAL-INDEX-RECONCILIATION.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "17 populated bucket cells (20.0M 9 / 22.0M 5 / 23.5M 3; weETH 0 = real 'no swap ever') through the proxies: nextSwapId==0 on 17/17 (cursor is the list HEAD), record (tenor,direction)==bucket key on 17/17, accountRows[idsIndex].id==swapId on 17/17, rows[k].idsIndex==k on all 9 account arrays, and the 7 non-zero previousSwapId hops each resolved to an OPEN (state 1) swap of the SAME bucket at its own idsIndex (USDC@20M (0,0) 1325->1323; USDT@22M (0,1) 435->434 idsIndex 4 of 5). Bucket list is cross-account, account index is cross-bucket.",
+  "kind": "OBSERVED"
+ },
+ "M-459_account_index_complete_set": {
+  "artifact": "findings/S129-DUAL-INDEX-RECONCILIATION.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "Complete set test: every open row of every account index sits in a bucket whose cursor is non-zero (0 orphans over 9 arrays x 3 pins), and the account array holds ONLY open swaps and SHRINKS on close (buyer 0xfd9f45f1.. dir1 total=2 at 22.0M -> 0 at 23.5M) => swap-and-pop leaves idsIndex contiguous. Positive control getSwapsPayFixed(0x..DeaDBeef)=total 0 rows 0 on all four pools. VERDICT DUAL_INDEX_CONSISTENT, 0 violations in 11 failure categories. C-102 CLOSED. NOT PAYABLE (views; all six buckets 0 at head).",
+  "kind": "OBSERVED"
+ },
+ "M-460_method_list_walk_and_truncation": {
+  "artifact": "findings/S129-DUAL-INDEX-RECONCILIATION.md",
+  "at": "2026-12-31T04:2xZ",
+  "claim": "Method: the per-bucket list cannot be pointer-walked (getSwap carries no next/prev; getLastOpenedSwap always answers for the head) => one hop per cell, complete set must come from the account index (rule 124). And the account-index return is (totalCount, Swap[]) where totalCount is the FULL count while rows are truncated by the requested count - reading rows without total produced a fake 'missing position' in the first pass.",
+  "kind": "OBSERVED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",

@@ -1,0 +1,10 @@
+# fee-edge-threshold rpc=https://eth.drpc.org block=26747855
+# idle (stETH.balanceOf(AM_VAULT)) = 2225970955420390693
+# mw   (maxWithdraw(TREASURY))     = 31420281894670396280
+  fee(now) fee=   11011733042269290 (   1.1012%)  bound=       2250755676068630790  bound< mw  (liquidity binds)
+  f*-1e15 fee=  928154965481135081 (  92.8155%)  bound=      30982947817164732409  bound< mw  (liquidity binds)
+  f*       fee=  929154965481135081 (  92.9155%)  bound=      31420281894670396697  bound>=mw  (share cap binds)
+  f*+1e15 fee=  930154965481135081 (  93.0155%)  bound=      31870138954819516957  bound>=mw  (share cap binds)
+# f* = 929154965481135081 wad = 92.915497%  (closed form 1 - idle/mw = 92.915497%)
+# live fee = 11011733042269290 wad = 1.101173%   distance f* - fee = 918143232438865791 wad = 91.814323 pp
+# VERDICT: fee 1.1012% is 91.81 pp BELOW the 92.9155% crossing; liquidity (idle) is the binding instant-withdraw constraint at the live fee.

@@ -1,0 +1,72 @@
+# dual-index-reconcile rpc=https://eth.drpc.org head=26747872 pins=[20000000, 22000000, 23500000]
+# invariant set: (1) bucket key == record (tenor,direction); (2) cursor is list HEAD => nextSwapId==0;
+#                 (3) accountRows[idsIndex].id == swapId; (4) rows[k].idsIndex == k
+  [20000000 stETH (0,0)] cursor=72 next=0 prev=0 | rec id=72 buyer=0xe3d9fdfa.. tenor=0 dir=0 idsIndex=0 state=1 | acct total=1 rows=1
+  [20000000 stETH (0,1)] cursor=76 next=0 prev=74 | rec id=76 buyer=0x5150effc.. tenor=0 dir=1 idsIndex=0 state=1 | acct total=1 rows=1
+      prev=74 rec tenor=0 dir=1 state=1 buyer=0xfd9f45f1.. idsIndex=0 [acct ok total=2]
+  [20000000 stETH (1,0)] cursor=75 next=0 prev=71 | rec id=75 buyer=0x96900ee6.. tenor=1 dir=0 idsIndex=1 state=1 | acct total=2 rows=2
+      prev=71 rec tenor=1 dir=0 state=1 buyer=0xfd9f45f1.. idsIndex=1 [acct ok total=2]
+  [20000000 USDC (0,0)] cursor=1325 next=0 prev=1323 | rec id=1325 buyer=0x8f3c386d.. tenor=0 dir=n/a idsIndex=1 state=1 | acct total=3 rows=3
+      prev=1323 rec tenor=0 state=1 buyer=0xfd9f45f1.. idsIndex=0 [acct ok total=1]
+  [20000000 USDC (0,1)] cursor=1324 next=0 prev=1322 | rec id=1324 buyer=0x8f3c386d.. tenor=0 dir=n/a idsIndex=1 state=1 | acct total=2 rows=2
+      prev=1322 rec tenor=0 state=1 buyer=0xfd9f45f1.. idsIndex=0 [acct ok total=1]
+  [20000000 USDC (1,0)] cursor=1319 next=0 prev=0 | rec id=1319 buyer=0x8f3c386d.. tenor=1 dir=n/a idsIndex=0 state=1 | acct total=3 rows=2
+  [20000000 USDC (2,0)] cursor=1326 next=0 prev=0 | rec id=1326 buyer=0x8f3c386d.. tenor=2 dir=n/a idsIndex=2 state=1 | acct total=3 rows=3
+  [20000000 USDC (2,1)] cursor=1321 next=0 prev=0 | rec id=1321 buyer=0x8f3c386d.. tenor=2 dir=n/a idsIndex=0 state=1 | acct total=2 rows=2
+  [20000000 USDT (0,1)] cursor=405 next=0 prev=0 | rec id=405 buyer=0xe387a573.. tenor=0 dir=n/a idsIndex=0 state=1 | acct total=1 rows=1
+  [22000000 stETH (0,0)] cursor=130 next=0 prev=0 | rec id=130 buyer=0xfd9f45f1.. tenor=0 dir=0 idsIndex=0 state=1 | acct total=1 rows=1
+  [22000000 stETH (0,1)] cursor=131 next=0 prev=129 | rec id=131 buyer=0xfd9f45f1.. tenor=0 dir=1 idsIndex=1 state=1 | acct total=2 rows=2
+      prev=129 rec tenor=0 dir=1 state=1 buyer=0x5150effc.. idsIndex=0 [acct ok total=1]
+  [22000000 stETH (2,1)] cursor=127 next=0 prev=0 | rec id=127 buyer=0xfd9f45f1.. tenor=2 dir=1 idsIndex=0 state=1 | acct total=2 rows=2
+  [22000000 USDC (0,1)] cursor=1354 next=0 prev=1353 | rec id=1354 buyer=0x742b2785.. tenor=0 dir=n/a idsIndex=4 state=1 | acct total=5 rows=5
+      prev=1353 rec tenor=0 state=1 buyer=0x742b2785.. idsIndex=3 [acct ok total=5]
+  [22000000 USDT (0,1)] cursor=435 next=0 prev=434 | rec id=435 buyer=0x742b2785.. tenor=0 dir=n/a idsIndex=4 state=1 | acct total=5 rows=5
+      prev=434 rec tenor=0 state=1 buyer=0x742b2785.. idsIndex=3 [acct ok total=5]
+  [23500000 stETH (0,0)] cursor=161 next=0 prev=0 | rec id=161 buyer=0xfd9f45f1.. tenor=0 dir=0 idsIndex=0 state=1 | acct total=1 rows=1
+  [23500000 USDC (0,0)] cursor=1370 next=0 prev=0 | rec id=1370 buyer=0xfd9f45f1.. tenor=0 dir=n/a idsIndex=0 state=1 | acct total=1 rows=1
+  [23500000 USDT (0,1)] cursor=455 next=0 prev=0 | rec id=455 buyer=0xfd9f45f1.. tenor=0 dir=n/a idsIndex=0 state=1 | acct total=1 rows=1
+
+## account index cross-check (distinct buyers at each pin)
+  USDC@20000000 0x8f3c386d236f910ae0a8c7f549f3586661093512 dir=0 total=3 rows=3 open(state==1)=[1319, 1325, 1326] buckets=[(0, 0), (1, 0), (2, 0)] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0), (2, 0), (2, 1)]
+  USDC@20000000 0x8f3c386d236f910ae0a8c7f549f3586661093512 dir=1 total=2 rows=2 open(state==1)=[1321, 1324] buckets=[(0, 1), (2, 1)] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0), (2, 0), (2, 1)]
+  USDC@22000000 0x742b278560f91c762ad1f0580b37ec3c91592099 dir=0 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 1)]
+  USDC@22000000 0x742b278560f91c762ad1f0580b37ec3c91592099 dir=1 total=5 rows=5 open(state==1)=[1350, 1351, 1352, 1353, 1354] buckets=[(0, 1)] populatedBucketsAtPin=[(0, 1)]
+  USDC@23500000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=0 total=1 rows=1 open(state==1)=[1370] buckets=[(0, 0)] populatedBucketsAtPin=[(0, 0)]
+  USDC@23500000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=1 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 0)]
+  USDT@20000000 0xe387a573aad590a758681474a16c1590ad366a4b dir=0 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 1)]
+  USDT@20000000 0xe387a573aad590a758681474a16c1590ad366a4b dir=1 total=1 rows=1 open(state==1)=[405] buckets=[(0, 1)] populatedBucketsAtPin=[(0, 1)]
+  USDT@22000000 0x742b278560f91c762ad1f0580b37ec3c91592099 dir=0 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 1)]
+  USDT@22000000 0x742b278560f91c762ad1f0580b37ec3c91592099 dir=1 total=5 rows=5 open(state==1)=[431, 432, 433, 434, 435] buckets=[(0, 1)] populatedBucketsAtPin=[(0, 1)]
+  USDT@23500000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=0 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 1)]
+  USDT@23500000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=1 total=1 rows=1 open(state==1)=[455] buckets=[(0, 1)] populatedBucketsAtPin=[(0, 1)]
+  stETH@20000000 0x5150effcdb522b7b01ed2e42ffb3782de9a3ea11 dir=0 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0)]
+  stETH@20000000 0x5150effcdb522b7b01ed2e42ffb3782de9a3ea11 dir=1 total=1 rows=1 open(state==1)=[76] buckets=[(0, 1)] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0)]
+  stETH@20000000 0x96900ee60c4e20f61d5b08c5608c52a1cd9c18ff dir=0 total=2 rows=2 open(state==1)=[65, 75] buckets=[(1, 0)] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0)]
+  stETH@20000000 0x96900ee60c4e20f61d5b08c5608c52a1cd9c18ff dir=1 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0)]
+  stETH@20000000 0xe3d9fdfa36421729459a7aa33b9242607c4dea5f dir=0 total=1 rows=1 open(state==1)=[72] buckets=[(0, 0)] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0)]
+  stETH@20000000 0xe3d9fdfa36421729459a7aa33b9242607c4dea5f dir=1 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 0), (0, 1), (1, 0)]
+  stETH@22000000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=0 total=1 rows=1 open(state==1)=[130] buckets=[(0, 0)] populatedBucketsAtPin=[(0, 0), (0, 1), (2, 1)]
+  stETH@22000000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=1 total=2 rows=2 open(state==1)=[127, 131] buckets=[(0, 1), (2, 1)] populatedBucketsAtPin=[(0, 0), (0, 1), (2, 1)]
+  stETH@23500000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=0 total=1 rows=1 open(state==1)=[161] buckets=[(0, 0)] populatedBucketsAtPin=[(0, 0)]
+  stETH@23500000 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35 dir=1 total=0 rows=0 open(state==1)=[] buckets=[] populatedBucketsAtPin=[(0, 0)]
+
+## positive control: an address that never traded
+  stETH getSwapsPayFixed(0x..DeaDBeef,0,5) -> total=0 rows=0
+  weETH getSwapsPayFixed(0x..DeaDBeef,0,5) -> total=0 rows=0
+  USDC getSwapsPayFixed(0x..DeaDBeef,0,5) -> total=0 rows=0
+  USDT getSwapsPayFixed(0x..DeaDBeef,0,5) -> total=0 rows=0
+
+# cells=17  state values seen={1: 17}
+# FAIL bucket_key: 0
+# FAIL head_next: 0
+# FAIL acct_position: 0
+# FAIL acct_rowpos: 0
+# FAIL acct_total: 0
+# FAIL state_split: 0
+# FAIL prev_decode: 0
+# FAIL prev_bucket: 0
+# FAIL prev_state: 0
+# FAIL prev_acct: 0
+# FAIL orphan_bucket: 0
+
+VERDICT DUAL_INDEX_CONSISTENT (0 violation(s) over 17 populated bucket cells)
