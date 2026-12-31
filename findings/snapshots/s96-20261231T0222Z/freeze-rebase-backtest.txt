@@ -1,0 +1,51 @@
+# rpc=https://eth.drpc.org log_rpc=https://rpc.mevblocker.io mode=backtest
+# TokenRebased block=26743087 tx=0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba report_ts=1798632011 (2026-12-30T12:00:11Z)
+# timeElapsed=86400 pre_shares=7674867282416807741621202 pre_pooled=9618870739761117775196510
+# post_shares=7674121925939590714867782 post_pooled=9618544782092353935219237 sharesMintedAsFees=53749699267417804012
+  PRE  block 26743086
+    float           25630026264454309
+    float_shares    20450118870131425
+    mw              31403507021164707426
+    am_shares       2844611436591447877984
+    lp              30357366788053247539
+    supply          26099860015917816652
+    rate            1163123739726529457
+    collatPF        0
+    collatRF        0
+    pubFee          360000000000000000
+    treasuryBucket  711770259375914196
+    liqDeposits     0
+    buckets         1071770259375914196
+    identity_resid  0
+  POST block 26743087
+    float           25631646988380073
+    float_shares    20450118870131425
+    mw              31403509212983186690
+    am_shares       2844611436591447877984
+    lp              30357370600595652567
+    supply          26099860015917816652
+    rate            1163123885801734561
+    collatPF        0
+    collatRF        0
+    pubFee          360000000000000000
+    treasuryBucket  711770259375914196
+    liqDeposits     0
+    buckets         1071770259375914196
+    identity_resid  0
+
+## exact-arithmetic test (sharesOf(treasury) is rebase-invariant)
+   float_PRED  25631646988380073
+   float_OBS   25631646988380073
+   residual    0
+
+## step per term (POST - PRE)
+   float    +1620723925764
+   mw       +2191818479264
+   buckets  +0
+   lp       +3812542405028
+   float_step + mw_step = +3812542405028
+   lp_step              = +3812542405028
+   lp_step - (float_step + mw_step - buckets_step) = +0
+   buckets bit-identical: True
+   margin as pct of (float+mw): pre 96.589883  post 96.589883
+   identity residual post: 0 (0 = the 5 buckets + LP reconcile with float + maxWithdraw)

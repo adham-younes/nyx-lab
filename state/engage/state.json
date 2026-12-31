@@ -4246,7 +4246,7 @@
    }
   }
  },
- "updated": "2026-12-31T01:5xZ (sandbox clock; order by file position)",
+ "updated": "2026-12-31T02:3xZ (sandbox clock; order by file position) - tick s96: S123/M-437..M-439; the rebase cannot erode the freeze margin (measured to the wei at 26,743,087) and a second prereg is armed for the 2026-12-31T12:00:11Z event. NOT PAYABLE; S28 stands.",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -4353,5 +4353,36 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
+ },
+ "M-437_freeze_margin_rebase_step": {
+  "kind": "OBSERVED",
+  "at": "2026-12-31T02:2xZ",
+  "artifact": "findings/S123-REBASE-CANNOT-ERODE-THE-FREEZE-MARGIN.md",
+  "claim": "Back-test on the real TokenRebased at block 26,743,087 (report_ts 1798632011 = 2026-12-30T12:00:11Z), pins 26,743,086/26,743,087, harness findings/harness/freeze-margin-rebase-step.py: float 25,630,026,264,454,309 -> 25,631,646,988,380,073 (+1,620,723,925,764); mw 31,403,507,021,164,707,426 -> 31,403,509,212,983,186,690 (+2,191,818,479,264); all five buckets BIT-IDENTICAL (pubFee 360,000,000,000,000,000 / treasury 711,770,259,375,914,196 / rest 0); getLiquidityPoolBalance 30,357,366,788,053,247,539 -> 30,357,370,600,595,652,567 (+3,812,542,405,028) with lp_step == float_step + mw_step - buckets_step exactly (0 wei) and identity residual 0 at both pins. Exact rebasing model: sharesOf(treasury)_pre 20,450,118,870,131,425 x post_pooled // post_shares == float_post with residual 0 wei. Margin share 96.589883% -> 96.589883% (6 dp); freezable share 1-buckets/(float+mw) 3.410122% -> 3.410118% => a rebase only WIDENS the margin.",
+  "pin": 26743087
+ },
+ "M-437b_added_legs_do_not_corebase": {
+  "kind": "OBSERVED+INFERRED",
+  "at": "2026-12-31T02:2xZ",
+  "claim": "OBSERVED: at the same event float steps +0.0063231% (the Lido daily accrual, x365 = 2.308%/yr, matching M-421/M-426) while AM.maxWithdraw steps +6.98e-8 (0.0000070%) - three orders of magnitude smaller, i.e. NOT the rebase rate. INFERRED: the Fusion PlasmaVault's bulk is not raw stETH (S92 recorded an AM-side stETH->wstETH leg), so a stETH rebase does not reprice its totalAssets; the margin's improvement at a rebase comes from diluting the fixed buckets, not from the AM leg.",
+  "pin": 26743087
+ },
+ "M-438_freeze_margin_rebase_prereg": {
+  "kind": "OBSERVED",
+  "at": "2026-12-31T02:23:40Z",
+  "artifact": "findings/harness/freeze-margin-rebase-prereg.json",
+  "claim": "A SECOND prereg frozen (the S118 prereg untouched, rule 98) at pre_pin 26,747,262, pre_block_hash 0x2dfbe28a1f4a0a9ff51ee680a726286ba29359ede90538a040e9ddf86d1b75f1: float 25,631,646,988,380,073, float_shares 20,450,118,870,131,425, mw 31,420,303,343,759,233,782, am_shares 2,844,611,436,591,447,877,984, lp 30,374,164,731,371,699,659, supply 26,099,860,015,917,816,652, rate 1,163,767,342,539,272,796, buckets 1,071,770,259,375,914,196, identity residual 0. Falsifiers for the 2026-12-31T12:00:11Z event: BUCKET_STEP / FLOAT_MISMATCH / MARGIN_FELL / MW_STEP_OUT_OF_BAND; check via `freeze-margin-rebase-step.py check`.",
+  "pin": 26747262
+ },
+ "M-439_tripwire_s96": {
+  "kind": "OBSERVED",
+  "at": "2026-12-31T02:2xZ",
+  "claim": "Armed S118 falsifier FLAT_CONSISTENT at check pin 26,747,256: shares 1,775,983,051,750,197,739, idle 2,225,970,955,420,390,693, rate 1.253373985312944416, fee 11,011,733,042,269,290 all bit-identical to pre_pin 26,746,657, identity residual 0, model delta 0, ZERO TokenRebased; prereg not re-recorded; 2,972..3,021 blocks to the due window. Second clock unchanged: 30 events / 29 intervals, d_report_ts set [86400], timeElapsed set [86400], 12:00:11Z on 30/30, latency band [1296,1380], next report 1798718411, next on-chain window 2026-12-31T12:21:47Z..12:23:11Z, oracle block window [26,750,253, 26,750,261] INSIDE the frozen [26,750,228, 26,750,277].",
+  "pin": 26747256
+ },
+ "s96_watch": {
+  "at": "2026-12-31T02:2xZ",
+  "status": "done",
+  "note": "WATCH 0x198218c | all six terms 0; six sub-scripts rc=0 (pause rc=0 first try, 24 paused / 52 not-paused of 76, 0 DISAGREE); WIRING GREEN; coverage byte-identical to s65..s95 (stETH 1.035286x, weETH 1.000000x, USDC surplus 708.639481 / USDT 898.585890). NOT MEASURED this tick (rule 102): param-watch, fee-update-watch, fee-edge-threshold, per-lane bound, authority probe (due s98). Raw findings/snapshots/s96-20261231T0222Z/ + findings/snapshots/watch-s96-20261231T0222Z/."
  }
 }

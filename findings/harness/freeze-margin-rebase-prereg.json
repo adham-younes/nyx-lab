@@ -1,0 +1,34 @@
+{
+ "pre_pin": 26747262,
+ "pre_block_hash": "0x2dfbe28a1f4a0a9ff51ee680a726286ba29359ede90538a040e9ddf86d1b75f1",
+ "recorded_utc": "2026-12-31T02:23:40Z",
+ "treasury": "0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E",
+ "storage": "0x08a8Ec037DF2e54194B397cd7c761631440197c6",
+ "am_vault": "0xB8a451107A9f87FDe481D4D686247D6e43Ed715e",
+ "rpc": "https://eth.drpc.org",
+ "pre": {
+  "float": 25631646988380073,
+  "float_shares": 20450118870131425,
+  "collatPF": 0,
+  "collatRF": 0,
+  "pubFee": 360000000000000000,
+  "treasuryBucket": 711770259375914196,
+  "liqDeposits": 0,
+  "mw": 31420303343759233782,
+  "am_shares": 2844611436591447877984,
+  "lp": 30374164731371699659,
+  "supply": 26099860015917816652,
+  "rate": 1163767342539272796,
+  "buckets": 1071770259375914196,
+  "identity_residual": 0
+ },
+ "prediction": "At the next stETH TokenRebased (reportTimestamp 2026-12-31T12:00:11Z, on chain 12:21:47Z..12:23:11Z per S122/M-435): the two ADDED terms of getLiquidityPoolBalance() step with the rebase and the five SUBTRACTED buckets do not. Falsifiers, in order: (a) BUCKET_STEP if any of the five buckets differs at the first post-rebase pin; (b) FLOAT_MISMATCH if stETH.balanceOf(treasury) != sharesOf(treasury)_pre * post_pooled // post_shares; (c) MARGIN_FELL if LP_post <= LP_pre (the margin must grow by float_step + mw_step); (d) MW_STEP_OUT_OF_BAND if the maxWithdraw step is negative or exceeds 1% of mw (the Fusion vault is stETH-denominated, so it should step UP by ~the same rate).",
+ "pre_registered_bands": {
+  "float_step_exact": "sharesOf_pre * post_pooled // post_shares - float_pre",
+  "mw_step_band_pct_of_mw": [
+   -0.01,
+   0.01
+  ],
+  "lp_step_rule": "lp_post - lp_pre == (float_step + mw_step - 0)"
+ }
+}

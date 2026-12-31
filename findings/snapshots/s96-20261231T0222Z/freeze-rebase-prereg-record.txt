@@ -1,0 +1,18 @@
+# rpc=https://eth.drpc.org log_rpc=https://rpc.mevblocker.io mode=record
+frozen -> /workspace/project/nyx-lab/findings/harness/freeze-margin-rebase-prereg.json
+  PRE block 26747262
+    float           25631646988380073
+    float_shares    20450118870131425
+    mw              31420303343759233782
+    am_shares       2844611436591447877984
+    lp              30374164731371699659
+    supply          26099860015917816652
+    rate            1163767342539272796
+    collatPF        0
+    collatRF        0
+    pubFee          360000000000000000
+    treasuryBucket  711770259375914196
+    liqDeposits     0
+    buckets         1071770259375914196
+    identity_resid  0
+   pre_block_hash 0x2dfbe28a1f4a0a9ff51ee680a726286ba29359ede90538a040e9ddf86d1b75f1

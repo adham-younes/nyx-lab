@@ -2,46 +2,45 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s96 - PRIORITY, in order. THE FALSIFIER IS NOW CALLED IN WALL CLOCK (S122/M-435, rule 107).
-            (a) THE ONLY LIVE FALSIFIER, ONE COMMAND (armed at s91, M-420; FLAT_CONSISTENT at s92..s95):
-            `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`
-            -> FLAT_CONSISTENT (before the window; re-run) / CONFIRMED (idle stepped == the model step on
-            the FROZEN share count 1,775,983,051,750,197,739) / FALSIFIED (a TokenRebased EXISTS, shares
-            unchanged, idle bit-identical => a fourth writer) / FLOW_OR_BROKEN (shares moved or step !=
-            model; date the transfers first).
-            Pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) in
-            findings/harness/steth-rebase-prereg.json; DO NOT delete or re-record that file (rule 98).
-            SCHEDULE - NOW EXACT IN TIME (rule 107): TokenRebased's indexed reportTimestamp is 12:00:11Z
-            on 30/30 days and its spacing is EXACTLY 86,400 s in 29/29 intervals (M-435), so the next one
-            is reportTimestamp 1798718411 = 2026-12-31T12:00:11Z. The only free quantity is the submission
-            latency block_ts - report_ts, measured over the same 30 events at [1296, 1380] s (spread 84 s,
-            all multiples of 12 s = 108..115 slots, mode 1308 s). => THE REBASE APPEARS ON CHAIN BETWEEN
-            2026-12-31T12:21:47Z AND 12:23:11Z. Absence before 12:21:47Z is FLAT_CONSISTENT (not "late").
-            THE BLOCK WINDOW IS CONDITIONAL (M-436, rule 108): the same clock maps to [26,750,286,
-            26,750,293] at 12.00 s/block, [26,750,234, 26,750,241] at the last-20k block time 12.087, and
-            [26,750,232, 26,750,239] at 12.09. S121's interval-fitted [26,750,228, 26,750,277] is
-            SUFFICIENT for a verdict, NEVER NECESSARY - if block time speeds up the event lands ABOVE
-            26,750,277 and that is not falsification. If the wall window closes with no event, run
-            `RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/steth-rebase-locate.py
-            26743087 <head>` before any "late" language.
-            (b) THE SECOND CLOCK (~40 s, once per tick inside ~30k blocks of the window):
-            `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3
-            findings/harness/lido-oracle-clock.py` -> alarm if report_ts stops being 12:00:11Z, if
-            d_report_ts != 86400, or if the latency band leaves [1296, 1380].
-            (c) per-tick: watch + param + fee + fee-edge; re-bisect the stETH bound ONLY on a fee move
-            (flat at 11,011,733,042,269,290 for EIGHT identical reads since 26,746,436).
-            (d) per-lane row at `blockNumber-1`, alarm only on a FAILURE-MODE change or a drift in the
-            model identity (rule 94); quote the per-lane lines, never the `# TABLE` row (S116 §4).
-            (e) RULE 102: a standing-watch sub-script with rc=1 makes its term UNMEASURED, not zero -
-            retry on a second RPC and quote the HTTP code (s95: pause rc=0 on the first try, 76 rows /
-            76 AGREE / 0 DISAGREE / 24 paused of 76).
-            (f) authority probe next due s98 (s95 = unchanged: role 902, admin 100, guardian 2, delays 0,
-            sole immediate member = setter EOA 0x6d3be3f8..e6e6, 9 of 28 gated); crawler ONLY on a
-            membership change. (g) freeze class stays CLOSED (S32 + S113) - do not re-measure the margin
-            before ~50k blocks. (h) weETH bucket-word watch green at 62/62 across five pins (S119 §3).
-            (i) any NEW class must be NAMED first: structure proven complete (S106), economics reproduced
-            (S108..S110), governance graph closed (S112). (j) LOW / closed at source: the `TokenRebased`
-            pre/post totals are not a reward accrual (S120/M-427, Lido-internal, out of scope).
+next      : s97 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
+            (a) TWO ARMED FALSIFIERS ON THE SAME EVENT (the second is NEW at s96, S123/M-438). The event is
+                due on chain 2026-12-31T12:21:47Z..12:23:11Z (reportTimestamp 1798718411 = 12:00:11Z):
+                1) `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`
+                   -> FLAT_CONSISTENT (before the window) / CONFIRMED (idle stepped == the model step on
+                   the FROZEN share count 1,775,983,051,750,197,739) / FALSIFIED (a TokenRebased EXISTS,
+                   shares unchanged, idle bit-identical => a fourth writer) / FLOW_OR_BROKEN.
+                   Pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) - DO NOT re-record (rule 98).
+                2) `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`
+                   -> MARGIN_GREW / BUCKET_STEP / FLOAT_MISMATCH / MARGIN_FELL / MW_STEP_OUT_OF_BAND.
+                   Pre-state frozen at pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record.
+                   Back-test (s96/M-437) on the 26,743,087 event: float == sharesOf_pre*post_pooled//
+                   post_shares with residual 0 wei, buckets bit-identical, lp_step == float_step+mw_step
+                   (+3,812,542,405,028) exactly => the rebase only WIDENS the margin.
+                Absence before 12:21:47Z is FLAT_CONSISTENT (not "late"). The frozen block window
+                [26,750,228, 26,750,277] is a SUFFICIENT trigger, never a necessary one (rule 108: the same
+                clock maps to [26,750,286, 26,750,293] at 12.00 s/blk and [26,750,232, 26,750,239] at 12.09).
+                If the wall window closes with no event, run `RPC=https://rpc.mevblocker.io CHUNK=9000
+                python3 findings/harness/steth-rebase-locate.py 26743087 <head>` before any "late" language.
+            (b) THE SECOND CLOCK (~40 s): `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io
+                CHUNK=9000 python3 findings/harness/lido-oracle-clock.py` - s96 read: unchanged (30 events /
+                29 intervals, 12:00:11Z on 30/30, d_report_ts set [86400], latency band [1296, 1380],
+                oracle window [26,750,253, 26,750,261] INSIDE the frozen window = OVERLAP, 2,966..3,015
+                blocks from head 26,747,262). Alarm if report_ts stops being 12:00:11Z or d != 86400.
+            (c) RUN WHAT s96 DID NOT (rule 102: UNMEASURED, never zero): `RPC=https://eth.drpc.org python3
+                findings/harness/param-watch.py`, `... fee-update-watch.py` (re-bisect ONLY on a fee move),
+                `... fee-edge-threshold.py`, `... fee-edge-four-pool.py <blockNumber-1>` (per-lane lines
+                only, never the `# TABLE` row - S116 §4). s96 did run the standing watch: `WATCH 0x198218c`
+                all six 0, six sub-scripts rc=0, pause rc=0 first try (24 paused / 52 not-paused of 76),
+                WIRING GREEN, coverage byte-identical to s65..s95 (stETH 1.035286x, weETH 1.000000x,
+                USDC surplus 708.639481 / USDT 898.585890). `python3 -m pip install pycryptodome` first if
+                keccak is missing (a ModuleNotFoundError makes the check UNMEASURED, never flat).
+            (d) authority probe next due s98 (s95 unchanged: role 902, admin 100, guardian 2, delays 0, sole
+                immediate member = setter EOA 0x6d3be3f8..e6e6, 9 of 28 gated); crawler ONLY on a membership
+                change. (e) freeze class stays CLOSED (S32 + S113 + S123) - do not re-measure the margin at
+                head before ~50k blocks. (f) weETH bucket-word watch green at 62/62 across five pins (S119 §3).
+            (g) any NEW class must be NAMED first: structure proven complete (S106), economics reproduced
+                (S108..S110), governance graph closed (S112). (h) LOW / closed at source: the TokenRebased
+                pre/post totals are not a reward accrual (S120/M-427, Lido-internal, out of scope).
             --- command reference (unchanged, still accurate) ---
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
@@ -110,30 +109,28 @@ next      : s96 - PRIORITY, in order. THE FALSIFIER IS NOW CALLED IN WALL CLOCK 
                  (date a rebase by its log; shares*pooled//sharesTotal is the balance; a flat rebasing
                  balance is bounded by the rebase period), 86 (never quote an int through a float),
                  81 (an address round-trips or it is not an address).
-updated   : tick s95 2026-12-31T02:0xZ (sandbox clock; order by file position). s95 = THE TRIPWIRE GOT A
-            SECOND, EXACT CLOCK (S122/M-432..M-436). (1) The armed falsifier returned FLAT_CONSISTENT at
-            check pin 26,747,162: shares, idle, rate and fee bit-identical to pre_pin 26,746,657, identity
-            residual 0, ZERO TokenRebased; prereg NOT re-recorded (rule 98); flat epoch 2,694 blocks. (2)
-            M-435: TokenRebased's indexed reportTimestamp is 12:00:11Z on 30/30 days and its spacing is
-            EXACTLY 86,400 s in 29/29 intervals -> the next report is 2026-12-31T12:00:11Z (it is the last
-            slot of a 7,200-slot frame: (1798632011-1606824023)/12 = 15,983,999 = 7200*2220-1). The free
-            quantity is the submission latency block_ts-report_ts, band [1296, 1380] s over the same 30
-            events (spread 84 s, all multiples of 12 s = 108..115 slots) => the rebase appears on chain
-            12:21:47Z..12:23:11Z. Projecting it gives [26,750,253, 26,750,261], INSIDE S121's
-            interval-fitted [26,750,228, 26,750,277] = out-of-sample agreement (rule 105 satisfied). (3)
-            M-436: that clock is exact in TIME, not in BLOCK NUMBER - the same wall clock maps to
-            [26,750,286, 26,750,293] at 12.00 s/block vs [26,750,232, 26,750,239] at 12.09 (54-block
-            swing) => the frozen block window is a sufficient trigger, never a necessary one. (4) M-433:
-            alarm set green with every term EXECUTED (rule 102): WATCH 0x198211d all six 0, pause rc=0
-            first try (76 rows / 76 AGREE / 24 paused of 76); PARAM 0x198211e drift=0 new=0; fee
-            11,011,733,042,269,290 (8th identical read) with idle bit-identical and bound
-            2,250,755,676,068,630,790 => no re-bisect; f* 92.915502 % vs live 1.101173 % = 91.814329 pp
-            below; lane MODES identical to s89..s94 at pin 26,747,165 (stETH liquidity-bound residual 0;
-            USDC mw-payable 90,586,731,784; USDT mw-payable 17,204,033,271; weETH 0/0/0). (5) M-434:
-            authority probe (due this tick) unchanged - role 902, admin 100, guardian 2, grantDelay 0,
-            [1,0] for the setter EOA only. NOT PAYABLE; S28 stands. Raw:
-            findings/snapshots/s95-20261231T0203Z/ + findings/snapshots/watch-s95-20261231T0203Z/.
-            failures; rule 106. NOT PAYABLE; S28 stands. Raw: findings/snapshots/s94-20261231T0141Z/.
+updated   : tick s96 2026-12-31T02:2xZ (sandbox clock; order by file position). s96 = THE REBASE CANNOT
+            ERODE THE FREEZE MARGIN, MEASURED TO THE WEI (S123/M-437..M-439). The armed falsifier was ~10 h
+            from its window, so the tick tested the one dynamic question left on the only payable class:
+            getLiquidityPoolBalance() mixes a REBASING balance (float) with five stored wad buckets.
+            (1) M-437 back-test on the real TokenRebased at 26,743,087 (report 2026-12-30T12:00:11Z), pins
+            26,743,086/087: float 25,630,026,264,454,309 -> 25,631,646,988,380,073 (+1,620,723,925,764),
+            mw 31,403,507,021,164,707,426 -> 31,403,509,212,983,186,690 (+2,191,818,479,264), buckets
+            BIT-IDENTICAL (pubFee 360e15 / treasury 711,770,259,375,914,196, rest 0), LP 30,357,366,788,
+            053,247,539 -> 30,357,370,600,595,652,567 (+3,812,542,405,028) with lp_step == float_step +
+            mw_step - buckets_step EXACTLY (0 wei) and identity residual 0 at BOTH pins; the exact rebasing
+            model float_post == sharesOf_pre x post_pooled // post_shares holds with residual 0 wei; margin
+            share 96.589883 % -> 96.589883 %, freezable share 3.410122 % -> 3.410118 % => a rebase WIDENS
+            the margin (it dilutes the fixed buckets). (2) M-437b: the two added legs do NOT co-rebase -
+            float +0.0063231 % (the daily accrual, x365 = 2.308 %/yr) vs mw +6.98e-8 => INFERRED the Fusion
+            vault's bulk is not raw stETH (S92 AM-side stETH->wstETH leg), so a rebase does not reprice its
+            totalAssets. (3) M-438: a SECOND prereg frozen (findings/harness/freeze-margin-rebase-prereg.json,
+            pre_pin 26,747,262, hash 0x2dfbe28a..) with four falsifiers; the S118 prereg untouched (rule 98).
+            (4) M-439: tripwire FLAT_CONSISTENT at 26,747,256 (shares/idle/rate/fee bit-identical, zero
+            TokenRebased, 2,972..3,021 blocks to the window); second clock unchanged; standing watch
+            `WATCH 0x198218c` all six 0, all six rc=0, WIRING GREEN, coverage byte-identical. NOT MEASURED
+            this tick: param / fee / fee-edge / per-lane / authority (due s98). NOT PAYABLE; S28 stands.
+            Raw: findings/snapshots/s96-20261231T0222Z/ + findings/snapshots/watch-s96-20261231T0222Z/.
 prior_s94 : tick s94 2026-12-31T01:4xZ. s94 = MY OWN s93 WINDOW REFUTED OUT OF SAMPLE (S121/M-428..M-431).
             The armed falsifier returned FLAT_CONSISTENT at check pins 26,747,055 and 26,747,096 (shares /
             idle / rate / fee bit-identical to pre_pin 26,746,657, residual 0, ZERO TokenRebased; prereg not
