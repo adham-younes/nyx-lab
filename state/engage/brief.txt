@@ -2,64 +2,77 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s93 - PRIORITY, in order.
-            (a) THE ONLY LIVE FALSIFIER, ONE COMMAND (armed at s91, M-420/M-421; read FLAT at s92):
+next      : s94 - PRIORITY, in order.
+            (a) THE ONLY LIVE FALSIFIER, ONE COMMAND (armed at s91, M-420; FLAT_CONSISTENT at s92 and s93):
             `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`
-            -> FLAT_CONSISTENT (still inside the epoch; re-run later) / CONFIRMED (idle stepped == the model
-            step on the FROZEN share count 1,775,983,051,750,197,739) / FALSIFIED (a TokenRebased exists,
-            shares unchanged, idle bit-identical => a fourth writer; chase it) / FLOW_OR_BROKEN (shares
-            moved or step != model; date the transfers first). Pre-state frozen at pre_pin 26,746,657
-            (hash 0x509921cb..) in findings/harness/steth-rebase-prereg.json; DO NOT delete or re-record
-            that file (rule 98). SCHEDULE: at s92 head 26,746,878 there were 3,355 blocks to due_block
-            26,750,233 = 11.27 h at the MEASURED 12.09068 s/block => due ~2026-12-31T12:26Z; ticks before
-            that are expected FLAT and are the tripwire working, not a result.
+            -> FLAT_CONSISTENT (still inside the epoch / inside the window; re-run later) / CONFIRMED
+            (idle stepped == the model step on the FROZEN share count 1,775,983,051,750,197,739) /
+            FALSIFIED (a TokenRebased EXISTS, shares unchanged, idle bit-identical => a fourth writer) /
+            FLOW_OR_BROKEN (shares moved or step != model; date the transfers first).
+            Pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) in
+            findings/harness/steth-rebase-prereg.json; DO NOT delete or re-record that file (rule 98).
+            SCHEDULE - CHANGED AT s93 (rule 103, S120/M-424/M-425): the cadence is TIME-driven
+            (`timeElapsed` == 86,400 s in 8/8 events), so the due BLOCK is a WINDOW, not a point: from
+            last rebase 26,743,087 the observed intervals are [7,141 .. 7,152] blocks => due window
+            [26,750,228, 26,750,239] = wall clock 2026-12-31T12:21:00Z .. 12:23:11Z, mode 26,750,233 @
+            12:21:59Z (6 of 8 events land exactly at 12:21:59Z). Head at s93 was 26,746,961 => 3,267..
+            3,278 blocks to the window. Ticks before it are expected FLAT - that is the tripwire working.
+            A flat read INSIDE the window with ZERO TokenRebased is FLAT_CONSISTENT, NOT "late" and NOT
+            falsified; if the window closes with no event, run
+            `RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/steth-rebase-locate.py
+            26743087 <head>` before any "late" language.
             (b) per-tick: watch + param + fee + fee-edge; re-bisect the stETH bound ONLY on a fee move
-            (flat at 11,011,733,042,269,290 for five identical reads since 26,746,436).
+            (flat at 11,011,733,042,269,290 for SIX identical reads since 26,746,436).
             (c) per-lane row at `blockNumber-1`, alarm only on a FAILURE-MODE change or a drift in the
             model identity (rule 94); quote the per-lane lines, never the `# TABLE` row (S116 §4).
-            (d) RULE 102 (new at s92): if a standing-watch sub-script exits rc=1, its term is UNMEASURED,
-            not zero - the pause census failed twice (drpc 408, mevblocker 504) before succeeding on a
-            third try (76 rows, 76 AGREE, 0 DISAGREE, 24/52). Retry on a second RPC and quote the HTTP code.
-            (e) authority probe NOT due (s92 = unchanged: role 902, admin 100, guardian 2, delays 0, sole
-            immediate member = setter EOA 0x6d3be3f8..e6e6, 9 of 28 gated); crawler ONLY on a membership
-            change. (f) freeze class stays CLOSED (S32 + S113) - do not re-measure before ~50k blocks.
-            (g) weETH bucket-word watch green at two new pins (62/62 zero at 26,746,800 / 26,746,877, S119 §3).
-            (h) any NEW class must be NAMED first: structure proven complete (S106), economics reproduced
-            (S108..S110), governance graph closed (S112).
+            (d) RULE 102: a standing-watch sub-script with rc=1 makes its term UNMEASURED, not zero -
+            retry on a second RPC and quote the HTTP code (s93: pause rc=0 on the first try, 76 rows /
+            76 AGREE / 0 DISAGREE / 24 paused of 76).
+            (e) authority probe NOT due until s95 (s92 = unchanged: role 902, admin 100, guardian 2,
+            delays 0, sole immediate member = setter EOA 0x6d3be3f8..e6e6, 9 of 28 gated); crawler ONLY
+            on a membership change. (f) freeze class stays CLOSED (S32 + S113) - do not re-measure the
+            margin before ~50k blocks. (g) weETH bucket-word watch green at 62/62 across five pins
+            (S119 §3). (h) any NEW class must be NAMED first: structure proven complete (S106),
+            economics reproduced (S108..S110), governance graph closed (S112). (i) LOW / closed at
+            source: the `TokenRebased` pre/post totals are not a reward accrual (S120/M-427,
+            Lido-internal, out of scope) - recorded so it is not re-derived.
             --- command reference (unchanged, still accurate) ---
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s92 read: WATCH
-                0x1981ff8 | all six 0; pause sub-script rc=1 (HTTP 408) -> re-measured 76 rows 76 AGREE /
-                0 DISAGREE / 24 paused of 76; WIRING GREEN; stETH 1.035286x, weETH 1.000000x, USDC surplus
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s93 read: WATCH
+                0x198204d | all six 0; pause rc=0 on the first try (76 rows 76 AGREE /
+                0 DISAGREE / 24 paused of 76); WIRING GREEN; stETH 1.035286x, weETH 1.000000x, USDC surplus
                 708.639481 / USDT 898.585890. CAVEAT (rule 78 + rule 102): a BLANK WATCH line with sub-script
                 rc=1 is a FAILURE, not "all zeroes" - check pause.txt for HTTPError/ModuleNotFoundError first;
-                `python3 -m pip install pycryptodome` fixes the keccak import (s92: present).
+                `python3 -m pip install pycryptodome` fixes the keccak import (present at s92, but THIS sandbox
+                needed the install again at s93 - do it first: a ModuleNotFoundError makes the check
+                UNMEASURED, never flat).
             (2) PER-TICK PARAMETERS: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
                 -> `PARAM <block> | keys=75 drift=<k> new=<m>` + one PARAMDRIFT line per change. Baseline
                 findings/harness/param-baseline.json; re-baseline ONLY with --update after the drift is
-                explained in decisions.md. s92 read: `PARAM 0x1981fff | drift=0 new=0`.
+                explained in decisions.md. s93 read: `PARAM 0x198204e | drift=0 new=0`.
             (3) PER-TICK FEE: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s92 read: fee 11,011,733,042,269,290 (5th identical read), idle bit-identical
+                s93 read: fee 11,011,733,042,269,290 (6th identical read), idle bit-identical
                 2,225,970,955,420,390,693, bound 2,250,755,676,068,630,790 => no re-bisect.
             (4) FEE-EDGE THRESHOLD ALARM (stETH): `RPC=https://eth.drpc.org python3
-                findings/harness/fee-edge-threshold.py` -> f* = 929,155,045,222,456,687 wad (92.915505 %);
+                findings/harness/fee-edge-threshold.py` -> f* = 929,155,038,752,579,273 wad (92.915504 %);
                 live fee 1.101173 % => 91.814331 pp below; ALARM only if live fee >= f*. (The 1e-6 pp drift
                 vs s91 is f* = 1 - idle/mw tracking a RISING maxWithdraw, not a fee/idle change.)
             (5) PER-LANE BOUND ROW (~7 s): `RPC=https://eth.drpc.org python3
                 findings/harness/fee-edge-four-pool.py [block]` -> idle / mw / X_obs / residual per lane.
-                RULE 90: pass the pin explicitly as `blockNumber-1`. s92 baseline (26,746,877): stETH X_obs
-                2,250,755,676,068,630,790 residual 0; USDC mw-payable (X_obs = mw = 90,586,832,128, idle
-                11,268,535,883); USDT mw-payable (17,204,052,325); weETH 0/0/0. Modes unchanged since s89
+                RULE 90: pass the pin explicitly as `blockNumber-1`. s93 baseline (26,746,956): stETH X_obs
+                2,250,755,676,068,630,790 residual 0; USDC mw-payable (X_obs = mw = 90,586,804,542, idle
+                11,268,535,883); USDT mw-payable (17,204,047,086, idle 11,111,648,450); weETH 0/0/0. Modes unchanged since s89
                 => no alarm. Rule 89: assert a wall with withdraw(mw) succeeding, never by reading mw.
-            (6) AUTHORITY PROBE (every few ticks; last run s92 = unchanged): `RPC=https://eth.drpc.org
+            (6) AUTHORITY PROBE (every few ticks; last run s92 = unchanged, next due s95): `RPC=https://eth.drpc.org
                 python3 findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census /
                 gate matrix / AccessManager roles. ALARM if role 902 membership or the setter EOA changes.
             (7) ROLE-GRAPH CRAWLER (only when (6) alarms): `python3 findings/harness/am-role-timeline.py
                 --rpc https://rpc.mevblocker.io --window 10000 --threads 8 --out /tmp/am-role-logs.json`
                 (mevblocker is the ONLY public endpoint found that serves ARCHIVE eth_getLogs at a usable
                 window; drpc caps at 100 blocks - rule 82).
-            (8) REBASE WINDOW RE-SCAN (only if the check reports FLOW_OR_BROKEN or you need a new window):
+            (8) REBASE WINDOW RE-SCAN (if the check reports FLOW_OR_BROKEN, or the due window closes with no
+                event):
                 `RPC=https://rpc.mevblocker.io CHUNK=9000 python3 findings/harness/steth-rebase-locate.py
                 <lo> <hi>`; the frozen verdict path is (a), not this.
             (9) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the armed rebase falsifier +
@@ -68,13 +81,15 @@ next      : s93 - PRIORITY, in order.
                 (`PINS=a,b,c python3 findings/harness/weeth-bucket-word-watch.py`), s92: 62/62 zero;
                 (d) any new class must be NAMED first - structure proven complete (S106), economics
                 reproduced (S108..S110), governance graph closed (S112).
-                Do NOT re-open: S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415,
+                Do NOT re-open: S120/M-424..M-427, S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415,
                 S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-402 + its s85 addendum
                 M-406..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
                 S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99,
                 S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
-            (10) method rules in force: see the METHOD RULES block in decisions.md (now 1..102); rule 102 is
-                 new at s92 (a sub-script rc=1 makes its alarm term UNMEASURED, not zero - retry on a second
+            (10) method rules in force: see the METHOD RULES block in decisions.md (now 1..104); rules 103-104
+                 are new at s93 (a block-gated test on a time-driven event has a WINDOW not a point;
+                 validate a log decode against an independently recorded value pair); rule 102 is from
+                 s92 (a sub-script rc=1 makes its alarm term UNMEASURED, not zero - retry on a second
                  RPC and quote the HTTP code). Still binding: rule 98-101 (freeze a prediction with its
                  pre-state hash + exact arithmetic, back-test the positive branch; compute the step on the
                  FROZEN share count; never difference a gross-up ceiling against its argument; identity =
@@ -82,8 +97,33 @@ next      : s93 - PRIORITY, in order.
                  shares*pooled//sharesTotal is the balance; a flat rebasing balance is bounded by the rebase
                  period), 86 (never quote an int through a float), 81 (an address round-trips or it is not
                  an address).
-updated   : tick s92 2026-12-31T01:0xZ (sandbox clock; order by file position). s92 = TRIPWIRE READ
-            FLAT + ONE ALARM TERM RESCUED FROM A CRASH (S119/M-423). (1) The armed falsifier was run from the
+updated   : tick s93 2026-12-31T01:2xZ (sandbox clock; order by file position). s93 = THE TRIPWIRE'S
+            CLOCK MEASURED + ONE ALARM SET GREEN (S120/M-424..M-427). (1) The armed falsifier returned
+            FLAT_CONSISTENT at check pin 26,746,954: shares, idle, rate and fee bit-identical to pre_pin
+            26,746,657, identity residual 0, ZERO TokenRebased in the window; prereg NOT re-recorded
+            (rule 98). (2) M-424: the cadence is TIME-DRIVEN - TokenRebased.timeElapsed == 86,400 in 8/8
+            events over 7 intervals (26,690,000..26,746,957) while the block interval spans 7,141..7,152
+            (spread 11) and wall-clock spacing spans 86,340..86,472 s (jitter 132 s); 6 of 8 land exactly
+            at 12:21:59Z; mean block time 12.08947 s over 50,027 blocks. S117's "7,146 blocks exactly" is
+            the MODE. (3) M-425: the due block is a WINDOW [26,750,228, 26,750,239] = 26,743,087 +
+            [7,141, 7,152] = 2026-12-31T12:21:00Z..12:23:11Z, mode 26,750,233 @ 12:21:59Z; the falsifier
+            is NOT weakened (FALSIFIED still needs an existing TokenRebased with shares unchanged and
+            idle bit-identical), but "late" can no longer be read as "falsified" (rule 103). (4) M-426:
+            the log census is complete - the rate chain is continuous across all 8 events to <=1.6e-23
+            (~123 wei of pooled ether) and the decoded pairs reproduce the S117/M-419 and S118/M-421
+            values exactly; realised post-to-post 7-day accrual 0.0436454577 % = 2.275799 %/yr (last
+            interval 2.3081 %/yr), both inside M-421's pre-registered [2.0, 3.5] band - an out-of-sample
+            pass. (5) M-427 (out of scope): the event's pre/post totals are lower in BOTH legs while the
+            rate rises, so it is not a reward accrual; mechanism UNKNOWN, Lido-internal, cannot affect
+            payability. (6) Alarm set green, every term EXECUTED (rule 102): WATCH 0x198204d all six 0,
+            pause rc=0 with 76 rows / 76 AGREE / 24 paused of 76; PARAM 0x198204e drift=0 new=0; fee
+            11,011,733,042,269,290 (6th identical read); f* 92.915504 % vs live 1.101173 % = 91.814331 pp
+            below; lane MODES identical to s89..s92 (stETH liquidity-bound residual 0, USDC mw-payable,
+            USDT mw-payable, weETH 0/0/0); authority probe not due (s92 unchanged). NOT PAYABLE; S28
+            stands. NOTE: this sandbox needed `python3 -m pip install pycryptodome` again before the
+            harness ran (ModuleNotFoundError => UNMEASURED, never flat). Raw:
+            findings/snapshots/s93-20261231T0123Z/, findings/snapshots/watch-s93-20261231T0121Z/.
+prior_s92 : FLAT + ONE ALARM TERM RESCUED FROM A CRASH (S119/M-423). (1) The armed falsifier was run from the
             frozen pre-state and returned FLAT_CONSISTENT at check pin 26,746,864: shares, idle, rate, fee and
             the model ceiling all BIT-IDENTICAL to pre_pin 26,746,657, identity residual 0, ZERO TokenRebased
             in the window; 3,355 blocks to due_block 26,750,233 = 11.27 h at the MEASURED 12.09068 s/block
@@ -126,60 +166,3 @@ prior_s91 : tick s91 2026-12-31T00:4xZ (sandbox clock; order by file position). 
             and the 1,559,041,808,010 spread is exactly the 1/(1-fee) gross-up, not a token source.
             NOT PAYABLE; S28 stands. Raw: findings/snapshots/watch-s91-20261231T0041Z/,
             findings/snapshots/s91-20261231T0041Z/.
-prior0    : tick s90 2026-12-31T00:2xZ (sandbox clock; order by file position). s90 = ONE OPEN PREDICTION
-            CLOSED WEI-EXACTLY (S117/M-416..M-419; full text in findings/S117). (1) M-416: the s89
-            +142,370,829,613,899-wei residual IS the rebase at 26,743,087 on a constant share count; the whole
-            idle step decomposes wei-exactly (rebase + in 44,223,585,748,351 - out 25,658,987,420,756,387,
-            residual 0). (2) M-417: rebase period 7,146 blocks / 86,400 s; idle has exactly three dated
-            writers; next due ~26,750,233 (the prediction now armed at s91). (3) M-419: M-380's rebase clause
-            block-dated; authority probe unchanged (role 902 sole member = setter EOA, 9 of 28 gated).
-            (4) alarm set green (WATCH 0x1981f22 all six 0, 24/52 of 76, 0 DISAGREE; PARAM drift=0, fee
-            unchanged, f* 92.915506 % vs 1.101173 %). NOT PAYABLE; S28 stands.
-            Raw: findings/snapshots/watch-s90-20261231T0021Z/, findings/snapshots/s90-20261231T0021Z/.
-prior     : tick s89 2026-12-31T00:0xZ (sandbox clock; order by file position). s89 = TWO BASELINE BREAKS +
-            TWO MEASUREMENTS (S116/M-412..M-415). (1) WATCH 0x1981ec6 | all six terms 0; 24/52 of 76, 0
-            DISAGREE; WIRING GREEN; USDC/USDT surpluses unchanged to the wei. (2) PARAM drift=1 = the fee
-            (explained; baseline RE-TAKEN at 26,746,582 / 0x1981ed6). (3) fee stepped FOUR times in 1,190
-            blocks (M-412), all dated and attributed to the role-902 EOA. (4) stETH idle moved for the first
-            time (M-413), both flows dated. (5) the S94 identity re-confirmed wei-exactly at the NEW idle and
-            NEW fee, residual 0 (M-414) => rule 91 confirmed positively. (6) the USDC lane flipped
-            wall-closed -> mw-payable, dated 26,742,181 and attributed to vault.execute (M-415). (7) f* =
-            92.915507 %, live fee 1.101173 % (91.814334 pp below). NOT PAYABLE; S28 stands.
-            Raw: findings/snapshots/watch-s89-20261231T0002Z/, findings/snapshots/s89-20261231T0002Z/.
-prior2    : tick s88 2026-12-30T06:0xZ (sandbox clock; order by file position). s88 = GREEN ALARM SET +
-            TWO MEASUREMENTS (S115/M-410..M-411). (1) WATCH 0x19809d1 | all six terms 0; 24/52 of 76, 0
-            DISAGREE; WIRING GREEN. (2) PARAM 0x19809d1 drift=0 new=0. (3) fee plateau (6th identical read).
-            (4) f* 92.832912 %, live fee 1.083195 % (91.749717 pp below). (5) per-lane row + three-pin run:
-            the ceiling is IDLE-derived and bit-static while NAV falls (M-410, table in S115). (6) authority
-            probe at 26,741,200: unchanged from S112, s87's UNKNOWN closed (M-411). NOT PAYABLE; S28 stands.
-            Raw: findings/snapshots/watch-s88-20261230T0602Z/, findings/snapshots/s88-20261230T0602Z/.
-prior3    : tick s87 = S114/M-405: the instant-withdraw ceiling measured on ALL FOUR lanes at ONE pin
-            (26,741,102) - the S94 fee identity is LANE-SPECIFIC (stETH residual 0; weETH idle=mw=0; USDC
-            withdraw(mw) REVERTS with a payable ceiling of idle+1,485 raw units; USDT pays the whole NAV).
-            NOT PAYABLE; S28 stands.
-prior4    : tick s86 = S113/M-403..M-404: the stETH freeze margin was re-measured 29,858 blocks after S32
-            and it GREW (30.367510665769944584 stETH = 96.59098 % of float+maxWithdraw) while the weETH
-            100 %-of-float margin is STRUCTURALLY invariant; freeze class CLOSED at the wording level.
-prior5    : tick s85 addendum = S112 §8: creation-block config + canCall matrix + state-bisection dating
-            (M-406..M-409): the AM is IPOR Fusion's IporFusionAccessManager (243 logs, one deploy tx); vault roles
-            200 execute / 1000 updateMarketsBalances / 100 setters / 1 delays; the 0-byte ops EOA
-            0x6d3be3f8…e6e6 is (1,0) IMMEDIATE on vault.execute, vault.updateMarketsBalances, mgr.updateWithdrawFee
-            /updateRequestFee/releaseFunds and (0,0) on updateWithdrawWindow, while the Safe is (0,0) on execute and
-            (0,259200) on setPriceOracleMiddleware => a single hot key holds an immediate NAV-moving surface on the
-            third-party stETH PlasmaVault whose maxWithdraw is the in-scope AM term: CENTRALIZATION, NOT PAYABLE,
-            S28 stands (harness findings/harness/role-membership-dating.py; snapshots s85-20261230T0505Z/).
-            tick s84 = M-398/M-399 the WithdrawManager fee authority is OZ v5 AccessManaged, role 902 on one
-            EOA (S111); s82 = new parameter/role watch + dated role set (S109); s81 = M-389 fee-bound reproduced a
-            third time at a fresh pin + harness half-up fix (S108); s79 = the dispatch surface is the ABI and the
-            proxies have no selectors (S106); s78 = M-317 cadence REFUTED + share identity + M-329b buffer REFUTED
-            (S105); s77 = DAI legs bit-static, 0.424x ceiling is liquidity (S104); s76 = withdraw-slack unknowns
-            closed + stETH fee step dated (S103); s75 = withdraw-slack mechanism (S102); s74 = USDT is share-bound
-            (S101); s73 = the DAI drift dated (S100); s72 = the exit walls dated (S99); s71 = IPOR's AM-leg
-            accounting wei-exact (S98); s70 = the AM-vault market surface closed (S97).
-addendum : s85 second run (same tick) -> S112 §8: creation-block config decoded (243 logs, one tx, ADMIN
-            revoked at genesis, vault selector->role map incl. role 200 execute / role 1000
-            updateMarketsBalances), canCall matrix (ops EOA immediate on execute/updateMarketsBalances/fees,
-            Safe schedule-only on setPriceOracleMiddleware), and state-bisection dating that reproduces the
-            log sweep's dates to the block and adds the granter of every edge. Harness
-            `findings/harness/role-membership-dating.py`; raw `findings/snapshots/s85-20261230T0505Z/`.
-            Do not re-run the full log sweep (rule 84) - the §2 8-thread enumeration is authoritative.

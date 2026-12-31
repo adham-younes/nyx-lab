@@ -1,0 +1,119 @@
+{
+ "block": "0x198204d",
+ "owner_slot": "0x000000000000000000000000d92e9f039e4189c342b4067cc61f5d063960d248",
+ "message_signer_slot": "0x000000000000000000000000e10ceaaf30885fbce8e58d044355990931ea71fd",
+ "probes": [
+  {
+   "fn": "emergencyCloseSwapsStEth",
+   "path": "router",
+   "selector": "0xe4340da9",
+   "status": "REVERT",
+   "result": "IPOR_014"
+  },
+  {
+   "fn": "emergencyCloseSwapsUsdc",
+   "path": "router",
+   "selector": "0xb0639519",
+   "status": "REVERT",
+   "result": "IPOR_014"
+  },
+  {
+   "fn": "emergencyCloseSwapsUsdt",
+   "path": "router",
+   "selector": "0x4928bf86",
+   "status": "REVERT",
+   "result": "IPOR_014"
+  },
+  {
+   "fn": "emergencyCloseSwapsDai",
+   "path": "router",
+   "selector": "0xfb4c5519",
+   "status": "REVERT",
+   "result": "IPOR_014"
+  },
+  {
+   "fn": "closeSwapsStEth",
+   "path": "router",
+   "selector": "0x9606f781",
+   "status": "REVERT",
+   "result": "Address: low-level delegate call failed"
+  },
+  {
+   "fn": "closeSwapsUsdc",
+   "path": "router",
+   "selector": "0xa5450264",
+   "status": "REVERT",
+   "result": "Address: low-level delegate call failed"
+  },
+  {
+   "fn": "closeSwapsUsdt",
+   "path": "router",
+   "selector": "0xef04a40e",
+   "status": "REVERT",
+   "result": "Address: low-level delegate call failed"
+  },
+  {
+   "fn": "closeSwapsDai",
+   "path": "router",
+   "selector": "0xd0aa46b1",
+   "status": "REVERT",
+   "result": "Address: low-level delegate call failed"
+  },
+  {
+   "fn": "emergencyCloseSwapsStEth",
+   "path": "direct",
+   "selector": "0xe4340da9",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "emergencyCloseSwapsUsdc",
+   "path": "direct",
+   "selector": "0xb0639519",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "emergencyCloseSwapsUsdt",
+   "path": "direct",
+   "selector": "0x4928bf86",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "emergencyCloseSwapsDai",
+   "path": "direct",
+   "selector": "0xfb4c5519",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "closeSwapsStEth",
+   "path": "direct",
+   "selector": "0x9606f781",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "closeSwapsUsdc",
+   "path": "direct",
+   "selector": "0xa5450264",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "closeSwapsUsdt",
+   "path": "direct",
+   "selector": "0xef04a40e",
+   "status": "REVERT",
+   "result": "no return data"
+  },
+  {
+   "fn": "closeSwapsDai",
+   "path": "direct",
+   "selector": "0xd0aa46b1",
+   "status": "REVERT",
+   "result": "no return data"
+  }
+ ]
+}

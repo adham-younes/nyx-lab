@@ -1,7 +1,7 @@
 {
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "created": "2026-12-24T20:17:33.147121+00:00",
- "updated": "2026-12-31T01:0xZ (sandbox clock; order by file position)",
+ "updated": "2026-12-31T01:2xZ (sandbox clock; order by file position)",
  "stages": {
   "intel": {
    "status": "done",
@@ -482,7 +482,7 @@
    "at": "2026-12-30T06:0xZ"
   }
  },
- "next": "s92 - (a) THE ONLY LIVE FALSIFIER, one command: `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check` (pre-state frozen at pre_pin 26,746,657 / hash 0x509921cb..; verdicts FLAT_CONSISTENT / CONFIRMED / FALSIFIED / FLOW_OR_BROKEN; due block ~26,750,233). Do NOT delete or re-record findings/harness/steth-rebase-prereg.json (rule 98). (b) per-tick watch + param + fee + fee-edge (re-bisect ONLY on a fee move; fee flat at 11,011,733,042,269,290 since 26,746,436). (c) per-lane row at blockNumber-1, alarm only on a FAILURE-MODE change (rule 94). (d) authority probe every few ticks (last s90, unchanged); crawler ONLY on membership change. (e) 0x586d0bce/0x6f3334ec identity CLOSED at s91 (M-422). (f) freeze class stays CLOSED (S32+S113). (g) any NEW class must be NAMED first (structure S106, economics S108..S110, governance S112).",
+ "next": "s94 - (a) THE ONLY LIVE FALSIFIER, one command: `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`; pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) in findings/harness/steth-rebase-prereg.json - DO NOT delete or re-record (rule 98). NEW at s93 (rule 103): the due block is a WINDOW, not a point - observed interval spread 7,141..7,152 blocks => window [26,750,228, 26,750,239], wall clock 2026-12-31T12:21:00Z..12:23:11Z, mode 26,750,233 @ 12:21:59Z (timeElapsed is 86,400 s in 8/8 events). FLAT with ZERO TokenRebased = FLAT_CONSISTENT (not late, not falsified); FALSIFIED still needs a TokenRebased with shares unchanged + idle bit-identical. If the window closes with no event, run steth-rebase-locate.py 26743087 <head> before any 'late' language. (b) per-tick watch + param + fee (re-bisect ONLY on a fee move; fee flat at 11,011,733,042,269,290 for six identical reads) + fee-edge + per-lane row at blockNumber-1 (rule 90). (c) authority probe next due s95 (s92 unchanged); crawler ONLY on a membership change. (d) rule 102 on every rc=1 sub-script. (e) freeze class stays CLOSED (S32 + S113); any NEW class must be NAMED first (structure S106, economics S108..S110, governance S112).",
  "facts": {
   "steth_pool_config": {
    "autoRebalanceThreshold": 1,
@@ -4129,5 +4129,47 @@
   "weeth_bucket_words": "all zero at 26746800 and 26746877 (62/62) => M-404 invariant holds at a 4th/5th pin",
   "verdict": "NOT PAYABLE; S28 stands",
   "raw": "findings/snapshots/watch-s92-20261231T0104Z/, findings/snapshots/s92-20261231T0103Z/"
+ },
+ "s93_rebase_cadence_time_driven": {
+  "finding": "findings/S120-REBASE-CADENCE-IS-TIME-DRIVEN.md",
+  "harness": "findings/harness/steth-rebase-cadence.py (new)",
+  "pins": {
+   "prereg_check": 26746954,
+   "structure": 26746957,
+   "params": 26746958,
+   "fee": 26746957,
+   "lanes": 26746956,
+   "head": 26746961
+  },
+  "M-424": "OBSERVED cadence is TIME_DRIVEN: TokenRebased.timeElapsed == 86400 in 8/8 events over 7 intervals (span 26,690,000..26,746,957, log_rpc mevblocker CHUNK=9000); d_blocks set [7141,7144,7146,7148,7150,7152] spread 11; d_seconds set [86340,86388,86400,86472] jitter 132 s; 6/8 land at 12:21:59Z; mean block time 12.08947 s/block over 50,027 blocks / 604,800 s. S117's '7,146 blocks exactly' is the MODE, not a constant.",
+  "M-425": "OBSERVED due block is a WINDOW [26,750,228, 26,750,239] = 26,743,087 + [7,141, 7,152]; wall clock 2026-12-31T12:21:00Z..12:23:11Z, mode 26,750,233 @ 12:21:59Z. Does not weaken the falsifier: prereg FALSIFIED still requires a TokenRebased with shares unchanged and idle bit-identical.",
+  "M-426": "OBSERVED log census complete: rate continuous across all 8 events, pre(N) vs post(N-1) identical to <=1.6e-23 absolute (~123 wei of pooled ether = between-report mint/burn rounding); decode validated against the S117/M-419 and S118/M-421 rate pairs. Realised post-to-post 7-day accrual 0.0436454577 %/7 d = 2.275799 %/yr, last interval 2.3081 %/yr, both inside M-421's pre-registered [2.0,3.5] band (out-of-sample pass).",
+  "M-427": "OBSERVED out-of-scope: TokenRebased post totals are LOWER in both legs on all 7 intervals (e.g. 26,743,087 shares -745,356,477,217,026,754,420, ether -325,957,668,763,839,977,273) while the rate rises; mechanism UNKNOWN, Lido-internal, cannot affect payability.",
+  "M-420_followup": {
+   "verdict": "FLAT_CONSISTENT",
+   "pin": 26746954,
+   "shares": "1775983051750197739 (SAME as pre_pin)",
+   "idle": "2225970955420390693 (delta +0)",
+   "rate": "1.253373985312944416 (delta 0)",
+   "fee": "11011733042269290 (SAME)",
+   "identity_residual": 0,
+   "token_rebased_in_window": 0,
+   "blocks_to_due": 3279,
+   "prereg_rerecorded": false
+  },
+  "alarms": {
+   "watch": "WATCH 0x198204d | all six terms 0; pause sub-script rc=0 (76 rows, 24 paused / 52 not-paused) - rule 102 satisfied",
+   "param": "PARAM 0x198204e | keys=75 drift=0 new=0",
+   "fee": "11011733042269290 (6th identical read); idle bit-identical 2225970955420390693; bound 2250755676068630790; no re-bisect",
+   "fee_edge": "f* 929155038752579273 (92.915504%) vs live 1.101173% => 91.814331 pp below; the move vs s92 is the mw term, fee and idle bit-identical",
+   "lanes": "stETH liquidity-bound residual 0; USDC mw-payable X_obs=mw=90586804542 (idle 11268535883); USDT mw-payable 17204047086 (idle 11111648450); weETH 0/0/0 => modes identical to s89..s92"
+  },
+  "authority": "NOT DUE at s93 (s92 unchanged: role 902 admin 100 / guardian 2 / delays 0, sole immediate member setter EOA 0x6d3be3f8..e6e6, 9 of 28 gated)",
+  "new_rules": [
+   103,
+   104
+  ],
+  "verdict": "NOT PAYABLE; S28 stands",
+  "raw": "findings/snapshots/s93-20261231T0123Z/ + findings/snapshots/watch-s93-20261231T0121Z/"
  }
 }
