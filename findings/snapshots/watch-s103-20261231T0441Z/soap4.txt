@@ -1,0 +1,146 @@
+# head=26747950 rpc=https://eth.drpc.org span=2
+[stETH] blk 26747950 ts=1798692131
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 1775814983, 0, 0, 0, 0, 1775473595]
+   ibt_price   = 1253104775482700647
+   glpb        = 30374139874818916400
+   supply      = 26099860015917816652
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = 30374139874818916400
+   rate_port   = 1163766390175820728
+   rate_lens   = 1163766390175820728
+   dRate       = 0 MATCH
+   N_lens      = 30374139874818916410  dN = -10
+
+[weETH] blk 26747950 ts=1798692131
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   ibt_price   = 1000000000000000000
+   glpb        = 486320372188819783
+   supply      = 438684912160995870
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = 486320372188819783
+   rate_port   = 1108586957762390199
+   rate_lens   = 1108586957762390199
+   dRate       = 0 MATCH
+   N_lens      = 486320372188819783  dN = 0
+
+[USDC] blk 26747950 ts=1798692131
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 1768917131, 0, 0, 0, 0, 1770884543]
+   ibt_price   = 1249498750591269098
+   glpb        = None
+   supply      = 70196480103912275467038
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = None
+   rate_port   = None
+   rate_lens   = 1319553736905452898
+
+[USDT] blk 26747950 ts=1798692131
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 1767732971, 0, 0, 0, 0, 1770997643]
+   ibt_price   = 1246998030539736072
+   glpb        = None
+   supply      = 12839637170776289259984
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = None
+   rate_port   = None
+   rate_lens   = 1328434621141605792
+
+[USDC legacy] blk 26747950
+   getExtendedBalance = [0, 0, 91357971575726717683080, 89316402963000000000000, 380000000000000000000, 323624163078294877047]  (collatPF,collatRF,storedLP,storedVault,pubFee,treasury)
+   AM shares=8038834755073 totalAssets=167545256885 totalSupply=14868321916581
+   AM convertToAssets(shares) = 90586459026
+   storedLP=91357971575726717683080 storedVault=89316402963000000000000 am_delta=1270056063000000000000
+   N_legacy=92628027638726717683080 N_lens=92628027638726717648277 dN=34803
+   rate_port=1319553736905452898 rate_lens=1319553736905452898 dRate=0
+
+[USDT legacy] blk 26747950
+   getExtendedBalance = [0, 0, 16872119761555879086551, 17019482702000000000000, 460000000000000000000, 435560885665680743737]  (collatPF,collatRF,storedLP,storedVault,pubFee,treasury)
+   AM shares=1547652293674 totalAssets=73517608693 totalSupply=6613567669840
+   AM convertToAssets(shares) = 17203981481
+   storedLP=16872119761555879086551 storedVault=17019482702000000000000 am_delta=184498779000000000000
+   N_legacy=17056618540555879086551 N_lens=17056618540555879089433 dN=-2882
+   rate_port=1328434621141605792 rate_lens=1328434621141605792 dRate=0
+
+[stETH] blk 26747949 ts=1798692119
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 1775814983, 0, 0, 0, 0, 1775473595]
+   ibt_price   = 1253104764878452652
+   glpb        = 30374139910686957935
+   supply      = 26099860015917816652
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = 30374139910686957935
+   rate_port   = 1163766391550082563
+   rate_lens   = 1163766391550082563
+   dRate       = 0 MATCH
+   N_lens      = 30374139910686957929  dN = 6
+
+[weETH] blk 26747949 ts=1798692119
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+   ibt_price   = 1000000000000000000
+   glpb        = 486320372188819783
+   supply      = 438684912160995870
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = 486320372188819783
+   rate_port   = 1108586957762390199
+   rate_lens   = 1108586957762390199
+   dRate       = 0 MATCH
+   N_lens      = 486320372188819783  dN = 0
+
+[USDC] blk 26747949 ts=1798692119
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 1768917131, 0, 0, 0, 0, 1770884543]
+   ibt_price   = 1249498734264781807
+   glpb        = None
+   supply      = 70196480103912275467038
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = None
+   rate_port   = None
+   rate_lens   = 1319553741820229245
+
+[USDT] blk 26747949 ts=1798692119
+   book        = [0, 0, 0, 0]
+   si_raw      = [0, 0, 0, 0, 1767732971, 0, 0, 0, 0, 1770997643]
+   ibt_price   = 1246998012917764828
+   glpb        = None
+   supply      = 12839637170776289259984
+   soap_pf     = 0
+   soap_rf     = 0
+   soap        = 0
+   N_port      = None
+   rate_port   = None
+   rate_lens   = 1328434626281937962
+
+[USDC legacy] blk 26747949
+   getExtendedBalance = [0, 0, 91357971575726717683080, 89316402963000000000000, 380000000000000000000, 323624163078294877047]  (collatPF,collatRF,storedLP,storedVault,pubFee,treasury)
+   AM shares=8038834755073 totalAssets=167545257523 totalSupply=14868321916581
+   AM convertToAssets(shares) = 90586459371
+   storedLP=91357971575726717683080 storedVault=89316402963000000000000 am_delta=1270056408000000000000
+   N_legacy=92628027983726717683080 N_lens=92628027983726717705642 dN=-22562
+   rate_port=1319553741820229245 rate_lens=1319553741820229245 dRate=0
+
+[USDT legacy] blk 26747949
+   getExtendedBalance = [0, 0, 16872119761555879086551, 17019482702000000000000, 460000000000000000000, 435560885665680743737]  (collatPF,collatRF,storedLP,storedVault,pubFee,treasury)
+   AM shares=1547652293674 totalAssets=73517608973 totalSupply=6613567669840
+   AM convertToAssets(shares) = 17203981547
+   storedLP=16872119761555879086551 storedVault=17019482702000000000000 am_delta=184498845000000000000
+   N_legacy=17056618606555879086551 N_lens=17056618606555879089502 dN=-2951
+   rate_port=1328434626281937962 rate_lens=1328434626281937962 dRate=0
+
+# wrote findings/snapshots/watch-s103-20261231T0441Z/soap4.json

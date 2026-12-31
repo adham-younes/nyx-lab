@@ -1,0 +1,116 @@
+# 20261225T0021Z/src/0x91c35e8e/lib/ipor-protocol/contracts/amm/AmmStorage.sol  sha256:49d64274b119  unchecked=2  assembly=0
+# dup  20261225T0021Z/src/0x622827f7/lib/ipor-protocol/contracts/amm/AmmStorage.sol  sha256:49d64274b119 (skipped)
+# 20261225T0021Z/src/0x866d6c95/lib/ipor-protocol/contracts/amm/AmmTreasury.sol  sha256:210b60212ea0  unchecked=0  assembly=0
+# 20261225T0021Z/src/0x4f4f1613/AmmStorageBaseV1.sol  sha256:0549b825690c  unchecked=33  assembly=10
+# s71-20261230T0002Z/src/AmmTreasuryBaseV2.sol  sha256:8ad57745e319  unchecked=0  assembly=0
+# 20261225T0350Z/src/AmmPoolsService.sol  sha256:adfa31c6eb2c  unchecked=0  assembly=0
+# 20261225T0505Z/src/AmmPoolsServiceStEth.sol  sha256:a32d2b93d48d  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/ipUSDC/IpTokenUsdt.sol  sha256:08080be9348f  unchecked=5  assembly=1
+# dup  s103-20261231T0441Z/src/ipUSDT/IpTokenUsdt.sol  sha256:08080be9348f (skipped)
+# s103-20261231T0441Z/src/ipweETH/IpToken.sol  sha256:532c83e4ca60  unchecked=6  assembly=1
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IProxyImplementation.sol  sha256:458fc58dee3a  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_proxy_ERC1967_ERC1967UpgradeUpgradeable.sol  sha256:40dd5b14a370  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_libraries_IporContractValidator.sol  sha256:fc6a7cb61cc9  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_base_interfaces_IAmmGovernanceServiceBaseV1.sol  sha256:4c908a62e770  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts_utils_Address.sol  sha256:8b85a2463eda  unchecked=0  assembly=1
+# s103-20261231T0441Z/src/router_impl/contracts_security_PauseManager.sol  sha256:b5e5ee389acf  unchecked=2  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_libraries_errors_IporErrors.sol  sha256:ad4c44256e93  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmGovernanceLens.sol  sha256:1d04fb745e4d  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmOpenSwapLens.sol  sha256:f41436e4bd75  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_interfaces_IERC1967Upgradeable.sol  sha256:167828e6f725  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_utils_AddressUpgradeable.sol  sha256:db92fc1b515d  unchecked=0  assembly=1
+# s103-20261231T0441Z/src/router_impl/contracts_router_AccessControl.sol  sha256:294fd437a9fa  unchecked=2  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmCloseSwapServiceUsdc.sol  sha256:b13a0377234c  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_router_IporProtocolRouterAbstract.sol  sha256:95febf2fa217  unchecked=1  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmCloseSwapServiceDai.sol  sha256:83f7340be9de  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_types_IporTypes.sol  sha256:816588b38b16  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_chains_ethereum_router_IporProtocolRouterEthereum.sol  sha256:7fa251604440  unchecked=0  assembly=1
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_proxy_utils_UUPSUpgradeable.sol  sha256:04338003a3be  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_amm-weEth_interfaces_IAmmPoolsServiceWeEth.sol  sha256:4600ca485b83  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_base_libraries_StorageLibBaseV1.sol  sha256:224a1f20520a  unchecked=0  assembly=12
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmCloseSwapServiceStEth.sol  sha256:17ffe731491a  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_amm-eth_interfaces_IAmmPoolsServiceStEth.sol  sha256:43340d87d558  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmOpenSwapService.sol  sha256:cd7bc3532ebc  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_amm-usdm_interfaces_IAmmPoolsServiceUsdm.sol  sha256:49ad16b539b6  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IPowerTokenFlowsService.sol  sha256:14532afd24a3  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmPoolsService.sol  sha256:0953a0f8f468  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmGovernanceService.sol  sha256:60593e30061b  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_utils_StorageSlotUpgradeable.sol  sha256:5b478023a120  unchecked=0  assembly=8
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IPowerTokenLens.sol  sha256:0a7ccc87cf6c  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmCloseSwapLens.sol  sha256:00350b21ad36  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IPowerTokenStakeService.sol  sha256:2a362c8ae188  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmSwapsLens.sol  sha256:ebcd8a39a231  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_types_AmmTypes.sol  sha256:01a5050767c3  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_proxy_utils_Initializable.sol  sha256:a2c4e5c274a5  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_ILiquidityMiningLens.sol  sha256:42f581527f2b  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_interfaces_draft-IERC1822Upgradeable.sol  sha256:a94576fd9858  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmOpenSwapServiceStEth.sol  sha256:cf3073cdde71  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmCloseSwapServiceUsdt.sol  sha256:897dab92c089  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAmmPoolsLens.sol  sha256:21e0ae92a71e  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/node_modules_@openzeppelin_contracts-upgradeable_proxy_beacon_IBeaconUpgradeable.sol  sha256:e0ac7115916f  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IRouterAccessControl.sol  sha256:e9fe2e68c506  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_interfaces_IAssetManagementLens.sol  sha256:51f2d3265a27  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/router_impl/contracts_security_OwnerManager.sol  sha256:cbfddfc1b07a  unchecked=0  assembly=0
+# s103-20261231T0441Z/src/ipstETH/IpToken.sol  sha256:031ab058fa3c  unchecked=6  assembly=1
+
+# ---- unchecked blocks (all files) ----
+file                                   ln fn                                  V  body
+AmmStorage.sol                        236 getSwapIds                          .  ++i;
+AmmStorage.sol                        477 _getPositions                       .  ++i;
+AmmStorageBaseV1.sol                  442 divisionInt                         .  divAbs = absX / absY; remainder = absX % absY;
+AmmStorageBaseV1.sol                  459 divisionInt                         .  z = int256(divAbs) * (sign | 1);
+AmmStorageBaseV1.sol                 2181 fromInt                             .  if (x == 0) return bytes16 (0); else { uint256 result = uint256 (x > 0 ? x : -x); uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb
+AmmStorageBaseV1.sol                 2207 toInt                               .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; require (exponent <= 16638); if (exponent < 16383) return 0; uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFF
+AmmStorageBaseV1.sol                 2236 fromUInt                            .  if (x == 0) return bytes16 (0); else { uint256 result = x; uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb; else if (msb > 112) r
+AmmStorageBaseV1.sol                 2262 toUInt                              .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; if (exponent < 16383) return 0; require (uint128 (x) < 0x80000000000000000000000000000000); require (exponent <=
+AmmStorageBaseV1.sol                 2288 from128x128                         .  if (x == 0) return bytes16 (0); else { uint256 result = uint256 (x > 0 ? x : -x); uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb
+AmmStorageBaseV1.sol                 2314 to128x128                           .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; require (exponent <= 16510); if (exponent < 16255) return 0; uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFF
+AmmStorageBaseV1.sol                 2344 from64x64                           .  if (x == 0) return bytes16 (0); else { uint256 result = uint128 (x > 0 ? x : -x); uint256 msb = mostSignificantBit (result); if (msb < 112) result <<= 112 - msb
+AmmStorageBaseV1.sol                 2370 to64x64                             .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; require (exponent <= 16446); if (exponent < 16319) return 0; uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFF
+AmmStorageBaseV1.sol                 2399 fromOctuple                         .  bool negative = x & 0x8000000000000000000000000000000000000000000000000000000000000000 > 0; uint256 exponent = uint256 (x) >> 236 & 0x7FFFF; uint256 significand
+AmmStorageBaseV1.sol                 2436 toOctuple                           .  uint256 exponent = uint128 (x) >> 112 & 0x7FFF; uint256 result = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF; if (exponent == 0x7FFF) exponent = 0x7FFFF; else 
+AmmStorageBaseV1.sol                 2468 fromDouble                          .  uint256 exponent = uint64 (x) >> 52 & 0x7FF; uint256 result = uint64 (x) & 0xFFFFFFFFFFFFF; if (exponent == 0x7FF) exponent = 0x7FFF; else if (exponent == 0) { 
+AmmStorageBaseV1.sol                 2500 toDouble                            .  bool negative = uint128 (x) >= 0x80000000000000000000000000000000; uint256 exponent = uint128 (x) >> 112 & 0x7FFF; uint256 significand = uint128 (x) & 0xFFFFFFF
+AmmStorageBaseV1.sol                 2543 isNaN                               .  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF > 0x7FFF0000000000000000000000000000;
+AmmStorageBaseV1.sol                 2557 isInfinity                          .  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF == 0x7FFF0000000000000000000000000000;
+AmmStorageBaseV1.sol                 2571 sign                                .  uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF; require (absoluteX <= 0x7FFF0000000000000000000000000000); if (absoluteX == 0) return 0; e
+AmmStorageBaseV1.sol                 2591 cmp                                 .  uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF; require (absoluteX <= 0x7FFF0000000000000000000000000000); uint128 absoluteY = uint128 (y)
+AmmStorageBaseV1.sol                 2628 eq                                  .  if (x == y) { return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF < 0x7FFF0000000000000000000000000000; } else return false;
+AmmStorageBaseV1.sol                 2651 add                                 .  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 yExponent = uint128 (y) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) { if (yExponent == 0x7FFF) { if (x ==
+AmmStorageBaseV1.sol                 2770 sub                                 .  return add (x, y ^ 0x80000000000000000000000000000000);
+AmmStorageBaseV1.sol                 2795 mul                                 .  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 yExponent = uint128 (y) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) { if (yExponent == 0x7FFF) { if (x ==
+AmmStorageBaseV1.sol                 2896 div                                 .  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 yExponent = uint128 (y) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) { if (yExponent == 0x7FFF) return NaN
+AmmStorageBaseV1.sol                 2976 neg                                 .  return x ^ 0x80000000000000000000000000000000;
+AmmStorageBaseV1.sol                 2988 abs                                 .  return x & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+AmmStorageBaseV1.sol                 3000 sqrt                                .  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN; else { uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; if (xExponent == 0x7FFF) return x; els
+AmmStorageBaseV1.sol                 3059 log_2                               .  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN; else if (x == 0x3FFF0000000000000000000000000000) return POSITIVE_ZERO; else { uint256 xExpone
+AmmStorageBaseV1.sol                 3124 ln                                  .  return mul (log_2 (x), 0x3FFE62E42FEFA39EF35793C7673007E5);
+AmmStorageBaseV1.sol                 3136 pow_2                               .  bool xNegative = uint128 (x) > 0x80000000000000000000000000000000; uint256 xExponent = uint128 (x) >> 112 & 0x7FFF; uint256 xSignifier = uint128 (x) & 0xFFFFFFF
+AmmStorageBaseV1.sol                 3319 exp                                 .  return pow_2 (mul (x, 0x3FFF71547652B82FE1777D0FFDA0D23A));
+AmmStorageBaseV1.sol                 3332 mostSignificantBit                  .  require (x > 0); uint256 result = 0; if (x >= 0x100000000000000000000000000000000) { x >>= 128; result += 128; } if (x >= 0x10000000000000000) { x >>= 64; resul
+AmmStorageBaseV1.sol                 5329 getSwapIds                          .  ++i;
+AmmStorageBaseV1.sol                 5484 _getPositions                       .  ++i;
+IpTokenUsdt.sol                       974 decreaseAllowance                   .  _approve(owner, spender, currentAllowance - subtractedValue);
+IpTokenUsdt.sol                      1007 _transfer                           Y  _balances[from] = fromBalance - amount;
+IpTokenUsdt.sol                      1056 _burn                               Y  _balances[account] = accountBalance - amount;
+IpTokenUsdt.sol                      1107 _spendAllowance                     Y  _approve(owner, spender, currentAllowance - amount);
+IpTokenUsdt.sol                      1229 safeDecreaseAllowance               .  uint256 oldAllowance = token.allowance(address(this), spender); require(oldAllowance >= value, ); uint256 newAllowance = oldAllowance - value; _callOptionalRetu
+IpToken.sol                          1057 decreaseAllowance                   .  _approve(owner, spender, currentAllowance - subtractedValue);
+IpToken.sol                          1086 _transfer                           Y  _balances[from] = fromBalance - amount; _balances[to] += amount;
+IpToken.sol                          1113 _mint                               Y  _balances[account] += amount;
+IpToken.sol                          1140 _burn                               Y  _balances[account] = accountBalance - amount; _totalSupply -= amount;
+IpToken.sol                          1184 _spendAllowance                     Y  _approve(owner, spender, currentAllowance - amount);
+IpToken.sol                          1285 safeDecreaseAllowance               .  uint256 oldAllowance = token.allowance(address(this), spender); require(oldAllowance >= value, ); _callOptionalReturn(token, abi.encodeWithSelector(token.approv
+contracts_security_PauseManager.sol     36 addPauseGuardians                   .  i++;
+contracts_security_PauseManager.sol     56 removePauseGuardians                .  i++;
+contracts_router_AccessControl.sol     85 pause                               .  ++i;
+contracts_router_AccessControl.sol     97 unpause                             .  ++i;
+contracts_router_IporProtocolRouterAbstract.sol     46 batchExecutor                       .  ++i;
+IpToken.sol                          1072 decreaseAllowance                   .  _approve(owner, spender, currentAllowance - subtractedValue);
+IpToken.sol                          1101 _transfer                           Y  _balances[from] = fromBalance - amount; _balances[to] += amount;
+IpToken.sol                          1128 _mint                               Y  _balances[account] += amount;
+IpToken.sol                          1155 _burn                               Y  _balances[account] = accountBalance - amount; _totalSupply -= amount;
+IpToken.sol                          1199 _spendAllowance                     Y  _approve(owner, spender, currentAllowance - amount);
+IpToken.sol                          1308 safeDecreaseAllowance               .  uint256 oldAllowance = token.allowance(address(this), spender); require(oldAllowance >= value, ); _callOptionalReturn(token, abi.encodeWithSelector(token.approv
+
+# SUMMARY unchecked_blocks=57 value_touching=11 files=52

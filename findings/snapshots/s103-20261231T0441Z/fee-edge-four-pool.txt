@@ -1,0 +1,34 @@
+# fee-edge-four-pool rpc=https://eth.drpc.org block=26747955 fee(global)=11011733042269290 (1.101173%)
+
+== stETH am=0xb8a451107a9f87fde481d4d686247d6e43ed715e treasury=0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E
+   idle=2225970955420390693  mw=31420278307866242852  nav(convertToAssets)=31420278307866242852  NAV==mw
+   model ceil(idle/(1-fee)) = 2250755676068630790
+   X_obs (largest non-reverting withdraw) = 2250755676068630790   residual=0   [next fails: eth_call: {'code': 3, 'message': 'execution reverted: BALANCE_EXCEEDED', 'data': '0x08c379a00000000000000000000000000000]
+   implied fee from X_obs = 11011733042269291 (1.101173%)  vs global 11011733042269290 (1.101173%)
+   crossing f* = 929154957393769922 (92.915496%)  distance f*-fee = 918143224351500632 (91.814322 pp)  => at live fee liquidity binds
+
+== weETH am=0x087b40429637F5366175b1C9379613b01d00a860 treasury=0xcC2fF2D38666723ea56c122097F6215B90d74196
+   idle=0  mw=0  nav(convertToAssets)=0  NAV==mw
+   model ceil(idle/(1-fee)) = 0
+   X_obs (largest non-reverting withdraw) = 0   residual=0   [mw=0 (no shares / no idle)]
+
+== USDC am=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9
+   idle=11268535883  mw=90586457302  nav(convertToAssets)=90586457302  NAV==mw
+   model ceil(idle/(1-fee)) = 11394003610
+   X_obs (largest non-reverting withdraw) = 90586457302   residual=79192453692   [mw-payable]
+   implied fee from X_obs = 875604629890397433 (87.560463%)  vs global 11011733042269290 (1.101173%)
+   crossing f* = 875604629889024211 (87.560463%)  distance f*-fee = 864592896846754921 (86.459290 pp)  => at live fee liquidity binds
+
+== USDT am=0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e treasury=0x28BC58e600eF718B9E97d294098abecb8c96b687
+   idle=11111648450  mw=17203981154  nav(convertToAssets)=17203981154  NAV==mw
+   model ceil(idle/(1-fee)) = 11235369338
+   X_obs (largest non-reverting withdraw) = 17203981154   residual=5968611816   [mw-payable]
+   implied fee from X_obs = 354123423495119693 (35.412342%)  vs global 11011733042269290 (1.101173%)
+   crossing f* = 354123423457577419 (35.412342%)  distance f*-fee = 343111690415308129 (34.311169 pp)  => at live fee liquidity binds
+
+# TABLE (wei unless noted)
+pool                    idle                    mw                 X_obs  residual       f* pp   live pp
+stETH    2225970955420390693  31420278307866242852   2250755676068630790         0     92.9155    1.1012
+weETH                      0                     0                     0         0           -    1.1012
+USDC             11268535883           90586457302           9058645730279192453692     87.5605    1.1012
+USDT             11111648450           17203981154           172039811545968611816     35.4123    1.1012

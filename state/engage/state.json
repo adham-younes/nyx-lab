@@ -245,6 +245,31 @@
   "claim": "Method: the per-bucket list cannot be pointer-walked (getSwap carries no next/prev; getLastOpenedSwap always answers for the head) => one hop per cell, complete set must come from the account index (rule 124). And the account-index return is (totalCount, Swap[]) where totalCount is the FULL count while rows are truncated by the requested count - reading rows without total produced a fake 'missing position' in the first pass.",
   "kind": "OBSERVED"
  },
+ "M-461_unchecked_arithmetic_census": {
+  "artifact": "findings/S130-UNCHECKED-ARITHMETIC-CENSUS.md",
+  "at": "2026-12-31T04:4xZ",
+  "claim": "57 `unchecked` blocks in 52 unique source files across the code of all 12 in-scope contracts (AmmStorage 49d64274b119, AmmTreasury 210b60212ea0, AmmStorageBaseV1 0549b825690c, AmmTreasuryBaseV2 8ad57745e319, AmmPoolsService adfa31c6eb2c, AmmPoolsServiceStEth a32d2b93d48d, router impl 0xcc735caf.. 43 files, ipUSDC=ipUSDT 08080be9348f, ipstETH 031ab058fa3c, ipweETH 532c83e4ca60); 11 value-touching and ALL 11 are OpenZeppelin ERC20Upgradeable _transfer/_mint/_burn/_spendAllowance each preceded by its own require (IpToken.sol 1100/1154/1198, IpTokenUsdt.sol 1006/1055/1106); AmmTreasury, AmmTreasuryBaseV2, AmmPoolsService, AmmPoolsServiceStEth have ZERO unchecked blocks.",
+  "harness": "findings/harness/unchecked-arithmetic-census.py",
+  "kind": "OBSERVED",
+  "pin": 26747955,
+  "raw": "findings/snapshots/s103-20261231T0441Z/unchecked-census.txt"
+ },
+ "M-462_protocol_unchecked_and_assembly_census": {
+  "artifact": "findings/S130-UNCHECKED-ARITHMETIC-CENSUS.md",
+  "at": "2026-12-31T04:4xZ",
+  "claim": "protocol-authored unchecked blocks are loop counters (AmmStorage 236/477, AmmStorageBaseV1 5329/5484, PauseManager 36/56, AccessControl 85/97, IporProtocolRouterAbstract 46) and 31 ABDKMathQuad internals; assembly census: StorageLibBaseV1 12 slot accessors, AmmStorageBaseV1 10 (ABDK switch, revert bubbling, StorageSlot), router 1, Address/AddressUpgradeable 1 each, ipTokens 1 each - no assembly add/sub on a balance, share, amount or bucket.",
+  "kind": "OBSERVED",
+  "pin": 26747955,
+  "raw": "findings/snapshots/s103-20261231T0441Z/unchecked-census.txt"
+ },
+ "M-463_C103_closed_verdict": {
+  "artifact": "findings/S130-UNCHECKED-ARITHMETIC-CENSUS.md",
+  "at": "2026-12-31T04:4xZ",
+  "claim": "C-103 UNCHECKED-ARITHMETIC CLOSED: no value subtraction in the in-scope code escapes checked arithmetic; with M-021 (0 unguarded write paths) and M-107 (all five bucket writers onlyRouter) both routes to a sub-zero bucket are absent. VERDICT NO_UNCHECKED_VALUE_ARITHMETIC; NOT PAYABLE; S28 stands. Scope caveat: swap/close-swap services are not among the 12 and were covered by S23/S106, not this census.",
+  "kind": "INFERRED",
+  "pin": 26747955,
+  "verdict": "NO_UNCHECKED_VALUE_ARITHMETIC"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -4591,6 +4616,18 @@
     "USDT": -379
    }
   }
+ },
+ "tick_s103": {
+  "at": "2026-12-31T04:4xZ",
+  "authority_probe": "not due (s104)",
+  "falsifiers": "both FLAT_CONSISTENT (16th flat read)",
+  "fee": "11011733042269290 (15th identical)",
+  "finding": "S130",
+  "fstar": "929154957393769922 (92.915496%)",
+  "head_watch": "WATCH 0x198242e all six 0; WIRING GREEN",
+  "pin": 26747955,
+  "second_clock": "30 events, d=86400, 12:00:11Z 30/30, window [26750253,26750261]",
+  "verdict": "NOT PAYABLE; S28 stands"
  },
  "updated": "2026-12-31T04:2xZ",
  "watch_tick_26712500": {
