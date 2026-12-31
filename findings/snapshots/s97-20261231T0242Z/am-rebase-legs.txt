@@ -1,0 +1,49 @@
+# am-rebase-legs rpc=https://eth.drpc.org log_rpc=https://rpc.mevblocker.io
+# event TokenRebased block=26743087 tx=0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba report_ts=1798632011 timeElapsed=86400
+# pre_shares=7674867282416807741621202 pre_pooled=9618870739761117775196510
+# post_shares=7674121925939590714867782 post_pooled=9618544782092353935219237
+# sharesMintedAsFees=53749699267417804012
+
+[E-1] block 26743086
+    stETH_raw                2251443348425784830
+    wstETH_shares            3
+    wstETH_stEthPerToken     1253294732769912519
+    vault_totalAssets        2006989455770443510659
+    vault_totalSupply        181798330841053547714453
+    treasury_vault_shares    2844611436591447877984
+    mw                       31403507021164707426
+    treasury_stETH_float     25630026264454309
+    convertToAssets          31403507021164707426
+
+[E] block 26743087
+    stETH_raw                2251585719255398729
+    wstETH_shares            3
+    wstETH_stEthPerToken     1253373985312944500
+    vault_totalAssets        2006989595848956839758
+    vault_totalSupply        181798330841053547714453
+    treasury_vault_shares    2844611436591447877984
+    mw                       31403509212983186690
+    treasury_stETH_float     25631646988380073
+    convertToAssets          31403509212983186690
+
+rate_pre  = 1.253294732769912434
+rate_post = 1.253373985312944416
+rate delta (absolute) = 7.925254303198e-05
+rel_step (relative)   = 6.323535953656e-05   <= a raw stETH balance steps by this
+  step stETH_raw                142370829613899   (6.323535953656e-05 rel)
+  step wstETH_shares            0
+  step wstETH_stEthPerToken     79252543031981   (6.323535953656e-05 rel)
+  step vault_totalAssets        140078513329099   (6.979534094031e-08 rel)
+  step vault_totalSupply        0
+  step treasury_vault_shares    0
+  step mw                       2191818479264   (6.979534094032e-08 rel)
+  step treasury_stETH_float     1620723925764   (6.323535953655e-05 rel)
+  step convertToAssets          2191818479264   (6.979534094032e-08 rel)
+
+B_implied(mw step) = 34661279627845199 wei = 0.034661279627845203 stETH
+stETH_raw measured  = 2251443348425784830 wei
+P1: residual (B_implied - stETH_raw) = -2216782068797939631 wei (-9.846e-01 of the leg)
+P1: REVISED (the raw stETH leg does not explain the mw step)
+P2: CONFIRMED (no wstETH transfer)
+P3: wstETH leg marked at stEthPerToken would be ~3 wei stETH and would step ~0 wei; totalAssets stepped 140078513329099
+rc=0

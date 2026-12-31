@@ -1,0 +1,7 @@
+# NET drift over 1000 rebase-free blocks (no TokenRebased in [26743088,26744088] by construction: next due ~26750253)
+  totalAssets 26743088=2006989593557853307390  26744088=2008233328950620533669  step=1243735392767226279  per-block=1243735392767226.250
+  treasury convertToAssets step=19200891386817400  per-block=19200891386817.398
+  raw stETH 2251585719255398729 -> 2251585719255398729  step=0
+  fee-only drag measured on 7 consecutive blocks = -2291103532368 /block
+  implied NET market yield on the non-raw bulk (per block) = 1246026496299594.250
+rc=0

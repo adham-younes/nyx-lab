@@ -1,0 +1,22 @@
+blk 26741004
+   totalAssets      2007637748192188470938
+   totalSupply      181798330841053547714453
+   tshares          2844611436591447877984
+   convertToAssets  31413650898881404471
+   maxWithdraw      31413650898881404471
+   mw == convertToAssets ? True  mw-conv=0
+blk 26743086
+   totalAssets      2006989455770443510659
+   totalSupply      181798330841053547714453
+   tshares          2844611436591447877984
+   convertToAssets  31403507021164707426
+   maxWithdraw      31403507021164707426
+   mw == convertToAssets ? True  mw-conv=0
+blk 26747353
+   totalAssets      2008073660056164530591
+   totalSupply      181799323715334653194940
+   tshares          2844611436591447877984
+   convertToAssets  31420300043899412628
+   maxWithdraw      31420300043899412628
+   mw == convertToAssets ? True  mw-conv=0
+rc=0
