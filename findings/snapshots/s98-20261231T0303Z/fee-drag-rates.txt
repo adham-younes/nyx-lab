@@ -1,0 +1,19 @@
+# blocks/yr = 2628000
+             pin       step wei/blk                totalAssets       rate/blk         %/yr  %/yr vs 1.0
+  stETH@26743088     -2291103532368     2006989553557853307390   1.141562e-09     0.300003   -69.99974%
+  stETH@26747465     -2292329142057     2008073417069275472585   1.141556e-09     0.300001   -69.99990%
+   USDC@26747465               -638               167545572585   3.807919e-09     1.000721    +0.07212%
+   USDT@26747465               -280                73517747190   3.808604e-09     1.000901    +0.09012%
+    DAI@26747465    -24488298279379     6434252375842189152651   3.805928e-09     1.000198    +0.01978%
+
+# time-invariance of the RATE on the same vault (stETH, 4,377 blocks apart):
+  rate@26743088 = 1.141562261e-09
+  rate@26747465 = 1.141556440e-09
+  relative diff = -0.000510%   (step scaled x1.000535, totalAssets scaled x1.000540)
+
+# candidate closed forms:
+       0.3%/yr -> rate/blk 1.141553e-09
+         1%/yr -> rate/blk 3.805175e-09
+   1.00198%/yr -> rate/blk 3.812709e-09
+  stETH  rate/0.3%/yr = 1.000003  (x)
+  DAI    rate/1%/yr   = 1.000198  (x)

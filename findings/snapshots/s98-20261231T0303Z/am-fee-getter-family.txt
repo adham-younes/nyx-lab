@@ -1,0 +1,8 @@
+# fee-getter family check  pins 26747459 -> 26747465  (6 blocks)
+ vault                   fee_lo                   fee_hi       d_fee/6blk         d_TA/blk  match       %/yr
+ stETH         6913664692442902         6927418667295242  2292329142056.7 -2292329142056.7   True   0.300001
+  USDC                 62143685                 62147512            637.8           -637.8   True   1.000460
+  USDT                 11578630                 11580309            279.8           -279.8   True   1.000305
+ weETH                        0                        0              0.0              0.0   None   0.000000
+   DAI      1272436466894809150      1272583396684485424 24488298279379.0 -24488298279379.0   True   1.000198
+# note: match compares d_fee/6 against -d_TA/blk; tolerance 2 wei for integer rounding

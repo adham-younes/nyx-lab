@@ -1,0 +1,19 @@
+# rpc=https://eth.drpc.org log_rpc=https://rpc.mevblocker.io mode=check
+# prereg pin 26747262 check pin 26747461 | TokenRebased in window: 0
+  NOW block 26747461
+    float           25631646988380073
+    float_shares    20450118870131425
+    mw              31420296134282885391
+    am_shares       2844611436591447877984
+    lp              30374157521895351268
+    supply          26099860015917816652
+    rate            1163767066312643841
+    collatPF        0
+    collatRF        0
+    pubFee          360000000000000000
+    treasuryBucket  711770259375914196
+    liqDeposits     0
+    buckets         1071770259375914196
+    identity_resid  0
+
+VERDICT FLAT_CONSISTENT - no rebase in (26747262, 26747461]; buckets bit-identical: True, identity residual 0

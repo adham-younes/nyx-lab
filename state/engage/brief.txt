@@ -2,7 +2,7 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) — 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s98 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
+next      : s99 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
             (a) TWO ARMED FALSIFIERS ON THE SAME EVENT. The event is due on chain
                 2026-12-31T12:21:47Z..12:23:11Z (reportTimestamp 1798718411 = 12:00:11Z):
                 1) `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`
@@ -10,89 +10,109 @@ next      : s98 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S12
                    the FROZEN share count 1,775,983,051,750,197,739) / FALSIFIED (a TokenRebased EXISTS,
                    shares unchanged, idle bit-identical => a fourth writer) / FLOW_OR_BROKEN.
                    Pre-state frozen at pre_pin 26,746,657 (hash 0x509921cb..) - DO NOT re-record (rule 98).
+                   s98 read: FLAT_CONSISTENT at check pin 26,747,459 (shares/idle/rate/fee all SAME, zero
+                   TokenRebased) - the 11th flat read.
                 2) `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`
                    -> MARGIN_GREW / BUCKET_STEP / FLOAT_MISMATCH / MARGIN_FELL / MW_STEP_OUT_OF_BAND.
                    Pre-state frozen at pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record.
-                   Back-test (s96/M-437) + decomposition (s97/S124/M-441): the rebase moves the AM term
-                   by rel x raw_leg x treasury_share = 2,191,818,479,264 wei (0.11 % of the vault is raw
-                   stETH), so MW_STEP_OUT_OF_BAND must reject only steps > ~1e13 wei; a bucket step is
-                   still the real alarm. The rebase only WIDENS the margin.
+                   s98 read: FLAT_CONSISTENT at 26,747,461 (buckets bit-identical, identity residual 0).
+                   MW_STEP_OUT_OF_BAND must reject only steps > ~1e13 wei (the AM leg's rebase
+                   sensitivity is measured at 2.19e12 wei, S124/M-441); a bucket step is the real alarm.
                 Absence before 12:21:47Z is FLAT_CONSISTENT (not "late"). The frozen block window
-                [26,750,228, 26,750,277] is a SUFFICIENT trigger, never a necessary one (rule 108: the same
-                clock maps to [26,750,286, 26,750,293] at 12.00 s/blk and [26,750,232, 26,750,239] at 12.09).
+                [26,750,228, 26,750,277] is a SUFFICIENT trigger, never a necessary one (rule 108).
                 If the wall window closes with no event, run `RPC=https://rpc.mevblocker.io CHUNK=9000
                 python3 findings/harness/steth-rebase-locate.py 26743087 <head>` before any "late" language.
             (b) THE SECOND CLOCK (~40 s): `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io
                 CHUNK=9000 python3 findings/harness/lido-oracle-clock.py` - s96 read: unchanged (30 events /
                 29 intervals, 12:00:11Z on 30/30, d_report_ts set [86400], latency band [1296, 1380],
-                oracle window [26,750,253, 26,750,261] INSIDE the frozen window = OVERLAP).
-                Alarm if report_ts stops being 12:00:11Z or d != 86400.
-            (c) AUTHORITY PROBE IS DUE s98: `RPC=https://eth.drpc.org python3
-                findings/harness/withdraw-manager-authority.py [block]` -> shape / getter census / gate
-                matrix / AccessManager roles. ALARM if role 902 membership, the setter EOA 0x6d3be3f8..e6e6,
-                or the 9-of-28 gated map changes; crawler ONLY on a membership change (rule 82: mevblocker
-                is the only public endpoint serving ARCHIVE eth_getLogs at 10k blocks/window).
-            (d) PER-TICK ALARM SET (all five ran green at s97 - S124 §5): standing-watch, param-watch,
+                oracle window [26,750,253, 26,750,261] INSIDE the frozen window = OVERLAP). NOT re-run at
+                s98 (recorded, not assumed zero). Alarm if report_ts stops being 12:00:11Z or d != 86400.
+            (c) AUTHORITY PROBE ran at s98 and is GREEN: byte-identical to the s95 snapshot except the
+                block number (`diff` empty) - manager 0xad88..be79, fee setter EOA 0x6d3b..e6e6 with
+                canCall [1,0] and hasRole(902)=1, role 902 admin=100 guardian=2, 9-of-28 gated map
+                unchanged => NO CRAWLER. Next due s101 (3-tick cadence).
+            (d) PER-TICK ALARM SET (all five green at s98): standing-watch, param-watch,
                 fee-update-watch (re-bisect ONLY on a fee move), fee-edge-threshold, fee-edge-four-pool
                 `<blockNumber-1>` (per-lane lines only, never the `# TABLE` row - S116 §4). Install
                 pycryptodome first: `python3 -m pip install pycryptodome` (a ModuleNotFoundError makes a
                 check UNMEASURED, never flat - rule 102).
-            (e) freeze class stays CLOSED (S32 + S113 + S123 + S124) - do not re-measure the margin at head
-                before ~50k blocks. (f) weETH bucket-word watch green at 62/62 across five pins (S119 §3).
+            (e) freeze class stays CLOSED (S32 + S113 + S123 + S124 + S125) - do not re-measure the margin
+                at head before ~50k blocks.
+            (f) AM FEE FAMILY is now CLOSED (S125/M-444..M-447): 0.300001 %/yr on the stETH vault,
+                1.00 %/yr on USDC/USDT/DAI, weETH vault EMPTY; identity OBSERVED through
+                getUnrealizedManagementFee() 0x3032403a. Do not re-measure; use the numbers.
             (g) any NEW class must be NAMED first: structure proven complete (S106), economics reproduced
-                (S108..S110), governance graph closed (S112). (h) LOW / closed at source: the TokenRebased
-                pre/post totals are not a reward accrual (S120/M-427, Lido-internal, out of scope).
-            (i) OPEN, cheap, unmeasured (S124 §8.3): the §3 30 bp/yr fee drag on the OTHER three AM vaults
-                via `am-vault-fee-family.py` pins - generalises the "AM leg shrinks between rebases" claim
-                or proves it vault-specific. Also UNKNOWN (S124 §4): the 26,743,087 event's own share
-                invariant post_shares == pre_shares + sharesMintedAsFees fails by -799,106,176,484,444,557,432
+                (S108..S110), governance graph closed (S112).
+            (h) LOW / closed at source: the TokenRebased pre/post totals are not a reward accrual
+                (S120/M-427, Lido-internal, out of scope).
+            (i) STILL UNKNOWN (S124 §4, not touched by s98): the 26,743,087 event's own share invariant
+                post_shares == pre_shares + sharesMintedAsFees fails by -799,106,176,484,444,557,432
                 shares; the decode is validated independently, the mechanism is not explained.
             --- command reference (unchanged, still accurate) ---
             (1) PER-TICK STRUCTURE, one command: `env -u RPC -u NYX_RPC bash findings/harness/standing-watch.sh s<N>`
                 -> `WATCH <block> | impl_drift= wiring_drift= soap_nonzero= dRate_bad= pause_disagree=
-                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s97 read: WATCH
-                0x19821dc | all six 0; pause rc=0 first try (76 rows, 24 paused / 52 not-paused); WIRING
-                GREEN; stETH 1.035286x, weETH 1.000000x, USDC surplus 708.639481 / USDT 898.585890.
+                emerg_not_owner=`. Any non-zero term is the alarm; quote it verbatim. s98 read: WATCH
+                0x1982243 | all six 0 (six rc=0; pause first try, 76 rows, 24 paused / 52 not-paused);
+                WIRING GREEN; stETH 1.035286x, weETH 1.000000x, USDC surplus 708.639481 / USDT 898.585890.
                 CAVEAT (rule 78 + 102): a BLANK WATCH line with sub-script rc=1 is a FAILURE, not zeroes.
             (2) PER-TICK PARAMETERS: `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`
-                -> `PARAM <block> | keys=75 drift=<k> new=<m>`. s97: `PARAM 0x19821da | drift=0 new=0`.
+                -> `PARAM <block> | keys=75 drift=<k> new=<m>`. s98: `PARAM 0x1982243 | drift=0 new=0`.
             (3) PER-TICK FEE: `RPC=https://eth.drpc.org python3 findings/harness/fee-update-watch.py`.
-                s97: fee 11,011,733,042,269,290 (9th identical read), idle bit-identical
+                s98: fee 11,011,733,042,269,290 (10th identical read), idle bit-identical
                 2,225,970,955,420,390,693, bound 2,250,755,676,068,630,790 => no re-bisect.
             (4) FEE-EDGE THRESHOLD ALARM (stETH): `RPC=https://eth.drpc.org python3
-                findings/harness/fee-edge-threshold.py` -> s97 f* = 929,155,006,403,174,474 wad
-                (92.915501 %); live fee 1.101173 % => 91.814327 pp below; ALARM only if live fee >= f*.
+                findings/harness/fee-edge-threshold.py` -> s98 f* = 929,154,997,749,703,682 wad
+                (92.9155 %); live fee 1.101173 % => 91.814326 pp below; ALARM only if live fee >= f*.
             (5) PER-LANE BOUND ROW (~7 s): `RPC=https://eth.drpc.org python3
                 findings/harness/fee-edge-four-pool.py [block]`; RULE 90: pass `blockNumber-1`.
-                s97 baseline (26,747,352): stETH liquidity-bound X_obs 2,250,755,676,068,630,790
-                residual 0; USDC mw-payable 90,586,666,612; USDT mw-payable 17,204,020,897; weETH 0/0/0.
+                s98 baseline (26,747,458): stETH liquidity-bound X_obs 2,250,755,676,068,630,790
+                residual 0; USDC mw-payable 90,586,629,715; USDT mw-payable 17,204,013,891; weETH 0/0/0.
                 Rule 89: assert a wall with withdraw(mw) succeeding, never by reading mw.
-            (6) AM-LEG DECOMPOSITION (new, ~30 s): `RPC=https://eth.drpc.org python3
-                findings/harness/am-rebase-legs.py [event_block]` -> per-leg steps at a TokenRebased,
-                `maxWithdraw` vs `convertToAssets`, and the implied raw-stETH exposure. Rule 112: divide a
-                wei step by the RELATIVE rate step, not the absolute rate delta.
-            (7) REBASE WINDOW RE-SCAN (only if the check reports FLOW_OR_BROKEN, or the wall window closes
+            (6) AM-LEG DECOMPOSITION: `RPC=https://eth.drpc.org python3 findings/harness/am-rebase-legs.py
+                [event_block]` -> per-leg steps at a TokenRebased, `maxWithdraw` vs `convertToAssets`,
+                and the implied raw-stETH exposure. Rule 112: divide a wei step by the RELATIVE rate step.
+            (7) AM FEE FAMILY (new, ~60 s): `RPC=https://eth.drpc.org python3
+                findings/harness/am-vault-fee-drag.py [head] [--n 8]` -> per-block totalAssets/totalSupply
+                shape for all five AM vaults (stETH first = the M-442 control) + the annualised rate.
+            (8) REBASE WINDOW RE-SCAN (only if the check reports FLOW_OR_BROKEN, or the wall window closes
                 with no event): `RPC=https://rpc.mevblocker.io CHUNK=9000 python3
                 findings/harness/steth-rebase-locate.py <lo> <hi>`.
-            (8) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the two armed falsifiers +
+            (9) OPEN SURFACES LEFT (thin by design): (a) the per-tick reads + the two armed falsifiers +
                 the fee-edge, authority and per-lane alarms; (b) freeze class CLOSED (S32+S113+S123+S124);
-                (c) LOW - weETH bucket-word invariant watch (`PINS=a,b,c python3
-                findings/harness/weeth-bucket-word-watch.py`), s92: 62/62 zero; (d) any new class must be
-                NAMED first (structure S106, economics S108..S110, governance S112).
-                Do NOT re-open: S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431,
-                S120/M-424..M-427, S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415,
-                S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399,
-                S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390,
-                S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99, S98, S97, S96,
-                S95, S94, S87, S85, S83, S82, S32, M-303, S28.
-            (9) method rules in force: see the METHOD RULES block in decisions.md (now 1..113); rules 111
-                (a rate over an interval that contains a discrete event is not a rate - sample the shape),
-                112 (an absolute rate delta is not a relative step; check a derived exposure against a
-                directly readable balance) and 113 (`maxWithdraw == convertToAssets` at one pin does not
-                make an AM term share-bound - test >=3 pins) are new at s97; 109-110 at s96; 107-108 at
-                s95; 105-106 at s94; 103-104 at s93; 102 at s92; 98-101 at s91; 90 at s86; 95-97 at s90;
-                86 at s86; 81 at s85.
-updated   : tick s97 2026-12-31T02:4xZ (sandbox clock; order by file position). s97 = WHICH LEG OF THE
+                (c) AM fee family CLOSED (S125); (d) LOW - weETH bucket-word invariant watch (`PINS=a,b,c
+                python3 findings/harness/weeth-bucket-word-watch.py`), s92: 62/62 zero; (e) any new class
+                must be NAMED first (structure S106, economics S108..S110, governance S112).
+                Do NOT re-open: S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436,
+                S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422, S117/M-416..M-419,
+                S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-409,
+                S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
+                S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104, S103, S102, S101, S100, S99,
+                S98, S97, S96, S95, S94, S87, S85, S83, S82, S32, M-303, S28.
+            (10) method rules in force: see the METHOD RULES block in decisions.md (now 1..117); rules
+                114 (a constant per-block step is not yet a rate - test proportionality in a second
+                window), 115 (one vault is not a family), 116 ("no getter exists" is a claim about a
+                selector list, not a contract) and 117 (a positional-head harness must reject an
+                implausible pin and a 0/0 read) are new at s98; 111-113 at s97; 109-110 at s96; 107-108 at
+                s95; 105-106 at s94; 103-104 at s93; 102 at s92; 98-101 at s91; 90 at s86; 95-97 at s90.
+updated   : tick s98 2026-12-31T03:2xZ (sandbox clock; order by file position). s98 = THE AM FEE DRAG
+            IS A FAMILY WITH TWO RATES, OBSERVED THROUGH A GETTER (S125/M-444..M-447). Closed S124 §8.3
+            and S124 §4's "no fee getter exists". (1) M-444: every NON-EMPTY AM vault declines by a
+            constant per-block step with totalSupply bit-constant over pins 26,747,458..26,747,465 -
+            stETH -2,292,329,142,057, USDC -638, USDT -280, DAI -24,488,298,279,379 (7/7 identical); the
+            weETH vault 0x087b..a860 is EMPTY_VAULT (code 22,333 B, asset() = weETH, supply 0), not
+            unmeasured. (2) M-445: the step is proportional to totalAssets - rate 1.141562261e-09/blk at
+            26,743,088 vs 1.141556440e-09/blk at 26,747,465 (step x1.000535, totalAssets x1.000540) =>
+            a RATE, not a markdown. (3) M-446: TWO rates - stETH 0.300001 %/yr (x1.000003 of 0.3 %/yr),
+            DAI 1.000198 %/yr, USDC 1.000721 %/yr, USDT 1.000901 %/yr (6-dp quantisation of a 637.8 /
+            279.8-unit step) => M-442's "0.3000258 %/yr" is vault-specific. (4) M-447: the identity is
+            OBSERVED, not INFERRED - getUnrealizedManagementFee() 0x3032403a exists and d(fee)/6 equals
+            -d(totalAssets)/blk wei-for-wei in all four vaults (2,292,329,142,056.7 / 637.8 / 279.8 /
+            24,488,298,279,379.0); the other eleven candidate names all REVERT (the control). Alarm set
+            fully green: WATCH 0x1982243 all six 0, PARAM 0x1982243 drift=0 new=0, fee 10th identical
+            read, f* 92.9155 % (91.81 pp below), per-lane modes identical to s89..s97. Both armed
+            falsifiers FLAT_CONSISTENT (neither prereg re-recorded). Authority probe (due s98) diff-empty
+            vs s95 => no crawler. NOT PAYABLE; S28 stands; freeze class stays CLOSED.
+prior_s97 : tick s97 2026-12-31T02:4xZ (sandbox clock; order by file position). s97 = WHICH LEG OF THE
             AM VAULT REPRICES AT A REBASE, MEASURED (S124/M-440..M-443). M-437b's INFERRED explanation is
             REVISED: the vault holds 2.251443348425784830 stETH raw (0.1121 % of totalAssets
             2,006.989455770443510659) and 3 wei of wstETH, and at the 26,743,087 event the raw leg stepped

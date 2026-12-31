@@ -4417,5 +4417,41 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
- }
+ },
+ "M-444_am_fee_drag_family": [
+  {
+   "artifact": "findings/S125-AM-FEE-FAMILY.md",
+   "at": "2026-12-31T03:2xZ",
+   "claim": "OBSERVED: every non-empty IPOR AM vault declines by a constant per-block step with totalSupply bit-constant over pins 26,747,458..26,747,465 (7 deltas): stETH -2,292,329,142,057 (2 values 1 wei apart), USDC -638 (638x5/637x2), USDT -280 (280x5/279x2), DAI -24,488,298,279,379 (7/7 identical). The weETH AM vault 0x087b40429637F5366175b1C9379613b01d00a860 is EMPTY_VAULT, not unmeasured: code 22,333 B, asset()=0xCd5fe23c85820f7b72d0926fc9b05b43e359b7ee, totalAssets=totalSupply=0 (matches standing-watch weETH AM=0). Two-value shapes are 6-dp integer quantisation, not steps (18-dp vaults are single-valued).",
+   "kind": "OBSERVED",
+   "pin": 26747465
+  }
+ ],
+ "M-445_am_fee_drag_is_a_rate": [
+  {
+   "artifact": "findings/S125-AM-FEE-FAMILY.md",
+   "at": "2026-12-31T03:2xZ",
+   "claim": "OBSERVED: the stETH step is exactly proportional to totalAssets, so it is a rate and not a markdown - at 26,743,088 (S124/M-442) step -2,291,103,532,368 on totalAssets 2,006,989,553,557,853,307,390 = 1.141562261e-09/blk; at 26,747,465 step -2,292,329,142,057 on 2,008,073,417,069,275,472,585 = 1.141556440e-09/blk. The step grew x1.000535 while totalAssets grew x1.000540 (rate invariant to 5.1e-6 relative over 4,377 blocks). A market markdown or one-off write would not track totalAssets to 5 ppm.",
+   "kind": "OBSERVED",
+   "pin": 26747465
+  }
+ ],
+ "M-446_am_fee_two_rates": [
+  {
+   "artifact": "findings/S125-AM-FEE-FAMILY.md",
+   "at": "2026-12-31T03:2xZ",
+   "claim": "OBSERVED: the AM fee family has TWO rates, not one. blocks/yr = 7,200 x 365 = 2,628,000. stETH 1.141556e-09/blk = 0.300001 %/yr (x1.000003 of 0.3 %/yr); DAI 3.805928e-09 = 1.000198 %/yr (18 dp, the cleanest witness); USDC 3.807919e-09 = 1.000721 %/yr; USDT 3.808604e-09 = 1.000901 %/yr (both 6 dp, 0.07-0.09 % above 1 %/yr = quantisation of a sub-unit step, 637.8 / 279.8 units/blk). => S124/M-442's '0.3000258 %/yr' is VAULT-SPECIFIC; the family statement is the shape (constant per-block drag proportional to totalAssets), not the number.",
+   "kind": "OBSERVED",
+   "pin": 26747465
+  }
+ ],
+ "M-447_am_fee_getter_observed": [
+  {
+   "artifact": "findings/S125-AM-FEE-FAMILY.md",
+   "at": "2026-12-31T03:2xZ",
+   "claim": "OBSERVED: the AM vault DOES expose a management-fee getter, so M-442's fee identity is OBSERVED, not INFERRED. getUnrealizedManagementFee() selector 0x3032403a on 0xB8a451107A9f87FDe481D4D686247D6e43Ed715e returns 6,913,664,692,442,902 at 26,747,459 and 6,927,418,667,295,242 at 26,747,465; the other 11 candidate names (unrealizedManagementFee, managementFee, getManagementFee, performanceFee, getPerformanceFee, highWaterMark, getHighWaterMark, getAccruedManagementFee, accruedManagementFee, feeManager, getFeeManager) all REVERT. Over the same 6 blocks d(fee)/6 equals -d(totalAssets)/blk in all four non-empty vaults: stETH 2,292,329,142,056.7, USDC 637.8, USDT 279.8, DAI 24,488,298,279,379.0 (weETH 0/0). totalSupply constant in the window => the accrual is carried unrealized, not minted. Note: S91's 'no fee getter exists' holds at most for the IPOR-side contracts, not for the Fusion vault.",
+   "kind": "OBSERVED",
+   "pin": 26747465
+  }
+ ]
 }

@@ -1,0 +1,13 @@
+# am-fee-getter-probe  vault 0xB8a451107A9f87FDe481D4D686247D6e43Ed715e  pins [26747459, 26747465]
+  unrealizedManagementFee()        0x9dc8758c  ['REVERT', 'REVERT']  delta=n/a
+  getUnrealizedManagementFee()     0x3032403a  [6913664692442902, 6927418667295242]  delta=13753974852340
+  managementFee()                  0xa6f7f5d6  ['REVERT', 'REVERT']  delta=n/a
+  getManagementFee()               0x9c2b1a95  ['REVERT', 'REVERT']  delta=n/a
+  performanceFee()                 0x87788782  ['REVERT', 'REVERT']  delta=n/a
+  getPerformanceFee()              0x235c3603  ['REVERT', 'REVERT']  delta=n/a
+  highWaterMark()                  0x1e8410da  ['REVERT', 'REVERT']  delta=n/a
+  getHighWaterMark()               0xb4e29e7a  ['REVERT', 'REVERT']  delta=n/a
+  getAccruedManagementFee()        0xfd52479d  ['REVERT', 'REVERT']  delta=n/a
+  accruedManagementFee()           0xa026a15a  ['REVERT', 'REVERT']  delta=n/a
+  feeManager()                     0xd0fb0203  ['REVERT', 'REVERT']  delta=n/a
+  getFeeManager()                  0xf2d63826  ['REVERT', 'REVERT']  delta=n/a

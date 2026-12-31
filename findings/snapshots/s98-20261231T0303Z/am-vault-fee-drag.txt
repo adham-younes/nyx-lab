@@ -1,0 +1,66 @@
+# am-vault-fee-drag rpc=https://eth.drpc.org head=26747468 pin=26747467 n=8
+# pins 26747460..26747467
+
+== stETH 0xB8a451107A9f87FDe481D4D686247D6e43Ed715e  CONTROL (M-442: -2291103532368/blk)
+   totalAssets[26747460] = 2008073412484617188471
+   totalSupply[26747460] = 181799323715334653194940
+   blk  26747461 totalAssets=    2008073410192288046415 d_ta=    -2292329142056 d_supply=           0
+   blk  26747462 totalAssets=    2008073407899958904358 d_ta=    -2292329142057 d_supply=           0
+   blk  26747463 totalAssets=    2008073405607629762301 d_ta=    -2292329142057 d_supply=           0
+   blk  26747464 totalAssets=    2008073403315300620245 d_ta=    -2292329142056 d_supply=           0
+   blk  26747465 totalAssets=    2008073401022971478188 d_ta=    -2292329142057 d_supply=           0
+   blk  26747466 totalAssets=    2008073398730642336131 d_ta=    -2292329142057 d_supply=           0
+   blk  26747467 totalAssets=    2008073396438313194075 d_ta=    -2292329142056 d_supply=           0
+   shape=NEAR_CONSTANT distinct_deltas=2 [-2292329142057, -2292329142056]
+   supply_moved=False
+   modal step -2292329142057 wei/blk (4/7 blocks) -> -0.3000010 %/yr (7,200 blk/day x 365; drag)
+   per-block rate 1.141556e-09  matches M-442 (-2291103532368) = False
+
+== USDC 0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2  aUSDC leg
+   totalAssets[26747460] = 167545571309
+   totalSupply[26747460] = 14868321916581
+   blk  26747461 totalAssets=              167545570671 d_ta=              -638 d_supply=           0
+   blk  26747462 totalAssets=              167545570033 d_ta=              -638 d_supply=           0
+   blk  26747463 totalAssets=              167545569396 d_ta=              -637 d_supply=           0
+   blk  26747464 totalAssets=              167545568758 d_ta=              -638 d_supply=           0
+   blk  26747465 totalAssets=              167545568120 d_ta=              -638 d_supply=           0
+   blk  26747466 totalAssets=              167545567482 d_ta=              -638 d_supply=           0
+   blk  26747467 totalAssets=              167545566845 d_ta=              -637 d_supply=           0
+   shape=NEAR_CONSTANT distinct_deltas=2 [-638, -637]
+   supply_moved=False
+   modal step -638 wei/blk (5/7 blocks) -> -1.0007212 %/yr (7,200 blk/day x 365; drag)
+   per-block rate 3.807919e-09  matches M-442 (-2291103532368) = False
+
+== USDT 0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e  aUSDT leg
+   totalAssets[26747460] = 73517746630
+   totalSupply[26747460] = 6613567669840
+   blk  26747461 totalAssets=               73517746350 d_ta=              -280 d_supply=           0
+   blk  26747462 totalAssets=               73517746071 d_ta=              -279 d_supply=           0
+   blk  26747463 totalAssets=               73517745791 d_ta=              -280 d_supply=           0
+   blk  26747464 totalAssets=               73517745511 d_ta=              -280 d_supply=           0
+   blk  26747465 totalAssets=               73517745231 d_ta=              -280 d_supply=           0
+   blk  26747466 totalAssets=               73517744952 d_ta=              -279 d_supply=           0
+   blk  26747467 totalAssets=               73517744672 d_ta=              -280 d_supply=           0
+   shape=NEAR_CONSTANT distinct_deltas=2 [-280, -279]
+   supply_moved=False
+   modal step -280 wei/blk (5/7 blocks) -> -1.0009012 %/yr (7,200 blk/day x 365; drag)
+   per-block rate 3.808604e-09  matches M-442 (-2291103532368) = False
+
+== weETH 0x087b40429637F5366175b1C9379613b01d00a860 weETH leg
+   code=22333 bytes asset()=0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee totalAssets=0 totalSupply=0
+   EMPTY_VAULT: a zero supply is a real state, not a flat read; no drag can exist where nothing is deposited (rule 102)
+
+== DAI 0x20e934c725b6703f0ac696f1689008057db9ac44  DAI leg
+   totalAssets[26747460] = 6434252326865592593893
+   totalSupply[26747460] = 580714290357012329398735
+   blk  26747461 totalAssets=    6434252302377294314514 d_ta=   -24488298279379 d_supply=           0
+   blk  26747462 totalAssets=    6434252277888996035135 d_ta=   -24488298279379 d_supply=           0
+   blk  26747463 totalAssets=    6434252253400697755756 d_ta=   -24488298279379 d_supply=           0
+   blk  26747464 totalAssets=    6434252228912399476377 d_ta=   -24488298279379 d_supply=           0
+   blk  26747465 totalAssets=    6434252204424101196998 d_ta=   -24488298279379 d_supply=           0
+   blk  26747466 totalAssets=    6434252179935802917619 d_ta=   -24488298279379 d_supply=           0
+   blk  26747467 totalAssets=    6434252155447504638240 d_ta=   -24488298279379 d_supply=           0
+   shape=CONSTANT distinct_deltas=1 [-24488298279379]
+   supply_moved=False
+   modal step -24488298279379 wei/blk (7/7 blocks) -> -1.0001978 %/yr (7,200 blk/day x 365; drag)
+   per-block rate 3.805928e-09  matches M-442 (-2291103532368) = False
