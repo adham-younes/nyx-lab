@@ -270,6 +270,42 @@
   "pin": 26747955,
   "verdict": "NO_UNCHECKED_VALUE_ARITHMETIC"
  },
+ "M-464_swap_path_unchecked": {
+  "artifact": "findings/S131-SWAP-PATH-ARITHMETIC.md",
+  "at": "2026-12-31T05:1xZ",
+  "claim": "OBSERVED: 21 cached swap-path source paths dedupe to 15 unique files with 46 unchecked blocks. Exactly 2 are protocol-authored, the same loop counter (AmmCloseSwapServiceStable.sol:397, AmmCloseSwapServiceBaseV1.sol:342: `unchecked { ++i; }` under `for (uint256 i; i != swapIdsLength; )`). The other 44 are OpenZeppelin/ABDK internals in the flattened open-swap service (SafeERC20, ABDKMath64x64 x31, Math.mulDiv/sqrt/log2/log10/log256, SignedMath, Strings). SwapLogicBaseV1.sol and SwapCloseLogicLib(BaseV1).sol - the files that compute swap economics - have 0 unchecked and 0 assembly.",
+  "kind": "OBSERVED"
+ },
+ "M-465_allowance_subtraction_guarded": {
+  "artifact": "findings/snapshots/s104-20261231T0503Z/safedecreaseallowance.txt",
+  "at": "2026-12-31T05:1xZ",
+  "claim": "OBSERVED: the only value subtraction outside checked arithmetic on the swap path is OZ SafeERC20.safeDecreaseAllowance `oldAllowance - value`, guarded by `require(oldAllowance >= value, \"SafeERC20: decreased allowance below zero\")` on the line above. The census harness printed it V='.' because VALUE_ID is a name denylist that omits allowance/value => the value_touching flag is a LOWER BOUND (rule 127).",
+  "kind": "OBSERVED"
+ },
+ "M-466_swap_path_pragmas": {
+  "artifact": "findings/snapshots/s104-20261231T0503Z/swap-pragmas.txt",
+  "at": "2026-12-31T05:1xZ",
+  "claim": "OBSERVED: 13/13 swap-path sources are pragma solidity 0.8.26 (flattened AmmOpenSwapService 0.8.20), so checked arithmetic is the default everywhere on the path - the third escape route (pre-0.8 pragma) is absent. Assembly: 11 blocks, 10 with an arithmetic opcode, all library internals (revert bubbling x2, ABDK pow_2, Math.mulDiv x3, Strings.toString, ECDSA.tryRecover, EIP-191/EIP-712). Sourcify v2 provenance re-checked: 0x4EF45ECc match=match, 0x11a02a63 exact_match. C-104 CLOSED.",
+  "kind": "OBSERVED"
+ },
+ "M-467_locator_positive_control": {
+  "artifact": "findings/snapshots/s105-20261231T0522Z/locator-positive.txt",
+  "at": "2026-12-31T05:4xZ",
+  "claim": "OBSERVED: steth-rebase-locate.py over [26,742,500, 26,743,700] returns exactly 1 TokenRebased at block 26,743,087 (tx 0x0ddc621a..1d206ba, timeElapsed 86400, ts 1798632011); vault shares constant across the span (1,796,419,700,456,140,442 at both pins), d_bal +142,370,829,613,899, rebase_explains 142,370,829,613,898, residual 1 wei. The absence-detector fires on the event S117 dated independently. Calibration datum: the confirmed branch's residual is 1 wei, not 0.",
+  "kind": "OBSERVED"
+ },
+ "M-468_locator_negative_control": {
+  "artifact": "findings/snapshots/s105-20261231T0522Z/locator-negative.txt",
+  "at": "2026-12-31T05:4xZ",
+  "claim": "OBSERVED: steth-rebase-locate.py over [26,744,000, 26,745,000] (contains the 26,744,308 inflow and the 26,744,468 outflow) returns events=0; the two balance steps carry d_shares 35,283,631,435,281 and -20,471,932,337,377,984 with rebase_explains 0, i.e. they are labelled flow. A flow span produces no false TokenRebased and a share-moving step is never attributed to a rebase.",
+  "kind": "OBSERVED"
+ },
+ "M-469_due_tick_verdict_table": {
+  "artifact": "findings/S132-INSTRUMENT-CALIBRATION-BEFORE-THE-DUE-EVENT.md",
+  "at": "2026-12-31T05:4xZ",
+  "claim": "INFERRED: with both locator branches exercised on real data, a 12:2xZ absence read is a measurement of the chain, not of the harness: silent => FLAT_CONSISTENT and (after 12:23:11Z) evidence of absence; 1 event with d_shares 0 and residual <=1 wei => CONFIRMED if d_idle == shares*d_rate, FALSIFIED only if shares unchanged AND idle bit-identical; d_shares != 0 => FLOW_OR_BROKEN (rule 99).",
+  "kind": "INFERRED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -4629,7 +4665,37 @@
   "second_clock": "30 events, d=86400, 12:00:11Z 30/30, window [26750253,26750261]",
   "verdict": "NOT PAYABLE; S28 stands"
  },
- "updated": "2026-12-31T05:1xZ",
+ "tick_s104": {
+  "at": "2026-12-31T05:1xZ",
+  "authority_probe": "DUE and run at block 26748053 - unchanged (role 902 sole member setter EOA 0x6d3b..e6e6, delays 0, 9/28 gated, hasRole(100) all 0) => crawler not run; next due s107",
+  "falsifiers": "both FLAT_CONSISTENT (17th flat read; neither prereg re-recorded)",
+  "fee": "11011733042269290 (16th identical)",
+  "finding": "S131",
+  "fstar": "929154948902034518 (92.915495%)",
+  "head_watch": "WATCH 0x198249a all six 0; WIRING GREEN; pause rc=0 first try (76/76 AGREE, 24 paused)",
+  "per_lane": "stETH X_obs 2250755676068630790 residual 0; USDC mw-payable 90586421096 (idle<mw); USDT 17203974279; weETH 0/0/0",
+  "pin": 26748053,
+  "second_clock": "MEASURED on completion: 30 events, d=86400, 12:00:11Z 30/30, latency [1296,1380], window [26750253,26750261]",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "tick_s105": {
+  "at": "2026-12-31T05:4xZ",
+  "authority_probe": "not due (s107)",
+  "calibration_datum": "a 0-or-1 wei residual on a rebase-explained step is CONFIRMED, not FLOW_OR_BROKEN (bal=shares*rate//1e18)",
+  "falsifiers": "both FLAT_CONSISTENT (18th flat read; neither prereg re-recorded) - flat is CORRECT at 05:21Z, due window 12:21:47Z..12:23:11Z",
+  "fee": "11011733042269290 (17th identical)",
+  "finding": "S132",
+  "fstar": "929154941704276248 (92.915494%)",
+  "head_watch": "WATCH 0x19824f2 all six 0; WIRING GREEN; pause rc=0 first try (76/76 AGREE, 24 paused)",
+  "locator_negative_control": "M-468: events=0 in [26744000,26745000]; both steps d_shares!=0, rebase_explains 0 => flow never attributed to a rebase",
+  "locator_positive_control": "M-467: events=1 at block 26743087 (tx 0x0ddc621a..1d206ba), d_shares 0, d_bal +142370829613899, rebase_explains 142370829613898, residual 1 wei",
+  "param": "drift=0 new=0",
+  "per_lane": "stETH X_obs 2250755676068630790 residual 0; USDC mw-payable 90586390751 (idle 11268535883<mw); USDT 17203968517; weETH 0/0/0",
+  "pin": 26748145,
+  "second_clock": "MEASURED on completion: 30 events, d=86400, 12:00:11Z 30/30, latency [1296,1380], window [26750253,26750261]",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "updated": "2026-12-31T05:4xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -4736,36 +4802,5 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
- },
- "tick_s104": {
-  "at": "2026-12-31T05:1xZ",
-  "authority_probe": "DUE and run at block 26748053 - unchanged (role 902 sole member setter EOA 0x6d3b..e6e6, delays 0, 9/28 gated, hasRole(100) all 0) => crawler not run; next due s107",
-  "falsifiers": "both FLAT_CONSISTENT (17th flat read; neither prereg re-recorded)",
-  "fee": "11011733042269290 (16th identical)",
-  "fstar": "929154948902034518 (92.915495%)",
-  "finding": "S131",
-  "head_watch": "WATCH 0x198249a all six 0; WIRING GREEN; pause rc=0 first try (76/76 AGREE, 24 paused)",
-  "pin": 26748053,
-  "second_clock": "MEASURED on completion: 30 events, d=86400, 12:00:11Z 30/30, latency [1296,1380], window [26750253,26750261]",
-  "verdict": "NOT PAYABLE; S28 stands",
-  "per_lane": "stETH X_obs 2250755676068630790 residual 0; USDC mw-payable 90586421096 (idle<mw); USDT 17203974279; weETH 0/0/0"
- },
- "M-464_swap_path_unchecked": {
-  "artifact": "findings/S131-SWAP-PATH-ARITHMETIC.md",
-  "at": "2026-12-31T05:1xZ",
-  "claim": "OBSERVED: 21 cached swap-path source paths dedupe to 15 unique files with 46 unchecked blocks. Exactly 2 are protocol-authored, the same loop counter (AmmCloseSwapServiceStable.sol:397, AmmCloseSwapServiceBaseV1.sol:342: `unchecked { ++i; }` under `for (uint256 i; i != swapIdsLength; )`). The other 44 are OpenZeppelin/ABDK internals in the flattened open-swap service (SafeERC20, ABDKMath64x64 x31, Math.mulDiv/sqrt/log2/log10/log256, SignedMath, Strings). SwapLogicBaseV1.sol and SwapCloseLogicLib(BaseV1).sol - the files that compute swap economics - have 0 unchecked and 0 assembly.",
-  "kind": "OBSERVED"
- },
- "M-465_allowance_subtraction_guarded": {
-  "artifact": "findings/snapshots/s104-20261231T0503Z/safedecreaseallowance.txt",
-  "at": "2026-12-31T05:1xZ",
-  "claim": "OBSERVED: the only value subtraction outside checked arithmetic on the swap path is OZ SafeERC20.safeDecreaseAllowance `oldAllowance - value`, guarded by `require(oldAllowance >= value, \"SafeERC20: decreased allowance below zero\")` on the line above. The census harness printed it V='.' because VALUE_ID is a name denylist that omits allowance/value => the value_touching flag is a LOWER BOUND (rule 127).",
-  "kind": "OBSERVED"
- },
- "M-466_swap_path_pragmas": {
-  "artifact": "findings/snapshots/s104-20261231T0503Z/swap-pragmas.txt",
-  "at": "2026-12-31T05:1xZ",
-  "claim": "OBSERVED: 13/13 swap-path sources are pragma solidity 0.8.26 (flattened AmmOpenSwapService 0.8.20), so checked arithmetic is the default everywhere on the path - the third escape route (pre-0.8 pragma) is absent. Assembly: 11 blocks, 10 with an arithmetic opcode, all library internals (revert bubbling x2, ABDK pow_2, Math.mulDiv x3, Strings.toString, ECDSA.tryRecover, EIP-191/EIP-712). Sourcify v2 provenance re-checked: 0x4EF45ECc match=match, 0x11a02a63 exact_match. C-104 CLOSED.",
-  "kind": "OBSERVED"
  }
 }

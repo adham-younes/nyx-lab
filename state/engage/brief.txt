@@ -2,43 +2,45 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s105 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
-            (a) *** THE EVENT IS DUE INSIDE THE NEXT 2..3 TICKS: 2026-12-31T12:21:47Z..12:23:11Z ***
-                At s104 head 26,748,053 the frozen window [26,750,228, 26,750,277] was 2,175..2,224
-                blocks away (unreachable before ~12:19Z). RUN THESE TWO FIRST AND READ THE CLOCK:
+next      : s106 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S122/M-435, rule 107).
+            (a) *** THE EVENT IS DUE 2026-12-31T12:21:47Z..12:23:11Z - s106 WILL STILL BE EARLY IF IT
+                STARTS BEFORE ~12:19Z. RUN THESE TWO FIRST AND READ THE CLOCK:
                 1) `RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py check`
                    -> FLAT_CONSISTENT / CONFIRMED / FALSIFIED / FLOW_OR_BROKEN.
                    pre_pin 26,746,657 (hash 0x509921cb..) - DO NOT re-record (rule 98).
-                   s104 read: FLAT_CONSISTENT (17th flat read).
+                   s105 read: FLAT_CONSISTENT (18th flat read) at check pin 26,748,143.
                 2) `RPC=https://eth.drpc.org python3 findings/harness/freeze-margin-rebase-step.py check`
                    -> MARGIN_GREW / BUCKET_STEP / FLOAT_MISMATCH / MARGIN_FELL / MW_STEP_OUT_OF_BAND.
-                   pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record. s104: FLAT_CONSISTENT.
+                   pre_pin 26,747,262 (hash 0x2dfbe28a..) - DO NOT re-record. s105: FLAT_CONSISTENT.
                 Before 12:21:47Z absence is FLAT_CONSISTENT, never "late"; the frozen block window is a
                 SUFFICIENT trigger, never a necessary one (rule 108). If the wall window closes with no
-                event, run `RPC=https://rpc.mevblocker.io CHUNK=9000 python3
-                findings/harness/steth-rebase-locate.py 26743087 <head>` BEFORE any "late" language.
+                event, run `RPC=https://eth.drpc.org LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3
+                findings/harness/steth-rebase-locate.py 26743087 <head>` BEFORE any "late" language -
+                and that absence read is now CALIBRATED (S132/M-467..M-468: the locator finds the known
+                26,743,087 event, residual 1 wei, and stays silent on the 26,744,3xx/4xx flow span).
                 A TokenRebased with shares unchanged + idle bit-identical = FALSIFIED.
-            (b) AUTHORITY PROBE NOT DUE until s107 (3-tick cadence; run at s104, unchanged, crawler not run).
+                *** A 0-OR-1 WEI RESIDUAL ON A REBASE-EXPLAINED STEP IS CONFIRMED, NOT BROKEN (M-467). ***
+            (b) AUTHORITY PROBE DUE at s107 (3-tick cadence; run at s104, unchanged, crawler not run).
             (c) SECOND CLOCK, BOUNDED (`timeout 400`): `RPC=https://eth.drpc.org
                 LOG_RPC=https://rpc.mevblocker.io CHUNK=9000 python3 -u findings/harness/lido-oracle-clock.py`
-                - s104 MEASURED on completion (rc=0): 30 events / d_report_ts {86400} / 12:00:11Z 30/30 /
+                - s105 MEASURED on completion: 30 events / d_report_ts {86400} / 12:00:11Z 30/30 /
                 latency [1296,1380] / oracle window [26,750,253, 26,750,261] inside the frozen DUE_WINDOW /
-                overlap YES / 2,146..2,195 blocks from head 26,748,082. Run it backgrounded with `-u` and
+                overlap YES / 2,081..2,130 blocks from head 26,748,147. Run it backgrounded with `-u` and
                 POLL the file; an empty file is UNMEASURED only at the moment it is read - check `ps` first
                 (rule 102 corollary, added s104).
             (d) PER-LANE BOUND ROW: `RPC=https://eth.drpc.org python3
                 findings/harness/fee-edge-four-pool.py [blockNumber-1]` (rule 90; quote the per-lane
-                lines, never the `# TABLE` row). s104 baseline (26,748,058): stETH liquidity-bound
-                X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,421,096 (idle
-                11,268,535,883 < mw => the binding constraint on that lane moved from idle to mw);
-                USDT 17,203,974,279; weETH 0/0/0.
-            (e) PER-TICK ALARM SET (all green at s104): standing-watch, param-watch, fee-update-watch,
+                lines, never the `# TABLE` row). s105 baseline (26,748,145): stETH liquidity-bound
+                X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,390,751 (idle
+                11,268,535,883 < mw); USDT 17,203,968,517; weETH 0/0/0.
+            (e) PER-TICK ALARM SET (all green at s105): standing-watch, param-watch, fee-update-watch,
                 fee-edge-threshold. Install pycryptodome first (`python3 -m pip install pycryptodome`);
                 ModuleNotFoundError / rc=1 = UNMEASURED, never flat (rule 102).
             (f) CLOSED CLASSES - do not re-measure: freeze (S32+S113+S123+S124+S125+S126), AM fee family
                 (S125), H-100 / per-bucket open-swap cursor (S128), C-102 dual index (S129),
-                C-103 unchecked arithmetic (S130/M-461..M-463), and now
-                **C-104 SWAP-PATH ARITHMETIC (S131/M-464..M-466)** - the S130 scope caveat is closed.
+                C-103 unchecked arithmetic (S130/M-461..M-463), C-104 swap-path arithmetic (S131/M-464..M-466),
+                and the absence-detector calibration is DONE (S132/M-467..M-469) - do not re-run the
+                positive/negative control pair unless the locator itself is edited.
             (g) **THERE IS NO OPEN HYPOTHESIS, NO OPEN UNKNOWN AND NO OPEN STRUCTURAL CLASS LEFT.** A new
                 class must be NAMED before it is measured, must SPAN functions, and must enumerate every
                 route out of the property, not every instance of a keyword (rule 126).
@@ -86,7 +88,36 @@ next      : s105 - PRIORITY, in order. THE FALSIFIER IS CALLED IN WALL CLOCK (S1
                 bound - the classifier's value list is a denylist and missed `oldAllowance - value`) are
                 newest.
 
-updated   : tick s104 2026-12-31T05:1xZ (sandbox clock; order by file position). s104 = C-104
+updated   : tick s105 2026-12-31T05:4xZ (sandbox clock; order by file position). s105 = THE
+            ABSENCE-DETECTOR IS CALIBRATED ON BOTH BRANCHES BEFORE THE DUE EVENT (S132/M-467..M-469).
+            Both armed falsifiers ran FIRST and both read FLAT_CONSISTENT (18th flat read) - and flat is
+            the CORRECT reading at 05:21Z because the due window is 12:21:47Z..12:23:11Z, 2,081..2,130
+            blocks away. The live risk left is that the 12:2xZ verdict would be read from a harness never
+            shown to find a rebase it was not told about, so this tick ran the locator on both branches.
+            OBSERVED/M-467 (positive control, span [26,742,500, 26,743,700]): events=1, block 26,743,087,
+            tx 0x0ddc621a..1d206ba, timeElapsed 86,400, vault shares constant across the span
+            (d_shares 0), d_bal +142,370,829,613,899, rebase_explains 142,370,829,613,898, residual 1 wei
+            => the detector fires on the event S117 dated independently and reproduces M-416 to 1 wei.
+            CALIBRATION DATUM: the confirmed branch prints residual 1, NOT 0 (bal = shares*rate//1e18 at
+            each pin) - a 0-or-1 wei residual on a rebase-explained step is CONFIRMED, and treating it as
+            a broken model would discard a true positive at 12:2xZ. OBSERVED/M-468 (negative control, span
+            [26,744,000, 26,745,000], which contains the 26,744,308 inflow and the 26,744,468 outflow):
+            events=0, both steps carry d_shares != 0 and rebase_explains 0 => a flow span produces no false
+            TokenRebased and a share-moving step is never attributed to a rebase. INFERRED/M-469: the
+            due-tick verdict table is sound in both directions (silent=evidence of absence only because
+            the detector is known to fire; fire+unchanged shares+bit-identical idle=FALSIFIED;
+            d_shares!=0 => FLOW_OR_BROKEN, rule 99). Alarm set fully green: WATCH 0x19824f2 all six 0
+            (pause rc=0 first try, 76/76 AGREE, 24 paused), WIRING GREEN, coverage 1.035286x / 1.000000x
+            / 1.007650x / 1.052683x, surplus 708.639481 / 898.585890 byte-identical to s99..s104; PARAM
+            drift=0 new=0; fee 17th identical read 11,011,733,042,269,290 (idle bit-identical => no
+            re-bisect); f* 92.915494 % (91.814321 pp below, bound<mw at the live fee); per-lane modes
+            identical to s99..s104 (stETH X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable
+            90,586,390,751 with idle 11,268,535,883 < mw; USDT 17,203,968,517; weETH 0/0/0); second clock
+            MEASURED on completion (30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380],
+            oracle window [26,750,253, 26,750,261] inside the frozen DUE_WINDOW, overlap YES,
+            2,081..2,130 blocks from head 26,748,147, 12.0545 s/block). Authority probe not due (s107).
+            NOT PAYABLE; S28 stands.
+prior_s104: tick s104 2026-12-31T05:1xZ (sandbox clock; order by file position). s104 = C-104
             SWAP-PATH ARITHMETIC CLOSED (S131/M-464..M-466), which closes the scope caveat S130 left
             open: the swap/close-swap services are not among the 12 but they are reachable through the
             in-scope router and they are where collateral/notional/SOAP are actually added and
