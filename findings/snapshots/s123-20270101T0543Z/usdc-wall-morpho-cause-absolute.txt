@@ -1,0 +1,119 @@
+# usdc-wall-morpho-cause pins=[26754741, 26754742, 26755391] rpc=https://eth.drpc.org
+# vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 morpho=0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb substrate=14
+# markets from tx 0x94a82f778f8a8f51b9d060e16938cd07a338dd31cb9f2df3e5de63d4a6ffed61: A_exit=0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49, B_enter=0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64
+# ---
+26754741 mode=mw-payable  idle=11,269,727,707 mw=90,595,992,359 nav=90,595,992,359 taim14=153,979,693,190 fee=9271774321361920
+    A_exit tsa=79,611,651,756,623 tss=68,819,271,256,759,091,853 tba=71,649,366,262,642 tbs=60,675,976,044,417,201,614 lastUpdate=1798773023 mfee=0
+    A_exit pos_shares=79,863,411,913,324,990 pos_assets=92,387,757,400 market_idle=7,962,285,493,981
+    B_enter tsa=241,340,054,359,945 tss=218,335,438,405,615,524,501 tba=218,044,107,886,514 tbs=194,577,082,948,759,542,535 lastUpdate=1798773995 mfee=0
+    B_enter pos_shares=55,720,939,590,690,255 pos_assets=61,591,900,462 market_idle=23,295,946,473,431
+# ---
+26754742 mode=WALL-CLOSED idle=11,269,791,595 mw=90,596,043,547 nav=90,596,043,547 taim14=153,979,735,249 fee=9271774321361920 revert=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    A_exit tsa=79,519,371,307,647 tss=68,739,407,845,934,870,147 tba=71,649,473,694,479 tbs=60,675,976,044,417,201,614 lastUpdate=1798774211 mfee=0
+    A_exit pos_shares=1,089,103,284 pos_assets=1,259 market_idle=7,869,897,613,168
+    B_enter tsa=241,432,507,231,479 tss=218,419,019,761,921,264,302 tba=218,044,172,941,123 tbs=194,577,082,948,759,542,535 lastUpdate=1798774211 mfee=0
+    B_enter pos_shares=139,302,295,896,430,056 pos_assets=153,979,733,990 market_idle=23,388,334,290,356
+# ---
+26755391 mode=mw-payable  idle=11,269,839,032 mw=90,596,504,200 nav=90,596,504,200 taim14=153,981,099,107 fee=8330060085699020
+    A_exit tsa=78,486,984,225,158 tss=67,846,372,837,402,065,801 tba=70,764,897,073,226 tbs=59,926,286,516,630,875,189 lastUpdate=1798781591 mfee=0
+    A_exit pos_shares=106,484,443,480,063,113 pos_assets=123,184,814,251 market_idle=7,722,087,151,932
+    B_enter tsa=241,007,868,008,894 tss=218,032,903,555,551,261,225 tba=217,362,338,866,000 tbs=193,966,700,324,436,058,837 lastUpdate=1798781999 mfee=0
+    B_enter pos_shares=1,878,076,185 pos_assets=2,075 market_idle=23,645,529,142,894
+
+# DELTAS (consecutive pins)
+  26754741->26754742 flip=mw-payable->WALL-CLOSED d_idle=+63,888 d_mw=+51,188 d_taim14=+42,059 d_totalAssets=+105,309
+    A_exit d_market_idle=-92,387,880,813 d_tsa=-92,280,448,976 d_tba=+107,431,837 d_pos_shares=-79,863,410,824,221,706 d_pos_assets=-92,387,756,141 lastUpdate=1798774211
+    B_enter d_market_idle=+92,387,816,925 d_tsa=+92,452,871,534 d_tba=+65,054,609 d_pos_shares=+83,581,356,305,739,801 d_pos_assets=+92,387,833,528 lastUpdate=1798774211
+  26754742->26755391 flip=WALL-CLOSED->mw-payable d_idle=+47,437 d_mw=+460,653 d_taim14=+1,363,858 d_totalAssets=+993,478
+    A_exit d_market_idle=-147,810,461,236 d_tsa=-1,032,387,082,489 d_tba=-884,576,621,253 d_pos_shares=+106,484,442,390,959,829 d_pos_assets=+123,184,812,992 lastUpdate=1798781591
+    B_enter d_market_idle=+257,194,852,538 d_tsa=-424,639,222,585 d_tba=-681,834,075,123 d_pos_shares=-139,302,294,018,353,871 d_pos_assets=-153,979,731,915 lastUpdate=1798781999
+
+# PAYABILITY LADDER (is the wall real liquidity, or maxWithdraw rounding?)
+  26754741 mw=90,595,992,359 mode=mw-payable
+    mw-0      = 90,595,992,359 payable=1
+    mw-1      = 90,595,992,358 payable=1
+    mw-2      = 90,595,992,357 payable=1
+    mw-10     = 90,595,992,349 payable=1
+    mw-100    = 90,595,992,259 payable=1
+    mw-1000   = 90,595,991,359 payable=1
+    mw-10000  = 90,595,982,359 payable=1
+    mw-63888  = 90,595,928,471 payable=1
+    mw//2      = 45,297,996,179 payable=1
+  26754742 mw=90,596,043,547 mode=WALL-CLOSED
+    mw-0      = 90,596,043,547 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-1      = 90,596,043,546 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-2      = 90,596,043,545 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-10     = 90,596,043,537 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-100    = 90,596,043,447 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-1000   = 90,596,042,547 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-10000  = 90,596,033,547 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw-63888  = 90,595,979,659 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+    mw//2      = 45,298,021,773 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+  26755391 mw=90,596,504,200 mode=mw-payable
+    mw-0      = 90,596,504,200 payable=1
+    mw-1      = 90,596,504,199 payable=1
+    mw-2      = 90,596,504,198 payable=1
+    mw-10     = 90,596,504,190 payable=1
+    mw-100    = 90,596,504,100 payable=1
+    mw-1000   = 90,596,503,200 payable=1
+    mw-10000  = 90,596,494,200 payable=1
+    mw-63888  = 90,596,440,312 payable=1
+    mw//2      = 45,298,252,100 payable=1
+
+# ABSOLUTE LADDER (USDC 6-dec amounts; finds the sourcing boundary, not the share cap)
+  26754741 idle=11,269,727,707 mode=mw-payable
+          1,000,000 payable=1
+         10,000,000 payable=1
+      1,000,000,000 payable=1
+      5,000,000,000 payable=1
+     11,000,000,000 payable=1
+     11,269,727,707 payable=1
+     12,000,000,000 payable=1
+     20,000,000,000 payable=1
+  26754742 idle=11,269,791,595 mode=WALL-CLOSED
+          1,000,000 payable=1
+         10,000,000 payable=1
+      1,000,000,000 payable=1
+      5,000,000,000 payable=1
+     11,000,000,000 payable=1
+     11,269,727,707 payable=1
+     12,000,000,000 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer 
+     20,000,000,000 payable=0 err=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer 
+  26755391 idle=11,269,839,032 mode=mw-payable
+          1,000,000 payable=1
+         10,000,000 payable=1
+      1,000,000,000 payable=1
+      5,000,000,000 payable=1
+     11,000,000,000 payable=1
+     11,269,727,707 payable=1
+     12,000,000,000 payable=1
+     20,000,000,000 payable=1
+
+# VERDICT LINES
+  26754741->26754742 flip mw-payable->WALL-CLOSED markets_touched=['A_exit', 'B_enter'] sum|d_market_idle|=184,775,697,738 d_idle=+63,888 d_mw=+51,188 revert_now=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balance', 'data': '0x08c379a0000000000000000000000000000000000000000000000000000000000000002000
+  26754742->26755391 flip WALL-CLOSED->mw-payable markets_touched=['A_exit', 'B_enter'] sum|d_market_idle|=405,005,313,774 d_idle=+47,437 d_mw=+460,653 revert_now=-
+# pin 26754741 fee=9271774321361920 idle=11,269,727,707 idle_only_bound=ceil(idle*1e18/(1e18-fee))=11,375,195,957 mw=90,595,992,359
+   bound    11,375,195,957 payable=1
+   bound+1  11,375,195,958 payable=1
+   bound-1  11,375,195,956 payable=1
+   mw       90,595,992,359 payable=1
+# pin 26754742 fee=9271774321361920 idle=11,269,791,595 idle_only_bound=ceil(idle*1e18/(1e18-fee))=11,375,260,443 mw=90,596,043,547
+   bound    11,375,260,443 payable=0
+   bound+1  11,375,260,444 payable=0
+   bound-1  11,375,260,442 payable=0
+   mw       90,596,043,547 payable=0
+# pin 26755391 fee=8330060085699020 idle=11,269,839,032 idle_only_bound=ceil(idle*1e18/(1e18-fee))=11,364,506,051 mw=90,596,504,200
+   bound    11,364,506,051 payable=1
+   bound+1  11,364,506,052 payable=1
+   bound-1  11,364,506,050 payable=1
+   mw       90,596,504,200 payable=1
+# pin 26754742 idle=11,269,791,595
+   idle(741)     11,269,727,707 payable=1
+   idle(741)+1   11,269,727,708 payable=1
+   idle(742)     11,269,791,595 payable=1
+   idle(742)+1   11,269,791,596 payable=1
+   x             11,269,791,595 payable=1
+# pin 26754742 BISECT max_payable=11,269,792,854 first_revert=11,269,792,855
+# pin 26754742 idle=11,269,791,595 fee=9271774321361920 mw=90,596,043,547
+# pin 26754742 max_payable-idle=+1,259  idle_only_bound-max_payable=+105,467,589  mw-max_payable=+79,326,250,693
+# pin 26754742 ratio max_payable/idle=1.000000112  implied_fee_1-=-0.000000112

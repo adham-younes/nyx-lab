@@ -1,0 +1,7 @@
+# fee-event-series manager=0xad88f84c152f9a65f71472235f9e8f3f63abee79 window=[26755201, 26755404] head=26755404 log_rpc=https://rpc.mevblocker.io chunk=3000
+# RAW_LOGS 2 events over [26755201, 26755404]
+  RAW 26755371 topic0=0x07695b29775442d5e4836f94223aa3460d93774d5cb9e03119815f418e2a61c4 tx=0x009993eeab351e86c54ad6a8ffd17840f936f570bda2c44b2645c7ffb4a3e40a words=1
+  RAW 26755372 topic0=0x9a1f74aeeb037eb3d45b22a56376dadd6ba6ded25ec3727e520415f6c76768a9 tx=0x2ef30ccf8aa5fc752d067122035e17117febcc0fa6adebb79291cbd7c08da05d words=1
+  26755371 REQ_FEE tx=0x009993eeab351e86c54ad6a8ffd17840f936f570bda2c44b2645c7ffb4a3e40a from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27293 value_after=8330060085699020 = 0.833006 % data_words=1
+  26755372 WD_FEE  tx=0x2ef30ccf8aa5fc752d067122035e17117febcc0fa6adebb79291cbd7c08da05d from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27294 value_after=8330060085699020 = 0.833006 % data_words=1
+FEE-SERIES 26755404 | withdraw_fee_moves=1 | request_fee_moves=1 | last_withdraw_move=26755372 | window=[26755201, 26755404] | events=2

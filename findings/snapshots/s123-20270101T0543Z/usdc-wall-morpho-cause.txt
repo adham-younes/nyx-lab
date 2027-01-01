@@ -1,0 +1,43 @@
+# usdc-wall-morpho-cause pins=[26754740, 26754741, 26754742, 26754743] rpc=https://eth.drpc.org
+# vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 morpho=0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb substrate=14
+# markets from tx 0x94a82f778f8a8f51b9d060e16938cd07a338dd31cb9f2df3e5de63d4a6ffed61: A_exit=0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49, B_enter=0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64
+# ---
+26754740 mode=mw-payable  idle=11,269,727,707 mw=90,595,992,703 nav=90,595,992,703 taim14=153,979,693,190 fee=9271774321361920
+    A_exit tsa=79,611,651,756,623 tss=68,819,271,256,759,091,853 tba=71,649,366,262,642 tbs=60,675,976,044,417,201,614 lastUpdate=1798773023 mfee=0
+    A_exit pos_shares=79,863,411,913,324,990 pos_assets=92,387,757,400 market_idle=7,962,285,493,981
+    B_enter tsa=241,340,054,359,945 tss=218,335,438,405,615,524,501 tba=218,044,107,886,514 tbs=194,577,082,948,759,542,535 lastUpdate=1798773995 mfee=0
+    B_enter pos_shares=55,720,939,590,690,255 pos_assets=61,591,900,462 market_idle=23,295,946,473,431
+# ---
+26754741 mode=mw-payable  idle=11,269,727,707 mw=90,595,992,359 nav=90,595,992,359 taim14=153,979,693,190 fee=9271774321361920
+    A_exit tsa=79,611,651,756,623 tss=68,819,271,256,759,091,853 tba=71,649,366,262,642 tbs=60,675,976,044,417,201,614 lastUpdate=1798773023 mfee=0
+    A_exit pos_shares=79,863,411,913,324,990 pos_assets=92,387,757,400 market_idle=7,962,285,493,981
+    B_enter tsa=241,340,054,359,945 tss=218,335,438,405,615,524,501 tba=218,044,107,886,514 tbs=194,577,082,948,759,542,535 lastUpdate=1798773995 mfee=0
+    B_enter pos_shares=55,720,939,590,690,255 pos_assets=61,591,900,462 market_idle=23,295,946,473,431
+# ---
+26754742 mode=WALL-CLOSED idle=11,269,791,595 mw=90,596,043,547 nav=90,596,043,547 taim14=153,979,735,249 fee=9271774321361920 revert=eth_call: 
+    A_exit tsa=79,519,371,307,647 tss=68,739,407,845,934,870,147 tba=71,649,473,694,479 tbs=60,675,976,044,417,201,614 lastUpdate=1798774211 mfee=0
+    A_exit pos_shares=1,089,103,284 pos_assets=1,259 market_idle=7,869,897,613,168
+    B_enter tsa=241,432,507,231,479 tss=218,419,019,761,921,264,302 tba=218,044,172,941,123 tbs=194,577,082,948,759,542,535 lastUpdate=1798774211 mfee=0
+    B_enter pos_shares=139,302,295,896,430,056 pos_assets=153,979,733,990 market_idle=23,388,334,290,356
+# ---
+26754743 mode=WALL-CLOSED idle=11,269,791,595 mw=90,596,043,202 nav=90,596,043,202 taim14=153,979,735,249 fee=9271774321361920 revert=eth_call: 
+    A_exit tsa=79,519,371,307,647 tss=68,739,407,845,934,870,147 tba=71,649,473,694,479 tbs=60,675,976,044,417,201,614 lastUpdate=1798774211 mfee=0
+    A_exit pos_shares=1,089,103,284 pos_assets=1,259 market_idle=7,869,897,613,168
+    B_enter tsa=241,432,507,231,479 tss=218,419,019,761,921,264,302 tba=218,044,172,941,123 tbs=194,577,082,948,759,542,535 lastUpdate=1798774211 mfee=0
+    B_enter pos_shares=139,302,295,896,430,056 pos_assets=153,979,733,990 market_idle=23,388,334,290,356
+
+# DELTAS (consecutive pins)
+  26754740->26754741 flip=mw-payable->mw-payable d_idle=+0 d_mw=-344 d_taim14=+0 d_totalAssets=-638
+    A_exit d_market_idle=+0 d_tsa=+0 d_tba=+0 d_pos_shares=+0 d_pos_assets=+0 lastUpdate=1798773023
+    B_enter d_market_idle=+0 d_tsa=+0 d_tba=+0 d_pos_shares=+0 d_pos_assets=+0 lastUpdate=1798773995
+  26754741->26754742 flip=mw-payable->WALL-CLOSED d_idle=+63,888 d_mw=+51,188 d_taim14=+42,059 d_totalAssets=+105,309
+    A_exit d_market_idle=-92,387,880,813 d_tsa=-92,280,448,976 d_tba=+107,431,837 d_pos_shares=-79,863,410,824,221,706 d_pos_assets=-92,387,756,141 lastUpdate=1798774211
+    B_enter d_market_idle=+92,387,816,925 d_tsa=+92,452,871,534 d_tba=+65,054,609 d_pos_shares=+83,581,356,305,739,801 d_pos_assets=+92,387,833,528 lastUpdate=1798774211
+  26754742->26754743 flip=WALL-CLOSED->WALL-CLOSED d_idle=+0 d_mw=-345 d_taim14=+0 d_totalAssets=-638
+    A_exit d_market_idle=+0 d_tsa=+0 d_tba=+0 d_pos_shares=+0 d_pos_assets=+0 lastUpdate=1798774211
+    B_enter d_market_idle=+0 d_tsa=+0 d_tba=+0 d_pos_shares=+0 d_pos_assets=+0 lastUpdate=1798774211
+
+# VERDICT LINES
+  26754741 no mode change (mw-payable)
+  26754741->26754742 flip mw-payable->WALL-CLOSED markets_touched=['A_exit', 'B_enter'] sum|d_market_idle|=184,775,697,738 d_idle=+63,888 d_mw=+51,188 revert_now=eth_call: 
+  26754743 no mode change (WALL-CLOSED)

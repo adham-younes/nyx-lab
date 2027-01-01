@@ -5537,5 +5537,25 @@
   "claim": "s118 alarm set green: WATCH 0x1983e8b impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s117; float bit-identical (no rebase since 26,750,230); coverage 1.035283x/1.000000x/1.007650x/1.052680x. PARAM 0x1983e8b drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (9th identical read). FEE-SERIES 0 moves over 75 blocks => fee held >=1,884 blocks since 26,752,987. Per-lane at 26,754,699: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 (12th), X_obs residual 0 (9th), f* 92.827245% = 91.900067 pp below live; USDC mw-payable (26,754,245 edge held >=454 blocks); USDT 17,204,644,823 (-66.5/blk, drift); weETH 0/0/0; NAV==mw on all four.",
   "kind": "OBSERVED",
   "pin": 26754699
+ },
+ "M-544_alarm_set_and_fee_moved": {
+  "artifact": "findings/S150-USDC-WALL-IS-REACHABILITY.md",
+  "at": "2027-01-01T05:5xZ",
+  "claim": "s123 alarm set green (WATCH 0x1984145 impl_drift=0 wiring_drift=0 soap_nonzero=0 pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN, surplus 708.639481/898.585890 byte-identical to s65..s122) and the fee MOVED, quoted as a COUNT: withdraw_fee_moves=1 at 26,755,372 (nonce 27294) and request_fee_moves=1 at 26,755,371 (nonce 27293), both from operator EOA 0x6d3b..e6e6, value 9,271,774,321,361,920 -> 8,330,060,085,699,020 = 0.927177% -> 0.833006% (-0.094171 pp). Consequence: every forward f*/model number computed with the old fee is superseded from 26,755,372; historical pins keep the historical fee. Out-of-scope manager 0xad88..ee79, no in-scope behaviour moves."
+ },
+ "M-545_flip_tx_is_a_two_market_migration": {
+  "artifact": "findings/S150-USDC-WALL-IS-REACHABILITY.md",
+  "at": "2027-01-01T05:5xZ",
+  "claim": "RECORD CORRECTION of S147/M-530. tx 0x94a82f77..ed61 (block 26,754,742) carries TWO different Morpho Blue market ids in its own log topics: A=0x3a85e619..ccfee49 (LOG[1],LOG[2]) and B=0x64d65c9a..83fcc64 (LOG[7],LOG[8]). At the flip block market A idle -92,387,880,813 with vault pos_assets 92,387,757,400 -> 1,259 (dust, shares 79,863,411,913,324,990 -> 1,089,103,284) and market B idle +92,387,816,925 with pos_assets 61,591,900,462 -> 153,979,733,990. So it is an A->B MIGRATION of 92,387.88 USDC, not a single-market refresh. taim14 closes against BOTH legs after updateMarketsBalances: 153,979,735,249 == 1,259 + 153,979,733,990, residual +0."
+ },
+ "M-546_M542_falsified_no_liquidity_shortage": {
+  "artifact": "findings/S150-USDC-WALL-IS-REACHABILITY.md",
+  "at": "2027-01-01T05:5xZ",
+  "claim": "S149/M-542 ('the fuse consumed the market's remaining liquidity') is FALSIFIED. At 26,754,742 market A idle = 7,869,897,613,168 and market B idle = 23,388,334,290,356 while the vault owned 153,979,735,249 of claim, yet withdraw(45,298,021,773) = mw//2 reverted 'ERC20: transfer amount exceeds balance', as did mw-1/2/10/100/1000/10000/63888. There is no liquidity shortage: the closed state is a ~79,326,250,693-wei reachability gap, not a 1-wei rounding edge and not a liquidity wall."
+ },
+ "M-547_payability_law_min_mw_idle_plus_market_A": {
+  "artifact": "findings/S150-USDC-WALL-IS-REACHABILITY.md",
+  "at": "2027-01-01T05:5xZ",
+  "claim": "MEASURED LAW, residual 0 at three pins: max_payable(USDC) = min(maxWithdraw(treasury), idle + pos_assets(market A)). 26,754,742: max_payable 11,269,792,854 = idle 11,269,791,595 + posA 1,259, residual +0, while posB 153,979,733,990 contributes ZERO. 26,755,196: same, residual +0 (independently reproduces s122's X_obs to the wei). 26,755,391: position back in A (posA 123,184,814,251, posB 2,075) and the share cap binds, mw - max_payable = +0. So the vault's withdraw path reaches market A ONLY; the M-505b 'oscillation' is the operator's A<->B migrations, not market drift. NOT PAYABLE (operator-only trigger, vault 0x43Ee.. out of scope); S28 stands. The block of recovery between 26,755,196 and 26,755,391 was NOT bisected -> UNMEASURED."
  }
 }

@@ -2,6 +2,70 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
+next      : s124 - THE USDC "WALL" IS NOT A WALL: IT IS A REACHABILITY CONDITION, MEASURED WITH RESIDUAL 0
+            (S150/M-544..M-547). The one open HYPOTHESIS (S149/M-542, "the Morpho position refresh caused the
+            flip") is FALSIFIED: at 26,754,742 markets A and B held 7,869,897,613,168 and 23,388,334,290,356
+            idle and the vault owned 153,979,735,249 of claim, yet withdraw(mw//2)=45,298,021,773 reverted
+            'ERC20: transfer amount exceeds balance' - and so did mw-1/2/10/100/1000/10000/63888. No liquidity
+            shortage exists, so the liquidity story is dead (S150 section 2). What IS true, residual +0 at
+            three pins: max_payable(USDC) = min(maxWithdraw(treasury), idle + pos_assets(market A)) -
+            11,269,792,854 = 11,269,791,595 + 1,259 at BOTH 26,754,742 and 26,755,196 (independently
+            reproducing s122's X_obs to the wei), and the share cap binds at 26,755,391 where the position is
+            back in A (posA 123,184,814,251, posB 2,075). Market B contributes EXACTLY ZERO while holding
+            153.98 M wei => the withdraw path reaches market A only, and the M-505b "oscillation" is the
+            operator's A<->B migrations, not market drift. Two record corrections ride on this: the flip tx
+            0x94a82f77..ed61 is a TWO-MARKET MIGRATION (A 0x3a85e619..ccfee49 -> B 0x64d65c9a..83fcc64, ids
+            taken from its own log topics), not S147/M-530's "single-market refresh"; and
+            MorphoSupplyFuse.MARKET_ID()=14 is the VAULT's substrate index, NOT a Morpho bytes32 id (passing
+            it to Morpho.market() returns a well-formed all-zero struct - a silent fake measurement).
+            NOT PAYABLE; S28 stands; the trigger is the operator-only `execute` on out-of-scope vault
+            0x43Ee..7cA2. Remaining work, in order:
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s124` and
+            `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`, PLUS
+            `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor). Quote the COUNT of
+            moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat (rule 102).
+            CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH were ABSENT at container start at
+            s117..s123 (7 consecutive ticks) and had to be installed.
+            (b) AUTHORITY PROBE IS STILL DUE (s123 -> s124): it was NOT run at s123 - record it as not
+            measured, never flat. `withdraw-manager-authority.py`; crawler ONLY on a membership change
+            (rule 84). Last read s120/M-532 at 26,754,935: role 902/adminRole 100, 9 of 28 gated, no change.
+            (c) BISECT THE PAYABILITY RECOVERY EDGE between 26,755,196 (closed: max_payable = idle + posA) and
+            26,755,391 (open: mw binds) with `usdc-payability-identity.py <block>` and quote the block, then
+            re-derive the whole M-505b edge list against the operator's `execute` txs. Do NOT quote a held
+            interval from an unbisected edge (rule 147).
+            (d) THE FEE HISTORY STILL HAS TWO UNMEASURED SUB-SPANS: (26,600,000, 26,700,000) and
+            (26,754,323, 26,755,320). `python3 findings/harness/fee-span-census.py --from 26600000 --to 26700000`
+            closes the first; do NOT re-scan what S149 covered and do NOT quote a whole-history total that
+            includes an unscanned sub-span.
+            (e) THE FEE MOVED AT s123 (M-544): withdraw fee 9,271,774,321,361,1920 -> 8,330,060,085,699,020
+            (0.927177 % -> 0.833006 %) at 26,755,372, request fee same value at 26,755,371, both from
+            0x6d3b..e6e6. Every FORWARD f*/model number computed with the old fee is superseded from that
+            block; historical pins keep the historical fee.
+            (f) PER-LANE BOUND ROW at `blockNumber-1`:
+            `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-four-pool.py [blockNumber-1]`
+            (quote per-lane lines, never the `# TABLE` row - it MIS-RENDERS).
+            s122 baseline (26,755,196): stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s122 (13th
+            confirmation of M-396), X_obs 2,274,955,880,340,597,205 residual 0, next BALANCE_EXCEEDED, f*
+            92.827241 % (91.900063 pp); USDC X_obs 11,269,792,854 residual -105,467,589 (WALL-CLOSED);
+            USDT mw-payable 17,204,612,018; weETH 0/0/0; NAV==mw on all four. NOTE: the USDC X_obs of the
+            s122 baseline is now EXPLAINED by M-547, not by a liquidity model.
+            (g) stETH DRIFT INSTRUMENT IS `steth-mw-drift-slots.py` (rule 156), NOT a block-count projection:
+            `RPC=https://eth.drpc.org python3 findings/harness/steth-mw-drift-slots.py <pin> <head-1>`;
+            quote every GAPS line; residual +11.2 wei per elapsed slot is the calibration.
+            (h) SECOND CLOCK: not re-run at s115..s123 - recorded as not re-measured, never as flat.
+            (i) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN, NO OPEN STRUCTURAL CLASS. A new class must be NAMED
+            before it is measured, must SPAN functions, and must enumerate every route out of the property
+            (rule 126).
+            (j) CLOSED - do NOT re-open: S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536,
+            S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515,
+            S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484,
+            S136/M-480, S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460,
+            S128/M-453..M-457, S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443,
+            S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423,
+            S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405,
+            S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395,
+            S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87,
+            S85, S83, S82, S32/M-103..M-107, M-303, S28.
 next_s122_OLD: s121 CLOSED THE LAST OPEN QUESTION AND IT CLOSED AS A FALSIFIED HYPOTHESIS (S148/M-533..M-536).
             The vault's "third position" is NOT a Morpho position and NOT an unbooked market: it is
             IRewardsClaimManager(0x7a79b55893a8799ee0184ca18fffc84699749aea).balanceOf() = 2,382,920,386 wei
@@ -70,7 +134,7 @@ next_s122_OLD: s121 CLOSED THE LAST OPEN QUESTION AND IT CLOSED AS A FALSIFIED H
             (l) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN AND NO OPEN STRUCTURAL CLASS. A new class must be NAMED
             before it is measured, must SPAN functions, and must enumerate every route out of the property
             (rule 126). S28 stands: the verdict chain has not moved since s109.
-next      : s123 - THE LAST UNMEASURED FEE SPAN IS MEASURED END TO END (S149/M-537..M-543). Nothing about the
+next_s123_PLAN_OLD: s123 - THE LAST UNMEASURED FEE SPAN IS MEASURED END TO END (S149/M-537..M-543). Nothing about the
             fee is open any more: manager 0xad88..ee79 deployed 23,617,599 (code-presence bisect, PER ADDRESS -
             rule 168), and [23,617,599, 26,399,999] = 2,782,401 of 2,782,401 blocks answered (100.0000%, 0
             failed chunks), 917 events = 458 WithdrawFeeUpdated + 459 RequestFeeUpdated. The value-bisect lens
