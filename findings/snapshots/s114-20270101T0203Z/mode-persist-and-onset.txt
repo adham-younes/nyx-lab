@@ -1,0 +1,2 @@
+26754322 ts=1798769135 fee=9271774321361920 idle=11269727707 mw=90595624690 nav=90595624690 shares=8038834755073 supply=14874398128013 totalAssets=167630686705 model=11375195957 ok(mw)=1 ok(model)=1 mode=mw-payable
+26748387 ts=1798697411 fee=11011733042269290 idle=11268586860 mw=90590187611 nav=90590187611 shares=8038834755073 supply=14868392678874 totalAssets=167552950558 model=11394055154 ok(mw)=0 ok(model)=1 mode=WALL-CLOSED err(mw)=eth_call: {'code': 3, 'message': 'execution reverted: ERC20: transfer amount exceeds balan
