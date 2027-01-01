@@ -1662,6 +1662,11 @@
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction",
   "getLogs": "UNUSABLE: publicnode 403 -32602 'Archive requests require a personal token' at ANY range incl. 37k-behind-head; drpc 408 code 30 free-plan timeout at 100 blocks; 1rpc -32000 'method not available'"
  },
+ "rules_140_141": {
+  "at": "2027-01-01T01:02Z",
+  "rule_140": "a share-count flow census cannot tell an external deposit from the vault's own unwrap/rebalance - both raise shares and balance together at the token rate with no third party; attribute the block (1 eth_getBlockByNumber(full) + 1 eth_getLogs filtered to the vault) BEFORE pricing the hazard; an internal unwrap is operator-scheduled and therefore MORE likely near an operator action, not less",
+  "rule_141": "a multi-harness snapshot does not share a pin across its printed columns - the coverage line's AM term was read at 26,754,011 while the same run's WATCH line pinned 26,754,013; the offset was exactly 2 x 35,870,919,553 wei of measured drift (residual 0). Re-derive any column at its own pin before comparing it to another harness's pin."
+ },
  "s100_tick": {
   "authority_probe": "not due until s101",
   "fee": 11011733042269290,
@@ -4935,6 +4940,31 @@
   "per_lane": "26,753,906: stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 (idle identical to s109, X_obs-idle 21,092,877,513,573,250 identical); USDC WALL-CLOSED residual -105,461,118 unchanged; USDT mw-payable 17,204,697,075; weETH 0/0/0; NAV==mw",
   "second_clock": "NOT re-run this tick (only datum would be the 30th event fold; s109 wall-clock leg stands) - reported as not re-measured, never as flat",
   "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "tick_s111": {
+  "M-491_26750248_flow": "RESOLVED + S136 sec7 HYPOTHESIS FALSIFIED: block 26,750,248 (0x1982d28, ts 2026-12-31T12:25:35Z, 250 txs) has exactly ONE tx touching the stETH AM vault: 0xbafc556c4164aa1b066dca34ba6b665fafcb19668246efbe0acfe7668467ff5a from the 0-byte ops EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 (nonce 27228) sel 0xbaae8abf execute((address,bytes)[]) status 0x1, 83 logs. The ONLY stETH Transfer in the whole block is wstETH -> vault for 27737557116367761 wei == S136's recorded d_balance to the wei; the same tx burns 22128775999816255 wstETH from the vault vs recorded d_shares 22128775999816254 => residual 1 wei. So the 'inflow' is the vault's own wstETH->stETH unwrap: no external depositor exists to identify. 5th instance of the 0xbaae8abf ops-EOA family and the first that is an internal unwrap, not a NAV step.",
+  "am_shape": "6 pins 26754008..26754013 constant d_totalAssets=-2292543237000/blk, d_maxWithdraw=-35870919553/blk, totalSupply and shares(treasury) bit-identical => pure NAV drift, NO discrete step; s110's 26,753,874 -> 26,754,008 is 137 x 35870919553 = 4914315978761 vs observed 4914315978736, residual 25 wei",
+  "at": "2027-01-01T01:02Z",
+  "finding": "findings/S138-ALARM-SET-AND-THE-26750248-FLOW-RESOLVED.md",
+  "head_at_start": 26754011,
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "authority probe (due s113)",
+   "second clock census (not re-run, wall-clock leg stands)",
+   "fee re-bisect (fee unchanged, rule 90)",
+   "stETH surplus vs M-438 bucket sum (no bucket read taken)"
+  ],
+  "param": "drift=0 new=0 over 75 keys at 0x1983bdb against the s110 re-baseline (26,753,900); fee 9271774321361920 unchanged since 26,749,414",
+  "per_lane_26754010": {
+   "USDC": "WALL-CLOSED X_obs 11269424081 residual -105461118 unchanged to the wei, no flip back => rule 135 not triggered",
+   "USDT": "mw-payable X_obs=mw=17204690200 (s110 17204697075, -6875 wei / 104 blk)",
+   "nav": "NAV==mw on all four",
+   "stETH": "idle 2253863002827023955 (bit-identical to s109/s110) X_obs 2274955880340597205 residual 0 next BALANCE_EXCEEDED f* 92.827250% live 0.927177% => 91.900073 pp below",
+   "weETH": "0/0/0"
+  },
+  "tx_sent": false,
+  "verdict": "NOT PAYABLE; S28 stands; freeze class CLOSED (S32+S113+S123+S124)",
+  "watch": "WATCH 0x1983bdd (=26,754,013): impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; six sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s110; coverage identical to s110 on all four lanes"
  },
  "updated": "2027-01-01T00:5xZ",
  "watch_tick_26712500": {
