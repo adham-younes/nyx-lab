@@ -306,6 +306,95 @@
   "claim": "INFERRED: with both locator branches exercised on real data, a 12:2xZ absence read is a measurement of the chain, not of the harness: silent => FLAT_CONSISTENT and (after 12:23:11Z) evidence of absence; 1 event with d_shares 0 and residual <=1 wei => CONFIRMED if d_idle == shares*d_rate, FALSIFIED only if shares unchanged AND idle bit-identical; d_shares != 0 => FLOW_OR_BROKEN (rule 99).",
   "kind": "INFERRED"
  },
+ "M-470_prereg_confirmed_branch_exercised": {
+  "artifact": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
+  "at": "2026-12-31T05:4xZ",
+  "claim": "OBSERVED: the prereg's CONFIRMED branch, never executed in 19 flat reads, fires correctly on the independently dated event at block 26,743,087 (tx 0x0ddc621a..1d206ba). shares SAME 1,796,419,700,456,140,442; idle 2,251,443,348,425,784,830 -> 2,251,585,719,255,398,729 = +142,370,829,613,899; exp_step on the frozen share count +142,370,829,613,899; identity residual 0 at both pins; fee SAME; APR 2.3081% INSIDE the frozen band [2.0,3.5]; VERDICT CONFIRMED, rc=0. The committed prereg was NOT re-recorded (rule 98) - a throwaway file was used via PREREG_FILE.",
+  "cmd": "PREREG_FILE=<snap>/prereg-probe-26743000.json RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py record 26743000 && ... check 26743200",
+  "kind": "OBSERVED",
+  "pin": 26743200
+ },
+ "M-471_residual_1_is_a_locator_artifact": {
+  "artifact": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
+  "at": "2026-12-31T05:4xZ",
+  "claim": "OBSERVED/CORRECTION of S132/M-467: the confirmed branch's residual 1 is a floor-of-difference artifact of the LOCATOR's arithmetic, not a property of the rebase. Locator rebase_only = floor(s*(r1-r0)/1e18) with r = floor(pooled*1e18/total_shares) -> 142,370,829,613,898 (residual +1). Prereg exp_step = floor(s*P1/S1) - floor(s*P0/S0) -> 142,370,829,613,899 (residual 0). Measured vault balance = floor(shares*pooled/total_shares) exactly at BOTH pins (identity residual 0), and the locator's implied s*r//1e18 sits 1 wei BELOW the true balance at both pins (double truncation). => the prereg's strict equality is correct and must NOT be loosened; a +/-1 diff in the PREREG's FLOW_OR_BROKEN line at 12:2xZ is a finding, not rounding. The 0..1 band belongs to the locator only.",
+  "kind": "OBSERVED",
+  "pin": 26743200
+ },
+ "M-472_due_tick_verdict_table_corrected": {
+  "artifact": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
+  "at": "2026-12-31T05:4xZ",
+  "claim": "INFERRED: S132/M-469's verdict table stands for the locator; its PREREG row is corrected to strict residual 0. 0 events + idle bit-identical = FLAT_CONSISTENT (absence is evidence only after 2026-12-31T12:23:11Z, rule 108); 1 event + shares SAME + idle_delta == exp_step = CONFIRMED; 1 event + shares SAME + idle_delta != exp_step by ANY amount = FLOW_OR_BROKEN (chase, do not call rounding); d_shares != 0 = FLOW_OR_BROKEN; 1 event + shares SAME + idle bit-identical = FALSIFIED.",
+  "kind": "INFERRED"
+ },
+ "M-473_nologs_rebase_detector": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "claim": "OBSERVED: Lido.getBeaconStat() 0xae2e3538 -> (depositedValidators, beaconValidators, beaconBalance); beaconBalance is written only by the oracle report, so it changes between two pins iff a report landed. New harness findings/harness/rebase-detect-nologs.py bisects the first changed block with eth_call only. Positive control [26743000,26743200] -> first changed block 26743087 = the block S117/S133 dated from TokenRebased (tx 0x0ddc621a..1d206ba), d_beaconBalance +584,834,136,921,000,000,000. Negative control [26744000,26745000] (flow span of S118/M-422) -> NO_REBASE, bit-identical. Confound separated: at 26743089 a deposit moves both validator counters +3 and leaves beaconBalance bit-identical. SELFTEST PASS rc=0. The due-tick verdict therefore no longer depends on eth_getLogs.",
+  "kind": "OBSERVED"
+ },
+ "M-474_legacy_oracle_delta_is_frozen": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "claim": "OBSERVED: LegacyOracle 0x442af784..43fb getLastCompletedReportDelta() 0x534649c4 returns (9712033027760740633827249, 9750705483524764079948551, 86400) at pins 26600000, 26700000, 26740000, 26743000, 26743200 (across the known event 26743087), 26744000, 26745000, 26748356 - identical, i.e. frozen across 148k blocks. INFERRED: it is a stale field in this era and a detector built on it answers NO_REBASE on a real rebase (false negative on the one read that matters). Recorded as a TRAP, not used. The getter is well-formed and silent, so only a positive control that moves exposes it.",
+  "kind": "OBSERVED+INFERRED"
+ },
+ "M-475_pins_provider_independent_but_archive_is_not": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "claim": "OBSERVED: at block 0x19825c4 (26,748,356) stETH.balanceOf(0xb8a4..715e) = 2225970955420390693 byte-identical from eth.drpc.org and ethereum-rpc.publicnode.com, and getBeaconStat() words are byte-identical at 0x19825c4 and head 0x19825d5 on both -> the flat read is not one provider's opinion. LIMIT measured: publicnode serves only the recent window; the same call at 26,743,086 returns 'Archive requests require a personal token'. Historical reproducibility still depends on drpc (calls) and mevblocker (logs), and mevblocker timed out on a plain block read this tick (multi-rpc-pin 2/3 ok, byte-equality PASS).",
+  "kind": "OBSERVED"
+ },
+ "M-476_s107_tick": {
+  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "at": "2026-12-31T06:1xZ",
+  "claim": "OBSERVED s107: both armed falsifiers FLAT_CONSISTENT (20th flat read, wall clock 06:02:31Z, due window 12:21:47Z..12:23:11Z, 1,881..1,930 blocks away) with neither prereg re-recorded; alarm set green (WATCH 0x19825c5 all six 0, 24 paused / 52 not-paused of 76, WIRING GREEN, coverage 1.035286x/1.000000x/1.007650x/1.052683x, surplus 708.639481/898.585890); PARAM drift=0 new=0; fee 11,011,733,042,269,290 (19th identical read); f* 929,154,924,720,795,883 (92.915492%, 91.814319 pp below); per-lane at 26,748,356 identical modes (stETH X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,317,992 with idle 11,268,535,883 < mw; USDT 17,203,954,702; weETH 0/0/0); second clock MEASURED rc=0 (30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253,26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,869..1,918 from head 26,748,359); authority probe DUE and run - diff vs s104 empty except block number, role 902 sole member the EOA 0x6d3b..e6e6, delays 0, 9/28 gated, no membership change => crawler not run, next due s110. NOT PAYABLE; S28 stands.",
+  "kind": "OBSERVED"
+ },
+ "M-477_flow_census_logfree": {
+  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "at": "2026-12-31T06:2xZ",
+  "claim": "OBSERVED: new harness findings/harness/vault-flow-nologs.py censuses stETH.sharesOf(AM_VAULT 0xb8a4..715e) with eth_call only (coarse scan + bisect). SELFTEST PASS rc=0: positive pair 26,744,303 (d_shares +35,283,631,435,281, d_balance +44,223,585,748,351) / 26,744,468 (d_shares -20,471,932,337,377,984, d_balance -25,658,987,420,756,387) block-exact; negative span [26,743,000,26,743,200] across the 26,743,087 rebase -> 0 share changes (a rebase moves balance, not shares); every located block has a non-zero balance delta. Census [26,700,000, 26,748,445] = 48,445 blocks: 16 flow blocks, rate 0.3303 flows/1,000 blocks (1 per ~3,028), gaps median 1,624 / max 9,248, last flow 26,744,468 (current flow-free run 3,977 blocks). Reproduces S92/M-327's log census block-for-block on the overlap and M-413's 26,744,303 inflow to 1 wei; S134's '26,744,308' is a transcription (the vault block is 26,744,303).",
+  "kind": "OBSERVED"
+ },
+ "M-478_exposure_span_confound_and_hedge": {
+  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "at": "2026-12-31T06:2xZ",
+  "claim": "INFERRED: the prereg requires `shares SAME` across its WHOLE span (pre_pin 26,746,657 -> due 26,750,233 = 3,576 blocks), so at the measured 0.3303 flows/1,000 blocks P(a vault flow lands in the span) = 1 - e^-1.181 = 0.69, i.e. a 69% chance the CONFIRMED/FALSIFIED branches are unreachable and the due read prints FLOW_OR_BROKEN for a reason unrelated to idle = shares*rate. Mitigation pre-registered BEFORE the event: hedge pin recorded 2026-12-31T06:23:48Z at 26,748,445 (findings/harness/steth-rebase-prereg-s108hedge.json, PREREG_FILE override, rc=0, identical frozen shares 1,775,983,051,750,197,739 and bit-identical idle; committed prereg untouched, rule 98) -> 1,788-block span, P = 0.45; if BOTH spans carry a flow, re-pin at the last flow-free block <= DUE_WINDOW start (vault-flow-nologs.py span) and evaluate across the ~50-block window, P ~1.6%. A FLOW_OR_BROKEN caused by a flow is not a finding; a residual != 0 from the prereg on a flow-free span still is (rules 130/131).",
+  "kind": "INFERRED"
+ },
+ "M-479_usdc_lane_flip_third_instance": {
+  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "at": "2026-12-31T06:2xZ",
+  "claim": "OBSERVED: the USDC lane's failure mode flipped from [mw-payable] (X_obs = mw = 90,586,317,992 at 26,748,356) to WALL-CLOSED (X_obs 26,665,019,414 at 26,748,457; next step reverts 'ERC20: transfer amount exceeds balance'; model ceil(idle/(1-fee)) 11,394,055,154, residual +15,270,964,260; implied fee 57.740189%), deterministic across two runs per pin. Block-bisected on a fixed 30,000 USDC withdraw: payable at 26,748,386, reverts at 26,748,387 (ts 2026-12-31T06:10:11Z). Block 26,748,387 (298 txs) contains exactly ONE tx touching the USDC vault/treasury: 0x9ee7ebb919ca161e03d263f546a373fae3a07727479bd81d1586b81caf451c56 from the ops EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 sel 0xbaae8abf = execute((address,bytes)[]) nonce 27,220. INFERRED: THIRD instance of the M-362 (26,739,308) / M-415 (26,742,181) mechanism - operator reallocation of the third-party Fusion PlasmaVault's USDC, after which the token layer rather than IPOR's BALANCE_EXCEEDED guard binds. New detail vs s88: wall at X_obs - idle = 15,396,432,554 (s88 was idle + 1,485 wei) and M-362's inner 0x11802451 15,394,044,500 is within 2,388 wei of it (mechanism of the residual UNKNOWN). NOT news (rule 135): surplus 708.639481 / 898.585890, coverage 1.035286x/1.000000x/1.007650x/1.052683x, pause 24/52 of 76, WIRING GREEN all unchanged to the wei.",
+  "kind": "OBSERVED",
+  "pin": 26748457
+ },
+ "M-480_due_tick_falsifier_CONFIRMED": {
+  "artifact": "findings/S136-DUE-TICK-FALSIFIER-CONFIRMED.md",
+  "at": "2027-01-01T00:0xZ",
+  "claim": "OBSERVED: the pre-registered stETH rebase falsifier (S117/M-417, frozen at s91) is CONFIRMED wei-exact at the due event. TokenRebased at block 26,750,230, tx 0xf449026f8e7252377217e70c8329c27b68447dae8a347a3ef1be8e96df3261a8, block ts 2026-12-31T12:21:59Z (INSIDE the frozen wall-clock window 12:21:47Z..12:23:11Z) and inside the frozen block DUE_WINDOW [26750228,26750277]. timeElapsed 86400; rate 1.253373985312944416 -> 1.253460973919121368 = +0.006940355% = 2.5332%/yr, INSIDE the frozen band [2.0,3.5]. On the frozen share count 1,775,983,051,750,197,739 the vault idle stepped 2,225,970,955,420,390,693 -> 2,226,125,445,710,656,194 = +154,490,290,265,501 == floor(s*post_pooled//post_shares) - floor(s*pre_pooled//pre_shares) to the wei, identity residual 0 at every pin, fee SAME across the step. Verdict CONFIRMED at BOTH an 18-block window-local span (pre 26,750,229 -> 26,750,247) and a 1-block span (26,750,229 -> 26,750,230), rc=0. No unnamed fourth writer: the rule-97 flat-idle tripwire never fired.",
+  "kind": "OBSERVED",
+  "pin": 26750230
+ },
+ "M-481_rebase_not_extractable": {
+  "artifact": "findings/S136-DUE-TICK-FALSIFIER-CONFIRMED.md",
+  "at": "2027-01-01T00:0xZ",
+  "claim": "INFERRED: payability is unchanged and now rests on a measured rebase rather than a model. The same step that raised idle +154,490,290,265,501 raised the ceiling X_obs = ceil(idle/(1-fee)) by +156,207,781,298,694 = 154,490,290,265,501/(1-0.010994913434618710), i.e. ceiling and every claim move pro-rata with the rebase => not extractable. NOT PAYABLE; S28 stands.",
+  "kind": "INFERRED"
+ },
+ "M-482_span_is_a_choice_rule136": {
+  "artifact": "findings/S136-DUE-TICK-FALSIFIER-CONFIRMED.md",
+  "at": "2027-01-01T00:0xZ",
+  "claim": "INFERRED/METHOD (rule 136): a falsifier's evaluation span is a CHOICE, not an inheritance. Both armed preregs printed FLOW_OR_BROKEN at pin 26,750,278 because of ONE inflow at 26,750,248 (d_shares +22,128,775,999,816,254, d_balance +27,737,557,116,367,761) - 18 blocks AFTER the event - while the spans were clean up to 26,750,247 (census [26,746,657,26,748,445] = 0 changes; [26,748,445,26,750,278] = 1 change; exactly one flow in the committed 3,621-block span). Because the identity balance == shares*pooled//shares is checkable at ANY block and the event carries its own pre/post pooled, the exposure can be cut to ONE block (pre = B-1, post = B), P(flow) ~0.03%. Same chain, same arithmetic, three verdicts decided only by span.",
+  "kind": "INFERRED"
+ },
+ "M-483_fee_moved_twice_dated": {
+  "artifact": "findings/S136-DUE-TICK-FALSIFIER-CONFIRMED.md",
+  "at": "2027-01-01T00:0xZ",
+  "claim": "OBSERVED: the withdraw fee moved TWICE after 20 consecutive identical ticks (s89..s108 flat at 11,011,733,042,269,290): block 26,748,818 (2026-12-31T07:37:11Z) 11,011,733,042,269,290 -> 11,349,796,244,354,000 (+3.0696%), then block 26,749,414 (2026-12-31T09:37:23Z) -> 10,994,913,434,618,710 (-3.1267%). Live fee now 9,271,774,321,361,920 = 0.927177%. NOTE: a single-change bisect over this range is INVALID (two opposite-sign moves, non-monotone) - use scan-then-bisect.",
+  "kind": "OBSERVED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -4695,6 +4784,111 @@
   "second_clock": "MEASURED on completion: 30 events, d=86400, 12:00:11Z 30/30, latency [1296,1380], window [26750253,26750261]",
   "verdict": "NOT PAYABLE; S28 stands"
  },
+ "tick_s106": {
+  "at": "2026-12-31T05:4xZ",
+  "authority_probe": "not due (s107, 3-tick cadence from s104)",
+  "falsifiers": {
+   "blocks_to_window": [
+    1984,
+    2033
+   ],
+   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
+   "note": "early by 1,984..2,033 blocks; flat is the CORRECT reading, never evidence of absence",
+   "prereg1": "FLAT_CONSISTENT (19th flat read), head 26748243, due block 26750233, 1990 away",
+   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748244], buckets bit-identical, identity residual 0",
+   "wall_clock_at_start": "2026-12-31T05:41:36Z"
+  },
+  "fee": "11,011,733,042,269,290 (18th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
+  "finding": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
+  "fstar": "929,154,933,616,905,661 (92.915493%); live 1.101173% = 91.814320 pp below; bound<mw (liquidity binds)",
+  "head": 26748244,
+  "head_watch": "WATCH 0x1982556 | all six 0; pause rc=0 first try; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s105",
+  "mode": "post_window_readonly",
+  "no_tx": true,
+  "param": "PARAM 0x1982557 | keys=75 drift=0 new=0",
+  "per_lane": "26,748,245: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC mw-payable 90,586,356,268 idle 11,268,535,883 < mw; USDT 17,203,961,970; weETH 0/0/0 - modes identical to s99..s105",
+  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,984..2,033 from head 26,748,244, 12.0545 s/block",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "tick_s107": {
+  "at": "2026-12-31T06:1xZ",
+  "authority_probe": "DUE and run at block 26,748,351: diff vs s104 empty except block number => role 902 membership unchanged (sole member EOA 0x6d3b..e6e6, delays 0), 9/28 gated, isTargetClosed 0, control 0xDeaDBeef [0,0] => no membership change, crawler not run; next due s110",
+  "falsifiers": {
+   "blocks_to_window": [
+    1881,
+    1930
+   ],
+   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
+   "note": "early by 1,881..1,930 blocks; flat is the CORRECT reading, never evidence of absence",
+   "prereg1": "FLAT_CONSISTENT (20th flat read), head 26748347, due block 26750233, window [26750228,26750277], 1881..1930 away",
+   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748352], buckets bit-identical True, identity residual 0",
+   "wall_clock_at_start": "2026-12-31T06:02:31Z"
+  },
+  "fee": "11,011,733,042,269,290 (19th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
+  "finding": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
+  "fstar": "929,154,924,720,795,883 (92.915492%); live 1.101173% = 91.814319 pp below; bound<mw (liquidity binds)",
+  "head": 26748359,
+  "head_watch": "WATCH 0x19825c5 | all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s106",
+  "mode": "post_window_readonly",
+  "new_instrument": "findings/harness/rebase-detect-nologs.py - getLogs-free rebase detector, SELFTEST PASS (positive 26743087 block-exact, negative flow span silent, deposit confound separated)",
+  "no_tx": true,
+  "param": "PARAM 0x19825c5 | keys=75 drift=0 new=0",
+  "per_lane": "26,748,356: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC mw-payable 90,586,317,992 idle 11,268,535,883 < mw; USDT 17,203,954,702; weETH 0/0/0 - modes identical to s99..s106",
+  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,869..1,918 from head 26,748,359, 12.0545 s/block",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "tick_s108": {
+  "at": "2026-12-31T06:2xZ",
+  "authority_probe": "not due (s110, 3-tick cadence from s107)",
+  "falsifiers": {
+   "blocks_to_window": [
+    1783,
+    1832
+   ],
+   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
+   "note": "early by 1,783..1,832 blocks; flat is the CORRECT reading, never evidence of absence",
+   "prereg1": "FLAT_CONSISTENT (21st flat read), head 26748445, due block 26750233, window [26750228,26750277], 1783..1832 away",
+   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748446], buckets bit-identical True, identity residual 0",
+   "wall_clock_at_start": "2026-12-31T06:22:06Z"
+  },
+  "fee": "11,011,733,042,269,290 (20th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
+  "finding": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
+  "fstar": "929,154,916,633,421,418 (92.915492%); live 1.101173% = 91.814318 pp below; bound<mw (liquidity binds)",
+  "head": 26748445,
+  "head_watch": "WATCH 0x1982629 | all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s107; USDC AM and LP both +3.845825 (both legs => out-of-scope vault NAV)",
+  "mode": "post_window_readonly",
+  "new_instrument": "findings/harness/vault-flow-nologs.py - log-free stETH AM vault flow census (sharesOf scan + bisect), SELFTEST PASS; plus findings/harness/steth-rebase-prereg-s108hedge.json (pre-event hedge pin at 26,748,445)",
+  "no_tx": true,
+  "param": "PARAM 0x1982629 | keys=75 drift=0 new=0",
+  "per_lane": "26,748,457: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC WALL-CLOSED X_obs 26,665,019,414 idle 11,268,586,860 (flip dated 26,748,387, M-479); USDT mw-payable 17,203,948,089; weETH 0/0/0",
+  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,780..1,829 from head 26,748,448, 12.05450 s/block",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "tick_s109": {
+  "at": "2027-01-01T00:0xZ",
+  "authority_probe": "not due (s110)",
+  "falsifiers": {
+   "confound_hit": "(ii) then (iii) - one flow at 26,750,248, 18 blocks after the event; single flow in the whole 3,621-block committed span",
+   "event": "TokenRebased block 26750230 tx 0xf449026f8e7252377217e70c8329c27b68447dae8a347a3ef1be8e96df3261a8 ts 2026-12-31T12:21:59Z, timeElapsed 86400, rate +0.006940355% (2.5332%/yr, inside band)",
+   "prereg1_committed": "FLOW_OR_BROKEN at 26750278 (confound ii: shares CHANGED) - NOT a finding, NOT re-recorded (rule 98)",
+   "prereg2_hedge": "FLOW_OR_BROKEN at 26750278 (same single flow)",
+   "prereg3_window_repin": "CONFIRMED rc=0 at pre 26750229 -> 26750247: shares SAME, idle +154490290265501 == model step, residual 0",
+   "prereg4_1block": "CONFIRMED rc=0 at pre 26750229 -> 26750230 (event block boundary): residual 0",
+   "second_clock_wall": "latency 1308 s (12:21:59Z - 12:00:11Z) INSIDE the measured band [1296,1380]; block projection [26750253,26750261] overshot by 23 blocks",
+   "status": "DUE TICK - window closed at 2026-12-31T12:23:11Z; tick start 2027-01-01T00:03:05Z is 3,436..3,485 blocks past DUE_WINDOW [26750228,26750277]"
+  },
+  "fee": "11,011,733,042,269,290 -> 11,349,796,244,354,000 @26748818 -> 10,994,913,434,618,710 @26749414 (two dated moves; first in 21 ticks)",
+  "finding": "findings/S136-DUE-TICK-FALSIFIER-CONFIRMED.md",
+  "fstar": "stETH f* 92.828747%, live 0.927177%, distance 91.901569 pp, bound<mw (liquidity binds)",
+  "head": 26753713,
+  "head_watch": "not re-run this tick - UNMEASURED at s109 (rule 102: reported as unmeasured, never as flat)",
+  "mode": "post_window_readonly",
+  "no_tx": true,
+  "param": "not re-run this tick (fee watch took the budget; PARAM baseline must be re-taken at the new fee)",
+  "per_lane": "26753712: stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 next BALANCE_EXCEEDED (idle 2,253,863,002,827,023,955, mw 31,429,136,138,747,930,919); USDC WALL-CLOSED X_obs 11,269,424,081 residual -105,461,118 (idle 11,269,419,830, mw 90,594,838,412) - unchanged mode from s108; USDT mw-payable 17,204,709,909; weETH 0/0/0; NAV==mw on all four",
+  "second_clock": "MEASURED on completion (30 events / 29 intervals, d_report_ts [86400], timeElapsed [86400], report time-of-day 12:00:11Z 30/30, latency band [1296,1380] unchanged, last event block 26750230 report 2026-12-31T12:00:11Z latency 1308 s, block time 12.05624 s/block; raw findings/snapshots/s109-20270101T0005Z/oracle-clock.log). TRAP: the run's 'OVERLAP with frozen window: NO' line compares the NEXT event's projected window to a DUE_WINDOW frozen for the PREVIOUS event => arithmetic, not evidence; the overlap that matters was measured on the event itself (block 26750230 in [26750228,26750277], ts 12:21:59Z in [12:21:47Z,12:23:11Z]).",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
  "updated": "2026-12-31T05:4xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
@@ -4802,149 +4996,5 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
- },
- "M-470_prereg_confirmed_branch_exercised": {
-  "artifact": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
-  "at": "2026-12-31T05:4xZ",
-  "kind": "OBSERVED",
-  "pin": 26743200,
-  "cmd": "PREREG_FILE=<snap>/prereg-probe-26743000.json RPC=https://eth.drpc.org python3 findings/harness/steth-rebase-prereg.py record 26743000 && ... check 26743200",
-  "claim": "OBSERVED: the prereg's CONFIRMED branch, never executed in 19 flat reads, fires correctly on the independently dated event at block 26,743,087 (tx 0x0ddc621a..1d206ba). shares SAME 1,796,419,700,456,140,442; idle 2,251,443,348,425,784,830 -> 2,251,585,719,255,398,729 = +142,370,829,613,899; exp_step on the frozen share count +142,370,829,613,899; identity residual 0 at both pins; fee SAME; APR 2.3081% INSIDE the frozen band [2.0,3.5]; VERDICT CONFIRMED, rc=0. The committed prereg was NOT re-recorded (rule 98) - a throwaway file was used via PREREG_FILE."
- },
- "M-471_residual_1_is_a_locator_artifact": {
-  "artifact": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
-  "at": "2026-12-31T05:4xZ",
-  "kind": "OBSERVED",
-  "pin": 26743200,
-  "claim": "OBSERVED/CORRECTION of S132/M-467: the confirmed branch's residual 1 is a floor-of-difference artifact of the LOCATOR's arithmetic, not a property of the rebase. Locator rebase_only = floor(s*(r1-r0)/1e18) with r = floor(pooled*1e18/total_shares) -> 142,370,829,613,898 (residual +1). Prereg exp_step = floor(s*P1/S1) - floor(s*P0/S0) -> 142,370,829,613,899 (residual 0). Measured vault balance = floor(shares*pooled/total_shares) exactly at BOTH pins (identity residual 0), and the locator's implied s*r//1e18 sits 1 wei BELOW the true balance at both pins (double truncation). => the prereg's strict equality is correct and must NOT be loosened; a +/-1 diff in the PREREG's FLOW_OR_BROKEN line at 12:2xZ is a finding, not rounding. The 0..1 band belongs to the locator only."
- },
- "M-472_due_tick_verdict_table_corrected": {
-  "artifact": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
-  "at": "2026-12-31T05:4xZ",
-  "kind": "INFERRED",
-  "claim": "INFERRED: S132/M-469's verdict table stands for the locator; its PREREG row is corrected to strict residual 0. 0 events + idle bit-identical = FLAT_CONSISTENT (absence is evidence only after 2026-12-31T12:23:11Z, rule 108); 1 event + shares SAME + idle_delta == exp_step = CONFIRMED; 1 event + shares SAME + idle_delta != exp_step by ANY amount = FLOW_OR_BROKEN (chase, do not call rounding); d_shares != 0 = FLOW_OR_BROKEN; 1 event + shares SAME + idle bit-identical = FALSIFIED."
- },
- "tick_s106": {
-  "at": "2026-12-31T05:4xZ",
-  "finding": "findings/S133-PREREG-CONFIRMED-BRANCH-EXERCISED.md",
-  "head": 26748244,
-  "mode": "post_window_readonly",
-  "no_tx": true,
-  "falsifiers": {
-   "prereg1": "FLAT_CONSISTENT (19th flat read), head 26748243, due block 26750233, 1990 away",
-   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748244], buckets bit-identical, identity residual 0",
-   "wall_clock_at_start": "2026-12-31T05:41:36Z",
-   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
-   "blocks_to_window": [
-    1984,
-    2033
-   ],
-   "note": "early by 1,984..2,033 blocks; flat is the CORRECT reading, never evidence of absence"
-  },
-  "param": "PARAM 0x1982557 | keys=75 drift=0 new=0",
-  "head_watch": "WATCH 0x1982556 | all six 0; pause rc=0 first try; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s105",
-  "fee": "11,011,733,042,269,290 (18th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
-  "fstar": "929,154,933,616,905,661 (92.915493%); live 1.101173% = 91.814320 pp below; bound<mw (liquidity binds)",
-  "per_lane": "26,748,245: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC mw-payable 90,586,356,268 idle 11,268,535,883 < mw; USDT 17,203,961,970; weETH 0/0/0 - modes identical to s99..s105",
-  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,984..2,033 from head 26,748,244, 12.0545 s/block",
-  "authority_probe": "not due (s107, 3-tick cadence from s104)",
-  "verdict": "NOT PAYABLE; S28 stands"
- },
- "M-473_nologs_rebase_detector": {
-  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
-  "at": "2026-12-31T06:1xZ",
-  "kind": "OBSERVED",
-  "claim": "OBSERVED: Lido.getBeaconStat() 0xae2e3538 -> (depositedValidators, beaconValidators, beaconBalance); beaconBalance is written only by the oracle report, so it changes between two pins iff a report landed. New harness findings/harness/rebase-detect-nologs.py bisects the first changed block with eth_call only. Positive control [26743000,26743200] -> first changed block 26743087 = the block S117/S133 dated from TokenRebased (tx 0x0ddc621a..1d206ba), d_beaconBalance +584,834,136,921,000,000,000. Negative control [26744000,26745000] (flow span of S118/M-422) -> NO_REBASE, bit-identical. Confound separated: at 26743089 a deposit moves both validator counters +3 and leaves beaconBalance bit-identical. SELFTEST PASS rc=0. The due-tick verdict therefore no longer depends on eth_getLogs."
- },
- "M-474_legacy_oracle_delta_is_frozen": {
-  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
-  "at": "2026-12-31T06:1xZ",
-  "kind": "OBSERVED+INFERRED",
-  "claim": "OBSERVED: LegacyOracle 0x442af784..43fb getLastCompletedReportDelta() 0x534649c4 returns (9712033027760740633827249, 9750705483524764079948551, 86400) at pins 26600000, 26700000, 26740000, 26743000, 26743200 (across the known event 26743087), 26744000, 26745000, 26748356 - identical, i.e. frozen across 148k blocks. INFERRED: it is a stale field in this era and a detector built on it answers NO_REBASE on a real rebase (false negative on the one read that matters). Recorded as a TRAP, not used. The getter is well-formed and silent, so only a positive control that moves exposes it."
- },
- "M-475_pins_provider_independent_but_archive_is_not": {
-  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
-  "at": "2026-12-31T06:1xZ",
-  "kind": "OBSERVED",
-  "claim": "OBSERVED: at block 0x19825c4 (26,748,356) stETH.balanceOf(0xb8a4..715e) = 2225970955420390693 byte-identical from eth.drpc.org and ethereum-rpc.publicnode.com, and getBeaconStat() words are byte-identical at 0x19825c4 and head 0x19825d5 on both -> the flat read is not one provider's opinion. LIMIT measured: publicnode serves only the recent window; the same call at 26,743,086 returns 'Archive requests require a personal token'. Historical reproducibility still depends on drpc (calls) and mevblocker (logs), and mevblocker timed out on a plain block read this tick (multi-rpc-pin 2/3 ok, byte-equality PASS)."
- },
- "M-476_s107_tick": {
-  "artifact": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
-  "at": "2026-12-31T06:1xZ",
-  "kind": "OBSERVED",
-  "claim": "OBSERVED s107: both armed falsifiers FLAT_CONSISTENT (20th flat read, wall clock 06:02:31Z, due window 12:21:47Z..12:23:11Z, 1,881..1,930 blocks away) with neither prereg re-recorded; alarm set green (WATCH 0x19825c5 all six 0, 24 paused / 52 not-paused of 76, WIRING GREEN, coverage 1.035286x/1.000000x/1.007650x/1.052683x, surplus 708.639481/898.585890); PARAM drift=0 new=0; fee 11,011,733,042,269,290 (19th identical read); f* 929,154,924,720,795,883 (92.915492%, 91.814319 pp below); per-lane at 26,748,356 identical modes (stETH X_obs 2,250,755,676,068,630,790 residual 0; USDC mw-payable 90,586,317,992 with idle 11,268,535,883 < mw; USDT 17,203,954,702; weETH 0/0/0); second clock MEASURED rc=0 (30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253,26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,869..1,918 from head 26,748,359); authority probe DUE and run - diff vs s104 empty except block number, role 902 sole member the EOA 0x6d3b..e6e6, delays 0, 9/28 gated, no membership change => crawler not run, next due s110. NOT PAYABLE; S28 stands."
- },
- "tick_s107": {
-  "at": "2026-12-31T06:1xZ",
-  "finding": "findings/S134-LOGFREE-REBASE-DETECTOR.md",
-  "head": 26748359,
-  "mode": "post_window_readonly",
-  "no_tx": true,
-  "falsifiers": {
-   "prereg1": "FLAT_CONSISTENT (20th flat read), head 26748347, due block 26750233, window [26750228,26750277], 1881..1930 away",
-   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748352], buckets bit-identical True, identity residual 0",
-   "wall_clock_at_start": "2026-12-31T06:02:31Z",
-   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
-   "blocks_to_window": [
-    1881,
-    1930
-   ],
-   "note": "early by 1,881..1,930 blocks; flat is the CORRECT reading, never evidence of absence"
-  },
-  "param": "PARAM 0x19825c5 | keys=75 drift=0 new=0",
-  "head_watch": "WATCH 0x19825c5 | all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s106",
-  "fee": "11,011,733,042,269,290 (19th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
-  "fstar": "929,154,924,720,795,883 (92.915492%); live 1.101173% = 91.814319 pp below; bound<mw (liquidity binds)",
-  "per_lane": "26,748,356: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC mw-payable 90,586,317,992 idle 11,268,535,883 < mw; USDT 17,203,954,702; weETH 0/0/0 - modes identical to s99..s106",
-  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,869..1,918 from head 26,748,359, 12.0545 s/block",
-  "authority_probe": "DUE and run at block 26,748,351: diff vs s104 empty except block number => role 902 membership unchanged (sole member EOA 0x6d3b..e6e6, delays 0), 9/28 gated, isTargetClosed 0, control 0xDeaDBeef [0,0] => no membership change, crawler not run; next due s110",
-  "new_instrument": "findings/harness/rebase-detect-nologs.py - getLogs-free rebase detector, SELFTEST PASS (positive 26743087 block-exact, negative flow span silent, deposit confound separated)",
-  "verdict": "NOT PAYABLE; S28 stands"
- },
- "M-477_flow_census_logfree": {
-  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
-  "at": "2026-12-31T06:2xZ",
-  "kind": "OBSERVED",
-  "claim": "OBSERVED: new harness findings/harness/vault-flow-nologs.py censuses stETH.sharesOf(AM_VAULT 0xb8a4..715e) with eth_call only (coarse scan + bisect). SELFTEST PASS rc=0: positive pair 26,744,303 (d_shares +35,283,631,435,281, d_balance +44,223,585,748,351) / 26,744,468 (d_shares -20,471,932,337,377,984, d_balance -25,658,987,420,756,387) block-exact; negative span [26,743,000,26,743,200] across the 26,743,087 rebase -> 0 share changes (a rebase moves balance, not shares); every located block has a non-zero balance delta. Census [26,700,000, 26,748,445] = 48,445 blocks: 16 flow blocks, rate 0.3303 flows/1,000 blocks (1 per ~3,028), gaps median 1,624 / max 9,248, last flow 26,744,468 (current flow-free run 3,977 blocks). Reproduces S92/M-327's log census block-for-block on the overlap and M-413's 26,744,303 inflow to 1 wei; S134's '26,744,308' is a transcription (the vault block is 26,744,303)."
- },
- "M-478_exposure_span_confound_and_hedge": {
-  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
-  "at": "2026-12-31T06:2xZ",
-  "kind": "INFERRED",
-  "claim": "INFERRED: the prereg requires `shares SAME` across its WHOLE span (pre_pin 26,746,657 -> due 26,750,233 = 3,576 blocks), so at the measured 0.3303 flows/1,000 blocks P(a vault flow lands in the span) = 1 - e^-1.181 = 0.69, i.e. a 69% chance the CONFIRMED/FALSIFIED branches are unreachable and the due read prints FLOW_OR_BROKEN for a reason unrelated to idle = shares*rate. Mitigation pre-registered BEFORE the event: hedge pin recorded 2026-12-31T06:23:48Z at 26,748,445 (findings/harness/steth-rebase-prereg-s108hedge.json, PREREG_FILE override, rc=0, identical frozen shares 1,775,983,051,750,197,739 and bit-identical idle; committed prereg untouched, rule 98) -> 1,788-block span, P = 0.45; if BOTH spans carry a flow, re-pin at the last flow-free block <= DUE_WINDOW start (vault-flow-nologs.py span) and evaluate across the ~50-block window, P ~1.6%. A FLOW_OR_BROKEN caused by a flow is not a finding; a residual != 0 from the prereg on a flow-free span still is (rules 130/131)."
- },
- "M-479_usdc_lane_flip_third_instance": {
-  "artifact": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
-  "at": "2026-12-31T06:2xZ",
-  "kind": "OBSERVED",
-  "pin": 26748457,
-  "claim": "OBSERVED: the USDC lane's failure mode flipped from [mw-payable] (X_obs = mw = 90,586,317,992 at 26,748,356) to WALL-CLOSED (X_obs 26,665,019,414 at 26,748,457; next step reverts 'ERC20: transfer amount exceeds balance'; model ceil(idle/(1-fee)) 11,394,055,154, residual +15,270,964,260; implied fee 57.740189%), deterministic across two runs per pin. Block-bisected on a fixed 30,000 USDC withdraw: payable at 26,748,386, reverts at 26,748,387 (ts 2026-12-31T06:10:11Z). Block 26,748,387 (298 txs) contains exactly ONE tx touching the USDC vault/treasury: 0x9ee7ebb919ca161e03d263f546a373fae3a07727479bd81d1586b81caf451c56 from the ops EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 sel 0xbaae8abf = execute((address,bytes)[]) nonce 27,220. INFERRED: THIRD instance of the M-362 (26,739,308) / M-415 (26,742,181) mechanism - operator reallocation of the third-party Fusion PlasmaVault's USDC, after which the token layer rather than IPOR's BALANCE_EXCEEDED guard binds. New detail vs s88: wall at X_obs - idle = 15,396,432,554 (s88 was idle + 1,485 wei) and M-362's inner 0x11802451 15,394,044,500 is within 2,388 wei of it (mechanism of the residual UNKNOWN). NOT news (rule 135): surplus 708.639481 / 898.585890, coverage 1.035286x/1.000000x/1.007650x/1.052683x, pause 24/52 of 76, WIRING GREEN all unchanged to the wei."
- },
- "tick_s108": {
-  "at": "2026-12-31T06:2xZ",
-  "finding": "findings/S135-FLOW-HAZARD-AND-USDC-LANE-FLIP.md",
-  "head": 26748445,
-  "mode": "post_window_readonly",
-  "no_tx": true,
-  "falsifiers": {
-   "prereg1": "FLAT_CONSISTENT (21st flat read), head 26748445, due block 26750233, window [26750228,26750277], 1783..1832 away",
-   "prereg2": "FLAT_CONSISTENT, no rebase in (26747262,26748446], buckets bit-identical True, identity residual 0",
-   "wall_clock_at_start": "2026-12-31T06:22:06Z",
-   "due_window": "2026-12-31T12:21:47Z..12:23:11Z",
-   "blocks_to_window": [
-    1783,
-    1832
-   ],
-   "note": "early by 1,783..1,832 blocks; flat is the CORRECT reading, never evidence of absence"
-  },
-  "param": "PARAM 0x1982629 | keys=75 drift=0 new=0",
-  "head_watch": "WATCH 0x1982629 | all six 0; 24 paused / 52 not-paused of 76; WIRING GREEN; coverage 1.035286x / 1.000000x / 1.007650x / 1.052683x; surplus 708.639481 / 898.585890 byte-identical to s99..s107; USDC AM and LP both +3.845825 (both legs => out-of-scope vault NAV)",
-  "fee": "11,011,733,042,269,290 (20th identical read); idle 2,225,970,955,420,390,693 bit-identical -> no re-bisect",
-  "fstar": "929,154,916,633,421,418 (92.915492%); live 1.101173% = 91.814318 pp below; bound<mw (liquidity binds)",
-  "per_lane": "26,748,457: stETH liquidity-bound X_obs 2,250,755,676,068,630,790 residual 0 next BALANCE_EXCEEDED; USDC WALL-CLOSED X_obs 26,665,019,414 idle 11,268,586,860 (flip dated 26,748,387, M-479); USDT mw-payable 17,203,948,089; weETH 0/0/0",
-  "second_clock": "MEASURED rc=0: 30 events, d_report_ts {86400}, 12:00:11Z 30/30, latency [1296,1380], oracle window [26,750,253, 26,750,261] inside frozen DUE_WINDOW, overlap YES, 1,780..1,829 from head 26,748,448, 12.05450 s/block",
-  "authority_probe": "not due (s110, 3-tick cadence from s107)",
-  "new_instrument": "findings/harness/vault-flow-nologs.py - log-free stETH AM vault flow census (sharesOf scan + bisect), SELFTEST PASS; plus findings/harness/steth-rebase-prereg-s108hedge.json (pre-event hedge pin at 26,748,445)",
-  "verdict": "NOT PAYABLE; S28 stands"
  }
 }
