@@ -26,7 +26,7 @@
  "M-196_cap_probe_misread": {
   "artifact": "findings/S61-WATCH-TICK-26719474.md",
   "at": "2026-12-27T05:20:00Z",
-  "claim": "ipor304-cap-probe.py at modern pins reports 'ceiling >= 1e24' because its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Patched: 1-wad probe first, INCONCLUSIVE on 'low-level delegate call failed'. BINDING: the brief line 'USDC/USDT at liquidity cap (IPOR_304)' is superseded — router-lens cfgMax = 5e26 wad, stored LP 91,357.97/16,872.12, and deposits never reach the cap check.",
+  "claim": "ipor304-cap-probe.py at modern pins reports 'ceiling >= 1e24' because its passes() predicate counts the M-059 empty-delegatecall wrapper error as a pass. Patched: 1-wad probe first, INCONCLUSIVE on 'low-level delegate call failed'. BINDING: the brief line 'USDC/USDT at liquidity cap (IPOR_304)' is superseded \u2014 router-lens cfgMax = 5e26 wad, stored LP 91,357.97/16,872.12, and deposits never reach the cap check.",
   "kind": "OBSERVED+INFERRED"
  },
  "M-197_impl_code_crosspin": {
@@ -540,6 +540,122 @@
   "artifact": "findings/S145-WALLCLOCK-DRIFT-AND-USDC-OSCILLATION.md",
   "at": "2027-01-01T03:5xZ",
   "claim": "OBSERVED instrument defect + fix (rule 159): the first run of fee-event-series.py --from 26400000 --to 26600000 fetched the logs but raised on the per-event value witness (drpc HTTP 429 after 3 tries), discarding a paid-for event list and leaving a file with only a header and a traceback => UNMEASURED, silently. Patched: rpc() 5 tries with 2+4i backoff; the count witness (# RAW_LOGS + one RAW line per event) is printed BEFORE the value witness; fee_at() failure is non-fatal (value_after=-). Re-run agrees 512/512 and every value witness resolved.",
+  "kind": "OBSERVED"
+ },
+ "M-533_vault_asset_identity": {
+  "accumulator_slot": "0x24e02552e88772b8e8fd15f3e6699ba530635ffc6b52322da922b0b497a77300 (ONE word, maintained by deltas via addToTotalAssetsInAllMarkets -> not a sum over sampled ids)",
+  "observed": "PlasmaVault.sol:366 totalAssets() = _getGrossTotalAssets() - _getUnrealizedManagementFee(gross); :704 _getGrossTotalAssets() = asset.balanceOf(this) + PlasmaVaultLib.getTotalAssetsInAllMarkets() + IRewardsClaimManager(rcm).balanceOf(). S146's 3-term decomposition omitted a term and netted a fee.",
+  "rcm_slot": "0x08c469289c3f85d9b575f3ae9be6831541ff770a06ea135aa343a4de7c962d00",
+  "source": "Sourcify v2 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2, PlasmaVault/PlasmaVaultLib/PlasmaVaultStorageLib"
+ },
+ "M-534_third_position_residual_zero": {
+  "inference": "residual moved by exactly -121,199 = -delta_fee across 187 blocks with idle and rcm bit-identical => it tracks the fee to the wei; a market position would not",
+  "pin_26754840": {
+   "acc": 153979844268,
+   "fee": 931929,
+   "gross_derived": 167632556249,
+   "gross_terms": 167632556249,
+   "idle": 11269791595,
+   "rcm": "0x7a79b55893a8799ee0184ca18fffc84699749aea",
+   "rcm_balance": 2382920386,
+   "residual": 0,
+   "s146_decomposition": "2382920386 - 931929 + 0",
+   "s146_residual_reproduced": 2381988457,
+   "totalAssets": 167631624320
+  },
+  "pin_26755027": {
+   "acc": 153980262427,
+   "fee": 1053128,
+   "gross_derived": 167632974408,
+   "gross_terms": 167632974408,
+   "idle": 11269791595,
+   "rcm_balance": 2382920386,
+   "residual": 0,
+   "s146_residual": 2381867258,
+   "totalAssets": 167631921280
+  },
+  "s147_hypothesis": "FALSIFIED (not a Morpho position, not an unbooked market)"
+ },
+ "M-535_market_id_enumeration": {
+  "acc_minus_sum": 0,
+  "deploy_block_code_presence_bisect": 20855940,
+  "events": 190,
+  "ids": {
+   "1": {
+    "events": 82,
+    "last": 26733846,
+    "sum_delta": -12492484397,
+    "taim_head": 0
+   },
+   "11": {
+    "events": 60,
+    "last": 26551569,
+    "sum_delta": -90004034727,
+    "taim_head": 0
+   },
+   "14": {
+    "events": 185,
+    "last": 26754990,
+    "sum_delta": -78467272124,
+    "taim_head": 153980262427
+   }
+  },
+  "topic0_MarketBalancesUpdated": "0xf1adf92ee604e0c353dfd4481bacd575b0419a97b473374d7822e0c3cdfb2954",
+  "unmeasured": "[20,855,940, 26,400,000) NOT scanned - cannot hide a live position because ACC==SUM holds at head over the enumerated set",
+  "verdict": "ACC == SUM; raw storage value[m] MATCHes getter 3/3",
+  "window": [
+   26400000,
+   26755027
+  ]
+ },
+ "M-536_third_position_guards": {
+  "note": "IRewardsClaimManager.transfer is on the manager, not the vault",
+  "payable": "NO - 0x43Ee..7cA2 and 0x7a79..9aea are not among the 12 in-scope addresses; S28 stands",
+  "value_moving_entry_points": [
+   "execute (authority 0x6d3b..e6e6, S147)",
+   "claimRewards(FuseAction[]) PlasmaVault.sol:356 'external override nonReentrant restricted' -> CLAIM_REWARDS_ROLE 600 (Roles.sol:45)"
+  ]
+ },
+ "M-537_manager_deploy_block": {
+  "artifact": "findings/S149-FEE-SPAN-BELOW-26400000-MEASURED.md",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "WithdrawManager 0xad88f84c152f9a65f71472235f9e8f3f63abee79 deploy block by code-presence bisect = 23,617,599. The brief's 20,855,940 is the PlasmaVault's deploy block (S148/M-535), 2.76M blocks earlier; a fee scan started there would have returned an honest 0 over ranges with no code (rule 168).",
+  "kind": "OBSERVED"
+ },
+ "M-538_fee_span_census": {
+  "artifact": "findings/snapshots/s122-20270101T0502Z/fee-span-census.log",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "eth_getLogs census over [23,617,599, 26,399,999]: COVERAGE 2,782,401 of 2,782,401 blocks = 100.0000%, failed_chunks=0, 917 events = 458 WithdrawFeeUpdated + 459 RequestFeeUpdated. Fee was 0 from deploy until 23,683,199 (first pair 23,683,184/23,683,199, 0 -> 1e15). Closes the span the brief carried as UNMEASURED since s115; disjoint from the already-measured [26.40M,26.60M] (256 pairs) and [26.70M,26.754323M] (32 pairs), so whole-history withdraw-fee count over [23,617,599, 26,754,323] = 746.",
+  "kind": "OBSERVED"
+ },
+ "M-539_fee_two_lens_agree": {
+  "artifact": "findings/snapshots/s122-20270101T0502Z/{fee,reqfee}-value-bisect.log",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "Independent value-bisect lens (eth_call getWithdrawFee()/getRequestFee() pins + recursive bisect, no eth_getLogs) gives 458 withdraw transitions == 458 log events, same blocks (23,683,199 .. 26,399,505); request fee 458 transitions vs 459 events => exactly one no-op write. Calibrated first on [26,400,000,26,410,000]: 18 events / 9+9 and 9 transitions at the 9 event blocks. Last pre-26.4M value 2,999,946,250,643,890 on BOTH fees, joined by 26,400,105 -> 2,678,305,742,215,350.",
+  "kind": "OBSERVED"
+ },
+ "M-540_historical_fee_max_50pct": {
+  "artifact": "findings/snapshots/s122-20270101T0502Z/fee-value-bisect.log",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "RECORD CORRECTION: historical maximum withdraw fee = 50.000000% (5e17), two segments 24,916,667..24,916,963 (297 blocks) and 24,922,651..24,922,950 (300 blocks), inside a spike 4.75% -> 31.14% -> 40.68% -> 50.00% -> 25.85% -> 39.94% -> 41.75%. S145/M-522's 9.360024% was the maximum of ITS window, not of history; it is 5.34x lower than the true max. 458 distinct values, median 0.590404%. INFERRED: at the s122 pin f*=92.827241% (stETH) / 87.560436% (USDC), so a 50% fee is still 42.83pp / 37.56pp below the crossing => S144's 'not a narrow-band artefact' conclusion is STRENGTHENED; the 12.637x figure is superseded (1.74x for USDC). NOT claimed: historical f* (vault idle at 24.9M) is UNKNOWN.",
+  "kind": "OBSERVED"
+ },
+ "M-541_fee_pairing_is_a_habit": {
+  "artifact": "findings/S149-FEE-SPAN-BELOW-26400000-MEASURED.md",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "Distance from each of the 458 withdraw transitions to the nearest request transition: 1 -> 360, 2 -> 79, 3 -> 9, 5 -> 3, 6 -> 2, 7 -> 1, 15 -> 1, 18 -> 1, 1684 -> 1. 454/458 within 6 blocks, 360/458 exactly 1. S142/M-510's 'nonce gap exactly 1 in 32/32' is true of its window and of the majority, not of history: at 24,270,413 the withdraw fee moved to 0.15% 1684 blocks before the matching request event.",
+  "kind": "OBSERVED"
+ },
+ "M-542_usdc_wall_new_edge_26754742": {
+  "artifact": "findings/snapshots/s122-20270101T0502Z/",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "NEW USDC edge: usdc-wall-flip-bisect 26754700..26755209 => last payable 26,754,741, first closed 26,754,742; earlier edge re-confirmed at 26,754,245 (M-505). Open interval [26,754,245, 26,754,741] = 497 blocks; WALL-CLOSED from 26,754,742 through 26,755,209 = >=468 blocks (mode lens at 26,755,209: mode=WALL-CLOSED, ok(mw)=0). Vault USDC idle moved exactly +63,888 wei in block 26,754,742 and nowhere in [740,743] => the same 63,888 as S147/M-530's MorphoSupplyFuse exit->enter round trip in that block; idle ROSE while payability FELL => binding term is market-side liquidity (S98/M-357 mechanism, 2nd dated instance). HYPOTHESIS (not claimed): the refresh caused the flip.",
+  "kind": "OBSERVED"
+ },
+ "M-543_s122_alarm_set": {
+  "artifact": "findings/S149-FEE-SPAN-BELOW-26400000-MEASURED.md",
+  "at": "2027-01-01T05:20:00Z",
+  "claim": "s122 alarm set green: WATCH 0x198407f impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, pause 24/52 of 76, WIRING GREEN, surplus 708.639481/898.585890 byte-identical to s65..s121, float bit-identical (no rebase since 26,750,230); PARAM 0x1984080 keys=75 drift=0 new=0, getWithdrawFee 9,271,774,321,361,920 = 13th identical read; FEE-SERIES 0 moves over 202 blocks => held >=2,385 blocks since 26,752,987. pycryptodome AND requests absent at start again (6th tick s117..s122).",
   "kind": "OBSERVED"
  },
  "archive_capability_20261227T0305Z": {
@@ -1985,7 +2101,7 @@
   "harness": "findings/harness/approval-full-life-census.py",
   "head_block": 26725428,
   "infra_correction": {
-   "claim": "rpc.mevblocker.io serves deep eth_getLogs at 10,000-block windows, 20 per POST, 0 errors (1,139 windows/158 s) — contradicts M-204b's 403. Binding: deep logs -> mevblocker 10k windows; head calls -> publicnode; tenderly 1,500-block is fallback.",
+   "claim": "rpc.mevblocker.io serves deep eth_getLogs at 10,000-block windows, 20 per POST, 0 errors (1,139 windows/158 s) \u2014 contradicts M-204b's 403. Binding: deep logs -> mevblocker 10k windows; head calls -> publicnode; tenderly 1,500-block is fallback.",
    "kind": "OBSERVED"
   },
   "raw": "findings/snapshots/approval-census-20261228T0104Z/"
@@ -2032,7 +2148,7 @@
  },
  "s44_rate_rounding": {
   "M-227_lens_steth_8pins_halfup": "8/8 half_up, 5x floor refuted, 3x ceil refuted, 8 distinct remainders",
-  "M-228_lens_weeth_lp_boundary": "LP/supply byte-identical across 50,400 blocks; lens==half_up(LP); LP±1 => lens±2",
+  "M-228_lens_weeth_lp_boundary": "LP/supply byte-identical across 50,400 blocks; lens==half_up(LP); LP\u00b11 => lens\u00b12",
   "M-229_lens_formula_halfup": "IporMath.division half-up on treasury LP; S69 UNKNOWN CLOSED as rounding mode",
   "M-230_exit_gap_correction": "full-supply weETH gross == LP exactly (gap 0 not +1); stETH over-shoot 13 wei = supply/2e18; not payable",
   "finding": "findings/S70-RATE-ROUNDING-MODE.md",
@@ -2761,7 +2877,7 @@
    "live_runtime_bytes": 20089,
    "live_sha256_prefix": "8c304de5d45c8598",
    "recompiled_bytes": 20089,
-   "verdict": "the deployed router runtime is exactly the verified source, metadata hash aside — first exact compile match of the engagement"
+   "verdict": "the deployed router runtime is exactly the verified source, metadata hash aside \u2014 first exact compile match of the engagement"
   },
   "M-309_corrected_selectors": {
    "closeSwapsStEth": "0x9606f781",
@@ -2770,14 +2886,14 @@
    "emergencyCloseSwapsUsdc": "0xb0639519",
    "emergencyCloseSwapsUsdt": "0x4928bf86",
    "getIpTokenExchangeRate": "0x07b540e8",
-   "note": "AmmTypes.CloseSwapRiskIndicatorsInput is NESTED (two RiskIndicatorsInputs of 8 fields) — S85/M-304 hand-computed values were wrong",
+   "note": "AmmTypes.CloseSwapRiskIndicatorsInput is NESTED (two RiskIndicatorsInputs of 8 fields) \u2014 S85/M-304 hand-computed values were wrong",
    "transferToTreasury": "0x9dd267e6"
   },
   "M-309b_route_matrix": {
    "block": "0x197e910 (26732816)",
    "control_deadbeef": "Error(IPOR_012) from both identities",
    "emergency_from_eoa": "4/4 Error(IPOR_014)",
-   "emergency_from_owner": "4/4 Error(Address: low-level delegate call failed) — router gate passed, service delegatecalled",
+   "emergency_from_owner": "4/4 Error(Address: low-level delegate call failed) \u2014 router gate passed, service delegatecalled",
    "from_eoa": "0x000000000000000000000000000000000000dEaD",
    "from_owner": "0xD92E9F039E4189c342b4067Cc61f5d063960d248 (read-only eth_call, no tx)",
    "near_misses": "0xe4340da8, 0xe4340000, 0xa90d34e4, 0x9606f780, 0x9dd267e5 -> all IPOR_012 (exact 4-byte match required)"
@@ -3618,7 +3734,7 @@
  },
  "s80_watch_and_fee_bucket_claim": {
   "M-387": {
-   "claim": "the protocol fee buckets leave only through AmmGovernanceServiceBaseV1.transferToTreasury/transferToCharlieTreasury (delegatecalled by the router): role gate (IPOR_404/IPOR_406) -> BOOK (updateStorageWhenTransferTo*Internal, IPOR_326/IPOR_322/IPOR_006) -> CASH (safeTransferFrom treasury->poolsTreasury|charlieTreasury); the path never touches the AM. The same address 0xb7be8279…3459 holds both manager roles on all four assets (getAmmGovernancePoolConfiguration).",
+   "claim": "the protocol fee buckets leave only through AmmGovernanceServiceBaseV1.transferToTreasury/transferToCharlieTreasury (delegatecalled by the router): role gate (IPOR_404/IPOR_406) -> BOOK (updateStorageWhenTransferTo*Internal, IPOR_326/IPOR_322/IPOR_006) -> CASH (safeTransferFrom treasury->poolsTreasury|charlieTreasury); the path never touches the AM. The same address 0xb7be8279\u20263459 holds both manager roles on all four assets (getAmmGovernancePoolConfiguration).",
    "kind": "OBSERVED",
    "roles": {
     "charlieTreasury": "0x75dc10597861b687ea1c6f955cdda0c913e2299f",
@@ -3716,7 +3832,7 @@
   "M-407": "OBSERVED: vault selector->role: 200 execute((address,bytes)[]) 0xbaae8abf; 1000 updateMarketsBalances(uint256[]) 0xe9a2e778; 100 setTotalSupplyCap/setPriceOracleMiddleware/setupMarketsLimits/convertToPublicVault/enableTransferShares/(de)activateMarketsLimits; 1 setMinimalExecutionDelaysForRoles",
   "M-408": "OBSERVED canCall: ops EOA 0x6d3be3f8 (1,0) on vault.execute / vault.updateMarketsBalances / mgr.updateWithdrawFee / updateRequestFee / releaseFunds; (0,0) on updateWithdrawWindow; Safe (0,0) on vault.execute and (0,259200) on vault.setPriceOracleMiddleware; 0xDeaDBeef (0,0)",
   "M-409": "OBSERVED: state-bisection dating agrees with the log sweep to the block and adds the granter (902 granted 24,526,150 via Safe exec; 200/600/700/1000 granted 23,667,946/948/950/951 by direct grantRole from deployer EOA 0xa21603c2, which held 100/300/1200 then and renounced 100 at 23,732,679; 100 -> Safe at 23,743,177)",
-  "finding": "findings/S112-ACCESS-MANAGER-ROLE-GRAPH.md §8",
+  "finding": "findings/S112-ACCESS-MANAGER-ROLE-GRAPH.md \u00a78",
   "harness": "findings/harness/role-membership-dating.py",
   "raw": "findings/snapshots/s85-20261230T0505Z/{NOTE.md,role-census-creation-v2.raw,membership-dating.raw}",
   "tick": "s85 (second run)",
@@ -3724,8 +3840,8 @@
  },
  "s85_watch_and_access_manager_role_graph": {
   "M-400": "OBSERVED address correction: AccessManager = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 (the S111 note had 39 hex chars); immutable OZ v5 AccessManager (EIP-1967 zero, no owner), ADMIN_ROLE()=0; role wiring 1 admin 1 guardian 2, 100 admin 1 guardian 2, 200/900/901/902 admin 100 guardian 2, all grant delays 0",
-  "M-401": "OBSERVED full role graph: archive eth_getLogs via rpc.mevblocker.io (10,000-block windows; drpc caps 100) over [23617599..26740820] = 313 windows, 0 failed, 131 logs; role 0 granted+revoked in genesis => never a member; role 1 = role 100 = 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569 only (exec delays 14 d / 3 d); role 902 = 0x6d3be3f8…e6e6 (0 delay) + the Safe (3 d); role 3+1000 = in-scope stETH AM vault; role 6 = WithdrawManager; role 2 = six EOAs; 27/27 re-confirmed by hasRole",
-  "M-402": "OBSERVED role-1/100 holder is Gnosis Safe 1.5.0 4-of-6 (masterCopy 0xff51a589…a44b, six owners = the six role-2 guardians, Safe nonce 624) => s84 single-key hypothesis REFUTED; no in-scope contract implements authority()",
+  "M-401": "OBSERVED full role graph: archive eth_getLogs via rpc.mevblocker.io (10,000-block windows; drpc caps 100) over [23617599..26740820] = 313 windows, 0 failed, 131 logs; role 0 granted+revoked in genesis => never a member; role 1 = role 100 = 0xf6a9bd8f6dc537675d499ac1ca14f2c55d8b5569 only (exec delays 14 d / 3 d); role 902 = 0x6d3be3f8\u2026e6e6 (0 delay) + the Safe (3 d); role 3+1000 = in-scope stETH AM vault; role 6 = WithdrawManager; role 2 = six EOAs; 27/27 re-confirmed by hasRole",
+  "M-402": "OBSERVED role-1/100 holder is Gnosis Safe 1.5.0 4-of-6 (masterCopy 0xff51a589\u2026a44b, six owners = the six role-2 guardians, Safe nonce 624) => s84 single-key hypothesis REFUTED; no in-scope contract implements authority()",
   "fee": {
    "bound": "2276097937558129049",
    "fee": "10831954427582520",
@@ -3895,8 +4011,8 @@
   "weeth_lane": "OBSERVED idle = mw = X_obs = 0"
  },
  "s90_steth_rebase_dated_and_residual_closed": {
-  "M-416": "OBSERVED wei-exact: the s89 residual +142,370,829,613,899 wei is the Lido TokenRebased at block 26,743,087 (tx 0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba, timeElapsed 86,400) on a CONSTANT vault share count 1,796,419,700,456,140,442: rate 1.253294732769912434 -> 1.253373985312944416 (+0.006323535953645 %) and floor(shares*totalPooled//totalShares) steps 2,251,443,348,425,784,830 -> 2,251,585,719,255,398,729 = +142,370,829,613,899 exactly. Full idle step -25,472,393,005,394,137 = rebase +142,370,829,613,899 + in 44,223,585,748,351 (log 44,223,585,748,352) - out 25,658,987,420,756,387 (log 25,658,987,420,756,388), residual 0. S116 §2 falsifier RESOLVED as CONFIRMED",
-  "M-417": "OBSERVED: rebase period 7,146 blocks / 86,400 s exactly (26,735,941 -> 26,743,087; both timeElapsed=86,400); the stETH idle has exactly THREE dated writers (in-transfer, out-transfer, TokenRebased) and no fourth; a flat idle is bounded by one rebase period (~23.8 h) which is why the s65..s88 flat epoch was legal (it began after 26,735,941: 1,796,419,700,456,140,442 * 1.253294732769912434 = the recorded idle). Next rebase due ~26,750,233 with idle step ~+140,236,170,191,484 wei (band +122,428,402,548,121 .. +213,693,211,720,357) — the live falsifier for s91",
+  "M-416": "OBSERVED wei-exact: the s89 residual +142,370,829,613,899 wei is the Lido TokenRebased at block 26,743,087 (tx 0x0ddc621a0ce5e62db29dfa44f6ea7e5c317ecc59197b37204ecf8c56d1d206ba, timeElapsed 86,400) on a CONSTANT vault share count 1,796,419,700,456,140,442: rate 1.253294732769912434 -> 1.253373985312944416 (+0.006323535953645 %) and floor(shares*totalPooled//totalShares) steps 2,251,443,348,425,784,830 -> 2,251,585,719,255,398,729 = +142,370,829,613,899 exactly. Full idle step -25,472,393,005,394,137 = rebase +142,370,829,613,899 + in 44,223,585,748,351 (log 44,223,585,748,352) - out 25,658,987,420,756,387 (log 25,658,987,420,756,388), residual 0. S116 \u00a72 falsifier RESOLVED as CONFIRMED",
+  "M-417": "OBSERVED: rebase period 7,146 blocks / 86,400 s exactly (26,735,941 -> 26,743,087; both timeElapsed=86,400); the stETH idle has exactly THREE dated writers (in-transfer, out-transfer, TokenRebased) and no fourth; a flat idle is bounded by one rebase period (~23.8 h) which is why the s65..s88 flat epoch was legal (it began after 26,735,941: 1,796,419,700,456,140,442 * 1.253294732769912434 = the recorded idle). Next rebase due ~26,750,233 with idle step ~+140,236,170,191,484 wei (band +122,428,402,548,121 .. +213,693,211,720,357) \u2014 the live falsifier for s91",
   "M-419": "OBSERVED: the first event (26,735,941) carries pre/post rates 1.253211727983050139 / 1.253294732769912434 = exactly S105/M-380's pair, so M-380's 'the +149,173,304,578,729-wei token residual is the Lido rebase' is now BLOCK-DATED to 26,735,941",
   "authority": "UNCHANGED from s88/s86/S112: manager 8872 B, no EIP-1967 slots, authority()=0xa3281cd6..7238 (18539 B), role 902 admin 100 / guardian 2 / grantDelay 0, canCall+hasRole [1,0] for setter EOA 0x6d3be3f8..e6e6 ONLY, 9 of 28 PUSH4 gated => crawler NOT run",
   "fee": {
@@ -3933,19 +4049,19 @@
    "weETH": "idle = mw = X_obs = 0"
   },
   "method_new": [
-   "95: a residual that matches a RATE step on an unchanged share count is a rebase, but only the event block makes it a fact — date it by the log, never by fitting the residual",
+   "95: a residual that matches a RATE step on an unchanged share count is a rebase, but only the event block makes it a fact \u2014 date it by the log, never by fitting the residual",
    "96: shares*totalPooled//totalShares is the balance (residual 0 at every pin); the 1e18-scaled getPooledEthByShares form is off by 1 wei at every pin",
-   "97: a flat balance of a rebasing asset is bounded by the rebase period — a longer flat span falsifies the model and implies an unnamed writer"
+   "97: a flat balance of a rebasing asset is bounded by the rebase period \u2014 a longer flat span falsifies the model and implies an unnamed writer"
   ],
   "param": "PARAM 0x1981f6e | keys=75 drift=0 new=0",
   "raw": [
    "findings/snapshots/watch-s90-20261231T0021Z/",
    "findings/snapshots/s90-20261231T0021Z/"
   ],
-  "rpc": "https://eth.drpc.org (pins/logs also https://rpc.mevblocker.io — wide getLogs + archive eth_call; publicnode requires a token for archive)",
+  "rpc": "https://eth.drpc.org (pins/logs also https://rpc.mevblocker.io \u2014 wide getLogs + archive eth_call; publicnode requires a token for archive)",
   "stage": "post_window_readonly",
   "tick": "s90",
-  "verdict": "no payable candidate; S28 verdict unchanged (a rebase raises idle, the ceiling and every claim pro-rata — not extractable)",
+  "verdict": "no payable candidate; S28 verdict unchanged (a rebase raises idle, the ceiling and every claim pro-rata \u2014 not extractable)",
   "watch": "WATCH 0x1981f22 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
   "watch_detail": "24 paused / 52 not-paused of 76, 0 DISAGREE, WIRING GREEN; stETH 1.035286x, weETH 1.000000x, USDC surplus 708.639481 / USDT 898.585890 (unchanged to the wei)"
  },
@@ -4364,7 +4480,7 @@
   },
   "s12_watch_and_rpc_capability": {
    "at": "2026-12-26T03:20:00Z",
-   "note": "S38/M-130..M-135 @blocks 26,711,721..26,711,736, read-only eth_call/eth_getStorageAt/eth_getCode/eth_getLogs. Standing scoreboard (i)-(vii) all NO: 9/9 impl slots SAME (stETH AmmStorage -> 0x95257efe3ab9d36969d0014553eafcdca594a281; router impl 20,089 B keccak 0x8e260cd5..85ce == S36); 4/4 ipToken keccaks == S30; wiring 18/18 + 12/12 + 36/36 SAME, 19 executed-code byte counts == S36; pause census 76/76 AGREE (24 paused / 52 not); maxWithdraw==convertToAssets gap 0; freeze margin stETH 30,346,520,421,426,792,777 (96.5887%) reproduces (SafeCast; boundary->0; writers IPOR_008); stake/flow gate holds (PT_706/PT_721/PT_722). CAPABILITY (new): drpc.org serves ARCHIVE STATE exact-match verified at 26,705,170 (30,334,758,446,188,595,069 == the value recorded live then) and >=10M blocks deep (USDC totalSupply non-zero @10,000,000); publicnode refuses historical state without a token but accepts eth_getLogs in 10,000-block windows (11,000 -> 403 'Archive requests require a personal token'); drpc getLogs 100 blocks; 1rpc 50; flashbots 2,000; llamarpc 525. CORRECTION to S28 §5/M-008: the '~120 blocks state / ~2,000 blocks logs' blocker is wrong -- event reconstruction is a 72-request chunked job. M-134: eth_call '0x' at an old block = NO CODE at that block (eth_getCode 0 B @15M for a 2023-11-27 deployment), not missing state; missing state is an explicit -32000 error. No payable candidate; S28 stands.",
+   "note": "S38/M-130..M-135 @blocks 26,711,721..26,711,736, read-only eth_call/eth_getStorageAt/eth_getCode/eth_getLogs. Standing scoreboard (i)-(vii) all NO: 9/9 impl slots SAME (stETH AmmStorage -> 0x95257efe3ab9d36969d0014553eafcdca594a281; router impl 20,089 B keccak 0x8e260cd5..85ce == S36); 4/4 ipToken keccaks == S30; wiring 18/18 + 12/12 + 36/36 SAME, 19 executed-code byte counts == S36; pause census 76/76 AGREE (24 paused / 52 not); maxWithdraw==convertToAssets gap 0; freeze margin stETH 30,346,520,421,426,792,777 (96.5887%) reproduces (SafeCast; boundary->0; writers IPOR_008); stake/flow gate holds (PT_706/PT_721/PT_722). CAPABILITY (new): drpc.org serves ARCHIVE STATE exact-match verified at 26,705,170 (30,334,758,446,188,595,069 == the value recorded live then) and >=10M blocks deep (USDC totalSupply non-zero @10,000,000); publicnode refuses historical state without a token but accepts eth_getLogs in 10,000-block windows (11,000 -> 403 'Archive requests require a personal token'); drpc getLogs 100 blocks; 1rpc 50; flashbots 2,000; llamarpc 525. CORRECTION to S28 \u00a75/M-008: the '~120 blocks state / ~2,000 blocks logs' blocker is wrong -- event reconstruction is a 72-request chunked job. M-134: eth_call '0x' at an old block = NO CODE at that block (eth_getCode 0 B @15M for a 2023-11-27 deployment), not missing state; missing state is an explicit -32000 error. No payable candidate; S28 stands.",
    "status": "done"
   },
   "s13_surplus_provenance": {
@@ -4403,7 +4519,7 @@
   },
   "s18_fee_book_attribution": {
    "at": "2026-12-26T05:20:00Z",
-   "note": "S44 (read-only drpc archive eth_call). M-158: storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury]; v1 R == pubFee+treasury+resid 16/16; fee books 45.05-100.00% of R. M-159: pubFee always a multiple of 10 tokens (M-006 confirmed from the accumulator). M-160: resid on a 25.000000-token lattice 16/16, max dev 7.22 asset wei; composition UNKNOWN (live bucket getter absent; logs unusable). M-161: head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT == S2/M-011 within I5; surplus is 99.293%/99.663% protocol fee books. M-162 corrects S43 §6 (unbooked-fee hypothesis refuted for the dominant part). No payable candidate.",
+   "note": "S44 (read-only drpc archive eth_call). M-158: storage.getExtendedBalance() = [cPF,cRF,LP,vault,iporPublicationFee,treasury]; v1 R == pubFee+treasury+resid 16/16; fee books 45.05-100.00% of R. M-159: pubFee always a multiple of 10 tokens (M-006 confirmed from the accumulator). M-160: resid on a 25.000000-token lattice 16/16, max dev 7.22 asset wei; composition UNKNOWN (live bucket getter absent; logs unusable). M-161: head surplus-(pubFee+treasury) = 5.015318194987 USDC / 3.025004778440 USDT == S2/M-011 within I5; surplus is 99.293%/99.663% protocol fee books. M-162 corrects S43 \u00a76 (unbooked-fee hypothesis refuted for the dominant part). No payable candidate.",
    "status": "done"
   },
   "s19_dispatch_census": {
@@ -4458,7 +4574,7 @@
   },
   "s2b_surface": {
    "at": "2026-12-24T21:44:00Z",
-   "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb…, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check ⇒ weETH reachable. M-002 corrected.",
+   "note": "router getConfiguration = 18-field BaseV1 (stEth/weEth/usdm); StorageLibBaseV1 slot 1000012: weETH poolsService 0x6966defb\u2026, openSwap 0, closeSwap 0; stETH all three wired; getIpTokenExchangeRate(weETH)=1.108586957762390199 via lensBaseV1 0xce96 delegatecall; provideLiquidityWeEthToAmmPoolWeEth reaches ERC20 allowance check \u21d2 weETH reachable. M-002 corrected.",
    "status": "done"
   },
   "s2c_swapmath": {
@@ -4473,17 +4589,17 @@
   },
   "s2d_steth_identity": {
    "at": "2026-12-24T22:32:00Z",
-   "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89…, treasury 0x63395EDA…eE4E, storage 0x08a8Ec03… (out of scope), AM 0xB8a45110…. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
+   "note": "M-007: stETH pool resolved via AssetServices slot 1000012 -> poolsService 0xcd96ba89\u2026, treasury 0x63395EDA\u2026eE4E, storage 0x08a8Ec03\u2026 (out of scope), AM 0xB8a45110\u2026. Identity: assets 31.412994249734832128 vs liabilities 31.412994321395757056 stETH => delta -7.166e-8 (share-price rounding). Naive token.balanceOf(AM) valuation gives a phantom -28.65 stETH; AM must be valued as shares*totalAssets/totalSupply. All four in-scope pools measured, none unbacked.",
    "status": "done"
   },
   "s2e_governance": {
    "at": "2026-12-24T22:35:00Z",
-   "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03…D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
+   "note": "M-009 access-control sweep at block 26703192 from 0x..deadbeef (read-only eth_call): 8/8 in-scope proxies UUPS (admin slot 0), slot0=0x01 initialized, single owner 0xD92E9F03\u2026D248. 10 router privileged selectors revert IPOR_014/011/404/406; batchExecutor([setMessageSigner]) IPOR_014 and ([transferToTreasury]) IPOR_404 -> no owner-check bypass via batch; storages IPOR_008 (weETH raw 0x83849d95 IPOR_008); treasuries IPOR_008 / Ownable; postUpgrade Ownable; initialize -> 'already initialized' on USDC storage + USDC/ETH/weETH treasuries; ipTokens IPOR_323 (BaseV1) / IPOR_327 (legacy ipUSDC). Router ETH balance 0, router stETH 1 wei -> _returnBackRemainingEth has nothing to sweep. Raw: findings/snapshots/20261224T223500Z/access-control-sweep.raw. No finding.",
    "status": "done"
   },
   "s2f_lp_roundtrip": {
    "at": "2026-12-24T22:20:00Z",
-   "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c…08A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
+   "note": "S3-LP-ROUNDTRIP: weETH provide/redeem by independent holder 0x000000000004444c\u202608A90 on fork: 1.0 weETH -> 902049219502306049 ipweETH -> 995000000000000001 weETH (-0.5% redeem fee). Mint matches live xrate exactly; no value leak; the sender==treasury mint observation stays a HYPOTHESIS.",
    "status": "done"
   },
   "s2g_legacy_pools": {
@@ -4498,12 +4614,12 @@
   },
   "s2i_oracle_permission": {
    "at": "2026-12-24T23:35:00Z",
-   "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03…). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x…DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
+   "note": "S7/M-014: oracle 0x421C69EAa54646294Db30026aeE80D01988a6876 is an ERC-1967 proxy (impl 0xcf7124e93ad63d25b26b67ba79b0bdb53cd71221, getVersion 2002, owner 0xD92E9F03\u2026). Selector census: updateIndexes((address,uint256,uint256,uint256)[]) 0x99c26d02 and updateIndexesAndQuasiIbtPrice 0x72ed080d PRESENT, updateIndex(address) 0x8853442e ABSENT (the brief's probe would have failed for the wrong reason). From 0x\u2026DeaDBeef: both update paths revert IPOR_202 CALLER_NOT_UPDATER; addUpdater/addAsset revert Ownable; pause reverts IPOR_011. isUpdater=0 for 16 protocol addresses + router + deadbeef. Oracle is live: getIndex(USDC)=(39287453750193766,1248645191802446049), accrued(now)=1248657644109661150 => implied last publish ~8,005s (2.2h) before the pin. No permissionless index write => class CLOSED. Raw: findings/snapshots/20261224T230427Z/*.raw",
    "status": "done"
   },
   "s2j_rate_provenance": {
    "at": "2026-12-24T23:35:00Z",
-   "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA… => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
+   "note": "S7/M-015: AmmTreasuryBaseV2.getLiquidityPoolBalance() uses IERC20.balanceOf(treasury)+maxWithdraw(AM) minus collateral/pubFee/treasury/liqDeposit; AmmLib.getExchangeRate divides (liquidityPool-soap) by ipToken.totalSupply(). So the rate is donation-sensitive. Fork PoC (anvil, base 26,703,393): rate_before 1162504825193912102, ipstETH supply 26.099860015917816652, AM maxWithdraw 31.387361450873030403; plain 5 stETH transfer to 0x63395EDA\u2026 => supply UNCHANGED, rate 1354076731832679582 (+16.48%). Not payable: mint formula is share-neutral, flooring loss bounded by rate/1e18 (1.35 wei stETH / 1.10 wei weETH), generic inflation attack needs D > V*S-A, deposit cap is uint32 max 4.29e27 wad. Also corrected ipstETH=0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c and ipweETH=0xaC5B04988BC71bEE96f8D93040777Db3ef166125 (S1 abbreviations were ambiguous); weETH identity re-checked (rate*supply == LP balance <1 wei). NO FINDING.",
    "status": "done"
   },
   "s2k_rebalance_ordering": {
@@ -4533,7 +4649,7 @@
   },
   "s2p_router_static": {
    "at": "2026-12-25T01:00:00Z",
-   "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03…, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
+   "note": "M-022..M-024 (findings/S13-ROUTER-STATIC.md, pin 26,703,890, read-only). Router impl 0xcc735caf (Sourcify match, 0.8.26) read end-to-end: fallback->_getRouterImplementation->functionDelegateCall, batchExecutor, _delegate->_returnBackRemainingEth->_nonReentrantAfter. Mechanical dispatch census (findings/harness/router-dispatch-census.py): 110 selectors = 60 _nonReentrantBefore + 16 _onlyOwner + 34 views + 0 unguarded state-changing. transferToTreasury/transferToCharlieTreasury are in the lock group not the owner group (gate relocated to AmmGovernanceService; IPOR_404/406 measured in M-009). Live: impl slot=0xcc735caf, slot0=1, owner=0xD92E9F03\u2026, appointedOwner=0, reentrancyStatus=1, paused()=0 on 7 key selectors. M-022b: _delegate releases the shared lock unconditionally (HYPOTHESIS, no state advantage, not claimed). M-023: router validates nothing; weETH service 0x6966defb does; fork-measured whole-claim eETH credit (0.1 ETH minted 0.0812 ipweETH baseline vs 0.8928 after a 1 eETH donation => stranded eETH captured by next provider; not payable, donor-only). ALL 11 in-scope deployed contracts now read.",
    "status": "done"
   },
   "s2q_weeth_input_paths": {
@@ -4793,7 +4909,7 @@
   },
   "s84_authority_resolved": {
    "at": "2026-12-30T04:2xZ",
-   "note": "S111/M-398: M-395 closed. 0x068ca9d8=AccessManagedUnauthorized(address) => OZ v5 AccessManaged; authority()=0xa3281cd6a4b7e4d324ba06e334861e867fa7238; updateWithdrawFee -> role 902 (grantDelay 0, admin 100, guardian 2); role 902 members = exactly 0x6d3be3f8…e6e6 (code 0 B, nonce 27171); canCall [1,0] only for it; manager not a proxy, slots 0..47 zero; role-gated surface 901/902/100/200/3/5; role 100 membership UNKNOWN (needs archive logs). Watches green: WATCH 0x19807e1 all 0, PARAM 0x19807e2 drift=0 new=0, fee plateau, f* 92.832917% vs live 1.083195%.",
+   "note": "S111/M-398: M-395 closed. 0x068ca9d8=AccessManagedUnauthorized(address) => OZ v5 AccessManaged; authority()=0xa3281cd6a4b7e4d324ba06e334861e867fa7238; updateWithdrawFee -> role 902 (grantDelay 0, admin 100, guardian 2); role 902 members = exactly 0x6d3be3f8\u2026e6e6 (code 0 B, nonce 27171); canCall [1,0] only for it; manager not a proxy, slots 0..47 zero; role-gated surface 901/902/100/200/3/5; role 100 membership UNKNOWN (needs archive logs). Watches green: WATCH 0x19807e1 all 0, PARAM 0x19807e2 drift=0 new=0, fee plateau, f* 92.832917% vs live 1.083195%.",
    "status": "done"
   },
   "s88_watch_and_ceiling_staticity": {
@@ -5243,7 +5359,71 @@
   ],
   "verdict": "NOT PAYABLE; S28 stands (0x43Ee..7cA2 PlasmaVault is not one of the 12 in-scope addresses; execute is gated to the protocol operator EOA)"
  },
- "updated": "tick s121 2027-01-01T04:2xZ - vault third position closed, residual 0, S147 hypothesis FALSIFIED (S148/M-533..M-536)",
+ "tick_s121": {
+  "deps": "pycryptodome AND requests both absent at container start (5th tick running); installed Crypto 4.8.1",
+  "fee_series": {
+   "blocks": 65,
+   "held_ge_blocks_since_26752987": 2183,
+   "moves": 0,
+   "window": [
+    26754934,
+    26754998
+   ]
+  },
+  "finding": "findings/S148-VAULT-THIRD-POSITION-IS-THE-REWARDS-BUCKET.md",
+  "head_start": 26755123,
+  "instrument": "findings/harness/vault-third-position.py (new)",
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "second clock",
+   "stETH re-bisect (no fee move, idle bit-identical)",
+   "USDC bisect (no new edge)",
+   "preregs",
+   "fee history below 26,400,000",
+   "MBU span [20,855,940, 26,400,000)"
+  ],
+  "param": {
+   "drift": 0,
+   "identical_read_number": 12,
+   "keys": 75,
+   "new": 0,
+   "pin": "0x1983fb6",
+   "withdrawFee": 9271774321361920
+  },
+  "read_pin": 26755027,
+  "result": "the vault's third position CLOSED with residual 0 as a FALSIFIED hypothesis; NOT PAYABLE; S28 stands",
+  "snapshots": [
+   "findings/snapshots/s121-20270101T0422Z/third-position-at-s146-pin.txt",
+   "findings/snapshots/s121-20270101T0422Z/third-position-at-head.txt"
+  ],
+  "utc_start": "2027-01-01T04:21Z",
+  "watch": {
+   "block": 26755126,
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "float": "0.025633425915716737",
+   "impl_drift": 0,
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x1983fb6",
+   "soap_nonzero": 0,
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "tick_s122": {
+  "artifact": "findings/S149-FEE-SPAN-BELOW-26400000-MEASURED.md",
+  "at": "2027-01-01T05:20:00Z",
+  "head_end": 26755320,
+  "head_start": 26755197,
+  "stage": "post_window_readonly",
+  "summary": "the last unmeasured fee span measured end to end by two lenses (917 events / 100% coverage; 458==458 transitions), manager deploy block measured per address (23,617,599), record correction: historical fee max 50%, new USDC wall edge dated 26,754,742 coincident with the Morpho fuse refresh; NOT PAYABLE, S28 stands"
+ },
+ "updated": "tick s122 2027-01-01T05:20Z",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -5357,135 +5537,5 @@
   "claim": "s118 alarm set green: WATCH 0x1983e8b impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s117; float bit-identical (no rebase since 26,750,230); coverage 1.035283x/1.000000x/1.007650x/1.052680x. PARAM 0x1983e8b drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (9th identical read). FEE-SERIES 0 moves over 75 blocks => fee held >=1,884 blocks since 26,752,987. Per-lane at 26,754,699: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 (12th), X_obs residual 0 (9th), f* 92.827245% = 91.900067 pp below live; USDC mw-payable (26,754,245 edge held >=454 blocks); USDT 17,204,644,823 (-66.5/blk, drift); weETH 0/0/0; NAV==mw on all four.",
   "kind": "OBSERVED",
   "pin": 26754699
- },
- "M-533_vault_asset_identity": {
-  "observed": "PlasmaVault.sol:366 totalAssets() = _getGrossTotalAssets() - _getUnrealizedManagementFee(gross); :704 _getGrossTotalAssets() = asset.balanceOf(this) + PlasmaVaultLib.getTotalAssetsInAllMarkets() + IRewardsClaimManager(rcm).balanceOf(). S146's 3-term decomposition omitted a term and netted a fee.",
-  "accumulator_slot": "0x24e02552e88772b8e8fd15f3e6699ba530635ffc6b52322da922b0b497a77300 (ONE word, maintained by deltas via addToTotalAssetsInAllMarkets -> not a sum over sampled ids)",
-  "rcm_slot": "0x08c469289c3f85d9b575f3ae9be6831541ff770a06ea135aa343a4de7c962d00",
-  "source": "Sourcify v2 0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2, PlasmaVault/PlasmaVaultLib/PlasmaVaultStorageLib"
- },
- "M-534_third_position_residual_zero": {
-  "pin_26754840": {
-   "totalAssets": 167631624320,
-   "fee": 931929,
-   "idle": 11269791595,
-   "acc": 153979844268,
-   "rcm": "0x7a79b55893a8799ee0184ca18fffc84699749aea",
-   "rcm_balance": 2382920386,
-   "gross_derived": 167632556249,
-   "gross_terms": 167632556249,
-   "residual": 0,
-   "s146_residual_reproduced": 2381988457,
-   "s146_decomposition": "2382920386 - 931929 + 0"
-  },
-  "pin_26755027": {
-   "totalAssets": 167631921280,
-   "fee": 1053128,
-   "idle": 11269791595,
-   "acc": 153980262427,
-   "rcm_balance": 2382920386,
-   "gross_derived": 167632974408,
-   "gross_terms": 167632974408,
-   "residual": 0,
-   "s146_residual": 2381867258
-  },
-  "inference": "residual moved by exactly -121,199 = -delta_fee across 187 blocks with idle and rcm bit-identical => it tracks the fee to the wei; a market position would not",
-  "s147_hypothesis": "FALSIFIED (not a Morpho position, not an unbooked market)"
- },
- "M-535_market_id_enumeration": {
-  "deploy_block_code_presence_bisect": 20855940,
-  "topic0_MarketBalancesUpdated": "0xf1adf92ee604e0c353dfd4481bacd575b0419a97b473374d7822e0c3cdfb2954",
-  "window": [
-   26400000,
-   26755027
-  ],
-  "events": 190,
-  "ids": {
-   "1": {
-    "events": 82,
-    "sum_delta": -12492484397,
-    "last": 26733846,
-    "taim_head": 0
-   },
-   "11": {
-    "events": 60,
-    "sum_delta": -90004034727,
-    "last": 26551569,
-    "taim_head": 0
-   },
-   "14": {
-    "events": 185,
-    "sum_delta": -78467272124,
-    "last": 26754990,
-    "taim_head": 153980262427
-   }
-  },
-  "acc_minus_sum": 0,
-  "verdict": "ACC == SUM; raw storage value[m] MATCHes getter 3/3",
-  "unmeasured": "[20,855,940, 26,400,000) NOT scanned - cannot hide a live position because ACC==SUM holds at head over the enumerated set"
- },
- "M-536_third_position_guards": {
-  "value_moving_entry_points": [
-   "execute (authority 0x6d3b..e6e6, S147)",
-   "claimRewards(FuseAction[]) PlasmaVault.sol:356 'external override nonReentrant restricted' -> CLAIM_REWARDS_ROLE 600 (Roles.sol:45)"
-  ],
-  "note": "IRewardsClaimManager.transfer is on the manager, not the vault",
-  "payable": "NO - 0x43Ee..7cA2 and 0x7a79..9aea are not among the 12 in-scope addresses; S28 stands"
- },
- "tick_s121": {
-  "utc_start": "2027-01-01T04:21Z",
-  "head_start": 26755123,
-  "read_pin": 26755027,
-  "mode": "post_window_readonly",
-  "watch": {
-   "pin": "0x1983fb6",
-   "block": 26755126,
-   "impl_drift": 0,
-   "wiring_drift": 0,
-   "soap_nonzero": 0,
-   "dRate_bad": 0,
-   "pause_disagree": 0,
-   "emerg_not_owner": 0,
-   "pause": "24/52 of 76",
-   "wiring": "GREEN",
-   "surplus": {
-    "USDC": "708.639481",
-    "USDT": "898.585890"
-   },
-   "float": "0.025633425915716737"
-  },
-  "param": {
-   "pin": "0x1983fb6",
-   "keys": 75,
-   "drift": 0,
-   "new": 0,
-   "withdrawFee": 9271774321361920,
-   "identical_read_number": 12
-  },
-  "fee_series": {
-   "moves": 0,
-   "blocks": 65,
-   "window": [
-    26754934,
-    26754998
-   ],
-   "held_ge_blocks_since_26752987": 2183
-  },
-  "deps": "pycryptodome AND requests both absent at container start (5th tick running); installed Crypto 4.8.1",
-  "instrument": "findings/harness/vault-third-position.py (new)",
-  "finding": "findings/S148-VAULT-THIRD-POSITION-IS-THE-REWARDS-BUCKET.md",
-  "snapshots": [
-   "findings/snapshots/s121-20270101T0422Z/third-position-at-s146-pin.txt",
-   "findings/snapshots/s121-20270101T0422Z/third-position-at-head.txt"
-  ],
-  "not_measured": [
-   "second clock",
-   "stETH re-bisect (no fee move, idle bit-identical)",
-   "USDC bisect (no new edge)",
-   "preregs",
-   "fee history below 26,400,000",
-   "MBU span [20,855,940, 26,400,000)"
-  ],
-  "result": "the vault's third position CLOSED with residual 0 as a FALSIFIED hypothesis; NOT PAYABLE; S28 stands"
  }
 }
