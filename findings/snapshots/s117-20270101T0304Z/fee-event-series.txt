@@ -1,0 +1,3 @@
+nohup: ignoring input
+# fee-event-series manager=0xad88f84c152f9a65f71472235f9e8f3f63abee79 window=[26754409, 26754624] head=26754624 log_rpc=https://rpc.mevblocker.io chunk=3000
+FEE-SERIES 26754624 | withdraw_fee_moves=0 | request_fee_moves=0 | last_withdraw_move=NONE | window=[26754409, 26754624] | events=0

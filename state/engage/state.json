@@ -452,6 +452,66 @@
   "claim": "eth_getLogs on the in-scope WithdrawManager 0xad88..ee79 over [26,700,000, 26,754,323] (mevblocker, 3,000-block chunks, topic-filtered) returns 11 fee changes in propose->apply pairs 1-2 blocks apart: 26,738,994 1.041007% / 26,739,885 1.083195% / 26,745,246 1.142415% / 26,745,849 1.107283% / 26,746,140 1.143173% / 26,746,436 1.101173% / 26,748,818 1.134980% / 26,749,414 1.099491% / 26,750,308 0.867809% / 26,751,497 0.905053% / 26,752,987 0.927177% (current). All 22 txs from 0x6d3b..e6e6 to 0xad88..ee79, selectors 0x103cd6c8 (propose, topic 0x07695b29..) and 0xdaf635de (apply, topic 0x9a1f74ae..), nonces in propose/apply pairs (27221/27222, 27223/27224, 27229/27230, 27235/27236, 27247/27248). FALSIFIES the recorded 'fee moved twice (26,748,818 / 26,749,414) and unchanged since': the current value was set at 26,752,987 and three moves postdate the recorded last move. Range over ~7.3 days 0.867809%-1.143173% (27.5 bp), ~1.5 moves/day; five of eleven fall inside the wall interval. Reason for the tuning UNKNOWN.",
   "kind": "OBSERVED"
  },
+ "M-511_s116_watch_green": {
+  "artifact": "findings/S143-STETH-AM-ACCRUAL-IS-NEGATIVE.md",
+  "at": "2027-01-01T02:41:00Z",
+  "claim": "standing-watch.sh s116 at printed pin 0x1983dc8 = 26,754,504: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24 paused / 52 not-paused of 76, WIRING GREEN; both legacy surplus invariants byte-identical to s65..s115 (USDC 708.639481 / USDT 898.585890); coverage identical on all four lanes (stETH 1.035283x, weETH 1.000000x, USDC 1.007650x, USDT 1.052680x); float 0.025633425915716737 bit-identical to s113/s114/s115 (no rebase since 26,750,230).",
+  "kind": "OBSERVED"
+ },
+ "M-511b_watch_pin_attribution": {
+  "artifact": "findings/snapshots/s116-20270101T0242Z/watch-pin-attribution.txt",
+  "at": "2027-01-01T02:41:00Z",
+  "claim": "RULE 152: standing-watch.sh resolves `latest` in each of five sequential sub-probes and prints the LAST one's block in the `WATCH 0x...` line, while the [B] drift columns come from the FIRST. Measured as exactly 2 blocks apart in BOTH ticks by matching values to explicit pins: s116 watch AM 31.422562909140703671 == mw(26,754,502) while the printed pin was 26,754,504; s114 watch AM 31.422569975711855575 == mw(26,754,307) while the printed pin was 26,754,309. Absolute columns are not cross-tick comparable without an explicit pinned re-read: differencing them mixed pins and gave an apparent -6,994,829,312,799 wei over '195 blocks' where the pinned series gives -7,066,571,151,904 wei over 197 slots.",
+  "kind": "OBSERVED"
+ },
+ "M-512_s116_param": {
+  "artifact": "findings/snapshots/s116-20270101T0242Z/param.txt",
+  "at": "2027-01-01T02:41:00Z",
+  "claim": "param-watch.py at 0x1983dc6 = 26,754,502: drift=0 new=0 over 75 keys; withdrawManager.getWithdrawFee = 9,271,774,321,361,920 = 7th identical head read (S142 read the same value 94 blocks earlier). Correct at its two endpoints and blind to intermediate moves by construction (rule 146).",
+  "kind": "OBSERVED"
+ },
+ "M-513_steth_am_accrual_is_negative": {
+  "artifact": "findings/snapshots/s116-20270101T0242Z/steth-am-leg-shape.txt + sign-check-s140-window.txt",
+  "at": "2027-01-01T02:41:00Z",
+  "claim": "RECORD CORRECTION (rule 151). The stETH AM vault 0xb8a45110's totalAssets DECLINES at 191,045,270,250 wei/s and treasury maxWithdraw at 2,989,243,297 wei/s (= 35,870,919,553 wei/block at 12 s), not the positive accrual S140/M-502 recorded. Seven pins 26,754,309..26,754,500 give dTA/dt = -191,045,270,250 at every interval with totalSupply and shares(treasury) bit-identical (pure TA move), dMW == dCV at every pin. Decisive re-read of S140's OWN window [26,754,106, 26,754,199]: observed dTA = -215,499,064,841,962; negative model -215,499,064,842,000 residual +38 wei; positive model residual -430,998,129,683,962 (2x the span). M-502's MISSED-SLOT diagnosis at 26,754,121 STANDS (dt=24 s, dTA = -4,585,086,485,999 = 2 x -2,292,543,242,999.5; sign-independent). Consequence: the stETH lane's mw - X_obs gap widens by the NAV fall (M-410's 'mw FALLS' was the correct reading) and the router ipToken rate fell 1.163854255299669786 -> 1.163853984548365082 (~-0.31 %/yr), so coverage stays 1.035283x while both legs fall.",
+  "kind": "OBSERVED+INFERRED"
+ },
+ "M-514_fee_census_zero_events": {
+  "artifact": "findings/snapshots/s116-20270101T0242Z/fee-census-delta.txt + fee-census-calibration.txt",
+  "at": "2027-01-01T02:41:00Z",
+  "claim": "New committed instrument findings/harness/fee-move-census.py (rule 146: chunked topic-filtered eth_getLogs on the in-scope WithdrawManager over BOTH fee-update topics 0x07695b29.. / 0x9a1f74ae.., wording corrected after S142/M-508 to request/withdraw events with an UNPAIRED flag). Delta window [26,754,323, 26,754,580] = 258 blocks: 0 events, unpaired 0 => the withdraw fee has held >=1,593 blocks since 26,752,987, quoted as a COUNT. Calibrated first over [26,748,000, 26,754,323]: reproduces S141's rows 7-11 from the events to the wei (5 withdraw-fee values, first 26,748,818, last 26,752,987, min 8,678,091,405,638,130 = 0.867809%, max 11,349,796,244,354,000 = 1.134980%, current 9,271,774,321,361,920). Note: mevblocker answers 403 to urllib's default user-agent.",
+  "kind": "OBSERVED"
+ },
+ "M-515_s116_per_lane": {
+  "artifact": "findings/snapshots/s116-20270101T0242Z/per-lane.txt",
+  "at": "2027-01-01T02:41:00Z",
+  "claim": "fee-edge-four-pool.py at 26,754,500. stETH: idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s116 (10th confirmation of M-396), X_obs 2,274,955,880,340,597,205 == ceil(idle/(1-fee)) residual 0 (7th pin of S94/M-339), next fails BALANCE_EXCEEDED, mw 31,422,562,980,882,542,776, f* 92.827246% vs live 0.927177% => 91.900069 pp. USDC: idle 11,269,727,707 (bit-identical to s114), mw-payable, X_obs = mw = 90,595,834,095, residual +79,220,638,138 => the edge dated 26,754,245 has held >=255 blocks (extends S142's >=162 reading by 93 blocks; no new edge so no new bisect, rule 147). USDT: mw-payable 17,204,657,919 (-66.2/blk continuous => drift, rule 139). weETH 0/0/0. NAV==mw on all four. Instrument note: the '# TABLE' summary row mis-renders (X_obs concatenated with residual) and must not be cited.",
+  "kind": "OBSERVED"
+ },
+ "M-516_fee_does_not_track_the_wall": {
+  "artifact": "findings/S144-FEE-DOES-NOT-TRACK-THE-WALL.md + findings/snapshots/s117-20270101T0304Z/fee-wall-correlation.txt",
+  "at": "2027-01-01T03:1xZ",
+  "claim": "New instrument findings/harness/fee-wall-correlation.py reads one row per withdraw-fee move (32/32 of the S142/M-509 series) at that move's block: fee witness + per-lane idle/mw/model/f*. Calibrated first: at 26,754,500 it reproduces s116/M-515 to the wei (fee 9271774321361920, stETH idle 2253863002827023955, mw 31422562980882542776, model 2274955880340597205), and the fee read at the block equals the event value_after on 32/32 rows. stETH lane over the 32 rows: idle 11 distinct values in [2,225,970,955,420,390,693, 2,253,863,002,827,023,955] (1.253% band, changed on 10/31 pairs), mw 32 distinct values rising 31,387,420,033,676,987,919 -> 31,429,162,258,216,377,972, f* 92.8272..92.8322%. Spearman + 20,000-shuffle permutation p, with a partial correlation controlling for block: fee~mw raw +0.4619 (p=0.0081) COLLAPSES to -0.0760 (p=0.6851); fee~f* +0.4971 (p=0.0043) -> +0.4117 (p=0.0221); fee~idle -0.3326 (p=0.0624) -> -0.4902 (p=0.0056); fee~block +0.5011 (p=0.0036). USDC: nothing survives the control (idle +0.16 p=0.39, mw +0.13 p=0.50, f* +0.04 p=0.85). Fee moved 19 up / 12 down over 31 transitions. f* is built from mw and idle, so the surviving signal is idle, not mw.",
+  "kind": "OBSERVED"
+ },
+ "M-517_fee_band_is_0.0255pct_of_the_wall": {
+  "artifact": "findings/snapshots/s117-20270101T0304Z/fee-wall-correlation.txt (# MAGNITUDE)",
+  "at": "2027-01-01T03:1xZ",
+  "claim": "MAGNITUDE (decisive, no statistics needed): sweeping the withdraw fee across its ENTIRE observed band [8,199,703,081,869,070 (0.819970%), 11,431,726,081,318,150 (1.143173%)] raises the treasury's withdrawable X = ceil(idle/(1-fee)) by at most 7,429,696,138,538,532 wei (0.007430 stETH) at the row's own idle, against a wall mw-model of 29,149,235,760,178,243,116 wei (29.149 stETH) => the whole band is 0.0255% of the wall. USDC: 37,148,848 wei vs 79,193,298,154 wei = 0.0469%. And d* = f*-fee over the 32 rows is +91.735787..+92.012129 pp on stETH (32/32) and +86.417377..+86.740693 pp on USDC => the live fee never came within 91.7 pp of the crossing; the binding term was idle, never the fee. INFERRED: 'the operator moves the fee to relieve the lane's wall' is FALSIFIED as a functional claim in both directions.",
+  "kind": "OBSERVED+INFERRED"
+ },
+ "M-518_m513_sign_confirmed_across_a_tick": {
+  "artifact": "findings/snapshots/s117-20270101T0304Z/per-lane.txt",
+  "at": "2027-01-01T03:1xZ",
+  "claim": "Explicit pins mw(26,754,500)=31,422,562,980,882,542,776 (s116) -> mw(26,754,637)=31,422,558,066,566,564,041: observed dMW = -4,914,315,978,735 wei over 137 slots = 1,644 s; M-513's signed model -2,989,243,297 wei/s x 1,644 s predicts -4,914,315,980,268; residual +1,533 wei (3e-11 of the span); implied skipped slots 137.0000 => 0 missed slots in this window. First independent confirmation of M-513's NEGATIVE sign across a tick boundary: the treasury's maxWithdraw FALLS.",
+  "kind": "OBSERVED"
+ },
+ "M-519_s117_watch_param_census_lanes": {
+  "artifact": "findings/snapshots/watch-s117-20270101T0304Z/ + findings/snapshots/s117-20270101T0304Z/{param,fee-event-series,authority,per-lane}.txt",
+  "at": "2027-01-01T03:1xZ",
+  "claim": "standing-watch.sh s117 at printed pin 0x1983e3a=26,754,618: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; both legacy surplus invariants byte-identical to s65..s116 (708.639481 / 898.585890); float 0.025633425915716737 bit-identical (no rebase since 26,750,230); coverage 1.035283x / 1.000000x / 1.007650x / 1.052680x. param-watch at 0x1983e38=26,754,616 drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 = 8th identical head read. fee-event-series: 0 events over [26,754,409, 26,754,624] = 216 blocks => fee held >=1,809 blocks since 26,752,987 (a COUNT, rule 146). AUTHORITY PROBE (due s117) at 26,754,627: manager not a proxy (8872 B, EIP-1967 slots empty), authority()=0xa3281cd6..7238 (18539 B), updateWithdrawFee role 902 grantDelay 0 adminRole 100 targetAdminDelay 0 target not closed, updateRequestFee role 901; role 902 membership = 0x6d3b..e6e6 ONLY (1) and 7/7 others 0 => UNCHANGED vs s115 => no crawler (rule 84); canCall and simulated eth_call agree 8/8, denial 0x068ca9d8 AccessManagedUnauthorized(caller). UNKNOWN recorded: no candidate holds role 100 (the admin role of 902) - governance-depth bound the operator owns, not attacker-reachable. Per-lane at 26,754,637: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s117 (11th, M-396), X_obs 2,274,955,880,340,597,205 == model residual 0 (8th pin of S94/M-339), mw 31,422,558,066,566,564,041, f* 92.827245% = 91.900068 pp below live, next fails BALANCE_EXCEEDED; USDC mw-payable X_obs=mw=90,595,915,091 residual +79,220,719,134 (edge 26,754,245 held >=392 blocks); USDT 17,204,648,948 (-65.5/blk continuous => drift, rule 139); weETH 0/0/0; NAV==mw on all four.",
+  "kind": "OBSERVED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -5076,7 +5136,26 @@
   "tx_sent": false,
   "verdict": "NOT PAYABLE; S28 stands"
  },
- "updated": "tick s115 2027-01-01T02:5xZ. s115 = ALARM SET GREEN, AND A RECORD CORRECTION THAT GOES THREE WAYS (S142/M-507..M-510b): the two selectors S141 read as 'propose -> apply' are updateRequestFee/updateWithdrawFee (two independent setters, no proposal mechanism in the ABI) with the operator keeping both fees in lockstep at the same value, nonce gap exactly 1 in 32/32 pairs; the fee moved 32 times inside S141's own stated window (not 11), chunk-invariant at 1500/3000/6000 and confirmed 6/6 by a receipt lens; both setters are single-key gated to 0x6d3b..e6e6 (canCall and simulated eth_call agree on 32/32 cells, revert = AccessManagedUnauthorized(caller)) with an exact admissible range [0, 1e18]; requestShares is the only permissionless entry of the eight probed. NOT PAYABLE; S28 stands.",
+ "tick_s117": {
+  "at": "2027-01-01T03:04Z",
+  "finding": "findings/S144-FEE-DOES-NOT-TRACK-THE-WALL.md",
+  "head_at_start": 26754615,
+  "head_at_start_hex": "0x1983e37",
+  "mode": "post_window_readonly",
+  "new_instrument": "findings/harness/fee-wall-correlation.py",
+  "not_measured": [
+   "second clock census (wall-clock leg stands)",
+   "full-history fee series [26,400,000, 26,600,000] (bounded run, UNMEASURED)",
+   "stETH re-bisect (no fee move, idle bit-identical, rule 90)",
+   "USDC bisect (no new edge, rule 147)",
+   "preregs (rule 98)",
+   "role-100 holder (outside the candidate set)"
+  ],
+  "raw": "findings/snapshots/s117-20270101T0304Z/ + findings/snapshots/watch-s117-20270101T0304Z/",
+  "tx_sent": false,
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "updated": "tick s117 2027-01-01T03:1xZ. s117 = ALARM SET GREEN, THE CORRELATION TEST RUN AND THE WALL STORY FALSIFIED BY MAGNITUDE (S144/M-516..M-519), authority probe due and unchanged, per-lane row extends every baseline. The 32 fee-move rows were read at their own blocks with a calibrated reader (reproduces s116/M-515 to the wei; fee witness 32/32). fee~mw collapses under a block control (-0.0760, p=0.69) while fee~idle survives (-0.4902, p=0.0056) - but the fee's ENTIRE band moves the treasury's exit by 7,429,696,138,538,532 wei = 0.0255% of the 29.149 stETH wall, and at 32/32 moves the live fee sat +91.74..+92.01 pp below f*. 'Relieve the wall' is FALSIFIED as a functional claim. M-513's negative accrual confirmed across a tick to +1,533 wei over 137 slots (0 missed). NOT PAYABLE; S28 stands.",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -5183,41 +5262,5 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
- },
- "M-511_s116_watch_green": {
-  "artifact": "findings/S143-STETH-AM-ACCRUAL-IS-NEGATIVE.md",
-  "at": "2027-01-01T02:41:00Z",
-  "claim": "standing-watch.sh s116 at printed pin 0x1983dc8 = 26,754,504: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24 paused / 52 not-paused of 76, WIRING GREEN; both legacy surplus invariants byte-identical to s65..s115 (USDC 708.639481 / USDT 898.585890); coverage identical on all four lanes (stETH 1.035283x, weETH 1.000000x, USDC 1.007650x, USDT 1.052680x); float 0.025633425915716737 bit-identical to s113/s114/s115 (no rebase since 26,750,230).",
-  "kind": "OBSERVED"
- },
- "M-511b_watch_pin_attribution": {
-  "artifact": "findings/snapshots/s116-20270101T0242Z/watch-pin-attribution.txt",
-  "at": "2027-01-01T02:41:00Z",
-  "claim": "RULE 152: standing-watch.sh resolves `latest` in each of five sequential sub-probes and prints the LAST one's block in the `WATCH 0x...` line, while the [B] drift columns come from the FIRST. Measured as exactly 2 blocks apart in BOTH ticks by matching values to explicit pins: s116 watch AM 31.422562909140703671 == mw(26,754,502) while the printed pin was 26,754,504; s114 watch AM 31.422569975711855575 == mw(26,754,307) while the printed pin was 26,754,309. Absolute columns are not cross-tick comparable without an explicit pinned re-read: differencing them mixed pins and gave an apparent -6,994,829,312,799 wei over '195 blocks' where the pinned series gives -7,066,571,151,904 wei over 197 slots.",
-  "kind": "OBSERVED"
- },
- "M-512_s116_param": {
-  "artifact": "findings/snapshots/s116-20270101T0242Z/param.txt",
-  "at": "2027-01-01T02:41:00Z",
-  "claim": "param-watch.py at 0x1983dc6 = 26,754,502: drift=0 new=0 over 75 keys; withdrawManager.getWithdrawFee = 9,271,774,321,361,920 = 7th identical head read (S142 read the same value 94 blocks earlier). Correct at its two endpoints and blind to intermediate moves by construction (rule 146).",
-  "kind": "OBSERVED"
- },
- "M-513_steth_am_accrual_is_negative": {
-  "artifact": "findings/snapshots/s116-20270101T0242Z/steth-am-leg-shape.txt + sign-check-s140-window.txt",
-  "at": "2027-01-01T02:41:00Z",
-  "claim": "RECORD CORRECTION (rule 151). The stETH AM vault 0xb8a45110's totalAssets DECLINES at 191,045,270,250 wei/s and treasury maxWithdraw at 2,989,243,297 wei/s (= 35,870,919,553 wei/block at 12 s), not the positive accrual S140/M-502 recorded. Seven pins 26,754,309..26,754,500 give dTA/dt = -191,045,270,250 at every interval with totalSupply and shares(treasury) bit-identical (pure TA move), dMW == dCV at every pin. Decisive re-read of S140's OWN window [26,754,106, 26,754,199]: observed dTA = -215,499,064,841,962; negative model -215,499,064,842,000 residual +38 wei; positive model residual -430,998,129,683,962 (2x the span). M-502's MISSED-SLOT diagnosis at 26,754,121 STANDS (dt=24 s, dTA = -4,585,086,485,999 = 2 x -2,292,543,242,999.5; sign-independent). Consequence: the stETH lane's mw - X_obs gap widens by the NAV fall (M-410's 'mw FALLS' was the correct reading) and the router ipToken rate fell 1.163854255299669786 -> 1.163853984548365082 (~-0.31 %/yr), so coverage stays 1.035283x while both legs fall.",
-  "kind": "OBSERVED+INFERRED"
- },
- "M-514_fee_census_zero_events": {
-  "artifact": "findings/snapshots/s116-20270101T0242Z/fee-census-delta.txt + fee-census-calibration.txt",
-  "at": "2027-01-01T02:41:00Z",
-  "claim": "New committed instrument findings/harness/fee-move-census.py (rule 146: chunked topic-filtered eth_getLogs on the in-scope WithdrawManager over BOTH fee-update topics 0x07695b29.. / 0x9a1f74ae.., wording corrected after S142/M-508 to request/withdraw events with an UNPAIRED flag). Delta window [26,754,323, 26,754,580] = 258 blocks: 0 events, unpaired 0 => the withdraw fee has held >=1,593 blocks since 26,752,987, quoted as a COUNT. Calibrated first over [26,748,000, 26,754,323]: reproduces S141's rows 7-11 from the events to the wei (5 withdraw-fee values, first 26,748,818, last 26,752,987, min 8,678,091,405,638,130 = 0.867809%, max 11,349,796,244,354,000 = 1.134980%, current 9,271,774,321,361,920). Note: mevblocker answers 403 to urllib's default user-agent.",
-  "kind": "OBSERVED"
- },
- "M-515_s116_per_lane": {
-  "artifact": "findings/snapshots/s116-20270101T0242Z/per-lane.txt",
-  "at": "2027-01-01T02:41:00Z",
-  "claim": "fee-edge-four-pool.py at 26,754,500. stETH: idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s116 (10th confirmation of M-396), X_obs 2,274,955,880,340,597,205 == ceil(idle/(1-fee)) residual 0 (7th pin of S94/M-339), next fails BALANCE_EXCEEDED, mw 31,422,562,980,882,542,776, f* 92.827246% vs live 0.927177% => 91.900069 pp. USDC: idle 11,269,727,707 (bit-identical to s114), mw-payable, X_obs = mw = 90,595,834,095, residual +79,220,638,138 => the edge dated 26,754,245 has held >=255 blocks (extends S142's >=162 reading by 93 blocks; no new edge so no new bisect, rule 147). USDT: mw-payable 17,204,657,919 (-66.2/blk continuous => drift, rule 139). weETH 0/0/0. NAV==mw on all four. Instrument note: the '# TABLE' summary row mis-renders (X_obs concatenated with residual) and must not be cited.",
-  "kind": "OBSERVED"
  }
 }
