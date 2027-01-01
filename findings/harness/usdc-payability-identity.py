@@ -34,6 +34,7 @@ USDC = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
 MORPHO = "0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb"
 MARKET_A = "0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49"
 MARKET_B = "0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64"
+MARKET_C = "0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc"  # s124: third venue, from the 26,755,287 receipt
 
 
 def payable(amount, block):
@@ -58,6 +59,7 @@ def probe(block):
     mw = as_int(call(VAULT, sel("maxWithdraw(address)") + addr_word(TREASURY), block))
     pa, sa = pos_assets(MARKET_A, block)
     pb, sb = pos_assets(MARKET_B, block)
+    pc, sc = pos_assets(MARKET_C, block)
     if not payable(mw, block):
         lo, hi = 0, mw                     # lo payable (0), hi reverts
         while hi - lo > 1:
@@ -69,10 +71,10 @@ def probe(block):
         mx = lo
     else:
         mx = mw
-    print(f"{block} idle={idle:,} mw={mw:,} posA={pa:,} posB={pb:,} sharesA={sa:,} sharesB={sb:,}")
+    print(f"{block} idle={idle:,} mw={mw:,} posA={pa:,} posB={pb:,} posC={pc:,} sharesA={sa:,} sharesB={sb:,} sharesC={sc:,}")
     print(f"    max_payable={mx:,} max_payable-idle={mx - idle:+,} "
           f"max_payable-(idle+posA)={mx - idle - pa:+,} max_payable-(idle+posA+posB)={mx - idle - pa - pb:+,} "
-          f"mw-max_payable={mw - mx:+,}")
+          f"max_payable-(idle+posA+posB+posC)={mx - idle - pa - pb - pc:+,} mw-max_payable={mw - mx:+,}")
 
 
 def main():

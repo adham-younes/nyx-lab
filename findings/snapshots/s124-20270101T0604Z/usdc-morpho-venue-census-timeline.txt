@@ -1,0 +1,57 @@
+# usdc-morpho-venue-census vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 window=[26740000,26755502] log_rpc=https://rpc.mevblocker.io chunk=3000
+Supply: 23 events with onBehalf=vault over [26740000,26755502]
+Withdraw: 26 events with onBehalf=vault over [26740000,26755502]
+TIMELINE (venue events, ascending):
+  26740048 B Supply   92,365,621,045
+  26740048 A Withdraw 30,788,584,821
+  26740048 C Withdraw 61,577,173,065
+  26742181 A Supply   123,158,938,865
+  26742181 C Supply   30,789,733,850
+  26742181 B Withdraw 153,948,692,265
+  26742628 B Supply   153,949,528,516
+  26742628 A Withdraw 123,159,893,330
+  26742628 C Withdraw 30,789,973,487
+  26743080 C Supply   153,951,203,206
+  26743080 A Withdraw 4,544
+  26743080 B Withdraw 153,951,251,826
+  26743277 B Supply   153,952,007,918
+  26743277 C Withdraw 153,952,104,072
+  26743476 C Supply   153,952,666,331
+  26743476 B Withdraw 153,952,712,608
+  26744568 A Supply   153,956,257,090
+  26744568 B Withdraw 9,905
+  26744568 C Withdraw 153,956,242,487
+  26748387 B Supply   138,567,765,555
+  26748387 C Supply   15,396,416,121
+  26748387 A Withdraw 153,964,232,653
+  26750123 A Supply   107,776,819,602
+  26750123 C Supply   30,793,336,173
+  26750123 B Withdraw 138,570,563,400
+  26750618 B Supply   153,967,651,575
+  26750618 A Withdraw 107,777,472,587
+  26750618 C Withdraw 46,190,346,022
+  26751166 A Supply   123,175,731,701
+  26751166 C Supply   30,793,932,691
+  26751166 B Withdraw 153,969,697,219
+  26752108 C Supply   123,177,661,963
+  26752108 A Withdraw 123,177,739,596
+  26752108 B Withdraw 5,410
+  26752206 B Supply   153,972,497,755
+  26752206 A Withdraw 2,038
+  26752206 C Withdraw 153,972,644,856
+  26753171 A Supply   153,975,326,721
+  26753171 B Withdraw 153,977,154,672
+  26753171 C Withdraw 5,527
+  26753251 B Supply   153,975,474,783
+  26753251 A Withdraw 153,975,496,317
+  26754245 A Supply   92,387,065,653
+  26754245 B Withdraw 92,387,373,530
+  26754742 B Supply   92,387,816,925
+  26754742 A Withdraw 92,387,880,813
+  26755287 A Supply   123,184,684,805
+  26755287 C Supply   30,796,171,516
+  26755287 B Withdraw 153,980,903,758
+DISTINCT market ids: 3
+  0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49 supply=7 withdraw=9 first_supply=26742181 last_withdraw=26754742 sum_supply_assets=877,614,824,437 sum_withdraw_assets=785,231,306,699
+  0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64 supply=8 withdraw=10 first_supply=26740048 last_withdraw=26755287 sum_supply_assets=1,093,138,364,072 sum_withdraw_assets=1,154,738,364,593
+  0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc supply=8 withdraw=7 first_supply=26742181 last_withdraw=26753171 sum_supply_assets=569,651,121,851 sum_withdraw_assets=600,438,489,516

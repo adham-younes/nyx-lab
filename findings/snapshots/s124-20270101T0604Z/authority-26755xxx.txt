@@ -1,0 +1,25 @@
+      CONTROL EOA 0x…DeaDBeef                    -> [0, 0]
+      zero address                               -> [0, 0]
+F. role 902 admin role = 100; parameters and membership:
+   getRoleGrantDelay(uint64)   (role=100) -> uint=0
+   getRoleAdmin(uint64)        (role=100) -> uint=1
+   getRoleGuardian(uint64)     (role=100) -> uint=2
+   hasRole(100, setter EOA 0x6d3b…e6e6 (S98 tx sender)) -> [0, 0]
+   hasRole(100, manager EOA 0xb7be…3459 (S107)    ) -> [0, 0]
+   hasRole(100, router                            ) -> [0, 0]
+   hasRole(100, poolsTreasury 0x558c…b7e0         ) -> [0, 0]
+   hasRole(100, stETH AmmTreasury 0x6339…eE4E     ) -> [0, 0]
+   hasRole(100, stETH AM vault 0xB8a4…715E        ) -> [0, 0]
+   hasRole(100, CONTROL EOA 0x…DeaDBeef           ) -> [0, 0]
+   hasRole(100, zero address                      ) -> [0, 0]
+G. PUSH4 constants in code: 28; asking getTargetFunctionRole for each:
+   0x103cd6c8 role=901 grantDelay=0 adminRole=100
+   0x2eb6be66 role=100 grantDelay=0 adminRole=1
+   0x5aa42e1c role=3 grantDelay=0 adminRole=0
+   0x87ef0b87 role=5 grantDelay=0 adminRole=5
+   0x99fd908c role=100 grantDelay=0 adminRole=1
+   0xd8b3b0b4 role=3 grantDelay=0 adminRole=0
+   0xdaf635de role=902 grantDelay=0 adminRole=100
+   0xdb99bddd role=5 grantDelay=0 adminRole=5
+   0xdf7843ae role=200 grantDelay=0 adminRole=100
+   role-gated selectors: 9 of 28 PUSH4 constants (unmatched constants answer role 0)

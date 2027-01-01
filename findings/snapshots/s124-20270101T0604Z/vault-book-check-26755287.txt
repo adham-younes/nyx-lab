@@ -1,0 +1,9 @@
+# vault book check at 26,755,287 and 26,755,286
+getTotalAssetsInAllMarkets() ERR eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425ea42'}
+getGrossTotalAssets() ERR eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x1425ea42'}
+totalAssets() 26755286 = 167,632,295,401
+totalAssets() 26755287 = 167,632,398,817
+getUnrealizedManagementFee() 26755286 = 1,219,616
+getUnrealizedManagementFee() 26755287 = 1,220,255
+totalAssetsInMarket(14) 26755286 = 153,980,803,036
+totalAssetsInMarket(14) 26755287 = 153,980,859,654

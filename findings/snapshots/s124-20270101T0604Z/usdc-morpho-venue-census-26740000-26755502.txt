@@ -1,0 +1,7 @@
+# usdc-morpho-venue-census vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 window=[26740000,26755502] log_rpc=https://rpc.mevblocker.io chunk=3000
+Supply: 23 events with onBehalf=vault over [26740000,26755502]
+Withdraw: 26 events with onBehalf=vault over [26740000,26755502]
+DISTINCT market ids: 3
+  0x3a85e619751152991742810df6ec69ce473daef99e28a64ab2340d7b7ccfee49 supply=7 withdraw=9 first_supply=26742181 last_withdraw=26754742 sum_supply_assets=877,614,824,437 sum_withdraw_assets=785,231,306,699
+  0x64d65c9a2d91c36d56fbc42d69e979335320169b3df63bf92789e2c8883fcc64 supply=8 withdraw=10 first_supply=26740048 last_withdraw=26755287 sum_supply_assets=1,093,138,364,072 sum_withdraw_assets=1,154,738,364,593
+  0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc supply=8 withdraw=7 first_supply=26742181 last_withdraw=26753171 sum_supply_assets=569,651,121,851 sum_withdraw_assets=600,438,489,516
