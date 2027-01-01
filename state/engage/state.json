@@ -4966,7 +4966,33 @@
   "verdict": "NOT PAYABLE; S28 stands; freeze class CLOSED (S32+S113+S123+S124)",
   "watch": "WATCH 0x1983bdd (=26,754,013): impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; six sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s110; coverage identical to s110 on all four lanes"
  },
- "updated": "2027-01-01T00:5xZ",
+ "tick_s112": {
+  "at": "2027-01-01T01:22Z",
+  "finding": "findings/S139-ALARM-SET-S112-AND-THE-SURPLUS-RESIDUAL-CLOSED.md",
+  "head_at_start": 26754105,
+  "head_at_start_hex": "0x1983c39",
+  "item_g_closed": "OBSERVED: at ONE pin, float+mw-LP == 1,071,770,259,375,914,196 == the M-438 bucket sum EXACTLY with identity residual 0 at four consecutive pins 26,754,102..105; buckets are the M-438 values (pubFee 360,000,000,000,000,000, treasuryBucket 711,770,259,375,914,196, collatPF/collatRF/liqDeposits 0). Derived LP floor(rate*supply/1e18) is -6 wei below true getLiquidityPoolBalance() at 26,754,104 so a derived surplus reads buckets +6 (WRONG SIGN to explain a deficit). => the s108 -9 / s110 -10 wei was a cross-pin/derived-column artefact (rule 141), NOT a bucket change and NOT rounding; the specific arithmetic path of the -10 is NOT claimed.",
+  "mode": "post_window_readonly",
+  "mw_shape_steth": "6 pins 26754099..26754104: constant d_totalAssets -2,292,543,243,000/blk (one -2,292,543,242,999), d_maxWithdraw -35,870,919,553/blk (one ...552), totalSupply and shares(treasury) bit-identical => DRIFT, no step, same rate as s111. floor(TA*shares/supply) reproduces mw with residual 0 at ALL SIX pins => the series is the vault's own share math (rule 143). Cross-pin vs s111 (26,754,010, mw 31,422,580,665,245,882,314) over 94 blocks: fall 3,371,866,437,964 vs 94 x 35,870,919,553 = 3,371,866,437,982 => residual -18 wei = accumulated floor.",
+  "mw_shape_usdt": "6 pins 26754099..26754104: constant d_totalAssets -279/-280/blk, d_maxWithdraw -65/-66 alternating, totalSupply and shares(treasury) bit-identical => DRIFT, no step (rule 139 satisfied); s111->s112 -6,155/94 = -65.48/blk continuous with s110->s111 -6,875/104 = -66.11/blk; share-math model exact at 5/6 pins, -1 at 26,754,101 (model slack, not an event).",
+  "not_measured": [
+   "authority probe (DUE s113)",
+   "second clock census (wall-clock leg stands)",
+   "fee re-bisect (fee unchanged, rule 90)"
+  ],
+  "param": "drift=0 new=0 over 75 keys at 0x1983c3c against the s110 baseline (26,753,900); fee 9271774321361920 = third identical read, unchanged since 26,749,414 => no re-bisect (rule 90)",
+  "per_lane_26754104": {
+   "USDC": "WALL-CLOSED X_obs 11,269,424,081 residual -105,461,118 bit-identical to s109..s111, no flip back => rule 135 not triggered (idle 11,269,419,830, mw 90,595,360,376)",
+   "USDT": "mw-payable X_obs=mw=17,204,684,045 (s111 17,204,690,200; -6,155 over 94 blk)",
+   "nav": "NAV==mw on all four",
+   "stETH": "liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 next BALANCE_EXCEEDED (idle 2,253,863,002,827,023,955 and X_obs BIT-IDENTICAL to s109/s110/s111 = 6th confirmation of M-396; mw 31,422,577,293,379,444,350; X_obs-idle 21,092,877,513,573,250; f* 92.827250% live 0.927177% => 91.900073 pp)",
+   "weETH": "0/0/0"
+  },
+  "tx_sent": false,
+  "verdict": "NOT PAYABLE; S28 stands; nothing open",
+  "watch": "WATCH 0x1983c3b (=26,754,107): impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s111; coverage identical to s110/s111 on all four lanes. Rule 141 second instance: coverage AM term read at 26,754,105 while WATCH pinned 26,754,107 (offset 2 x 35,870,919,553 = 71,741,839,106 wei)."
+ },
+ "updated": "2027-01-01T01:2xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
