@@ -1,0 +1,5 @@
+   weETH.maxLiquidityPoolBalance                            4294967295000000000000000000
+   weETH.redeemFeeRate                                      5000000000000000
+   withdrawManager.admin                                    none
+   withdrawManager.getWithdrawFee                           9271774321361920
+PARAM 0x1983e8b | keys=75 drift=0 new=0

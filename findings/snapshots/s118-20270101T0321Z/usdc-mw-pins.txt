@@ -1,0 +1,6 @@
+# steth-mw-drift-slots PINS mode am=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9 rpc=https://eth.drpc.org pins=[26754637, 26754653, 26754668, 26754684, 26754699]
+PIN 26754637 mw=90595915091 shares=8038834755073 ts=1798772939 vault_supply=14874405419019 totalAssets=167631306208
+PIN 26754653 mw=90595973342 shares=8038834755073 ts=1798773131 vault_supply=14874406582305 totalAssets=167631427101 | d_mw=58251 d_blocks=16 d_ts=192 per_block=3640.7 per_s=303.4 | d_supply=1163286 d_totalAssets=120893
+PIN 26754668 mw=90595967827 shares=8038834755073 ts=1798773323 vault_supply=14874406582305 totalAssets=167631416895 | d_mw=-5515 d_blocks=15 d_ts=192 per_block=-367.7 per_s=-28.7 | d_supply=0 d_totalAssets=-10206
+PIN 26754684 mw=90595962311 shares=8038834755073 ts=1798773515 vault_supply=14874406582305 totalAssets=167631406689 | d_mw=-5516 d_blocks=16 d_ts=192 per_block=-344.8 per_s=-28.7 | d_supply=0 d_totalAssets=-10206
+PIN 26754699 mw=90596006838 shares=8038834755073 ts=1798773695 vault_supply=14874407488887 totalAssets=167631499295 | d_mw=44527 d_blocks=15 d_ts=180 per_block=2968.5 per_s=247.4 | d_supply=906582 d_totalAssets=92606

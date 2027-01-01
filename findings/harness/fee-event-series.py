@@ -48,7 +48,7 @@ SEL_WFEE = sel("getWithdrawFee()")
 SEL_RFEE = sel("getRequestFee()")
 
 
-def rpc(url, method, params, tries=3):
+def rpc(url, method, params, tries=5):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     last = None
     for i in range(tries):
@@ -62,7 +62,7 @@ def rpc(url, method, params, tries=3):
             return j["result"]
         except Exception as e:  # noqa: BLE001
             last = e
-            time.sleep(1 + i)
+            time.sleep(2 + 4 * i)      # 429 on the value witness is retried, not fatal
     raise RuntimeError(f"{method} failed on {url}: {last}")
 
 
@@ -124,6 +124,13 @@ def main():
         print(f"UNMEASURED: eth_getLogs failed: {e}")
         return 1
 
+    # the count witness is dumped before the value witness runs, so a 429 on eth_call
+    # can never destroy the event list (s118: it did exactly that).
+    print(f"# RAW_LOGS {len(evs)} events over [{lo}, {hi}]")
+    for ev in sorted(evs, key=lambda e: (int(e["blockNumber"], 16), int(e["logIndex"], 16))):
+        print(f"  RAW {int(ev['blockNumber'], 16)} topic0={ev['topics'][0]} "
+              f"tx={ev['transactionHash']} words={len(ev['data'][2:]) // 64}")
+
     rows = []
     for ev in sorted(evs, key=lambda e: (int(e["blockNumber"], 16), int(e["logIndex"], 16))):
         is_req = ev["topics"][0].lower().endswith(PROPOSE[2:])
@@ -137,7 +144,10 @@ def main():
                 sender, nonce = tx.get("from"), int(tx["nonce"], 16)
         except Exception:  # noqa: BLE001
             pass
-        fee = fee_at(blk, "request" if is_req else "withdraw")
+        try:
+            fee = fee_at(blk, "request" if is_req else "withdraw")
+        except Exception:  # noqa: BLE001
+            fee = None                 # value witness unavailable; the event itself still counts
         rows.append((blk, kind, txh, sender, nonce, fee, ev["data"]))
 
     for blk, kind, txh, sender, nonce, fee, data in rows:

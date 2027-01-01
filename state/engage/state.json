@@ -512,6 +512,36 @@
   "claim": "standing-watch.sh s117 at printed pin 0x1983e3a=26,754,618: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; both legacy surplus invariants byte-identical to s65..s116 (708.639481 / 898.585890); float 0.025633425915716737 bit-identical (no rebase since 26,750,230); coverage 1.035283x / 1.000000x / 1.007650x / 1.052680x. param-watch at 0x1983e38=26,754,616 drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 = 8th identical head read. fee-event-series: 0 events over [26,754,409, 26,754,624] = 216 blocks => fee held >=1,809 blocks since 26,752,987 (a COUNT, rule 146). AUTHORITY PROBE (due s117) at 26,754,627: manager not a proxy (8872 B, EIP-1967 slots empty), authority()=0xa3281cd6..7238 (18539 B), updateWithdrawFee role 902 grantDelay 0 adminRole 100 targetAdminDelay 0 target not closed, updateRequestFee role 901; role 902 membership = 0x6d3b..e6e6 ONLY (1) and 7/7 others 0 => UNCHANGED vs s115 => no crawler (rule 84); canCall and simulated eth_call agree 8/8, denial 0x068ca9d8 AccessManagedUnauthorized(caller). UNKNOWN recorded: no candidate holds role 100 (the admin role of 902) - governance-depth bound the operator owns, not attacker-reachable. Per-lane at 26,754,637: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s117 (11th, M-396), X_obs 2,274,955,880,340,597,205 == model residual 0 (8th pin of S94/M-339), mw 31,422,558,066,566,564,041, f* 92.827245% = 91.900068 pp below live, next fails BALANCE_EXCEEDED; USDC mw-payable X_obs=mw=90,595,915,091 residual +79,220,719,134 (edge 26,754,245 held >=392 blocks); USDT 17,204,648,948 (-65.5/blk continuous => drift, rule 139); weETH 0/0/0; NAV==mw on all four.",
   "kind": "OBSERVED"
  },
+ "M-520_wallclock_drift_decomposition": {
+  "artifact": "findings/S145-WALLCLOCK-DRIFT-AND-USDC-OSCILLATION.md",
+  "at": "2027-01-01T03:5xZ",
+  "claim": "OBSERVED: new harness findings/harness/steth-mw-drift-slots.py reads the timestamp of EVERY block in the span, so a missed slot and a rate change are no longer confounded. Spans [26,754,637,26,754,699] (62 slots) and [26,754,500,26,754,699] (199 slots): elapsed 756 s / 2,400 s, observed d(mw) -2,259,867,931,828 / -7,174,183,910,563, predicted at M-513's -2,989,243,297 wei/s -2,259,867,932,532 / -7,174,183,912,800, residual +704 / +2,237 wei (3.1e-10 of the span), implied slots 63.0000 / 200.0000 => exactly ONE skipped slot in both, witnessed directly by block 26,754,667 dt=24 s (GAPS n=1 in both spans), shares(treasury) bit-identical 2,844,611,436,591,447,879,984 at all four pins => pure rate move. Residual scales +11.2 wei per elapsed slot in BOTH spans => the calibrated rate is high by 0.93 wei/s (true -2,989,243,296.07 wei/s). Calibration: mw(26,754,500) and mw(26,754,637) reproduce s116/M-515 and s117 to the wei before use.",
+  "harness": "findings/harness/steth-mw-drift-slots.py",
+  "kind": "OBSERVED+INFERRED",
+  "pin": 26754699
+ },
+ "M-521_usdc_mw_is_oscillation_not_accrual": {
+  "artifact": "findings/S145-WALLCLOCK-DRIFT-AND-USDC-OSCILLATION.md",
+  "at": "2027-01-01T03:5xZ",
+  "claim": "OBSERVED: 5 pins 26,754,637/653/668/684/699 on the USDC AM (0x43Ee..7cA2, treasury 0x1370..7Dc9): treasury shares CONSTANT 8,038,834,755,073 (passive holder) and mw == floor(shares*totalAssets/totalSupply) with residual 0 at all 5 pins => mw is exactly the ERC4626 share price (extends M-440 from the stETH AM to the USDC AM). The two-point reading 'USDC mw rose +91,747' is an OSCILLATION: +58,251 / -5,515 / -5,516 / +44,527. In the 2 intervals with totalSupply constant the rate falls -686,145,019/-686,145,020 per 1e18 per 192 s (totalAssets -10,206/interval = -53.2 wei/s) => the USDC AM leg's own accrual is NEGATIVE, same sign as stETH (M-513). The 2 up-legs coincide with third-party share mints (+1,163,286 / +906,582 shares) and move the treasury's value by +6.43e-7 relative (0.058251 USDC). Why a third-party mint raises existing holders' rate is UNKNOWN (stale totalAssets vs a mint fee credited to holders); not attributed.",
+  "harness": "findings/harness/steth-mw-drift-slots.py (PINS mode)",
+  "kind": "OBSERVED+INFERRED",
+  "pin": 26754699
+ },
+ "M-522_fee_full_history_26400k_26600k": {
+  "artifact": "findings/S145-WALLCLOCK-DRIFT-AND-USDC-OSCILLATION.md",
+  "at": "2027-01-01T03:5xZ",
+  "claim": "OBSERVED: the span [26,400,000, 26,600,000] that was UNMEASURED at s115/s117 is now MEASURED: FEE-SERIES withdraw_fee_moves=256 request_fee_moves=256 events=512 (RAW_LOGS 512 before any value witness), 256/256 nonce-paired (n -> n+1) with 256/256 equal values, all from 0x6d3b..e6e6, 0 missing nonces, 0 missing values; 256 distinct withdraw-fee values in 2,510,663,116,723,060 (0.251066%) .. 93,600,238,171,834,750 (9.360024%); 130 up / 125 down; consecutive WD_FEE blocks 285..9,276 apart; earliest move 26,400,105, latest 26,599,842. ROBUSTNESS CHECK on S144/M-517 (rule 160): recomputed at the HISTORICAL MAX fee 9.360024% on this tick's pin, X=2,486,610,321,124,852,655 = 7.9135% of the wall (12.637x short, f* still 9.92x above the historical max) vs 7.2399% (13.812x) at the live fee => the 'fee cannot relieve the wall' magnitude conclusion survives the widest measured band, not only the recent 32-move one. Fee history below 26,400,000 remains UNMEASURED.",
+  "harness": "findings/harness/fee-event-series.py",
+  "kind": "OBSERVED+INFERRED",
+  "pin": 26754739
+ },
+ "M-523_fee_series_instrument_429": {
+  "artifact": "findings/S145-WALLCLOCK-DRIFT-AND-USDC-OSCILLATION.md",
+  "at": "2027-01-01T03:5xZ",
+  "claim": "OBSERVED instrument defect + fix (rule 159): the first run of fee-event-series.py --from 26400000 --to 26600000 fetched the logs but raised on the per-event value witness (drpc HTTP 429 after 3 tries), discarding a paid-for event list and leaving a file with only a header and a traceback => UNMEASURED, silently. Patched: rpc() 5 tries with 2+4i backoff; the count witness (# RAW_LOGS + one RAW line per event) is printed BEFORE the value witness; fee_at() failure is non-fatal (value_after=-). Re-run agrees 512/512 and every value witness resolved.",
+  "kind": "OBSERVED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -5262,5 +5292,12 @@
   "claim": "8/8 EIP-1967 impl SAME; 8/8 impl runtime keccak + byte count identical to the S53 baseline (first cross-pin comparison of the impl-code dimension); 4/4 ipToken keccak SAME as S30; pause matrix 10/10 SAME as S23 (opens=1 paused, closes=0); 8/8 owner same key, admin slot empty, slot1 appointedOwner=0; reentrancy slot unlocked; four-pool drift over 80 blocks negative on 3 pools (stETH -3.1182943789e-6, USDC -0.029990, USDT -0.005694) but LP == AM to the wei and every supply/float unchanged => 0 wei unattributed, zero user flow; stranded balances byte-identical to S61.",
   "kind": "OBSERVED",
   "pin": 26719554
+ },
+ "watch_tick_26754699": {
+  "artifact": "findings/S145-WALLCLOCK-DRIFT-AND-USDC-OSCILLATION.md",
+  "at": "2027-01-01T03:2xZ",
+  "claim": "s118 alarm set green: WATCH 0x1983e8b impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s117; float bit-identical (no rebase since 26,750,230); coverage 1.035283x/1.000000x/1.007650x/1.052680x. PARAM 0x1983e8b drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (9th identical read). FEE-SERIES 0 moves over 75 blocks => fee held >=1,884 blocks since 26,752,987. Per-lane at 26,754,699: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 (12th), X_obs residual 0 (9th), f* 92.827245% = 91.900067 pp below live; USDC mw-payable (26,754,245 edge held >=454 blocks); USDT 17,204,644,823 (-66.5/blk, drift); weETH 0/0/0; NAV==mw on all four.",
+  "kind": "OBSERVED",
+  "pin": 26754699
  }
 }

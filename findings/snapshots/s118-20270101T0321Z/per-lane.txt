@@ -1,0 +1,20 @@
+== USDC am=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 treasury=0x137000352B4ed784e8fa8815d225c713AB2e7Dc9
+   idle=11269727707  mw=90596006838  nav(convertToAssets)=90596006838  NAV==mw
+   model ceil(idle/(1-fee)) = 11375195957
+   X_obs (largest non-reverting withdraw) = 90596006838   residual=79220810881   [mw-payable]
+   implied fee from X_obs = 875604586776632916 (87.560459%)  vs global 9271774321361920 (0.927177%)
+   crossing f* = 875604586775259838 (87.560459%)  distance f*-fee = 866332812453897918 (86.633281 pp)  => at live fee liquidity binds
+
+== USDT am=0xAbAb980f0eCB232D52f422C6B68D25C3d0c18E3e treasury=0x28BC58e600eF718B9E97d294098abecb8c96b687
+   idle=11116675375  mw=17204644823  nav(convertToAssets)=17204644823  NAV==mw
+   model ceil(idle/(1-fee)) = 11220711278
+   X_obs (largest non-reverting withdraw) = 17204644823   residual=5983933545   [mw-payable]
+   implied fee from X_obs = 353856153999837792 (35.385615%)  vs global 9271774321361920 (0.927177%)
+   crossing f* = 353856153962281431 (35.385615%)  distance f*-fee = 344584379640919511 (34.458438 pp)  => at live fee liquidity binds
+
+# TABLE (wei unless noted)
+pool                    idle                    mw                 X_obs  residual       f* pp   live pp
+stETH    2253863002827023955  31422555806698632213   2274955880340597205         0     92.8272    0.9272
+weETH                      0                     0                     0         0           -    0.9272
+USDC             11269727707           90596006838           9059600683879220810881     87.5605    0.9272
+USDT             11116675375           17204644823           172046448235983933545     35.3856    0.9272

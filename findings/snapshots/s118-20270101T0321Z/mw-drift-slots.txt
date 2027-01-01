@@ -1,0 +1,10 @@
+# steth-mw-drift-slots am=0xb8a451107a9f87fde481d4d686247d6e43ed715e treasury=0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E span=[26754637, 26754699] rpc=https://eth.drpc.org rate=-2989243297 wei/s
+PIN lo=26754637 mw=31422558066566564041 shares=2844611436591447877984 ts=1798772939
+PIN hi=26754699 mw=31422555806698632213 shares=2844611436591447877984 ts=1798773695
+WALL elapsed=756s over 62 slots | assumed-by-slot-count=744s | excess=12s
+MW   observed=-2259867931828 predicted=-2259867932532 residual=704 (3.115e-10 of the span)
+IMPLIED_SLOTS 63.0000 vs slot_count 62 => skipped=1.0000
+SHARES step=0 (pure rate move)
+GAPS n=1
+   gap block=26754667 dt=24s
+# VERDICT RATE_CONSTANT_WALLCLOCK_EXPLAINED
