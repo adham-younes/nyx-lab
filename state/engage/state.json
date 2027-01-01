@@ -4992,7 +4992,33 @@
   "verdict": "NOT PAYABLE; S28 stands; nothing open",
   "watch": "WATCH 0x1983c3b (=26,754,107): impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s111; coverage identical to s110/s111 on all four lanes. Rule 141 second instance: coverage AM term read at 26,754,105 while WATCH pinned 26,754,107 (offset 2 x 35,870,919,553 = 71,741,839,106 wei)."
  },
- "updated": "2027-01-01T01:2xZ",
+ "tick_s113": {
+  "M-502_double_step_is_a_missed_slot": "OBSERVED: block 26,754,121 (0x1983c49) carries dTA 4,585,086,485,999 = 2 x 2,292,543,242,999.5 and dMW 71,741,839,106 = 2 x 35,870,919,553; timestamp 1798766723 vs previous 1798766699 => dt=24 s (one skipped slot); 312 txs, ZERO touching the vault, the only stETH Transfer in the block is between two unrelated addresses, 0 wstETH transfers. Over the 93 intervals 26,754,106..26,754,199 there are only 3 distinct (dTA,dt) pairs and exactly one non-12s interval, with dTA/dt = 191,045,270,250 wei/s (3 values within 0.1 wei). Per-second model 191,045,270,250 x 1,128 s = 215,499,064,842,000 vs observed 215,499,064,841,962 => residual -38 wei; the per-block model 93 x 2,292,543,243,000 leaves +2,292,543,242,962 = 1.000 step. 191,045,270,250 x 12 == 2,292,543,243,000 exactly, and the 365-day annualisation on TA 2,008,245,393,310,972,328,171 is 0.300003 %/yr (M-446's 0.300001 %/yr to 2 ppm, the gap being TA drift between the pins)",
+  "at": "2027-01-01T01:42Z",
+  "authority_probe": "DUE and run: withdraw-manager-authority.py at 26,754,209 byte-identical to the s110 snapshot except the block number (normalised diff empty) => role 902 membership and the 9-of-28 gated map unchanged, no crawler (rule 84). SECOND lens access-manager-role-census.py at 26,754,207 diffed against its s85 baseline (26,740,816, 13,391 blocks earlier): 6 diff lines, ALL in section E (binary-search window, steps 24->23); role params, the 16-candidate hasRole matrix, the 12/12 in-scope authority() negative and section F (0 events in 2000 blocks) identical",
+  "finding": "findings/S140-SKIPPED-SLOT-DOUBLES-THE-ACCRUAL-STEP.md",
+  "head_at_start": 26754203,
+  "head_at_start_hex": "0x1983c9b",
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "second clock census (wall-clock leg stands)",
+   "fee re-bisect (fee unchanged, rule 90)",
+   "preregs (rule 98)"
+  ],
+  "param": "drift=0 new=0 over 75 keys at 0x1983c9e (re-run at 0x1983cb0, same verdict); fee 9271774321361920 = 4th identical read, unchanged since 26,749,414 => no re-bisect (rule 90)",
+  "per_lane_26754204": {
+   "USDC": "WALL-CLOSED X_obs 11,269,424,081 residual -105,461,118 UNCHANGED to the wei vs s109..s112 (idle 11,269,419,830, mw 90,595,492,175) => rule 135 not triggered",
+   "USDT": "mw-payable X_obs=mw=17,204,677,432 (s112 17,204,684,045; -6,613 over 100 blk = -66.13/blk, continuous on three spans) => drift, not a step (rule 139)",
+   "nav": "NAV==mw on all four",
+   "stETH": "liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 next BALANCE_EXCEEDED; idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s112 = 7th confirmation of M-396; X_obs-idle 21,092,877,513,573,250; f* 92.8272% live 0.9272% => 91.9000 pp",
+   "weETH": "0/0/0"
+  },
+  "raw": "findings/snapshots/s113-20270101T0142Z/ + findings/snapshots/watch-s113-20270101T0142Z/",
+  "tx_sent": false,
+  "verdict": "NOT PAYABLE; S28 stands; nothing open",
+  "watch": "WATCH 0x1983c9d (=26,754,205): impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s112; coverage identical to s112 on all four lanes (1.035283x/1.000000x/1.007650x/1.052680x) and float bit-identical to s112 => no rebase since 26,750,230"
+ },
+ "updated": "2027-01-01T01:5xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,

@@ -1,0 +1,6 @@
+intervals: 3 distinct (dTA,dt) pairs: 3
+distinct dTA/dt (wei/s): [191045270249.917, 191045270249.958, 191045270250.0]
+non-12s intervals: [(26754120, 26754121, 24, 4585086485999)]
+Traceback (most recent call last):
+  File "<stdin>", line 28, in <module>
+KeyError: 26754105
