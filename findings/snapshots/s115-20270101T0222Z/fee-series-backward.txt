@@ -1,0 +1,4 @@
+== window [26600000,26701765]
+  26699088 WD_FEE  tx=0x687e68dea8119ec151052a0eabbcbbc159cacdedc7294187c6f13054e43cd52f from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27001 value_after=10141296308158030 = 1.014130 % data_words=1
+FEE-SERIES 26754437 | withdraw_fee_moves=61 | request_fee_moves=61 | last_withdraw_move=26699088 | window=[26600000, 26701765] | events=122
+== window [26400000,26600000]

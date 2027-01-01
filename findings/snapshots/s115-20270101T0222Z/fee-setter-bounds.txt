@@ -1,0 +1,13 @@
+# fee-setter admissible-range probe block=26754472 caller=operator (positive control)
+# an eth_call cannot persist, so a NON-revert means 'the access modifier and any
+# require() in the setter accepted this value' -- it is a bound probe, not a state change.
+  updateWithdrawFee(                        0) -> ACCEPTED (no revert) ret=0x
+  updateWithdrawFee(                        1) -> ACCEPTED (no revert) ret=0x
+  updateWithdrawFee(        10000000000000000) -> ACCEPTED (no revert) ret=0x
+  updateWithdrawFee(       100000000000000000) -> ACCEPTED (no revert) ret=0x
+  updateWithdrawFee(      1000000000000000000) -> ACCEPTED (no revert) ret=0x
+  updateWithdrawFee(      1000000000000000001) -> REVERT sel=0x264d9527 {'code': 3, 'message': 'execution reverted', 'data': '0x264d952700000000000000000000000000
+  updateWithdrawFee(      2000000000000000000) -> REVERT sel=0x264d9527 {'code': 3, 'message': 'execution reverted', 'data': '0x264d952700000000000000000000000000
+  updateWithdrawFee(115792089237316195423570985008687907853269984665640564039457584007913129639935) -> REVERT sel=0x264d9527 {'code': 3, 'message': 'execution reverted', 'data': '0x264d9527ffffffffffffffffffffffffff
+  getWithdrawFee = 9271774321361920
+  getRequestFee  = 9271774321361920

@@ -1,0 +1,14 @@
+# receipt-lens control (eth_getTransactionReceipt logs; full=true; independent of eth_getLogs)
+# control that the filter works: the same block scanned with full=true must find >=1 manager tx
+  first block 26701766 ntx=666 manager_logs=1
+     from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27006 topic0=0x07695b29 value=9938823603664520 status=0x1
+  first+1 block 26701767 ntx=787 manager_logs=1
+     from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27007 topic0=0x9a1f74ae value=9938823603664520 status=0x1
+  mid block 26737208 ntx=344 manager_logs=1
+     from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27154 topic0=0x07695b29 value=10622476769222220 status=0x1
+  mid+1 block 26737209 ntx=280 manager_logs=1
+     from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27155 topic0=0x9a1f74ae value=10622476769222220 status=0x1
+  last block 26752986 ntx=218 manager_logs=1
+     from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27247 topic0=0x07695b29 value=9271774321361920 status=0x1
+  last+1 block 26752987 ntx=147 manager_logs=1
+     from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 nonce=27248 topic0=0x9a1f74ae value=9271774321361920 status=0x1

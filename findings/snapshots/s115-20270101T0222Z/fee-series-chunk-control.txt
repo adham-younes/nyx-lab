@@ -1,0 +1,4 @@
+== chunk=1500
+FEE-SERIES 26754433 | withdraw_fee_moves=32 | request_fee_moves=32 | last_withdraw_move=26752987 | window=[26700000, 26754323] | events=64
+== chunk=6000
+FEE-SERIES 26754435 | withdraw_fee_moves=32 | request_fee_moves=32 | last_withdraw_move=26752987 | window=[26700000, 26754323] | events=64

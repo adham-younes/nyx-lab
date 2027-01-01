@@ -5047,7 +5047,36 @@
   "verdict": "NOT PAYABLE; S28 stands; nothing open",
   "watch": "WATCH 0x1983c9d (=26,754,205): impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s112; coverage identical to s112 on all four lanes (1.035283x/1.000000x/1.007650x/1.052680x) and float bit-identical to s112 => no rebase since 26,750,230"
  },
- "updated": "tick s114 2027-01-01T02:1xZ. s114 = ALARM SET GREEN, TWO RECORD CORRECTIONS (S141/M-503..M-506): the withdraw fee has moved ELEVEN times in 7 days (propose/apply pairs, all from the sole role-902 EOA; current value set at 26,752,987) so 'fee moved twice' is FALSIFIED and the two-point PARAM watch is blind by construction (rule 146); and the USDC lane's WALL-CLOSED mode LIFTED at 26,754,245 (committed bisector, one touching tx = the known ops EOA sel 0xbaae8abf) and is an OSCILLATION not a window (probe at 26,751,300 inside it reads mw-payable, rule 147). NOT PAYABLE; S28 stands.",
+ "tick_s115": {
+  "M-507_alarm_set": "OBSERVED: standing-watch.sh s115 at 0x1983d66 = 26,754,406: WATCH 0x1983d66 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76, 0 DISAGREE; WIRING GREEN; surplus USDC 708.639481 / USDT 898.585890 byte-identical to s65..s114; stETH float 0.025633425915716737 bit-identical to s114 => no rebase since 26,750,230. param-watch.py at 0x1983d68=26,754,408: drift=0 new=0 over 75 keys; getWithdrawFee 9,271,774,321,361,920.",
+  "M-508_selectors_corrected": "OBSERVED: the two selectors S141 read as propose->apply are updateRequestFee(uint256) 0x103cd6c8 (event RequestFeeUpdated 0x07695b29..) and updateWithdrawFee(uint256) 0xdaf635de (event WithdrawFeeUpdated 0x9a1f74ae..), per the DEPLOYED ABI (Sourcify v2, 50 entries) with both selectors and both topic0 recomputed locally. There is NO propose/apply/pendingFee function in the ABI. The 'pair' is the operator setting BOTH fees to the SAME value in consecutive txs: nonce gap exactly 1 in 32/32 pairs, block gap 1 (27) or 2 (5), value equal 32/32. S141's 'free one-block warning' is FALSIFIED as a contract property (it is an operational regularity of one EOA's script).",
+  "M-509_move_count": "OBSERVED: window [26,700,000, 26,754,323] - S141's OWN stated window - contains 32 withdraw-fee moves and 32 request-fee moves (64 events, 0 unpaired), not 11. 32 distinct values, range 0.819970%-1.143173%, direction 19 up/12 down/0 flat, span 51,221 blocks, all 64 txs from the sole EOA 0x6d3b..e6e6. Controls: chunk-invariance 1500/3000/6000 all return 64 events; receipt lens (getBlockByNumber full=true + getTransactionReceipt) confirms 6/6 sampled blocks with exactly one manager tx each, status 0x1, and receipt log data word == eth_call value; positive controls 3/3 exact on S141's own table. Backward scan: 61 further pairs inside [26,600,000, 26,701,765]; [26,400,000, 26,600,000] UNMEASURED (bounded run returned no verdict, never zero).",
+  "M-510_authz": "OBSERVED: authority()=0xa3281cd6a4b7e4d324ba06be334861e867fa7238 (18,539 B). canCall matrix: ONLY 0x6d3b..e6e6 is True, and only for updateWithdrawFee / updateRequestFee / releaseFunds; updateWithdrawWindow, updatePlasmaVaultAddress, setAuthority, requestShares, proxyInitialize are False for ALL FOUR callers (operator/random/zero/dead). Simulated eth_call agrees with canCall on 32/32 well-formed cells; negative revert = 0x068ca9d8 = AccessManagedUnauthorized(address) carrying the rejected caller in its data word; operator positive control ALLOWED. requestShares is the only permissionless entry of the eight probed (ALLOWED from random and 0x..dEaD).",
+  "M-510b_fee_bound": "OBSERVED: updateWithdrawFee(v) simulated from the operator ACCEPTS v in [0, 1e18] INCLUSIVE and REVERTS above 1e18 with custom error 0x264d9527 carrying the rejected value (tested 1e18+1, 2e18, type(uint256).max). The legal maximum is exactly the value at which the instant-withdraw model divisor (1-fee) reaches zero. Bound, not a bug: only the operator key can reach it.",
+  "at": "2027-01-01T02:5xZ",
+  "finding": "findings/S142-WHO-MOVES-THE-WITHDRAW-FEE.md",
+  "head_at_start": 26754404,
+  "head_at_start_hex": "0x1983d64",
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "authority probe (due s116)",
+   "second clock census (wall-clock leg stands)",
+   "stETH re-bisect (fee unchanged, rule 90)",
+   "preregs (rule 98)",
+   "full-history fee series [26,400,000, 26,600,000] (bounded run, UNMEASURED)"
+  ],
+  "per_lane_26754407": {
+   "USDC": "mw-payable X_obs = mw = 90,595,740,456 residual +79,220,544,499 (idle 11,269,727,707) => M-505 edge at 26,754,245 held >=162 blocks to 26,754,407 (rule 147)",
+   "USDT": "mw-payable X_obs = mw = 17,204,664,140 residual +5,983,952,862; s114 17,204,670,556 => -6,416/98 blk = -65.5/blk continuous => drift (rule 139)",
+   "nav": "NAV==mw on all four",
+   "stETH": "liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 next BALANCE_EXCEEDED; idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s114 = 9th confirmation of M-396; mw 31,422,566,388,619,900,294; f* 92.827247% vs live 0.927177% => 91.900070 pp",
+   "weETH": "0/0/0"
+  },
+  "raw": "findings/snapshots/s115-20270101T0222Z/ + findings/snapshots/watch-s115-20270101T0222Z/",
+  "tx_sent": false,
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "updated": "tick s115 2027-01-01T02:5xZ. s115 = ALARM SET GREEN, AND A RECORD CORRECTION THAT GOES THREE WAYS (S142/M-507..M-510b): the two selectors S141 read as 'propose -> apply' are updateRequestFee/updateWithdrawFee (two independent setters, no proposal mechanism in the ABI) with the operator keeping both fees in lockstep at the same value, nonce gap exactly 1 in 32/32 pairs; the fee moved 32 times inside S141's own stated window (not 11), chunk-invariant at 1500/3000/6000 and confirmed 6/6 by a receipt lens; both setters are single-key gated to 0x6d3b..e6e6 (canCall and simulated eth_call agree on 32/32 cells, revert = AccessManagedUnauthorized(caller)) with an exact admissible range [0, 1e18]; requestShares is the only permissionless entry of the eight probed. NOT PAYABLE; S28 stands.",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,

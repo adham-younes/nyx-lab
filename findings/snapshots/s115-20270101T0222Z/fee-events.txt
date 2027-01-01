@@ -1,0 +1,2 @@
+# fee-event-series manager=0xad88f84c152f9a65f71472235f9e8f3f63abee79 window=[26754324, 26754408] head=26754408 log_rpc=https://rpc.mevblocker.io chunk=3000
+FEE-SERIES 26754408 | moves=0 | last_apply=NONE | window=[26754324, 26754408] | events=0

@@ -1,0 +1,5 @@
+# The full-history scan [26,400,000, 26,754,440] was started in the background at 02:35Z and was
+# still running (stdout block-buffered, no verdict line) when the tick closed at 02:5xZ; it was
+# KILLED rather than reported. This file is UNMEASURED, NOT EMPTY (rule 102: a hung run is not a
+# measurement). Measured at s115 instead: 32 pairs in [26,700,000, 26,754,323] and 61 pairs in
+# [26,600,000, 26,701,765] (see fee-series-corrected.txt / fee-series-backward.txt).
