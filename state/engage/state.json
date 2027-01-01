@@ -5214,7 +5214,36 @@
   ],
   "verdict": "NOT PAYABLE; S28 stands"
  },
- "updated": "tick s119 2027-01-01T03:5xZ. s119 = ALARM SET GREEN + THE ONE OPEN UNKNOWN CLOSED (S146/M-524..M-527). The 'third-party share mint' into the USDC AM vault is the PROTOCOL'S OWN 10.000% performance-fee mint to 0xb7be..3459 (poolsTreasuryManager), triggered by the operator EOA 0x6d3b..e6e6 calling updateMarketsBalances([14]) every 48..51 blocks, and it LOWERS existing holders' rate: the rate identity rate_post/rate_pre == (1+dTA/TA0)/(1+m/S0)-1 closes to residual 0 at 8/8 mints, with revaluation +7.5e-7..+8.0e-7 and dilution -6.1e-8..-8.0e-8. Both S145 candidates (stale-price mint, holder fee) are unnecessary and FALSIFIED as the mechanism. Second correction: S145/M-521's 'the USDC leg's own accrual is NEGATIVE' is the MANAGEMENT FEE - d(totalAssets) == MBU_profit - d(unrealizedManagementFee) residual 0 at 7/7 blocks and d(totalAssets) == -d(unrealizedManagementFee) residual 0 across 3/3 inter-mint intervals; net over 440 blocks is +1,566.2/block POSITIVE. Two UNKNOWNs recorded with exact values (0xbaae8abf dispatch; a 2,381,988,457-wei vault position the ABI does not name). NOT PAYABLE, S28 stands.",
+ "tick_s120": {
+  "M_528_alarm_set": "OBSERVED: standing-watch s120 at 0x1983f56=26,754,902: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76 with 0 DISAGREE; WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s119; float 0.025633425915716737 bit-identical (no rebase since 26,750,230). PARAM 0x1983f75 drift=0 new=0 over 75 keys, withdrawManager.getWithdrawFee 9,271,774,321,361,920 (11th identical read). FEE-SERIES 0 moves over 127 blocks [26,754,807,26,754,933] => fee held >=2,118 blocks since 26,752,987. pycryptodome AND requests both absent at container start (4th consecutive tick for pycryptodome).",
+  "M_529_selector_is_in_the_abi": "OBSERVED: vault 0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 code 21,600 B, EIP-1967 impl/admin/beacon ALL EMPTY (immutable). Sourcify v2 name PlasmaVault, 38 ABI functions; 0xbaae8abf = execute((address,bytes)[]) with tuple internalType struct FuseAction[] and field names fuse/data, nonpayable. Dispatch on runtime code: PUSH4 0xbaae8abf x1, 0xe9a2e778 x2, control 0x5ca1ab1e x0. => S146's '0xbaae8abf not in the deployed ABI' is a RECORD ERROR (rule 164: compare selectors against a selector-keyed set, not a name-keyed one).",
+  "M_530_multicall_is_a_morpho_refresh": "OBSERVED: tx 0x94a82f778f8a8f51b9d060e16938cd07a338dd31cb9f2df3e5de63d4a6ffed61 block 26,754,742 status=0x1 from 0x6d3b..e6e6 to the vault, input 516 B = 16 words, 13 logs, gasUsed 523,888. Two elements, both targeting 0xc5660589eb7a24be23f8a564818ca1eaf9712ef3 (code 8,589 B) = Sourcify MorphoSupplyFuse: exit((bytes32,uint256)) 0xbf1c77ee with 92,387.880813 USDC, then enter((bytes32,uint256)) 0x11802451 with 92,387.816925 USDC => a Morpho position refresh; the -63,888 delta is exactly S146's '63,888-wei market->idle redemption'. Receipt: 4 logs from Morpho Blue 0xbbbbbbbbbb9cc5e90e3b3af64bdaf62c37eeffcb, 2 USDC Transfer, 1 USDC Approval, vault logs 0x8cb8fb94, 0x95be7602, MarketBalancesUpdated 0xf1adf92e, share Transfer (the fee mint). The MBU + fee mint are emitted INSIDE execute (post-fuse accounting) => consistent with S146's 0-grant census.",
+  "M_531_execute_is_authority_gated": "OBSERVED: eth_call execute with an empty array at head - dead 0xdEaD REVERT, 0xb7be82790d40258fd028beef2f2007dc044f3459 REVERT, vault SELF REVERT, operator EOA 0x6d3b..e6e6 OK (empty return). ABI carries authority() 0xbf7e214f and setAuthority(address) 0x7a9e5e4b => AccessManaged-style gating; execute is NOT a permissionless arbitrary-call surface.",
+  "M_532_authority_probe_due": "OBSERVED at block 26,754,935: WithdrawManager 0xad88..ee79 still not a proxy (8,872 B, three EIP-1967 slots empty); getter census only asset()/getWithdrawFee()=9271774321361920/getSharesToRelease()=0; updateWithdrawFee 0xdaf635de -> role 902 adminRole 100, updateRequestFee 0x103cd6c8 -> role 901, 9 of 28 PUSH4 constants role-gated; hasRole(100,x)=[0,0] for all EIGHT candidates; setter EOA OK on updateWithdrawFee(fee+1) AND (fee), every other candidate reverts 0x068ca9d8 => NO membership change => NO crawler (rule 84).",
+  "at": "2027-01-01T04:01Z start / 04:3xZ end",
+  "finding": "findings/S147-BAAE8ABF-IS-PLASMAVAULT-EXECUTE.md",
+  "head_at_start": 26754901,
+  "head_at_start_hex": "0x1983f55",
+  "last_read_pin": 26754935,
+  "mode": "post_window_readonly",
+  "new_instrument": "findings/harness/vault-hidden-selector-probe.py",
+  "not_measured": [
+   "second clock census",
+   "stETH re-bisect (no fee move, idle bit-identical, rule 90)",
+   "USDC wall bisect (no new edge)",
+   "preregs (rule 98)",
+   "fee history below 26,400,000",
+   "the vault's third position (2,381,988,457 wei at 26,754,840)"
+  ],
+  "raw": "findings/snapshots/s120-20270101T0402Z/ + findings/snapshots/watch-s120-20270101T0402Z/",
+  "tx_sent": false,
+  "unknown_recorded": [
+   "vault third position: totalAssets 167,631,624,320 - idle 11,269,791,595 - totalAssetsInMarket(14) 153,979,844,268 = 2,381,988,457 wei; candidate = a Morpho position the vault's totalAssetsInMarket bookkeeping does not cover (the vault provably holds/refreshes ~92,387 USDC in Morpho through a fuse), but the residual is 3 orders of magnitude smaller => HYPOTHESIS, not a measurement",
+   "management-fee RATE not measured (ManagementFeeDataConfigured not in the window); only its effect"
+  ],
+  "verdict": "NOT PAYABLE; S28 stands (0x43Ee..7cA2 PlasmaVault is not one of the 12 in-scope addresses; execute is gated to the protocol operator EOA)"
+ },
+ "updated": "tick s120 2027-01-01T04:0xZ. s120 = ALARM SET GREEN + THE SECOND OF THE TWO UNKNOWNS CLOSED, AS A RECORD ERROR ON OUR SIDE (S147/M-528..M-532). 0xbaae8abf is NOT a mystery entry point: it is PlasmaVault.execute((address,bytes)[]) on 0x43Ee..7cA2, present in the verified ABI (38 functions), present in the runtime dispatch table (1 PUSH4 vs 0 for the control), and authority-gated to the operator EOA 0x6d3b..e6e6 (dead EOA, poolsTreasuryManager and the vault itself all REVERT). The s119 transaction it carried was a MORPHO POSITION REFRESH through a MorphoSupplyFuse (exit 92,387.880813 USDC then enter 92,387.816925 USDC, -63,888 = S146's '63,888-wei redemption'), and the MarketBalancesUpdated + 10% fee mint S146 attributed to it are emitted INSIDE execute by the vault's post-fuse accounting - consistent with S146's 0-grant census. Due authority probe unchanged at 26,754,935 (role 902/adminRole 100, 9 of 28 gated, hasRole(100,x)=[0,0] for all eight candidates, no membership change, no crawler). Two instrument defects found and fixed: a NameError that truncated the log census (blank != zero, rule 165) and a log leg that died on a mevblocker stall / drpc 400 (TX= override added so the tx path needs no eth_getLogs). NOT PAYABLE, S28 stands.",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
