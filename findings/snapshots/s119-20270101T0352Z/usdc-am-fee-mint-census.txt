@@ -1,0 +1,98 @@
+# usdc-am-fee-mint-census vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2 asset=0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48 market=14 range=[26754400, 26754840] head=26754841 log_rpc=https://rpc.mevblocker.io
+# MINTS 8
+RAW_MINT 26754444 0x76434d9ef3bb15601a0828a7d65d67777d7004e12619c1c4198da179c7020128 to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1127263
+RAW_MINT 26754494 0xefc3bc86950d84d3f811d83642ec8dc3a0c94a394c0001943c841d6872b5736e to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1178373
+RAW_MINT 26754543 0xe7491a0bfffc1bdc68e3e579293e4fc30347cd8cb07908d4027a8237e4f15d0f to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1146073
+RAW_MINT 26754594 0x6c6498ed322731f3aaf36026f4472a244e2c405767e6c107cd7e5c6008d10f9e to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1192924
+RAW_MINT 26754644 0xd0ab44acf74fbebe5e89e920b78234fa3a2cc7a5056c162c3e10929fe170b84c to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1163286
+RAW_MINT 26754692 0xf84c0765080f903577da6c6352a14f475d6ffcd5f15ae13fa3b5b4fbba92e859 to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=906582
+RAW_MINT 26754742 0x94a82f778f8a8f51b9d060e16938cd07a338dd31cb9f2df3e5de63d4a6ffed61 to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=940034
+RAW_MINT 26754792 0xe27dcd34124d23d297979e167b2be2304ee34fce49dafecc63a976ad609b465b to=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=967275
+# RANGE_STATE lo=26754400 ta=167630935199 ts=14874400774386 taim=153978936455 idle=11269727707
+# RANGE_STATE hi=26754840 ta=167631624320 ts=14874409396196 taim=153979844268 idle=11269791595
+# NET d_ta=689121 over 440 blocks = 1566.18/block | d_taim=907813 d_idle=63888 d_ts=8621810
+   MBU marketIds=[14] profit_words=[127042]
+MINT 26754444 tx=0x76434d9ef3bb1560 sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1127263
+   PRE  ta=167630907133 ts=14874400774386 taim=153978936455 idle=11269727707
+   POST ta=167631033537 ts=14874401901649 taim=153979063497 idle=11269727707 | d_ta=126404 d_ts=1127263 d_taim=127042 d_idle=0
+   MBU profit=127042 | fee_value=shares*TA_pre/S_pre=12703 | fee/profit=9.9991%
+   FEE_CHECK rate=1% -> shares_expected=112690 delta=1014573
+   FEE_CHECK rate=5% -> shares_expected=563631 delta=563632
+   FEE_CHECK rate=10% -> shares_expected=1127263 delta=0
+   RATE r0=11269758673012468 r1=11269766317018511 observed_rel=6.782759e-07 predicted_rel=6.782759e-07 residual=0.000e+00
+   LEGS revaluation=7.540614e-07 dilution=-7.578543e-08 sum=6.782760e-07
+   MBU marketIds=[14] profit_words=[132801]
+MINT 26754494 tx=0xefc3bc86950d84d3 sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1178373
+   PRE  ta=167631002281 ts=14874401901649 taim=153979063497 idle=11269727707
+   POST ta=167631133806 ts=14874403080022 taim=153979196298 idle=11269727707 | d_ta=131525 d_ts=1178373 d_taim=132801 d_idle=0
+   MBU profit=132801 | fee_value=shares*TA_pre/S_pre=13279 | fee/profit=9.9992%
+   FEE_CHECK rate=1% -> shares_expected=117837 delta=1060536
+   FEE_CHECK rate=5% -> shares_expected=589186 delta=589187
+   FEE_CHECK rate=10% -> shares_expected=1178373 delta=0
+   RATE r0=11269764215690323 r1=11269772165253979 observed_rel=7.053886e-07 predicted_rel=7.053886e-07 residual=0.000e+00
+   LEGS revaluation=7.846102e-07 dilution=-7.922153e-08 sum=7.053887e-07
+   MBU marketIds=[14] profit_words=[129168]
+MINT 26754543 tx=0xe7491a0bfffc1bdc sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1146073
+   PRE  ta=167631103188 ts=14874403080022 taim=153979196298 idle=11269727707
+   POST ta=167631231718 ts=14874404226095 taim=153979325466 idle=11269727707 | d_ta=128530 d_ts=1146073 d_taim=129168 d_idle=0
+   MBU profit=129168 | fee_value=shares*TA_pre/S_pre=12915 | fee/profit=9.9986%
+   FEE_CHECK rate=1% -> shares_expected=114554 delta=1031519
+   FEE_CHECK rate=5% -> shares_expected=573037 delta=573036
+   FEE_CHECK rate=10% -> shares_expected=1146074 delta=-1
+   RATE r0=11269770106818435 r1=11269777879500890 observed_rel=6.896931e-07 predicted_rel=6.896931e-07 residual=0.000e+00
+   LEGS revaluation=7.667431e-07 dilution=-7.705001e-08 sum=6.896931e-07
+   MBU marketIds=[14] profit_words=[134450]
+MINT 26754594 tx=0x6c6498ed322731f3 sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1192924
+   PRE  ta=167631199824 ts=14874404226095 taim=153979325466 idle=11269727707
+   POST ta=167631333636 ts=14874405419019 taim=153979459916 idle=11269727707 | d_ta=133812 d_ts=1192924 d_taim=134450 d_idle=0
+   MBU profit=134450 | fee_value=shares*TA_pre/S_pre=13443 | fee/profit=9.9985%
+   FEE_CHECK rate=1% -> shares_expected=119256 delta=1073668
+   FEE_CHECK rate=5% -> shares_expected=596462 delta=596462
+   FEE_CHECK rate=10% -> shares_expected=1193013 delta=-89
+   RATE r0=11269775735280556 r1=11269783827571351 observed_rel=7.180525e-07 predicted_rel=7.180525e-07 residual=0.000e+00
+   LEGS revaluation=7.982524e-07 dilution=-8.019978e-08 sum=7.180526e-07
+   MBU marketIds=[14] profit_words=[131100]
+MINT 26754644 tx=0xd0ab44acf74fbebe sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=1163286
+   PRE  ta=167631302380 ts=14874405419019 taim=153979459916 idle=11269727707
+   POST ta=167631432842 ts=14874406582305 taim=153979591016 idle=11269727707 | d_ta=130462 d_ts=1163286 d_taim=131100 d_idle=0
+   MBU profit=131100 | fee_value=shares*TA_pre/S_pre=13109 | fee/profit=9.9992%
+   FEE_CHECK rate=1% -> shares_expected=116328 delta=1046958
+   FEE_CHECK rate=5% -> shares_expected=581643 delta=581643
+   FEE_CHECK rate=10% -> shares_expected=1163287 delta=-1
+   RATE r0=11269781726243660 r1=11269789615769877 observed_rel=7.000603e-07 predicted_rel=7.000603e-07 residual=2.220e-16
+   LEGS revaluation=7.782675e-07 dilution=-7.820722e-08 sum=7.000603e-07
+   MBU marketIds=[14] profit_words=[102174]
+MINT 26754692 tx=0xf84c0765080f9035 sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=906582
+   PRE  ta=167631402224 ts=14874406582305 taim=153979591016 idle=11269727707
+   POST ta=167631503760 ts=14874407488887 taim=153979693190 idle=11269727707 | d_ta=101536 d_ts=906582 d_taim=102174 d_idle=0
+   MBU profit=102174 | fee_value=shares*TA_pre/S_pre=10216 | fee/profit=9.9986%
+   FEE_CHECK rate=1% -> shares_expected=90596 delta=815986
+   FEE_CHECK rate=5% -> shares_expected=453246 delta=453336
+   FEE_CHECK rate=10% -> shares_expected=906582 delta=0
+   RATE r0=11269787557334817 r1=11269793696672705 observed_rel=5.447607e-07 predicted_rel=5.447607e-07 residual=2.220e-16
+   LEGS revaluation=6.057099e-07 dilution=-6.094912e-08 sum=5.447608e-07
+   MBU marketIds=[14] profit_words=[42059]
+MINT 26754742 tx=0x94a82f778f8a8f51 sel=0xbaae8abf from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=940034
+   PRE  ta=167631472504 ts=14874407488887 taim=153979693190 idle=11269727707
+   POST ta=167631577813 ts=14874408428921 taim=153979735249 idle=11269791595 | d_ta=105309 d_ts=940034 d_taim=42059 d_idle=63888
+   MBU profit=42059 | fee_value=shares*TA_pre/S_pre=10593 | fee/profit=25.1860%
+   FEE_CHECK rate=1% -> shares_expected=37267 delta=902767
+   FEE_CHECK rate=5% -> shares_expected=186516 delta=753518
+   FEE_CHECK rate=10% -> shares_expected=373121 delta=566913
+   RATE r0=11269791595345306 r1=11269797962994358 observed_rel=5.650192e-07 predicted_rel=5.650192e-07 residual=0.000e+00
+   LEGS revaluation=6.282174e-07 dilution=-6.319808e-08 sum=5.650193e-07
+   MBU marketIds=[14] profit_words=[109019]
+MINT 26754792 tx=0xe27dcd34124d23d2 sel=0xe9a2e778 from=0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 to=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 recipient=0xb7be82790d40258fd028beef2f2007dc044f3459 shares=967275
+   PRE  ta=167631546557 ts=14874408428921 taim=153979735249 idle=11269791595
+   POST ta=167631654937 ts=14874409396196 taim=153979844268 idle=11269791595 | d_ta=108380 d_ts=967275 d_taim=109019 d_idle=0
+   MBU profit=109019 | fee_value=shares*TA_pre/S_pre=10900 | fee/profit=9.9983%
+   FEE_CHECK rate=1% -> shares_expected=96718 delta=870557
+   FEE_CHECK rate=5% -> shares_expected=483593 delta=483682
+   FEE_CHECK rate=10% -> shares_expected=967275 delta=0
+   RATE r0=11269795861667092 r1=11269802415137930 observed_rel=5.815075e-07 predicted_rel=5.815075e-07 residual=0.000e+00
+   LEGS revaluation=6.465370e-07 dilution=-6.502947e-08 sum=5.815075e-07
+# CALLERS 1 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6=8
+# RECIPIENTS 1 0xb7be82790d40258fd028beef2f2007dc044f3459=8
+# GAPS n=7 min=48 max=51
+# TOTALS mints=8 sum_profit=907813 sum_fee_value=97158 fee_rate_of_profit=10.7024%
+MINT-CENSUS 26754840 | mints=8 callers=1 recipients=1 | FEE_MINT_NOT_DEPOSIT

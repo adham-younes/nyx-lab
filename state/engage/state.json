@@ -5185,7 +5185,36 @@
   "tx_sent": false,
   "verdict": "NOT PAYABLE; S28 stands"
  },
- "updated": "tick s117 2027-01-01T03:1xZ. s117 = ALARM SET GREEN, THE CORRELATION TEST RUN AND THE WALL STORY FALSIFIED BY MAGNITUDE (S144/M-516..M-519), authority probe due and unchanged, per-lane row extends every baseline. The 32 fee-move rows were read at their own blocks with a calibrated reader (reproduces s116/M-515 to the wei; fee witness 32/32). fee~mw collapses under a block control (-0.0760, p=0.69) while fee~idle survives (-0.4902, p=0.0056) - but the fee's ENTIRE band moves the treasury's exit by 7,429,696,138,538,532 wei = 0.0255% of the 29.149 stETH wall, and at 32/32 moves the live fee sat +91.74..+92.01 pp below f*. 'Relieve the wall' is FALSIFIED as a functional claim. M-513's negative accrual confirmed across a tick to +1,533 wei over 137 slots (0 missed). NOT PAYABLE; S28 stands.",
+ "tick_s119": {
+  "M_524_alarm_set": "OBSERVED: standing-watch s119 at 0x1983eef=26,754,807: WATCH impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0; all five sub-probes rc=0; pause 24/52 of 76 with 0 DISAGREE; WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s118; float 0.025633425915716737 bit-identical (no rebase since 26,750,230). PARAM 0x1983ef5 drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (10th identical read). FEE-SERIES 0 moves over 107 blocks => fee held >=1,991 blocks since 26,752,987.",
+  "M_525_mint_is_a_fee": "OBSERVED: 8 mint Transfers on the USDC AM vault 0x43Ee..7cA2 in [26,754,400,26,754,818], 8/8 to 0xb7be..3459 (poolsTreasuryManager), 8/8 from the operator EOA 0x6d3b..e6e6, selectors updateMarketsBalances(uint256[]) 0xe9a2e778 (7) and 0xbaae8abf (1, NOT in the deployed ABI), gaps 48..51 blocks, NO Deposit event anywhere in the window. Fee = 10.000% of the realized profit measured from the shares: floor(0.10*P*S1/TA1)-shares = 0,0,-1,-89,-1,0,0 at 7/8 mints; totals sum_profit=907,813 == d_taim(14) over the range, sum_fee_value=97,158.",
+  "M_526_rate_identity": "OBSERVED: rate_post/rate_pre == (1+dTA/TA0)/(1+m/S0)-1 with residual 0.000e+00 or 2.22e-16 at 8/8 mints. Legs: revaluation +7.54e-7..+7.98e-7 (the RISE), dilution -6.09e-8..-8.02e-8 (the mint, which LOWERS the rate). d_taim(14) == MBU profit at 8/8; idle unchanged at 7/8 => the up-leg is a market-14 revaluation, not an asset inflow.",
+  "M_527_mgmt_fee_is_the_negative_drift": "OBSERVED wei-exact: d(totalAssets) == MBU_profit - d(getUnrealizedManagementFee) with residual 0 at 7/7 mint blocks, and d(totalAssets) == -d(unrealizedManagementFee) with residual 0 across 3/3 inter-mint intervals (47/49/49 blocks; -651.4/-637.9/-637.9 wei/block). S145/M-521's 'negative accrual' is the MANAGEMENT FEE accruing, not decay: TA 167,630,935,199 -> 167,631,624,320 over 440 blocks = +1,566.2/block = +130.5 wei/s POSITIVE net.",
+  "at": "2027-01-01T03:41Z start / 03:5xZ end",
+  "finding": "findings/S146-THE-MINT-IS-A-FEE-AND-IT-DILUTES.md",
+  "head_at_start": 26754801,
+  "head_at_start_hex": "0x1983eed",
+  "mode": "post_window_readonly",
+  "new_instrument": "findings/harness/usdc-am-fee-mint-census.py",
+  "not_measured": [
+   "authority probe (due s120)",
+   "second clock census",
+   "stETH re-bisect (no fee move, idle bit-identical, rule 90)",
+   "USDC wall bisect (no new edge)",
+   "preregs (rule 98)",
+   "fee history below 26,400,000"
+  ],
+  "per_lane_work_pin": 26754840,
+  "raw": "findings/snapshots/s119-20270101T0352Z/ + findings/snapshots/watch-s119-20270101T0341Z/",
+  "tx_sent": false,
+  "unknown_recorded": [
+   "selector 0xbaae8abf accepted by the vault, not in the deployed ABI, produced MBU+10% fee mint + a 63,888-wei market->idle redemption; NO MarketSubstratesGranted event in [26,730,000,26,754,840] (0 grants) => dispatch UNKNOWN",
+   "vault third position: totalAssets 167,631,624,320 - idle 11,269,791,595 - totalAssetsInMarket(14) 153,979,844,268 = 2,381,988,457 wei at 26,754,840; totalAssetsInMarket(m)=0/revert for m in 0..20 except 14; getUnrealizedManagementFee()=931,929 does not explain it => UNKNOWN",
+   "management-fee RATE not measured (ManagementFeeDataConfigured not in the window); only its effect"
+  ],
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "updated": "tick s119 2027-01-01T03:5xZ. s119 = ALARM SET GREEN + THE ONE OPEN UNKNOWN CLOSED (S146/M-524..M-527). The 'third-party share mint' into the USDC AM vault is the PROTOCOL'S OWN 10.000% performance-fee mint to 0xb7be..3459 (poolsTreasuryManager), triggered by the operator EOA 0x6d3b..e6e6 calling updateMarketsBalances([14]) every 48..51 blocks, and it LOWERS existing holders' rate: the rate identity rate_post/rate_pre == (1+dTA/TA0)/(1+m/S0)-1 closes to residual 0 at 8/8 mints, with revaluation +7.5e-7..+8.0e-7 and dilution -6.1e-8..-8.0e-8. Both S145 candidates (stale-price mint, holder fee) are unnecessary and FALSIFIED as the mechanism. Second correction: S145/M-521's 'the USDC leg's own accrual is NEGATIVE' is the MANAGEMENT FEE - d(totalAssets) == MBU_profit - d(unrealizedManagementFee) residual 0 at 7/7 blocks and d(totalAssets) == -d(unrealizedManagementFee) residual 0 across 3/3 inter-mint intervals; net over 440 blocks is +1,566.2/block POSITIVE. Two UNKNOWNs recorded with exact values (0xbaae8abf dispatch; a 2,381,988,457-wei vault position the ABI does not name). NOT PAYABLE, S28 stands.",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,

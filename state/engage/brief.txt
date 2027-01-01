@@ -2,69 +2,133 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s119 - s118 PUT THE stETH DRIFT ON MEASURED WALL CLOCK AND MEASURED THE SPAN THAT WAS
-            UNMEASURED (S145/M-520..M-523). The confound "missed slot vs rate change" is RETIRED: the
-            only deviation from a 12 s schedule in 199 blocks is ONE measured 24 s gap at 26,754,667,
-            and the residual is 3.1e-10 of the span. The fee history [26,400,000, 26,600,000] is now
-            MEASURED: 256 moves, max 9.360024 %, and S144's magnitude claim survives at that maximum
-            (12.6x short of the cap). Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s119` and
+next      : s120 - s119 CLOSED THE ONE OPEN UNKNOWN (S146/M-524..M-527) AND CORRECTED ONE SIGN.
+            THE MINT IS THE FEE, NOT A DEPOSITOR: 8 mints on the USDC AM vault 0x43Ee..7cA2 in
+            [26,754,400, 26,754,818], 8/8 to 0xb7be..3459 (poolsTreasuryManager), 8/8 from the operator
+            EOA 0x6d3b..e6e6, selector updateMarketsBalances(uint256[]) 0xe9a2e778 carrying [14], gaps
+            48..51 blocks, NO Deposit event in the window, price == floor(0.10*P*S1/TA1) (deltas
+            0,0,-1,-89,-1,0,0) => 10.000% performance fee measured from the shares. The rate identity
+            rate_post/rate_pre == (1+dTA/TA0)/(1+m/S0)-1 closes to residual 0 at 8/8 mints, with
+            revaluation +7.54e-7..+7.98e-7 (the RISE) and dilution -6.09e-8..-8.02e-8 (the mint, which
+            LOWERS the rate). And S145/M-521's "USDC accrual is NEGATIVE" is the MANAGEMENT FEE:
+            d(totalAssets) == MBU_profit - d(getUnrealizedManagementFee) residual 0 at 7/7 mint blocks
+            and d(totalAssets) == -d(unrealizedManagementFee) residual 0 across 3/3 inter-mint intervals
+            => net over 440 blocks is +1,566.2/block (+130.5 wei/s) POSITIVE. Remaining work, in order:
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s120` and
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`, PLUS the fee-delta check by
             events (rule 146): `python3 findings/harness/fee-event-series.py` (no args -> advances
             findings/harness/fee-event-cursor.json; mevblocker, LOG_CHUNK=3000). Quote the COUNT of moves,
-            never "unchanged since". rc=1 / UNMEASURED is never flat (rule 102). s118 ended at 0 moves over
-            75 blocks => the fee has held >=1,884 blocks since 26,752,987.
-            CHECK FIRST: `python3 -c "import Crypto"` - pycryptodome was ABSENT at container start at s117
-            AND again at s118 and had to be re-installed both times. It is per-container, never assume it.
-            (b) THE DRIFT INSTRUMENT IS NOW `findings/harness/steth-mw-drift-slots.py` (rule 156), NOT a
+            never "unchanged since". rc=1 / UNMEASURED is never flat (rule 102). s119 ended at 0 moves over
+            107 blocks => the fee has held >=1,991 blocks since 26,752,987.
+            CHECK FIRST: `python3 -c "import Crypto"` - pycryptodome was ABSENT at container start at s117,
+            s118 AND s119 and had to be re-installed all three times. It is per-container, never assume it.
+            (b) AUTHORITY PROBE IS DUE s120 (3-tick cadence from s117). Manager not a proxy, authority()
+            0xa3281cd6..7238, updateWithdrawFee -> role 902, membership expected 0x6d3b..e6e6 ONLY;
+            crawler ONLY on a membership change (rule 84).
+            (c) NEW WORK - RESOLVE 0xbaae8abf: accepted by the vault, NOT in its deployed ABI, and NO
+            MarketSubstratesGranted event in [26,730,000, 26,754,840] (census 0 grants). It produced an
+            MBU, a normal 10% fee mint and a 63,888-wei market->idle redemption (S146 §1.4). Scan
+            MarketSubstratesGranted over a WIDER historical range in the BACKGROUND (`python3 -u` +
+            `timeout`), plus a dispatch census on the vault. If it stays unresolved, record it as an
+            unresolved dispatch - never as "explained".
+            (d) NEW WORK - THE VAULT'S THIRD POSITION: totalAssets 167,631,624,320 - idle 11,269,791,595 -
+            totalAssetsInMarket(14) 153,979,844,268 = 2,381,988,457 wei at 26,754,840, and
+            totalAssetsInMarket(m) is zero/reverting for every m in 0..20 except 14 while
+            getUnrealizedManagementFee() = 931,929 does not explain it. Enumerate market ids from the
+            MarketBalancesUpdated HISTORY, not by probing 0..20. Do not narrate what it is first (rule 154).
+            (e) THE DRIFT INSTRUMENT IS `findings/harness/steth-mw-drift-slots.py` (rule 156), NOT a
             block-count projection: `RPC=https://eth.drpc.org python3 findings/harness/steth-mw-drift-slots.py
-            26754699 <head-1>`. s118 baseline: mw(26,754,699) 31,422,555,806,698,632,213, shares
-            2,844,611,436,591,447,879,984 (constant since >=26,754,500), rate -2,989,243,297 wei/s, fitted
-            -2,989,243,296.07 (the calibrated value is high by 0.93 wei/s), residual pattern +11.2 wei per
-            elapsed slot. A step is a residual that does NOT scale that way; quote every GAPS line.
-            PINS=<b1,b2,..> gives the multi-pin profile (per-interval delta, per-block rate, and the vault's
-            totalSupply/totalAssets legs); AM= / TREASURY= switch the lane.
-            (c) FEE HISTORY BELOW 26,400,000 IS THE REMAINING UNMEASURED SPAN. Resolve the manager's deploy
+            <s118 pin 26754699> <head-1>`. Baseline: mw(26,754,699) 31,422,555,806,698,632,213, shares
+            2,844,611,436,591,447,879,984, rate -2,989,243,297 wei/s, residual pattern +11.2 wei per elapsed
+            slot. A step is a residual that does NOT scale that way; quote every GAPS line.
+            PINS=<b1,b2,..> gives the multi-pin profile; AM= / TREASURY= switch the lane.
+            (f) FEE HISTORY BELOW 26,400,000 IS THE REMAINING UNMEASURED SPAN. Resolve the manager's deploy
             block by code-presence bisect (never a guess), then scan [deploy, 26,400,000] in the BACKGROUND
-            with `python3 -u` and a `timeout` (rule 102; the s118 first attempt died on a drpc 429 mid-value-
-            witness - the harness is patched so the count witness survives, rule 159). Do NOT quote a total
-            move count until [26,600,000,26,701,765] (61 pairs) and [26,700,000,26,754,323] (32 pairs) are
-            DE-DUPLICATED - they overlap.
-            (d) THE ONE OPEN UNKNOWN: why a third-party share mint into the USDC AM vault RAISES existing
-            holders' rate (S145 §2: +6.43e-7 relative per event). Needs the vault's Deposit event and its
-            totalAssets decomposition. Do not narrate a mechanism before that is measured (rule 154).
-            (e) PER-LANE BOUND ROW at `blockNumber-1`:
+            with `python3 -u` and a `timeout` (rule 102/159). Do NOT quote a total move count until
+            [26,600,000,26,701,765] (61 pairs) and [26,700,000,26,754,323] (32 pairs) are DE-DUPLICATED.
+            (g) PER-LANE BOUND ROW at `blockNumber-1`:
             `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-four-pool.py [blockNumber-1]`
-            (quote per-lane lines, never the `# TABLE` row - it MIS-RENDERS: its columns run together).
+            (quote per-lane lines, never the `# TABLE` row - it MIS-RENDERS).
             s118 baseline (26,754,699): stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0
             next BALANCE_EXCEEDED (idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 = 12th
             confirmation of M-396, f* 92.827245% => 91.900067 pp, mw 31,422,555,806,698,632,213 FALLING
             2,989,243,297 wei/s); USDC **mw-payable** X_obs = mw = 90,596,006,838 residual +79,220,810,881
             (idle 11,269,727,707; the 26,754,245 edge held >=454 blocks); USDT mw-payable 17,204,644,823
             (-66.5/blk continuous => drift, rule 139); weETH 0/0/0; NAV==mw on all four.
-            (f) USDC MODE: WALL-CLOSED lifted at 26,754,245 (M-505) and is an OSCILLATION, not a window
+            (h) USDC MODE: WALL-CLOSED lifted at 26,754,245 (M-505) and is an OSCILLATION, not a window
             (M-505b) - every closed->open / open->closed edge gets its own bisect
             (`usdc-wall-flip-bisect.py lo hi`); quote the held interval only from the latest edge forward
             (rule 147). Lens: `python3 findings/harness/usdc-instant-liquidity-mode.py <block>`.
-            (g) AUTHORITY PROBE: next due s120 (3-tick cadence from s117). Crawler ONLY on a membership
-            change (rule 84).
-            (h) SECOND CLOCK: not re-run at s115, s116, s117 or s118 (recorded as not re-measured, never as
-            flat). The wall-clock model is the stronger leg: latency 1,308 s inside [1296,1380] measured on
-            the s109 event; the block projection [26,750,253, 26,750,261] overshot by 23 blocks. Re-run the
-            census only to fold the 30th event in; bound with `timeout 400`, background with `-u`, poll,
-            check `ps` before writing UNMEASURED.
-            (i) CLOSED - do not re-measure: freeze (S32+S113+S123..S126), AM fee family (S125), H-100 (S128),
-            C-102 (S129), C-103 (S130), C-104 (S131), instrument work on all four paths (S132..S136), the
-            falsifier chain (S136/M-480), the two s109 UNMEASURED items + PARAM baseline (S137/M-484), the
-            26,750,248 flow identity (S138/M-491), the stETH surplus-vs-bucket-sum residual (S139/M-497), the
-            26,754,121 double step (S140/M-502 - a MISSED SLOT), the s113 "USDC WALL-CLOSED unchanged to the
-            wei" reading (S141/M-505 - the wall lifted), the S141 fee narrative (S142/M-508..M-509), the S140
-            accrual NARRATIVE (S143/M-513: magnitude stands, sign was wrong), the S115/S142 CORRELATION
-            work (S144/M-516..M-518: the wall story is FALSIFIED by magnitude), and the s118 wall-clock
-            decomposition + USDC oscillation + full-history fee span (S145/M-520..M-523).
-            (j) NO OPEN HYPOTHESIS BEYOND (d), NO OPEN STRUCTURAL CLASS. A new class must be NAMED before it
-            is measured, must SPAN functions, and must enumerate every route out of the property (rule 126).
-            S28 stands: the verdict chain has not moved since s109.
+            (i) SECOND CLOCK: not re-run at s115..s119 (recorded as not re-measured, never as flat).
+            (j) CLOSED - do not re-measure: the S145 §2 mint-pricing UNKNOWN (S146/M-525/M-526), the S145
+            M-521 negative-accrual sign (S146/M-527 SUPERSEDES it), freeze (S32+S113+S123..S126), AM fee
+            family (S125), H-100 (S128), C-102..C-104 (S129..S131), instrument work (S132..S136), the
+            falsifier chain (S136/M-480), the s109 UNMEASURED items + PARAM baseline (S137/M-484), the
+            26,750,248 flow identity (S138/M-491), the surplus-vs-bucket residual (S139/M-497), the
+            26,754,121 double step (S140/M-502), the s113 USDC wall reading (S141/M-505), the S141 fee
+            narrative (S142/M-508..M-509), the S140 accrual narrative (S143/M-513), the S115/S142
+            correlation work (S144/M-516..M-518), the s118 wall-clock decomposition + USDC oscillation +
+            full-history fee span (S145/M-520..M-523).
+            (k) NO OPEN HYPOTHESIS beyond (c) and (d), NO OPEN STRUCTURAL CLASS. A new class must be NAMED
+            before it is measured, must SPAN functions, and must enumerate every route out of the property
+            (rule 126). S28 stands: the verdict chain has not moved since s109.
+prior_s116: tick s116 = alarm set green + the stETH AM accrual's SIGN corrected to NEGATIVE (-191,045,270,250
+            wei/s) and the watch's pin attribution pinned down (rule 152); new fee-move-census.py calibrated
+            (S143/M-511..M-515).
+prior_s115: tick s115 = alarm set green + the FEE RECORD corrected three ways (S142/M-507..M-510b): the two
+            selectors are updateRequestFee 0x103cd6c8 / updateWithdrawFee 0xdaf635de (not propose/apply),
+            32 moves inside [26,700,000, 26,754,323] (not 11), both setters single-key gated to
+            0x6d3b..e6e6 with an exact [0, 1e18] range (revert above = 0x264d9527).
+prior_s114: tick s114 = alarm set green + two record corrections (S141/M-503..M-506): fee moved ELEVEN
+            times in 7 days (superseded at s115: 32 in the same window) and the USDC WALL-CLOSED mode
+            LIFTED at 26,754,245 (an oscillation, not a window).
+prior_s113: tick s113 = alarm set green, authority probe unchanged on two lenses, one candidate event
+            FALSIFIED (S140/M-498..M-502): the 26,754,121 "double step" is a 24 s MISSED SLOT.
+prior_s112: tick s112 = both moving lanes shaped on 6 pins as pure drift with floor(TA*shares/supply)
+            residual 0; stETH surplus == M-438 bucket sum exactly at a single pin (rules 142/143).
+
+prior_s117: tick s117 = alarm set green + the correlation test, which FALSIFIED the wall story by
+            magnitude (S144/M-516..M-519): the fee band is 0.0255 % of the wall, d* = +91.74..+92.01 pp
+            at 32/32 moves, rules 153-155.
+updated   : tick s119 2027-01-01T03:5xZ (sandbox clock; order by file position). s119 = ALARM SET
+            GREEN, THE ONE OPEN UNKNOWN CLOSED, ONE SIGN CORRECTED (S146/M-524..M-527). Tick start
+            2027-01-01T03:41Z, head 26,754,801 (0x1983eed), work pin 26,754,840, read-only, no tx.
+            (1) standing watch s119: pin 0x1983eef = 26,754,807; six SOAP terms 0, impl_drift 0,
+            wiring_drift 0, WIRING GREEN, pause 24/52 of 76 with 0 DISAGREE, emerg_not_owner 0, all five
+            sub-probes rc=0; surplus 708.639481 / 898.585890 byte-identical to s65..s118; float
+            bit-identical (no rebase since 26,750,230).
+            (2) PARAM 0x1983ef5: drift=0 new=0 over 75 keys; fee 9,271,774,321,361,920 = 10th identical
+            head read. FEE-SERIES 0 moves over 107 blocks => fee held >=1,991 blocks since 26,752,987.
+            (3) THE MINT IS THE FEE (M-525): new instrument usdc-am-fee-mint-census.py. 8 mint Transfers
+            on 0x43Ee..7cA2 in [26,754,400, 26,754,818], 8/8 to 0xb7be..3459 (poolsTreasuryManager), 8/8
+            from the operator EOA 0x6d3b..e6e6, selector updateMarketsBalances(uint256[]) 0xe9a2e778
+            carrying [14] at 7/8 (the 8th is 0xbaae8abf), gaps 48..51 blocks, NO Deposit event anywhere.
+            Mint price == floor(0.10 * P * S1/TA1) with deltas 0,0,-1,-89,-1,0,0 on 0.9-1.2M shares =>
+            10.000% performance fee, measured from the shares (no PerformanceFeeDataConfigured event in
+            the window). sum_profit 907,813 == d_taim(14) over the range.
+            (4) RATE IDENTITY (M-526): rate_post/rate_pre == (1+dTA/TA0)/(1+m/S0)-1 with residual 0.000e+00
+            or 2.22e-16 at 8/8 mints; legs revaluation +7.54e-7..+7.98e-7 and dilution
+            -6.09e-8..-8.02e-8. d_taim(14) == MBU profit at 8/8; idle unchanged at 7/8 => the up-leg is a
+            market-14 REVALUATION. The mint never causes the rise; it pays 10% of it to the protocol and
+            dilutes by ~10% of the rise. Both S145 candidates (stale-price mint, holder fee) are
+            FALSIFIED as the mechanism.
+            (5) THE NEGATIVE ACCRUAL WAS THE MANAGEMENT FEE (M-527): d(totalAssets) == MBU_profit -
+            d(getUnrealizedManagementFee) residual 0 at 7/7 mint blocks; d(totalAssets) ==
+            -d(unrealizedManagementFee) residual 0 across 3/3 inter-mint intervals (-651.4/-637.9/-637.9
+            wei/block). Net over [26,754,400, 26,754,840]: TA 167,630,935,199 -> 167,631,624,320 =
+            +1,566.2/block = +130.5 wei/s POSITIVE. S145's sign came from a selection effect: it read only
+            totalSupply-constant intervals, i.e. exactly the inter-mint ones (rule 163).
+            (6) UNKNOWN recorded, not narrated: 0xbaae8abf (accepted by the vault, not in its deployed
+            ABI, no MarketSubstratesGranted event in [26,730,000, 26,754,840], produced MBU + fee mint +
+            a 63,888-wei market->idle redemption) and a 2,381,988,457-wei vault position the ABI does not
+            name (totalAssetsInMarket(m) zero/reverting for m in 0..20 except 14;
+            getUnrealizedManagementFee() 931,929 does not explain it).
+            (7) NOT measured (recorded, not flat): authority probe (due s120), second clock, stETH
+            re-bisect (no fee move, idle bit-identical), USDC bisect (no new edge), preregs, fee history
+            below 26,400,000.
+            NOT PAYABLE; S28 stands - nothing in this tick moves the payability chain (the fee shares go
+            to an out-of-scope protocol treasury and the in-scope treasury is passive).
+
 prior_s116: tick s116 = alarm set green + the stETH AM accrual's SIGN corrected to NEGATIVE (-191,045,270,250
             wei/s) and the watch's pin attribution pinned down (rule 152); new fee-move-census.py calibrated
             (S143/M-511..M-515).
