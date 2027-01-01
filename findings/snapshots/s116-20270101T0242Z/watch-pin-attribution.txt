@@ -1,0 +1,27 @@
+# which pin produced the watch's AM column? (mw = maxWithdraw(treasury))
+26754498 mw=31422563052624381882 
+26754499 mw=31422563016753462329 
+26754500 mw=31422562980882542776 
+26754501 mw=31422562945011623224 
+26754502 mw=31422562909140703671 <== s115 watch AM
+26754503 mw=31422562873269784118 
+26754504 mw=31422562837398864565 
+26754505 mw=31422562801527945012 
+26754506 mw=31422562765657025459 
+import importlib.util, os
+spec = importlib.util.spec_from_file_location("nav", "findings/harness/pools-am-nav-probe.py")
+nav = importlib.util.module_from_spec(spec); spec.loader.exec_module(nav)
+sel, call, as_int, word, addr_word = nav.sel, nav.call, nav.as_int, nav.word, nav.addr_word
+nav.RPC = os.environ.get("RPC", "https://eth.drpc.org")
+V="0xB8a451107A9f87FDe481D4D686247D6e43Ed715e"; T="0x63395EDAF74a80aa1155dB7Cd9BBA976a88DeE4E"
+W114=31422569975711855575
+print("# same test on the s114 watch value (printed pin 0x1983d05 = 26,754,309)")
+for b in (26754305,26754306,26754307,26754308,26754309):
+    mw=as_int(call(V,sel("maxWithdraw(address)")+addr_word(T),b))
+    print(f"{b} mw={mw} {'<== s114 watch AM' if mw==W114 else ''}")
+# same test on the s114 watch value (printed pin 0x1983d05 = 26,754,309)
+26754305 mw=31422570047453694681 
+26754306 mw=31422570011582775128 
+26754307 mw=31422569975711855575 <== s114 watch AM
+26754308 mw=31422569939840936023 
+26754309 mw=31422569903970016470 

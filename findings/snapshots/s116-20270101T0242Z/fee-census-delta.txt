@@ -1,0 +1,3 @@
+# rpc=https://rpc.mevblocker.io manager=0xad88f84c152f9a65f71472235f9e8f3f63abee79 window=[26754323, 26754580] head=26754584
+# events=0
+FEE-MOVES 0 | no fee-update event in [26754323, 26754580] | unpaired=0
