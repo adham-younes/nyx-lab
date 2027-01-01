@@ -2,47 +2,39 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s121 - s120 CLOSED THE SECOND OF THE TWO UNKNOWNS (S147/M-528..M-531) AND IT CLOSED AS A
-            RECORD ERROR ON OUR SIDE. `0xbaae8abf` IS IN THE ABI: it is `execute((address,bytes)[])` on the
-            USDC AM vault 0x43Ee..7cA2, whose verified Sourcify name is **PlasmaVault** (38 ABI functions,
-            21,600 B of immutable code, all three EIP-1967 slots empty => NOT a proxy). The selector has
-            1 PUSH4 constant in the runtime code (control 0x5ca1ab1e has 0), the s119 tx
-            0x94a82f77..ed61 at block 26,754,742 has status=0x1, 516-byte input, 16 words, 13 logs and
-            523,888 gas. The multicall's two elements BOTH target 0xc566..2ef3 = **MorphoSupplyFuse**
-            (code 8,589 B): `exit((bytes32,uint256))` 0xbf1c77ee with 92,387.880813 USDC then
-            `enter((bytes32,uint256))` 0x11802451 with 92,387.816925 USDC => a MORPHO POSITION REFRESH whose
-            -63,888 delta is exactly S146's "63,888-wei market->idle redemption". The MBU and the 10% fee mint
-            S146 saw are emitted INSIDE execute by the vault's own post-fuse accounting, which is consistent
-            with S146's 0-grant census instead of contradicting it. GUARD MATRIX on execute with an empty
-            array: dead EOA REVERT, poolsTreasuryManager 0xb7be..3459 REVERT, vault SELF REVERT, operator EOA
-            0x6d3b..e6e6 **OK** => authority-gated (ABI carries authority() 0xbf7e214f and setAuthority
-            0x7a9e5e4b), NOT a permissionless arbitrary-call surface. 0x43Ee..7cA2 is NOT one of the 12
-            in-scope addresses (S1 map) => NOT PAYABLE, S28 stands. AUTHORITY PROBE (due s120) UNCHANGED at
-            26,754,935: not a proxy (8,872 B, three EIP-1967 slots empty), getter census still only asset()/
-            getWithdrawFee()=9271774321361920/getSharesToRelease()=0, updateWithdrawFee -> role 902 adminRole
-            100, updateRequestFee -> role 901, 9 of 28 PUSH4 role-gated, hasRole(100,x)=[0,0] for all EIGHT
-            candidates, setter EOA OK on fee+1 AND fee, everyone else reverts 0x068ca9d8 => NO membership
-            change => NO crawler (rule 84). Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s121` and
+next      : s122 - s121 CLOSED THE LAST OPEN QUESTION AND IT CLOSED AS A FALSIFIED HYPOTHESIS (S148/M-533..M-536).
+            The vault's "third position" is NOT a Morpho position and NOT an unbooked market: it is
+            IRewardsClaimManager(0x7a79b55893a8799ee0184ca18fffc84699749aea).balanceOf() = 2,382,920,386 wei
+            USDC, minus the unrealized management fee. S146's 3-term decomposition was structurally wrong:
+            the deployed PlasmaVault.sol:366 totalAssets() is GROSS - fee, and :704 _getGrossTotalAssets()
+            is idle + getTotalAssetsInAllMarkets() + rewardsClaimManager.balanceOf(). Measured at BOTH
+            pins with residual 0: at S146's pin 26,754,840 GROSS derived 167,632,556,249 == GROSS terms
+            167,632,556,249 (residual +0) and S146's 2,381,988,457 reproduced exactly = 2,382,920,386 -
+            931,929 + 0; at head-1 26,755,027 the same identity holds (167,632,974,408 == 167,632,974,408,
+            residual +0) and the residual moved to 2,381,867,258 = 2,382,920,386 - 1,053,128, i.e. by
+            exactly -delta_fee (-121,199) with rcm balance and idle BIT-IDENTICAL => the residual tracks the
+            fee to the wei, which a market position would not. Market ids enumerated from
+            MarketBalancesUpdated HISTORY (deploy block by code-presence bisect = 20,855,940; topic0
+            0xf1adf92e..b2954; 190 events over [26,400,000, 26,755,027]) = THREE ids ever used, {1, 11, 14};
+            only 14 is nonzero (153,980,262,427), ids 1 and 11 drained to 0; accumulator == sum(per-market)
+            == +0 residual, and raw storage value[m] MATCHes the getter 3/3. The only value-moving entry
+            points are execute and claimRewards, both `restricted` (CLAIM_REWARDS_ROLE 600 / authority
+            0x6d3b..e6e6). NOT PAYABLE; S28 stands; the vault surface is now CLOSED. Remaining work, in order:
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s122` and
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`, PLUS the fee-delta check by
             events (rule 146): `python3 findings/harness/fee-event-series.py` (no args -> advances
             findings/harness/fee-event-cursor.json; mevblocker, LOG_CHUNK=3000). Quote the COUNT of moves,
-            never "unchanged since". rc=1 / UNMEASURED is never flat (rule 102). s120 ended at 0 moves over
-            127 blocks => the fee has held >=2,118 blocks since 26,752,987.
-            CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH were ABSENT at container start at s120
-            (pycryptodome for the 4th consecutive tick s117..s120) and had to be installed.
-            (b) THE VAULT'S THIRD POSITION IS NOW THE ONE OPEN QUESTION (S146 §4 / S147 §4):
-            totalAssets 167,631,624,320 - idle 11,269,791,595 - totalAssetsInMarket(14) 153,979,844,268 =
-            2,381,988,457 wei at 26,754,840. S147 gives it a CANDIDATE (a Morpho position the vault's own
-            totalAssetsInMarket bookkeeping does not cover, since the vault provably holds and refreshes a
-            ~92,387 USDC Morpho position through a fuse) - but the residual is 3 ORDERS OF MAGNITUDE smaller
-            than that position, so if it is Morpho-related it is a residual, not the position. HYPOTHESIS.
-            Enumerate market ids from the MarketBalancesUpdated(uint256[],int256) HISTORY of 0x43Ee..7cA2;
-            do NOT probe 0..20 again. Do not narrate what it is first (rule 154).
-            (c) FEE HISTORY BELOW 26,400,000 IS STILL THE REMAINING UNMEASURED SPAN. Resolve the manager's
-            deploy block by code-presence bisect (never a guess), then scan [deploy, 26,400,000] in the
-            BACKGROUND with `python3 -u` and a `timeout` (rule 102/159). Do NOT quote a total move count until
-            [26,600,000,26,701,765] (61 pairs) and [26,700,000,26,754,323] (32 pairs) are DE-DUPLICATED.
+            never "unchanged since". rc=1 / UNMEASURED is never flat (rule 102). s121 ended at 0 moves over
+            65 blocks => the fee has held >=2,183 blocks since 26,752,987.
+            CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH were ABSENT at container start at
+            s117..s121 (pycryptodome for the 5th consecutive tick) and had to be installed.
+            (b) THE VAULT SURFACE IS CLOSED - do NOT re-open S148/M-533..M-536. The identity closes at two
+            pins, the id set is enumerated, and both value-moving selectors are role-gated.
+            (c) FEE HISTORY BELOW 26,400,000 IS STILL THE REMAINING UNMEASURED SPAN. Deploy block is now
+            KNOWN (20,855,940 - OBSERVED, code-presence bisect, S148) so the scan start is not a guess. Do
+            NOT quote a total move count until [26,600,000,26,701,765] (61 pairs) and
+            [26,700,000,26,754,323] (32 pairs) are DE-DUPLICATED (rule 146). Bound it with `python3 -u` and
+            `timeout` (rules 102/159).
             (d) THE DRIFT INSTRUMENT IS `findings/harness/steth-mw-drift-slots.py` (rule 156), NOT a
             block-count projection: `RPC=https://eth.drpc.org python3 findings/harness/steth-mw-drift-slots.py
             <s118 pin 26754699> <head-1>`. Baseline: mw(26,754,699) 31,422,555,806,698,632,213, shares
@@ -62,27 +54,73 @@ next      : s121 - s120 CLOSED THE SECOND OF THE TWO UNKNOWNS (S147/M-528..M-531
             (M-505b) - every closed->open / open->closed edge gets its own bisect
             (`usdc-wall-flip-bisect.py lo hi`); quote the held interval only from the latest edge forward
             (rule 147). Lens: `python3 findings/harness/usdc-instant-liquidity-mode.py <block>`.
-            (i) SECOND CLOCK: not re-run at s115..s120 (recorded as not re-measured, never as flat).
-            (j) CLOSED - do not re-measure: S147 §4's 0xbaae8abf dispatch (M-528..M-531), the S145 §2
-            mint-pricing UNKNOWN (S146/M-525/M-526), the S145 M-521 negative-accrual sign (S146/M-527
-            SUPERSEDES it), freeze (S32+S113+S123..S126), AM fee family (S125), H-100 (S128), C-102..C-104
-            (S129..S131), instrument work (S132..S136), the falsifier chain (S136/M-480), the s109 UNMEASURED
-            items + PARAM baseline (S137/M-484), the 26,750,248 flow identity (S138/M-491), the
-            surplus-vs-bucket residual (S139/M-497), the 26,754,121 double step (S140/M-502), the s113 USDC
-            wall reading (S141/M-505), the S141 fee narrative (S142/M-508..M-509), the S140 accrual narrative
-            (S143/M-513), the S115/S142 correlation work (S144/M-516..M-518), the s118 wall-clock
+            (i) AUTHORITY PROBE next due s123 (3-tick cadence from s120); crawler ONLY on a membership
+            change (rule 84).
+            (j) SECOND CLOCK: not re-run at s115..s121 (recorded as not re-measured, never as flat).
+            (k) CLOSED - do not re-measure: S148/M-533..M-536 (the vault's third position), S147
+            (0xbaae8abf), the S145 §2 mint-pricing UNKNOWN (S146/M-525/M-526), the S145 M-521 negative-accrual
+            sign (S146/M-527 SUPERSEDES it), freeze (S32+S113+S123..S126), AM fee family (S125), H-100 (S128),
+            C-102..C-104 (S129..S131), instrument work (S132..S136), the falsifier chain (S136/M-480), the
+            s109 UNMEASURED items + PARAM baseline (S137/M-484), the 26,750,248 flow identity (S138/M-491),
+            the surplus-vs-bucket residual (S139/M-497), the 26,754,121 double step (S140/M-502), the s113
+            USDC wall reading (S141/M-505), the S141 fee narrative (S142/M-508..M-509), the S140 accrual
+            narrative (S143/M-513), the S115/S142 correlation work (S144/M-516..M-518), the s118 wall-clock
             decomposition + USDC oscillation + full-history fee span (S145/M-520..M-523), the S146 fee-mint
             family (M-524..M-527).
-            (k) NO OPEN HYPOTHESIS beyond (b), NO OPEN STRUCTURAL CLASS. A new class must be NAMED
+            (l) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN AND NO OPEN STRUCTURAL CLASS. A new class must be NAMED
             before it is measured, must SPAN functions, and must enumerate every route out of the property
             (rule 126). S28 stands: the verdict chain has not moved since s109.
+prior_s121: tick s121 = alarm set green + THE VAULT'S THIRD POSITION CLOSED WITH RESIDUAL 0, AS A FALSIFIED
+            HYPOTHESIS (S148/M-533..M-536). The residual is IRewardsClaimManager.balanceOf() 2,382,920,386
+            minus the unrealized management fee, NOT a Morpho position: PlasmaVault.sol:366 totalAssets() =
+            gross - fee and :704 _getGrossTotalAssets() = idle + allMarkets + rcm.balanceOf(), so S146's
+            3-term decomposition omitted a term and netted a fee. Residual 0 at two pins; residual moved by
+            exactly -delta_fee (-121,199) with rcm and idle bit-identical. Market ids from MBU history =
+            {1,11,14} only, accumulator == sum, raw storage MATCH 3/3. NOT PAYABLE; S28 stands.
 prior_s120: tick s120 = alarm set green + the 0xbaae8abf UNKNOWN CLOSED as a RECORD ERROR (S147/M-528..M-531:
             it is PlasmaVault.execute((address,bytes)[]), in the ABI, code-dispatched, authority-gated to
             0x6d3b..e6e6, and it carried a MorphoSupplyFuse exit/enter round trip) + the due authority probe
             unchanged at 26,754,935 (role 902/adminRole 100, 9 of 28 gated, no membership change, no crawler).
             Two instrument defects found and fixed: a NameError that truncated the log census (blank != zero,
             rule 165) and a log leg that died on mevblocker stall / drpc 400 (TX= override added).
-updated   : tick s120 2027-01-01T04:0xZ (sandbox clock; order by file position). s120 = ALARM SET GREEN,
+updated   : tick s121 2027-01-01T04:2xZ (sandbox clock; order by file position). s121 = ALARM SET GREEN,
+            THE LAST OPEN QUESTION CLOSED WITH RESIDUAL 0 AS A FALSIFIED HYPOTHESIS (S148/M-533..M-536).
+            Tick start 2027-01-01T04:21Z, head 26,755,123 (0x1983fb3), read pin 26,755,027, read-only, no tx.
+            (1) standing watch s121: pin 0x1983fb6 = 26,755,126; six SOAP terms 0, impl_drift 0,
+            wiring_drift 0, WIRING GREEN, pause 24/52 of 76 with 0 DISAGREE, emerg_not_owner 0, all five
+            sub-probes rc=0; surplus 708.639481 / 898.585890 byte-identical to s65..s120; float bit-identical
+            (no rebase since 26,750,230).
+            (2) PARAM 0x1983fb6: drift=0 new=0 over 75 keys; withdrawManager.getWithdrawFee
+            9,271,774,321,361,920 = 12th identical read. FEE-SERIES 0 moves over 65 blocks
+            [26,754,934, 26,754,998] => fee held >=2,183 blocks since 26,752,987.
+            (3) THE STATIC FACT (M-533): PlasmaVault.sol:366 totalAssets() = _getGrossTotalAssets() -
+            _getUnrealizedManagementFee(gross); :704 _getGrossTotalAssets() = asset.balanceOf(this) +
+            PlasmaVaultLib.getTotalAssetsInAllMarkets() + IRewardsClaimManager(rcm).balanceOf(). The
+            accumulator is ONE storage word (slot 0x24e02552..7300) updated by deltas, not a sum over
+            sampled ids.
+            (4) THE MEASUREMENT (M-534), new instrument findings/harness/vault-third-position.py, two pins,
+            residual 0 at BOTH. At S146's pin 26,754,840: totalAssets 167,631,624,320, fee 931,929, idle
+            11,269,791,595, acc 153,979,844,268, rcm 0x7a79..9aea balance 2,382,920,386 => GROSS derived
+            167,632,556,249 == GROSS terms 167,632,556,249, residual +0, and S146's 2,381,988,457
+            reproduced exactly = 2,382,920,386 - 931,929 + 0. At 26,755,027: totalAssets 167,631,921,280,
+            fee 1,053,128, idle unchanged, acc 153,980,262,427, rcm unchanged => GROSS 167,632,974,408 ==
+            167,632,974,408, residual +0, residual 2,381,867,258 = 2,382,920,386 - 1,053,128. The residual
+            moved by exactly -121,199 = -delta_fee with rcm and idle BIT-IDENTICAL => it tracks the fee to
+            the wei, which a market position would not.
+            (5) THE ENUMERATION (M-535): deploy block by code-presence bisect = 20,855,940; topic0
+            MarketBalancesUpdated 0xf1adf92e..b2954; 190 events over [26,400,000, 26,755,027] => THREE ids
+            ever used {1, 11, 14}; only 14 nonzero (153,980,262,427), 1 and 11 drained to 0; accumulator ==
+            sum(per-market) with residual +0; raw storage value[m] MATCHes the getter 3/3. The span
+            [20,855,940, 26,400,000) was NOT scanned (recorded UNMEASURED, never flat); it cannot hide a
+            live position because ACC==SUM holds at head over the enumerated set.
+            (6) THE GUARD (M-536): the only value-moving entry points are execute (authority 0x6d3b..e6e6,
+            S147) and claimRewards (PlasmaVault.sol:356, `nonReentrant restricted` => CLAIM_REWARDS_ROLE 600,
+            Roles.sol:45); IRewardsClaimManager.transfer is on the manager, not the vault.
+            (7) NOT measured (recorded, not flat): second clock, stETH re-bisect (no fee move, idle
+            bit-identical), USDC bisect (no new edge), preregs, fee history below 26,400,000, the
+            pre-26,400,000 MBU span.
+            NOT PAYABLE; S28 stands - 0x43Ee..7cA2 (PlasmaVault) and 0x7a79..9aea (RewardsClaimManager) are
+            not among the 12 in-scope addresses, and both value-moving selectors are role-gated.
             ONE UNKNOWN CLOSED AS A RECORD ERROR, AUTHORITY PROBE UNCHANGED (S147/M-528..M-531). Tick start
             2027-01-01T04:01Z, head 26,754,901 (0x1983f55), last read pin 26,754,935, read-only, no tx.
             (1) standing watch s120: pin 0x1983f56 = 26,754,902; six SOAP terms 0, impl_drift 0,

@@ -1,0 +1,36 @@
+# vault-third-position vault=0x43ee0243ea8cf02f7087d8b16c8d2007cc9c7ca2 head=26755027 pin=26754840 call_rpc=https://eth.drpc.org log_rpc=https://rpc.mevblocker.io
+
+# A. THE TERMS AT THE PIN (every one read, none assumed)
+  asset()                            0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48
+  totalAssets()                      167,631,624,320
+  getUnrealizedManagementFee()       931,929
+  asset.balanceOf(vault)   [idle]    11,269,791,595
+  SLOT allMarkets          [acc]     153,979,844,268   slot=0x24e02552e88772b8e8fd15f3e6699ba530635ffc6b52322da922b0b497a77300
+  SLOT rewardsClaimManager           0x7a79b55893a8799ee0184ca18fffc84699749aea
+  rewardsClaimManager.balanceOf()    2,382,920,386
+  GROSS derived  (totalAssets+fee)   167,632,556,249
+  GROSS terms    (idle+acc+rcmBal)   167,632,556,249
+  GROSS residual                     +0   IDENTITY HOLDS
+  totalAssetsInMarket(14)            153,979,844,268
+  S146 residual (TA-idle-taim14)     2,381,988,457  (S146 quoted 2,381,988,457 at 26,754,840)
+  ... = (acc-taim14) + rcmBal - fee  2,381,988,457   -> SAME
+
+# B. MARKET IDS FROM MarketBalancesUpdated HISTORY (not from probing 0..20)
+  deploy block (code-presence bisect)  20,855,940
+  topic0 MarketBalancesUpdated         0xf1adf92ee604e0c353dfd4481bacd575b0419a97b473374d7822e0c3cdfb2954
+  scanning [26,740,000, 26,754,840] chunk=5000 rpc=https://rpc.mevblocker.io
+  events=45 over 3s; distinct market ids=1
+    id=14     events=45     sum_delta=+38,764,802 first=26740048 last=26754792
+
+# C. totalAssetsInMarket(id) FOR EVERY ENUMERATED ID vs THE ACCUMULATOR
+    id=14     totalAssetsInMarket=153,979,844,268
+  SUM over enumerated ids              153,979,844,268
+  SLOT allMarkets (accumulator)        153,979,844,268
+  accumulator - sum(per-market)        +0   ACC == SUM
+  nonzero ids                          1 of 1
+
+# D. RAW STORAGE value[m] PER ENUMERATED ID (independent of the ABI)
+    id=14     slot=0xa6ea597336f49a07..  value=153,979,844,268  getter=153,979,844,268  MATCH
+
+# E. VERDICT
+  THIRD-POSITION GROSS_IDENTITY_HOLDS | ACC_MINUS_PER_MARKET=0 | S146_RESIDUAL=2381988457
