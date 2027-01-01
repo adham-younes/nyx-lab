@@ -1,0 +1,102 @@
+# withdraw-manager-authority rpc=https://eth.drpc.org block=26753910 mgr=0xad88f84c152f9a65f71472235f9e8f3f63abee79
+A. code size = 8872 bytes
+   EIP1967 impl   = 0x0000000000000000000000000000000000000000000000000000000000000000  (empty)
+   EIP1967 admin  = 0x0000000000000000000000000000000000000000000000000000000000000000  (empty)
+   EIP1967 beacon = 0x0000000000000000000000000000000000000000000000000000000000000000  (empty)
+   code contains setter EOA 0x6d3b…e6e6 as PUSH20 constant: n
+   code contains manager EOA 0xb7be…3459 as PUSH20 constant: n
+B. storage slots 0..47 (nonzero):
+B. getter census (selector present in code? -> eth_call result):
+   getPauser()                        sel=0x7008b548 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   pauser()                           sel=0x9fd0506d in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   owner()                            sel=0x8da5cb5b in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getOwner()                         sel=0x893d20e8 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   admin()                            sel=0xf851a440 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getAdmin()                         sel=0x6e9960c3 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   governance()                       sel=0x5aa6e675 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getGovernance()                    sel=0x289b3c0d in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getRouter()                        sel=0xb0f479a1 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   router()                           sel=0xf887ea40 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getIpToken()                       sel=0xf64de4ed in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getAsset()                         sel=0x5c222bad in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   asset()                            sel=0x38d52e0f in_code=Y -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getAmmTreasury()                   sel=0x326a9db4 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getWithdrawFee()                   sel=0x1540aa89 in_code=Y -> uint=9271774321361920
+   getSharesToRelease()               sel=0xdc710039 in_code=Y -> uint=0
+   getMaxWithdraw()                   sel=0x3f571453 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   maxWithdraw()                      sel=0xac7a1b5b in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   paused()                           sel=0x5c975abb in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getVersion()                       sel=0x0d8e6e2c in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getIpTokenExchangeRate()           sel=0xbb18c312 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getAssetManagement()               sel=0xd6e32448 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   pendingOwner()                     sel=0xe30c3978 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   DEFAULT_ADMIN_ROLE()               sel=0xa217fddf in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   getRoleAdmin(bytes32)              sel=0x248a9ca3 in_code=n -> REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   selectors present in code: ['asset()', 'getWithdrawFee()', 'getSharesToRelease()']
+C. live fee = 9271774321361920 (0.927177 %); probing updateWithdrawFee(fee+1) and (fee)
+   setter EOA 0x6d3b…e6e6 (S98 tx sender)     fee+1: OK | fee: OK
+   manager EOA 0xb7be…3459 (S107)             fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+   router                                     fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+   poolsTreasury 0x558c…b7e0                  fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+   stETH AmmTreasury 0x6339…eE4E              fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+   stETH AM vault 0xB8a4…715E                 fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+   CONTROL EOA 0x…DeaDBeef                    fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+   zero address                               fee+1: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000 | fee: REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000
+D. pause()/unpause() gate (does the fee setter share the pause authority?):
+   setter EOA 0x6d3b…e6e6 (S98 tx sender)     pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   manager EOA 0xb7be…3459 (S107)             pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   router                                     pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   poolsTreasury 0x558c…b7e0                  pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   stETH AmmTreasury 0x6339…eE4E              pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   stETH AM vault 0xB8a4…715E                 pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   CONTROL EOA 0x…DeaDBeef                    pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+   zero address                               pause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'} | unpause(): REVERT {'code': 3, 'message': 'execution reverted', 'data': '0x'}
+E. authority() -> uint=931460037635607900495137519544998481488353325624  addr=0xa3281cd6a4b7e4d324ba06be334861e867fa7238
+   AccessManager = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238  (code 18539 bytes)
+   getTargetFunctionRole(mgr, updateWithdrawFee) -> role=902
+   isTargetClosed(address)      -> uint=0
+   getTargetAdminDelay(address) -> uint=0
+   getRoleGrantDelay(uint64)   (role=902) -> uint=0
+   getRoleAdmin(uint64)        (role=902) -> uint=100
+   getRoleGuardian(uint64)     (role=902) -> uint=2
+   canCall(caller, mgr, updateWithdrawFee) -> (immediate, delay):
+      setter EOA 0x6d3b…e6e6 (S98 tx sender)     -> [1, 0]
+      manager EOA 0xb7be…3459 (S107)             -> [0, 0]
+      router                                     -> [0, 0]
+      poolsTreasury 0x558c…b7e0                  -> [0, 0]
+      stETH AmmTreasury 0x6339…eE4E              -> [0, 0]
+      stETH AM vault 0xB8a4…715E                 -> [0, 0]
+      CONTROL EOA 0x…DeaDBeef                    -> [0, 0]
+      zero address                               -> [0, 0]
+   hasRole(role, account) -> (isMember, since, currentDelay, pendingDelay):
+      setter EOA 0x6d3b…e6e6 (S98 tx sender)     -> [1, 0]
+      manager EOA 0xb7be…3459 (S107)             -> [0, 0]
+      router                                     -> [0, 0]
+      poolsTreasury 0x558c…b7e0                  -> [0, 0]
+      stETH AmmTreasury 0x6339…eE4E              -> [0, 0]
+      stETH AM vault 0xB8a4…715E                 -> [0, 0]
+      CONTROL EOA 0x…DeaDBeef                    -> [0, 0]
+      zero address                               -> [0, 0]
+F. role 902 admin role = 100; parameters and membership:
+   getRoleGrantDelay(uint64)   (role=100) -> uint=0
+   getRoleAdmin(uint64)        (role=100) -> uint=1
+   getRoleGuardian(uint64)     (role=100) -> uint=2
+   hasRole(100, setter EOA 0x6d3b…e6e6 (S98 tx sender)) -> [0, 0]
+   hasRole(100, manager EOA 0xb7be…3459 (S107)    ) -> [0, 0]
+   hasRole(100, router                            ) -> [0, 0]
+   hasRole(100, poolsTreasury 0x558c…b7e0         ) -> [0, 0]
+   hasRole(100, stETH AmmTreasury 0x6339…eE4E     ) -> [0, 0]
+   hasRole(100, stETH AM vault 0xB8a4…715E        ) -> [0, 0]
+   hasRole(100, CONTROL EOA 0x…DeaDBeef           ) -> [0, 0]
+   hasRole(100, zero address                      ) -> [0, 0]
+G. PUSH4 constants in code: 28; asking getTargetFunctionRole for each:
+   0x103cd6c8 role=901 grantDelay=0 adminRole=100
+   0x2eb6be66 role=100 grantDelay=0 adminRole=1
+   0x5aa42e1c role=3 grantDelay=0 adminRole=0
+   0x87ef0b87 role=5 grantDelay=0 adminRole=5
+   0x99fd908c role=100 grantDelay=0 adminRole=1
+   0xd8b3b0b4 role=3 grantDelay=0 adminRole=0
+   0xdaf635de role=902 grantDelay=0 adminRole=100
+   0xdb99bddd role=5 grantDelay=0 adminRole=5
+   0xdf7843ae role=200 grantDelay=0 adminRole=100
+   role-gated selectors: 9 of 28 PUSH4 constants (unmatched constants answer role 0)

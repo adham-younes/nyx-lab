@@ -1,0 +1,19 @@
+     block              maxWithdraw              totalAssets              totalSupply         shares(treasury)
+  26753712     31429136138747930919   2008664806657995947951 181801715964240086783965   2844611436591447877984
+  26753750     31429134739490692684   2008664717230187385345 181801715964240086783965   2844611436591447877984
+  26753800     31429132945571156485   2008664602579150766619 181801715964240086783965   2844611436591447877984
+  26753850     31429131115773229563   2008664485635093415519 181801715964240086783965   2844611436591447877984
+  26753906     31422584431692435360   2008246081073945228049 181801715964240086783965   2844611436591447877984
+  26753907     31422584395821515807   2008246078781401985049 181801715964240086783965   2844611436591447877984
+Traceback (most recent call last):
+  File "/tmp/mwshape.py", line 9, in <module>
+    mw = int(call(AM, sel("maxWithdraw(address)")+addr_word(T), b),16)
+             ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/project/nyx-lab/findings/harness/pools-am-nav-probe.py", line 99, in call
+    return rpc("eth_call", [{"from": FROM, "to": to, "data": data}, hex(block)])
+  File "/workspace/project/nyx-lab/findings/harness/pools-am-nav-probe.py", line 94, in rpc
+    raise RuntimeError(f"{method}: {out['error']}")
+RuntimeError: eth_call: {'message': 'header not found', 'code': -32000}
+     block              maxWithdraw              totalAssets              totalSupply         shares(treasury)
+  26753873     31429130290570242911   2008664432895616570905 181801715964240086783965   2844611436591447877984
+  26753874     31422585579561861050   2008246154435329004036 181801715964240086783965   2844611436591447877984

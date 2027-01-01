@@ -1,5 +1,5 @@
 {
- "updated_block": 26746582,
+ "updated_block": 26753900,
  "values": {
   "DAI.ammTreasuryAndAssetManagementRatio": 500,
   "DAI.autoRebalanceThreshold": 50,
@@ -75,6 +75,6 @@
   "weETH.maxLiquidityPoolBalance": 4294967295000000000000000000,
   "weETH.redeemFeeRate": 5000000000000000,
   "withdrawManager.admin": "none",
-  "withdrawManager.getWithdrawFee": 11011733042269290
+  "withdrawManager.getWithdrawFee": 9271774321361920
  }
 }

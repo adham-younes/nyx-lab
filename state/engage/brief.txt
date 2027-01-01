@@ -2,76 +2,70 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s110 - THE FALSIFIER CHAIN IS CLOSED (S136/M-480, CONFIRMED wei-exact). Do NOT re-run the
-            preregs, do not re-record them (rule 98), do not re-litigate the rebase: the event landed at
-            block 26,750,230 (tx 0xf449026f..3261a8, ts 2026-12-31T12:21:59Z), idle stepped
-            +154,490,290,265,501 == the model step to the wei with identity residual 0, and the ceiling moved
-            pro-rata (+156,207,781,298,694) => NOT EXTRACTABLE. Remaining work, in order:
-            (a) TWO ITEMS LEFT UNMEASURED AT s109 AND DUE FIRST (rule 102: they were reported UNMEASURED,
-            never flat): the standing watch (`findings/harness/standing-watch.sh` -> WATCH/WIRING/coverage/
-            surplus/pause partition) and `param-watch.py` (PARAM drift/new) - re-take the PARAM baseline at
-            the NEW fee (see (b)) before comparing, otherwise every key reads as drift.
-            (b) FEE MOVED TWICE (S136/M-483): 11,011,733,042,269,290 -> 11,349,796,244,354,000 at 26,748,818
-            (+3.0696%, 2026-12-31T07:37:11Z) -> 10,994,913,434,618,710 at 26,749,414 (-3.1267%,
-            2026-12-31T09:37:23Z); live fee now 9,271,774,321,361,920 = 0.927177%. The 20-tick flat-fee epoch
-            is OVER: expect moves. Re-bisect the stETH bound ONLY on the next fee move (rule 90), and use
-            SCAN-THEN-BISECT - a single-change bisect over a multi-move range is invalid (two opposite-sign
-            moves in s109's range).
+next      : s111 - s110 closed the two items that s109 left UNMEASURED (rule 102) and found ONE new
+            dated state step (S137/M-484..M-487). Do NOT re-run the preregs, do not re-record them (rule 98),
+            do not re-litigate the rebase (S136/M-480: event at 26,750,230, idle +154,490,290,265,501 == model
+            to the wei, ceiling moved pro-rata => NOT EXTRACTABLE). Remaining work, in order:
+            (a) PER-TICK ALARM SET, unchanged and cheap: `bash findings/harness/standing-watch.sh s111` and
+            `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py` - the PARAM baseline is NOW the
+            new-fee one (26,753,900, fee 9,271,774,321,361,920, 75 keys), so from s111 any PARAMDRIFT line is a
+            real change; a rc=1 is UNMEASURED, never flat (rule 102). pycryptodome first.
+            (b) FEE: 9,271,774,321,361,920 = 0.927177%, unchanged since 26,749,414 (~4.6k blocks). Re-bisect the
+            stETH bound ONLY on the next fee move (rule 90) with SCAN-THEN-BISECT (rule 137) - never a
+            single-change bisect over a multi-move range.
             (c) PER-LANE BOUND ROW at `blockNumber-1`: `RPC=https://eth.drpc.org python3
             findings/harness/fee-edge-four-pool.py [blockNumber-1]` (quote per-lane lines, never the `# TABLE`
-            row). s109 baseline (26,753,712): stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0
-            next BALANCE_EXCEEDED (idle 2,253,863,002,827,023,955 = post-rebase + post-inflow; mw
-            31,429,136,138,747,930,919); USDC WALL-CLOSED X_obs 11,269,424,081 residual -105,461,118 (idle
-            11,269,419,830, mw 90,594,838,412) - unchanged mode from s108, no flip back; USDT mw-payable
-            17,204,709,909; weETH 0/0/0; NAV==mw on all four; f* 92.828747%, live 0.927177%, distance
-            91.901569 pp, bound<mw. Watch the USDC mode (rule 135) and the stETH `X_obs - idle` wall
-            (s109: X_obs - idle = 21,092,877,513,573,250).
-            (d) AUTHORITY PROBE IS DUE AT s110 (3-tick cadence from s107). Run it; crawler ONLY on a
-            membership change (rule 84).
-            (e) SECOND CLOCK: wall-clock leg already MEASURED at s109 from the event itself - latency
-            1,308 s (12:21:59Z - 12:00:11Z) inside the measured band [1296,1380], while the BLOCK projection
-            [26,750,253, 26,750,261] overshot by 23 blocks (the landing was 3 blocks below the 7,146-block
-            mode). INFERRED: the wall-clock latency model is the stronger of the two; the block-number
-            projection inherits 12.0545 s/block being an average. Re-run the full 30-event census only to
-            fold the 30th event in; bound with `timeout 400`, background with `-u`, poll, check `ps` before
-            writing UNMEASURED.
-            (f) CLOSED - do not re-measure: freeze (S32+S113+S123+S124+S125+S126), AM fee family (S125),
-            H-100 / per-bucket open-swap cursor (S128), C-102 dual index (S129), C-103 unchecked arithmetic
-            (S130/M-461..M-463), C-104 swap-path arithmetic (S131/M-464..M-466); instrument work is DONE on
-            all four paths (log: S132 locator + S133 prereg; log-free rebase: S134/M-473; log-free flow
-            census: S135/M-477; span discipline: S136/M-482 rule 136) - do not re-run a control pair,
-            re-record a prereg, or re-run a selftest unless the harness is edited.
-            (g) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN, NO OPEN STRUCTURAL CLASS. A new class must be NAMED
-            before it is measured, must SPAN functions, and must enumerate every route out of the property
-            (rule 126). The only live UNKNOWN on the record is the identity of the 26,750,248 depositor
-            (S136 §7) - it is off the verdict path and not worth a tick.
-updated   :  tick s109 2027-01-01T00:0xZ (sandbox clock; order by file position). s109 = THE DUE TICK, AND
-            THE FALSIFIER IS CONFIRMED WEI-EXACT (S136/M-480..M-483). Tick start 2027-01-01T00:03:05Z, head
-            26,753,713 - i.e. 3,436..3,485 blocks PAST the frozen DUE_WINDOW, so absence would have been
-            evidence; there was none. The rebase landed at block 26,750,230, tx 0xf449026f..3261a8, block ts
-            2026-12-31T12:21:59Z: INSIDE the frozen block window [26,750,228, 26,750,277] AND inside the
-            frozen wall-clock window 12:21:47Z..12:23:11Z, timeElapsed 86,400, rate 1.253373985312944416 ->
-            1.253460973919121368 (+0.006940355% = 2.5332%/yr, INSIDE the frozen [2.0,3.5] band). Both armed
-            preregs printed FLOW_OR_BROKEN - confound (ii), exactly as M-478 priced it (P = 0.69) - and it was
-            the SAME single flow: a vault inflow at 26,750,248 (d_shares +22,128,775,999,816,254, d_balance
-            +27,737,557,116,367,761), 18 blocks AFTER the event, the only flow in the whole 3,621-block
-            committed span (census: [26,746,657,26,748,445] = 0 changes, [26,748,445,26,750,278] = 1). The
-            pre-registered fallback (iii) then rendered the verdict: window-local re-pin 26,750,229 -> 26,750,247
-            gives shares SAME, idle +154,490,290,265,501 == floor(s*post_pooled//post_shares) -
-            floor(s*pre_pooled//pre_shares) to the wei on the frozen 1,775,983,051,750,197,739, identity
-            residual 0, fee SAME, X_obs +156,207,781,298,694 (= idle_delta/(1-fee)) => CONFIRMED rc=0; and the
-            1-block read at the event boundary (26,750,229 -> 26,750,230) gives the same CONFIRMED with zero
-            tail exposure. INFERRED/M-482 (rule 136): the span that killed both preregs was a CHOICE - the
-            identity is checkable per block, so evaluate at B-1 -> B (P(flow) ~0.03%) instead of inheriting a
-            3,576-block span; the same chain and arithmetic produced three different verdicts decided only by
-            span. Fee moved TWICE (first move in 21 ticks, M-483) - dated by scan-then-bisect, since a
-            single-change bisect is invalid over two opposite-sign moves. Per-lane row re-taken at 26,753,712
-            (stETH liquidity-bound residual 0; USDC still WALL-CLOSED, no flip back; USDT mw-payable; weETH
-            0/0/0; NAV==mw). NOT PAYABLE; S28 stands - the same step that raises idle raises the ceiling and
-            every claim pro-rata.
-prior_s108: tick s108 2026-12-31T06:2xZ = the falsifier's exposure span is not flow-free by construction
-            (S135/M-477..M-479): both armed falsifiers FLAT_CONSISTENT (21st flat read, 1,783..1,832 blocks
-            early); the USDC lane flipped to WALL-CLOSED, dated 26,748,387 (third instance of the
-            M-362/M-415 operator-reallocation mechanism); new log-free flow census (16 flow blocks over 48,445
-            blocks = 0.3303/1,000); a hedge prereg was recorded BEFORE the event at 26,748,445 because the
-            committed 3,576-block span carried a 69% flow hazard. NOT PAYABLE; S28 stands.
+            row). s110 baseline (26,753,906): stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0
+            next BALANCE_EXCEEDED (idle 2,253,863,002,827,023,955 == s109 to the wei, mw 31,422,584,431,692,435,360
+            after the 26,753,874 step, X_obs-idle 21,092,877,513,573,250); USDC WALL-CLOSED X_obs 11,269,424,081
+            residual -105,461,118 UNCHANGED from s109; USDT mw-payable 17,204,697,075; weETH 0/0/0; NAV==mw.
+            Watch the USDC mode (rule 135) and now also every OTHER lane's mw: the reallocation family has
+            reached stETH (rule 139).
+            (d) AUTHORITY PROBE: last run s110 (26,753,910, identical to S112, no membership drift, crawler NOT
+            run). Next due s113 (3-tick cadence). Crawler ONLY on a membership change (rule 84).
+            (e) SECOND CLOCK: NOT re-run at s110 (recorded as not re-measured, never as flat). The wall-clock
+            model is the stronger leg: latency 1,308 s inside [1296,1380] measured on the event itself; the block
+            projection [26,750,253, 26,750,261] overshot by 23 blocks. Re-run the census only to fold the 30th
+            event in; bound with `timeout 400`, background with `-u`, poll, check `ps` before writing UNMEASURED.
+            (f) CLOSED - do not re-measure: freeze (S32+S113+S123..S126), AM fee family (S125), H-100 (S128),
+            C-102 (S129), C-103 (S130), C-104 (S131), instrument work on all four paths (S132..S136), the
+            falsifier chain (S136/M-480), and now the two s109 UNMEASURED items + the PARAM baseline (S137/M-484).
+            (g) OPEN, both OFF the verdict path and neither worth a tick on its own: (i) identity of the
+            26,750,248 depositor (S136 sec 7); (ii) the stETH `surplus` sits 9-10 wei BELOW the M-438 prereg
+            bucket sum 1,071,770,259,375,914,196 (s110: -10 wei, s108: -9 wei) - most likely third-party
+            maxWithdraw rounding inside float+AM-LP, NOT claimed as a bucket change (S137 sec 1a). Fold (ii) in
+            only if a bucket read is already being taken for another reason.
+            (h) NO OPEN HYPOTHESIS, NO OPEN STRUCTURAL CLASS. A new class must be NAMED before it is measured,
+            must SPAN functions, and must enumerate every route out of the property (rule 126).
+updated   :  tick s110 2027-01-01T00:41:40Z (sandbox clock; order by file position). s110 = THE TWO s109
+            UNMEASURED ITEMS ARE MEASURED, PLUS ONE NEW DATED STATE STEP (S137/M-484..M-487). Tick start
+            2027-01-01T00:41:40Z, head 26,753,904. (1) standing watch s110 at 0x1983b73=26,753,907: all six SOAP
+            terms 0, impl_drift 0, WIRING GREEN, pause 24/52 of 76 with 0 DISAGREE, emerg_not_owner 0; surplus
+            708.639481 / 898.585890 byte-identical to s65..s108 - BUT the coverage column moved for the first time
+            since s65 (stETH 1.035286x -> 1.035283x, USDT 1.052683x -> 1.052680x; USDC and weETH unchanged),
+            explained leg-by-leg: the numerator is a third-party vault NAV and the wei-exact surplus moved 1 wei
+            (rule 138). (2) PARAM: the old baseline @26,746,582 held the pre-s109 fee, so it was re-taken in the
+            order the brief demanded - drift=0 over all 75 keys at 26,748,817 (last block before the first move),
+            drift=1 at head and the ONE key is withdrawManager.getWithdrawFee 11,011,733,042,269,290 ->
+            9,271,774,321,361,920 (reconciles with the two dated moves 26,748,818 / 26,749,414) => no other
+            economic or authority parameter moved; baseline re-written at 26,753,900 with the new fee.
+            (3) NEW/M-485: stETH AM maxWithdraw was LOWER than s109, so it was dated rather than assumed: steady
+            drift ~-36.2e9 wei/block, then a discrete step at 26,753,874 - totalAssets -418,278,460,287,566,869
+            wei (-0.0208237%), mw -6,544,711,008,381,861 == floor(d_TA*shares/totalSupply) to 1 wei, totalSupply
+            and balanceOf(treasury) bit-identical (NAV step, not a share event); attributed to the ONLY tx in the
+            block touching the vault: 0x85c6f0e1..8926 from the 0-byte ops EOA 0x6d3b..e6e6 (nonce 27,262) sel
+            0xbaae8abf execute(), status 0x1, WETH legs via Morpho Blue - the FOURTH instance of the
+            operator-reallocation family and the FIRST on stETH. Not payable: the AM term is the ceiling and idle
+            binds, so X_obs and residual 0 are unchanged (4th live confirmation of S110/M-396). (4) per-lane at
+            26,753,906: stETH residual 0, idle and X_obs identical to s109; USDC still WALL-CLOSED residual
+            -105,461,118 unchanged (no flip back); USDT mw-payable; weETH 0/0/0; NAV==mw; fee unchanged since
+            26,749,414 => no re-bisect. (5) authority probe (DUE at s110) at 26,753,910 reproduces S112 exactly,
+            NO membership drift, crawler NOT run. NOT PAYABLE; S28 stands - the same step that raises idle raises
+            the ceiling and every claim pro-rata.
+prior_s109: tick s109 2027-01-01T00:0xZ = THE DUE TICK, FALSIFIER CONFIRMED WEI-EXACT (S136/M-480..M-483): the
+            rebase landed at block 26,750,230 (tx 0xf449026f..3261a8, ts 2026-12-31T12:21:59Z) INSIDE both frozen
+            windows, idle +154,490,290,265,501 == the model step to the wei (identity residual 0), ceiling moved
+            pro-rata (+156,207,781,298,694) => NOT EXTRACTABLE. Both committed preregs printed FLOW_OR_BROKEN
+            (confound ii, P=0.69 as priced) on ONE flow 18 blocks after the event; the pre-registered 1-block read
+            at the event boundary rendered CONFIRMED. Fee moved twice (11,011,733,042,269,290 ->
+            11,349,796,244,354,000 @26,748,818 -> 10,994,913,434,618,710 @26,749,414). Rules 136/137.

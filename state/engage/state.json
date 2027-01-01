@@ -395,6 +395,34 @@
   "claim": "OBSERVED: the withdraw fee moved TWICE after 20 consecutive identical ticks (s89..s108 flat at 11,011,733,042,269,290): block 26,748,818 (2026-12-31T07:37:11Z) 11,011,733,042,269,290 -> 11,349,796,244,354,000 (+3.0696%), then block 26,749,414 (2026-12-31T09:37:23Z) -> 10,994,913,434,618,710 (-3.1267%). Live fee now 9,271,774,321,361,920 = 0.927177%. NOTE: a single-change bisect over this range is INVALID (two opposite-sign moves, non-monotone) - use scan-then-bisect.",
   "kind": "OBSERVED"
  },
+ "M-484_s110_unmeasured_closed": {
+  "artifact": "findings/S137-WATCH-S110-PARAM-REBASELINE-AND-STETH-AM-NAV-STEP.md",
+  "at": "2027-01-01T00:5xZ",
+  "claim": "The two items reported UNMEASURED at s109 (rule 102) are measured. standing-watch.sh s110 at 0x1983b73=26,753,907: WATCH all six 0, impl_drift=0, wiring_drift=0, WIRING GREEN, pause 24 paused/52 not-paused of 76 with 0 DISAGREE, emerg_not_owner=0; USDC surplus 708.639481 and USDT 898.585890 byte-identical to s65..s108. FIRST non-identical coverage since s65: stETH 1.035286x->1.035283x (rel -2.61e-6), USDT 1.052683x->1.052680x; USDC 1.007650x and weETH 1.000000x unchanged; legs stETH float +1,778,927,336,664 (the 26,750,230 rebase), AM +2,324,201,322,003,806, LP +2,325,980,249,340,471, surplus -1 wei. param-watch: old baseline @26,746,582 fee 11,011,733,042,269,290 -> pre-fee pin 26,748,817 drift=0 over 75 keys -> head drift=1 and the one key is withdrawManager.getWithdrawFee 11,011,733,042,269,290 -> 9,271,774,321,361,920 => no other economic/authority parameter moved across the two dated fee moves; baseline re-taken at 26,753,900 with the new fee.",
+  "kind": "OBSERVED",
+  "pin": 26753907
+ },
+ "M-485_steth_am_nav_step": {
+  "artifact": "findings/S137-WATCH-S110-PARAM-REBASELINE-AND-STETH-AM-NAV-STEP.md",
+  "at": "2027-01-01T00:5xZ",
+  "claim": "OBSERVED: stETH Fusion AM vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e totalAssets steps at block 26,753,874 from 2,008,664,432,895,616,570,905 to 2,008,246,154,435,329,004,036 = -418,278,460,287,566,869 wei (-0.418278460287566869 stETH, -0.0208237%); maxWithdraw at the boundary 31,429,130,290,570,242,911 -> 31,422,585,579,561,861,050 = -6,544,711,008,381,861 vs model floor(d_TA*shares/totalSupply) -6,544,711,008,381,862 => residual 1 wei; totalSupply and balanceOf(treasury) bit-identical at every pin (NAV step, not a share/treasury event). Pre-step steady drift ~-36.2e9 wei/block. Attribution: the only tx in the block touching the vault is 0x85c6f0e1eeb698f18e3c1438a3a6eb24e5c8caefe7f6de8ae9c7467ce24d8926 from 0-byte ops EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6 (nonce 27,262) sel 0xbaae8abf execute((address,bytes)[]), status 0x1, 2,538,946 gas, 77 logs, ts 2027-01-01T00:35:35Z, WETH legs via Morpho Blue 0xbbbb..ffcb (in 2,167.056725 from 0x59cd1c87..71db, out 4,334.113449 + 180.588719). INFERRED: FOURTH instance of the operator-reallocation family (M-362/M-415/M-479 all USDC) and the FIRST on the stETH lane; the AM term is the ceiling and idle binds, so X_obs and its residual 0 are unchanged (4th live confirmation of S110/M-396).",
+  "kind": "OBSERVED+INFERRED",
+  "pin": 26753874
+ },
+ "M-486_per_lane_26753906": {
+  "artifact": "findings/snapshots/s110-20270101T0041Z/per-lane.txt",
+  "at": "2027-01-01T00:5xZ",
+  "claim": "Per-lane row at head-1: stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 next BALANCE_EXCEEDED (idle 2,253,863,002,827,023,955 IDENTICAL to s109, mw 31,422,584,431,692,435,360, NAV==mw, X_obs-idle 21,092,877,513,573,250 identical to s109), f* 92.827251% vs live 0.927177% = 91.900074 pp below; USDC WALL-CLOSED X_obs 11,269,424,081 residual -105,461,118 UNCHANGED from s109 (no flip back, rule 135 not triggered); USDT mw-payable 17,204,697,075 (drift -12,834 over 194 blocks); weETH 0/0/0; NAV==mw on all four; implied fee from X_obs 9,271,774,321,361,921 vs global ...920. Fee unchanged since 26,749,414 => no re-bisect (rule 90).",
+  "kind": "OBSERVED",
+  "pin": 26753906
+ },
+ "M-487_authority_s110": {
+  "artifact": "findings/snapshots/s110-20270101T0041Z/authority.txt",
+  "at": "2027-01-01T00:5xZ",
+  "claim": "Authority probe (due at s110) reproduces S112 exactly: manager 0xad88f84c..ee79 8,872 B, EIP-1967 impl empty, authority() 0xa3281cd6a4b7e4d324ba06be334861e867fa7238 (18,539 B), getTargetFunctionRole(0xdaf635de)=902 grantDelay 0 admin 100 guardian 2, canCall/hasRole(902) = [1,0] for setter EOA 0x6d3b..e6e6 ONLY and [0,0] for the other seven candidates, hasRole(100) [0,0] everywhere, 9-of-28 gated selector map unchanged => NO membership drift, role-graph crawler NOT run (rule 84). INFERRED: the fee-lever key and the NAV-step sender are the same 0-byte EOA (centralization already in S111/S112, not a value discrepancy).",
+  "kind": "OBSERVED",
+  "pin": 26753910
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -4889,7 +4917,26 @@
   "second_clock": "MEASURED on completion (30 events / 29 intervals, d_report_ts [86400], timeElapsed [86400], report time-of-day 12:00:11Z 30/30, latency band [1296,1380] unchanged, last event block 26750230 report 2026-12-31T12:00:11Z latency 1308 s, block time 12.05624 s/block; raw findings/snapshots/s109-20270101T0005Z/oracle-clock.log). TRAP: the run's 'OVERLAP with frozen window: NO' line compares the NEXT event's projected window to a DUE_WINDOW frozen for the PREVIOUS event => arithmetic, not evidence; the overlap that matters was measured on the event itself (block 26750230 in [26750228,26750277], ts 12:21:59Z in [12:21:47Z,12:23:11Z]).",
   "verdict": "NOT PAYABLE; S28 stands"
  },
- "updated": "2026-12-31T05:4xZ",
+ "tick_s110": {
+  "at": "2027-01-01T00:41:40Z",
+  "authority_probe": "DUE and RUN at 26,753,910 - identical to S112, no membership drift, crawler not run",
+  "fee": "9,271,774,321,361,920 (0.927177%), unchanged since 26,749,414 => no re-bisect (rule 90)",
+  "finding": "findings/S137-WATCH-S110-PARAM-REBASELINE-AND-STETH-AM-NAV-STEP.md",
+  "head": 26753904,
+  "head_watch": "WATCH 0x1983b73=26,753,907 | all six 0; 24 paused / 52 not-paused of 76, 0 DISAGREE; WIRING GREEN; impl_drift 0; coverage stETH 1.035283x / weETH 1.000000x / USDC 1.007650x / USDT 1.052680x (first non-identical since s65, rel -2.6e-6 on stETH); surplus 708.639481 / 898.585890 byte-identical",
+  "mode": "post_window_readonly",
+  "new_measurement": "M-485 stETH AM NAV step at 26,753,874 (-418,278,460,287,566,869 wei) attributed to ops EOA execute() tx 0x85c6f0e1..8926 (4th reallocation-family instance, 1st on stETH)",
+  "no_tx": true,
+  "open_unknown": [
+   "identity of the 26,750,248 depositor (off path)",
+   "stETH surplus 9-10 wei below the M-438 bucket sum (rounding residual, queued)"
+  ],
+  "param": "keys=75 drift=1 vs OLD baseline (the fee only) and drift=0 at the pre-fee pin 26,748,817; baseline re-taken at 26,753,900 with fee 9,271,774,321,361,920",
+  "per_lane": "26,753,906: stETH liquidity-bound X_obs 2,274,955,880,340,597,205 residual 0 (idle identical to s109, X_obs-idle 21,092,877,513,573,250 identical); USDC WALL-CLOSED residual -105,461,118 unchanged; USDT mw-payable 17,204,697,075; weETH 0/0/0; NAV==mw",
+  "second_clock": "NOT re-run this tick (only datum would be the 30th event fold; s109 wall-clock leg stands) - reported as not re-measured, never as flat",
+  "verdict": "NOT PAYABLE; S28 stands"
+ },
+ "updated": "2027-01-01T00:5xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
