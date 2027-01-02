@@ -5485,7 +5485,104 @@
   "stage": "post_window_readonly",
   "summary": "the last unmeasured fee span measured end to end by two lenses (917 events / 100% coverage; 458==458 transitions), manager deploy block measured per address (23,617,599), record correction: historical fee max 50%, new USDC wall edge dated 26,754,742 coincident with the Morpho fuse refresh; NOT PAYABLE, S28 stands"
  },
- "updated": "tick s122 2027-01-01T05:20Z",
+ "tick_s125": {
+  "artifact": "findings/S152-B-VENUE-UNREACHABLE-REACHABILITY-SET-COMPLETE.md",
+  "deps": "pycryptodome AND requests both absent at container start (9th tick running); installed Crypto 4.8.1",
+  "fee_series": {
+   "fee_now": "7596474129096220 = 0.759647 %",
+   "last_withdraw_move": 26760429,
+   "request_fee_moves": 4,
+   "window": [
+    26755503,
+    26760904
+   ],
+   "withdraw_fee_moves": 4
+  },
+  "head_start": 26760107,
+  "head_start_hex": "0x19856ab",
+  "instrument": "findings/harness/usdc-payability-identity.py (four-term, unchanged)",
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "standing-watch (pause matrix, impl/wiring drift, SOAP, surplus)",
+   "per-lane bound row",
+   "stETH drift",
+   "second clock",
+   "preregs",
+   "fee sub-spans (26,600,000,26,700,000) and (26,754,323,26,755,320)",
+   "authority probe (due s127)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7596474129096220",
+   "keys": 75,
+   "new": 0,
+   "pin": "0x19856c8"
+  },
+  "pins": {
+   "26742182": {
+    "idle": 11268006685,
+    "max_payable": 90584517093,
+    "mw": 90584517093,
+    "note": "mw binds (control)",
+    "posA": 123158939360,
+    "posB": 4955,
+    "posC": 30789734840
+   },
+   "26749000": {
+    "idle": 11268586860,
+    "max_payable": 26665115261,
+    "mw": 90589974155,
+    "posA": 1718,
+    "posB": 138568717191,
+    "posC": 15396517267,
+    "residual_vs_idle_posC": 11134
+   },
+   "26750000": {
+    "idle": 11268586860,
+    "max_payable": 26665296588,
+    "mw": 90589626210,
+    "posA": 1718,
+    "posB": 138570345506,
+    "posC": 15396705828,
+    "residual_vs_idle_posC": 3900
+   },
+   "26752000": {
+    "idle": 11269194346,
+    "max_payable": 90591895985,
+    "mw": 90591895985,
+    "note": "mw binds (control)",
+    "posA": 123177430603,
+    "posB": 5410,
+    "posC": 30794358510
+   },
+   "26753742": {
+    "idle": 11269419830,
+    "max_payable": 11269424081,
+    "mw": 90594827725,
+    "mw_minus_max_payable": 79325403644,
+    "posA": 4251,
+    "posB": 153976980820,
+    "posC": 0,
+    "residual_vs_idle_posA": 0
+   },
+   "26754742": {
+    "idle": 11269791595,
+    "max_payable": 11269792854,
+    "mw": 90596043547,
+    "mw_minus_max_payable": 79326250693,
+    "posA": 1259,
+    "posB": 153979733990,
+    "posC": 0,
+    "residual_vs_idle_posA": 0
+   }
+  },
+  "result": "market B UNREACHABLE with residual +0 at both B-dominant pins; C reachable reproduced at a second pin; 'reachable venue = largest position' FALSIFIED; reachability set on observed pins {A observed, C observed, B never}; selector stays UNKNOWN and out of scope",
+  "tx_sent": false,
+  "unit": "market B reachability measured at the two pins where B holds the vault's whole market position",
+  "utc_start": "2027-01-02T00:05Z",
+  "verdict": "NOT PAYABLE; S28 stands (out-of-scope PlasmaVault 0x43Ee..7cA2 + out-of-scope Morpho markets)"
+ },
+ "updated": "tick s125 2027-01-02T00:0xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,

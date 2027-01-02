@@ -1,0 +1,7 @@
+# usdc-payability-identity pins=[26749000, 26750000, 26752000] rpc=https://eth.drpc.org vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2
+26749000 idle=11,268,586,860 mw=90,589,974,155 posA=1,718 posB=138,568,717,191 posC=15,396,517,267 sharesA=1,485,373,921 sharesB=125,374,978,091,365,268 sharesC=13,305,504,506,899,737
+    max_payable=26,665,115,261 max_payable-idle=+15,396,528,401 max_payable-(idle+posA)=+15,396,526,683 max_payable-(idle+posA+posB)=-123,172,190,508 max_payable-(idle+posA+posB+posC)=-138,568,707,775 mw-max_payable=+63,924,858,894
+26750000 idle=11,268,586,860 mw=90,589,626,210 posA=1,718 posB=138,570,345,506 posC=15,396,705,828 sharesA=1,485,373,921 sharesB=125,374,978,091,365,268 sharesC=13,305,504,506,899,737
+    max_payable=26,665,296,588 max_payable-idle=+15,396,709,728 max_payable-(idle+posA)=+15,396,708,010 max_payable-(idle+posA+posB)=-123,173,637,496 max_payable-(idle+posA+posB+posC)=-138,570,343,324 mw-max_payable=+63,924,329,622
+26752000 idle=11,269,194,346 mw=90,591,895,985 posA=123,177,430,603 posB=5,410 posC=30,794,358,510 sharesA=106,486,249,247,057,992 sharesB=4,894,710,508 sharesC=26,610,908,132,272,819
+    max_payable=90,591,895,985 max_payable-idle=+79,322,701,639 max_payable-(idle+posA)=-43,854,728,964 max_payable-(idle+posA+posB)=-43,854,734,374 max_payable-(idle+posA+posB+posC)=-74,649,092,884 mw-max_payable=+0

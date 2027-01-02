@@ -2,105 +2,92 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s125 - THE s123 "LAW" WAS A LAW ABOUT ITS OWN PINS: THE REACHABLE VENUE IS ONE OF THREE, AND AT
-            26,750,000 IT WAS C, NOT A (S151/M-548..M-554, rules 173-175). Tick s124 dated and attributed the
-            recovery edge s123 left open: first payable block 26,755,287 (last closed 26,755,286), moved by
-            ONE operator tx 0x4bf80262..9f4f (from 0x6d3b..e6e6, nonce 27291, sel 0xbaae8abf, 740 B, 19
-            logs) which withdrew 153,980,903,758 from market B and supplied 123,184,684,805 to A +
-            30,796,171,516 to C, idle +47,437 => sum 153,980,903,758, RESIDUAL 0 from the receipt's own
-            Transfer logs; the vault's book totalAssetsInMarket(14) agrees at the edge to +1 wei
-            (153,980,859,654 vs 153,980,859,655). A THIRD venue is named for the first time:
-            C = 0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc (event census
-            [26,740,000, 26,755,502] = 23 Supply + 26 Withdraw onBehalf=vault, 3 distinct ids, 20 rebalance
-            batches). FALSIFICATION: at 26,750,000 max_payable = 26,665,296,588 = idle 11,268,586,860 +
-            posC 15,396,705,828 + 3,900, with posA = 1,718 (dust) and posB = 138,570,345,506 unreachable =>
-            the general form is max_payable = min(mw, idle + pos_v + eps), v = ONE venue at a time, eps =
-            in-call interest accrual (3,900 on 15.4e9 = 2.53e-7, ~22 blocks), NOT "market A". mw overstates
-            the in-scope treasury's real exit by up to 63,924,329,622 (70.6 % of mw) at that pin. NOT
-            PAYABLE; S28 stands; every rebalance is the operator's execute on out-of-scope vault 0x43Ee..7cA2.
+next      : s126 - THE THIRD VENUE WAS MEASURED, NOT NARRATED: MARKET B IS UNREACHABLE WITH RESIDUAL +0
+            WHILE IT HOLDS THE VAULT'S ENTIRE MARKET POSITION (S152/M-555..M-558, rules 176-177).
+            Tick s125 dated the last unnamed venue of the reachability set. At 26,753,742 posB
+            153,976,980,820 / posA 4,251 / posC 0, mw 90,594,827,725 -> max_payable 11,269,424,081 =
+            idle + posA, RESIDUAL +0; at 26,754,742 posB 153,979,733,990 / posA 1,259 / posC 0, mw
+            90,596,043,547 -> max_payable 11,269,792,854 = idle + posA, RESIDUAL +0. mw over-reported the
+            real exit by 79,325,403,644 / 79,326,250,693 = 87.56 % of mw at both pins. C REACHABLE
+            reproduced at a SECOND pin (26,749,000 residual +11,134 vs idle+posC, 26,750,000 +3,900) and
+            "reachable venue = largest position" is FALSIFIED (the reachable venue held 4,251 / 1,259 wei
+            while B held 154 M). Reachability set on observed pins = {A observed, C observed, B never
+            observed}; the SELECTOR stays UNKNOWN, vault-internal, and is NOT to be narrated. eps floors
+            to 0 on a dust position and reads 3,900..11,134 on 15.4e9 (rule 177) - quote it with the size.
+            THE FEE MOVED 4 TIMES (count, rule 146): 26,760,130/131 -> 0.781879 %, 26,760,428/429 ->
+            0.759647 % (withdraw fee 7,596,474,129,096,220). Every forward f*/bound/model number computed
+            at 0.833006 % (s123) or 0.927177 % is SUPERSEDED from 26,760,429.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s125`,
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s126`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
             `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor). Quote the COUNT
             of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat (rule 102).
             CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH were ABSENT at container start at
-            s117..s124 (8 consecutive ticks) and had to be installed.
-            (b) MARKET C REACHABILITY IS THE ONE OPEN UNKNOWN, AND IT HAS AN EXPLICIT TEST CONDITION:
-            discriminate only at a pin where `mw > idle + posA` AND `posC > 0` (then check
-            max_payable - idle - posA ~ posC). It does NOT hold at 26,755,502 (idle+posA 134,454,919,646 >
-            mw 90,596,571,768), so do NOT quote C as unreachable - quote it UNKNOWN with the condition.
-            Re-check the condition with `usdc-payability-identity.py <head-1>`; if it holds, bisect.
+            s117..s125 (9 consecutive ticks) and had to be installed. s125 ran param-watch + fee-series
+            ONLY; standing-watch was NOT run - record it as not measured, never as flat.
+            (b) THE B-UNREACHABLE RESULT IS THE STRONGEST MEASURED LAW ON THIS SURFACE AND IT IS
+            OUT-OF-SCOPE: do NOT re-run the two B pins unless the vault's code or the market set changes,
+            and do NOT narrate the venue selector (rule 175 + s124/M-552). A new class must be NAMED
+            before it is measured, must SPAN functions, and must enumerate every route out of the
+            property (rule 126).
             (c) THE FEE HISTORY STILL HAS TWO UNMEASURED SUB-SPANS: (26,600,000, 26,700,000) and
             (26,754,323, 26,755,320). `python3 findings/harness/fee-span-census.py --from 26600000 --to
             26700000` closes the first; do NOT re-scan what S149 covered and do NOT quote a whole-history
             total that includes an unscanned sub-span.
-            (d) FEE IS 0.833006 % SINCE 26,755,372 (S150/M-544): 0 moves over 98 blocks at s124 => held
-            >=130 blocks. Every FORWARD f*/model number computed with 0.927177 % is superseded.
+            (d) FEE IS 0.759647 % SINCE 26,760,429 AND MOVING: quote only the latest measured value with
+            its block and the move count since; the operator lowered it twice this window.
             (e) PER-LANE BOUND ROW at `blockNumber-1`:
             `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-four-pool.py [blockNumber-1]`
-            (quote per-lane lines, never the `# TABLE` row - it MIS-RENDERS). s122 baseline (26,755,196):
-            stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s122 (13th), X_obs
-            2,274,955,880,340,597,205 residual 0, next BALANCE_EXCEEDED, f* 92.827241 %; USDC X_obs
+            (quote per-lane lines, never the `# TABLE` row - it MIS-RENDERS). Not re-measured at s125 -
+            not flat. s122 baseline (26,755,196): stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to
+            s109..s122, X_obs 2,274,955,880,340,597,205 residual 0, next BALANCE_EXCEEDED; USDC X_obs
             11,269,792,854 residual -105,467,589 (WALL-CLOSED); USDT mw-payable 17,204,612,018; weETH
-            0/0/0; NAV==mw on all four. NOT re-measured at s124 - not flat.
+            0/0/0; NAV==mw on all four.
             (f) stETH DRIFT INSTRUMENT IS `steth-mw-drift-slots.py` (rule 156), NOT a block-count
             projection: `RPC=https://eth.drpc.org python3 findings/harness/steth-mw-drift-slots.py <pin>
             <head-1>`; quote every GAPS line; residual +11.2 wei per elapsed slot is the calibration.
-            (g) SECOND CLOCK: not re-run at s115..s124 - recorded as not re-measured, never as flat.
+            Not measured at s124/s125.
+            (g) SECOND CLOCK: not re-run at s115..s125 - recorded as not re-measured, never as flat.
             (h) AUTHORITY PROBE: measured at s124 (role 902 / adminRole 100, grantDelay 0, 9 of 28 gated,
             no membership change => no crawler, rule 84). Next due s127 (3-tick cadence).
-            (i) THE VENUE SELECTOR IS UNKNOWN AND MUST NOT BE NARRATED: "last touched venue" is FALSIFIED
-            (at 26,748,387 the operator moved A -> B + C and C became reachable; at 26,754,742 A -> B and A
-            stayed reachable). Do not re-open it without a new instrument; it is vault-internal and out of
-            scope.
-            (j) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN EXCEPT (b), NO OPEN STRUCTURAL CLASS. A new class must
-            be NAMED before it is measured, must SPAN functions, and must enumerate every route out of the
-            property (rule 126).
-            (k) CLOSED - do NOT re-open: S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543,
-            S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519,
-            S143/M-511..M-515, S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502, S139/M-497,
-            S138/M-491, S137/M-484, S136/M-480, S132..S135, S131/M-464..M-466, S130/M-461..M-463,
-            S129/M-458..M-460, S128/M-453..M-457, S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447,
-            S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427,
-            S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411,
-            S114/M-405, S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397,
-            S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381,
-            S104..S94, S87, S85, S83, S82, S32/M-103..M-107, M-303, S28.
-updated   : tick s124 2027-01-01T06:03Z (sandbox clock; order by file position). s124 = ALARM SET GREEN,
-            THE UNBISECTED EDGE DATED AND ATTRIBUTED, THE ONE-VENUE LAW CORRECTED AND A THIRD VENUE NAMED
-            (S151/M-548..M-554, rules 173-175). Head at start 26,755,502 (0x19841ae), read-only, no tx.
-            (1) standing watch s124: pin 0x19841ad = 26,755,501; six SOAP terms 0, impl_drift 0,
-            wiring_drift 0, WIRING GREEN, pause 24/52 of 76 with 0 DISAGREE, emerg_not_owner 0, all five
-            sub-probes rc=0; surplus 708.639481 / 898.585890 byte-identical to s65..s123; float
-            bit-identical (no rebase since 26,750,230). PARAM 0x19841ae: keys=75 drift=1 new=0, the drift
-            being the already-recorded M-544 fee. FEE-SERIES 0 moves over [26,755,405, 26,755,502] = 98
-            blocks => fee held >=130 blocks since 26,755,372. pycryptodome AND requests absent again (8th).
-            (2) RECOVERY EDGE (M-549): usdc-wall-flip-bisect 26755196 26755391 -> last closed 26,755,286,
-            first payable 26,755,287. Block 26,755,287 has 289 txs and exactly ONE to the vault:
-            0x4bf80262..9f4f, from 0x6d3b..e6e6, nonce 27291, sel 0xbaae8abf, 740 B, status 0x1, 19 logs,
-            gas 593,885.
-            (3) THE MIGRATION IS A B -> (A + C) SPLIT, RESIDUAL 0 (M-550): Withdraw B 153,980,903,758
-            (139,302,294,018,353,871 shares) -> USDC in; Supply C 30,796,171,516; Supply A
-            123,184,684,805; idle +47,437; 123,184,684,805 + 30,796,171,516 + 47,437 = 153,980,903,758
-            EXACT. Fee-share mint 923,260 to 0xb7be..3459 (LOG[18]). Book check: totalAssetsInMarket(14)
-            153,980,803,036 -> 153,980,859,654 vs venue sum 153,980,875,962 -> 153,980,859,655 = residual
-            -72,926 (accrual before the book write) / +1 (at the edge).
-            (4) THIRD VENUE (M-551): C = 0xb323495f7e4148be5643a4ea4a8221eef163e4bccfdedc2a6f4696baacbc86cc.
-            Event census [26,740,000, 26,755,502]: 23 Supply + 26 Withdraw onBehalf=vault, 3 distinct ids
-            {A,B,C}, 20 rebalance batches; C first appears 26,742,181, so it is NOT new at the edge and it
-            held 30.8 M wei through every s122/s123 lens.
-            (5) THE FALSIFICATION (M-552): at 26,750,000 max_payable 26,665,296,588 = idle 11,268,586,860
-            + posC 15,396,705,828 + 3,900, with posA 1,718 and posB 138,570,345,506. max_payable-(idle+posA)
-            = +15,396,708,010. So the reachable venue is ONE venue and at that pin it was C. eps = 3,900 =
-            in-call interest accrual (2.53e-7 relative). mw-max_payable = 63,924,329,622 = 70.6 % of mw.
-            (6) CLOSED PINS RE-VERIFIED WITH THE C TERM (M-553): 26,755,286 posC 0, residual +0 vs
-            idle+posA; 26,755,287 and 26,755,502 mw binds (idle+posA 134,454,525,096 / 134,454,919,646).
-            (7) AUTHORITY PROBE (M-554, overdue from s123): role 902 / adminRole 100, grantDelay 0, 9 of 28
-            PUSH4 selectors gated, no membership change => no crawler.
-            (8) NOT measured (recorded, not flat): per-lane row, stETH drift, second clock, preregs, the two
-            fee sub-spans, market C reachability (condition does not hold).
-            NOT PAYABLE; S28 stands - nothing in this tick moves the payability chain.
-
+            (i) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN EXCEPT the venue SELECTOR (declared out of scope,
+            vault-internal, do not narrate) and B-reachability at historical blocks (condition held at
+            exactly two pins, both said no).
+            (j) CLOSED - do NOT re-open: S152/M-555..M-558, S151/M-548..M-554, S150/M-544..M-547,
+            S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523,
+            S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502,
+            S139/M-497, S138/M-491, S137/M-484, S136/M-480, S132..S135, S131/M-464..M-466,
+            S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457, S127/M-450..M-452,
+            S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
+            S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422,
+            S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404,
+            S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
+            S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82,
+            S32/M-103..M-107, M-303, S28.
+updated   : tick s125 2027-01-02T00:0xZ (sandbox clock; order by file position). s125 = THE THIRD VENUE
+            MEASURED, B UNREACHABLE WITH RESIDUAL +0, REACHABILITY SET COMPLETE ON OBSERVED PINS, AND THE
+            FEE MOVED FOUR TIMES (S152/M-555..M-558, rules 176-177). Head at start 26,760,107
+            (0x19856ab), read-only, no tx.
+            (1) pycryptodome AND requests absent again (9th tick); installed.
+            (2) PARAM 0x19856c8: keys=75 drift=1 new=0, the drift being the fee. FEE-SERIES
+            withdraw_fee_moves=4 request_fee_moves=4 over [26,755,503, 26,760,904], last move 26,760,429,
+            fee now 7,596,474,129,096,220 = 0.759647 % (was 0.833006 % at s123/M-544, 0.927177 % before).
+            (3) B-UNREACHABLE (M-555): six pins measured with the four-term probe. Two B-dominant pins
+            (26,753,742 posB 153,976,980,820 / posA 4,251 / posC 0 / mw 90,594,827,725 -> max_payable
+            11,269,424,081 residual +0; 26,754,742 posB 153,979,733,990 / posA 1,259 / posC 0 / mw
+            90,596,043,547 -> max_payable 11,269,792,854 residual +0). mw over-reports the real exit by
+            87.56 % at both pins.
+            (4) C REACHABLE REPRODUCED (M-556): 26,749,000 residual +11,134 vs idle+posC (eps 11,134) and
+            26,750,000 residual +3,900 = s124/M-552 reproduced at a second pin.
+            (5) CONTROLS (M-557): 26,742,182 and 26,752,000 have mw BELOW idle+posA (posA 123.16/123.18 M)
+            -> mw binds, mw-max_payable = 0, the probe cannot see a venue there; printed as controls.
+            (6) FALSIFICATION (M-558): "reachable venue = largest position" is dead - the reachable venue
+            held 4,251 / 1,259 wei while B held 154 M. eps floors to 0 on dust (rule 177).
+            (7) NOT measured (recorded, not flat): standing-watch (pause matrix / impl+wiring drift / SOAP /
+            surplus), per-lane row, stETH drift, second clock, preregs, the two fee sub-spans, the
+            authority probe (due s127).
+            NOT PAYABLE; S28 stands - every number is a read of out-of-scope PlasmaVault 0x43Ee..7cA2 and
+            out-of-scope Morpho markets; no permissionless route to the unreachable state was found.
 next_s122_OLD: s121 CLOSED THE LAST OPEN QUESTION AND IT CLOSED AS A FALSIFIED HYPOTHESIS (S148/M-533..M-536).
             The vault's "third position" is NOT a Morpho position and NOT an unbooked market: it is
             IRewardsClaimManager(0x7a79b55893a8799ee0184ca18fffc84699749aea).balanceOf() = 2,382,920,386 wei

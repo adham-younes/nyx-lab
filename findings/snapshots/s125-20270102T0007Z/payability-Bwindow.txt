@@ -1,0 +1,5 @@
+# usdc-payability-identity pins=[26753742, 26754742] rpc=https://eth.drpc.org vault=0x43Ee0243eA8CF02f7087d8B16C8D2007CC9c7cA2
+26753742 idle=11,269,419,830 mw=90,594,827,725 posA=4,251 posB=153,976,980,820 posC=0 sharesA=3,675,140,889 sharesB=139,302,614,179,101,332 sharesC=0
+    max_payable=11,269,424,081 max_payable-idle=+4,251 max_payable-(idle+posA)=+0 max_payable-(idle+posA+posB)=-153,976,980,820 max_payable-(idle+posA+posB+posC)=-153,976,980,820 mw-max_payable=+79,325,403,644
+26754742 idle=11,269,791,595 mw=90,596,043,547 posA=1,259 posB=153,979,733,990 posC=0 sharesA=1,089,103,284 sharesB=139,302,295,896,430,056 sharesC=0
+    max_payable=11,269,792,854 max_payable-idle=+1,259 max_payable-(idle+posA)=+0 max_payable-(idle+posA+posB)=-153,979,733,990 max_payable-(idle+posA+posB+posC)=-153,979,733,990 mw-max_payable=+79,326,250,693
