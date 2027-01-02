@@ -1,0 +1,109 @@
+{
+ "head": 26762181,
+ "rows": [
+  {
+   "label": "IporProtocolRouterEthereum",
+   "address": "0xcc735caf5354415308dbd826e9734a70b69461d6",
+   "code": 20089,
+   "literal": 0,
+   "dynamic": 43,
+   "unclassified": []
+  },
+  {
+   "label": "AmmTreasuryBaseV2 stETH",
+   "address": "0x30ae182cc30d312dd4f2824c635b8dc5f805153c",
+   "code": 12812,
+   "literal": 11,
+   "dynamic": 39,
+   "unclassified": []
+  },
+  {
+   "label": "AmmTreasuryBaseV2 weETH",
+   "address": "0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0",
+   "code": 12812,
+   "literal": 11,
+   "dynamic": 39,
+   "unclassified": []
+  },
+  {
+   "label": "AmmTreasury legacy USDC",
+   "address": "0x866d6c951c4b29120e5a545440280ad8d4a0eb49",
+   "code": 13027,
+   "literal": 10,
+   "dynamic": 39,
+   "unclassified": []
+  },
+  {
+   "label": "AmmTreasury legacy USDT",
+   "address": "0xabcb3ad4f5ec4f662c4e253916d952244049a82b",
+   "code": 13027,
+   "literal": 10,
+   "dynamic": 39,
+   "unclassified": []
+  },
+  {
+   "label": "AmmStorage legacy USDC",
+   "address": "0x91c35e8edc103468692d2394b48b0b3d228f6ab1",
+   "code": 24312,
+   "literal": 57,
+   "dynamic": 220,
+   "unclassified": []
+  },
+  {
+   "label": "AmmStorage legacy USDT",
+   "address": "0x622827f76a106aa9f4399d8e2f5ff9822a593f2e",
+   "code": 24312,
+   "literal": 57,
+   "dynamic": 220,
+   "unclassified": []
+  },
+  {
+   "label": "AmmStorageBaseV1 weETH",
+   "address": "0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c",
+   "code": 24117,
+   "literal": 40,
+   "dynamic": 198,
+   "unclassified": []
+  },
+  {
+   "label": "AmmStorageBaseV1 stETH",
+   "address": "0x95257efe3ab9d36969d0014553eafcdca594a281",
+   "code": 19928,
+   "literal": 46,
+   "dynamic": 194,
+   "unclassified": []
+  },
+  {
+   "label": "ipUSDC",
+   "address": "0x7c0e72f431FD69560D951e4C04A4de3657621a88",
+   "code": 4412,
+   "literal": 6,
+   "dynamic": 31,
+   "unclassified": []
+  },
+  {
+   "label": "ipUSDT",
+   "address": "0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6",
+   "code": 4412,
+   "literal": 6,
+   "dynamic": 31,
+   "unclassified": []
+  },
+  {
+   "label": "ipweETH",
+   "address": "0xaC5B04988BC71bEE96f8D93040777Db3ef166125",
+   "code": 5577,
+   "literal": 5,
+   "dynamic": 35,
+   "unclassified": []
+  },
+  {
+   "label": "ipstETH",
+   "address": "0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c",
+   "code": 4027,
+   "literal": 7,
+   "dynamic": 30,
+   "unclassified": []
+  }
+ ]
+}

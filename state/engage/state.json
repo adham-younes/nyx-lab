@@ -6910,5 +6910,225 @@
   "status": "OBSERVED",
   "head": 26762047,
   "see": "tick_s137.alarm_set"
+ },
+ "M-601_class_C138_named": {
+  "finding": "S165",
+  "status": "OBSERVED",
+  "class": "every storage slot the DEPLOYED RUNTIME touches with a constant (PUSHed) slot operand, and whether any lies outside the slot set the verified source declares",
+  "why": "all 164 prior findings came from two lenses (Sourcify source, eth_call getters); both are blind to a word written at a constant slot the source never names, and to a slot whose content contradicts the declared type",
+  "routes": [
+   "R1 base-chain slot <1000 (Initializable at 0 then one slot per base + 50-slot gap: 0,51,101,151,201,251,252..262,301)",
+   "R2 IPOR flat StorageId space [1_000_000,1_000_064] (slot = STORAGE_SLOT_BASE + ordinal)",
+   "R3 EIP-1967 impl/admin/beacon",
+   "R4 anything else = UNCLASSIFIED (only bucket that could carry a finding)",
+   "R5 computed slot (mapping keccak / compiler loop) = DYNAMIC, counted not classified"
+  ],
+  "static": "StorageLib.sol and StorageLibBaseV1.sol both STORAGE_SLOT_BASE=1_000_000, both '// append only', ordinals 0..8 verbatim identical; BaseV1 appends MessageSigner/AssetLensData/AssetGovernancePoolConfig/AssetServices = 9..12"
+ },
+ "M-602_L1_runtime_census": {
+  "finding": "S165",
+  "status": "OBSERVED",
+  "command": "RPC=https://eth.drpc.org python3 findings/harness/runtime-slot-literal-census.py",
+  "raw": "findings/snapshots/s138-runtime-slots/census.txt",
+  "head": 26762172,
+  "totals": {
+   "contracts": 13,
+   "literal_sites": 266,
+   "dynamic_sites": 1158,
+   "unclassified_slots": 0
+  },
+  "per_contract": {
+   "router": {
+    "code": 20089,
+    "literal": 0,
+    "dynamic": 43
+   },
+   "treasuryBaseV2_stETH": {
+    "code": 12812,
+    "literal": 11,
+    "dynamic": 39
+   },
+   "treasuryBaseV2_weETH": {
+    "code": 12812,
+    "literal": 11,
+    "dynamic": 39
+   },
+   "treasuryLegacy_USDC": {
+    "code": 13027,
+    "literal": 10,
+    "dynamic": 39
+   },
+   "treasuryLegacy_USDT": {
+    "code": 13027,
+    "literal": 10,
+    "dynamic": 39
+   },
+   "storageLegacy_USDC": {
+    "code": 24312,
+    "literal": 57,
+    "dynamic": 220
+   },
+   "storageLegacy_USDT": {
+    "code": 24312,
+    "literal": 57,
+    "dynamic": 220
+   },
+   "storageBaseV1_weETH": {
+    "code": 24117,
+    "literal": 40,
+    "dynamic": 198
+   },
+   "storageBaseV1_stETH": {
+    "code": 19928,
+    "literal": 46,
+    "dynamic": 194
+   },
+   "ipUSDC": {
+    "code": 4412,
+    "literal": 6,
+    "dynamic": 31
+   },
+   "ipUSDT": {
+    "code": 4412,
+    "literal": 6,
+    "dynamic": 31
+   },
+   "ipweETH": {
+    "code": 5577,
+    "literal": 5,
+    "dynamic": 35
+   },
+   "ipstETH": {
+    "code": 4027,
+    "literal": 7,
+    "dynamic": 30
+   }
+  },
+  "instrument_selfcheck": "636/636 PUSH1/PUSH2->JUMP/JUMPI targets land on JUMPDEST, 0 misses; head bytes 6080604052...; solc 0.8.20 CBOR tail; all 26 AmmStorageBaseV1 ABI selectors and 46/47 router PUSH4s match the verified ABI",
+  "verdict": "every literal slot in 13/13 runtimes is <1000 (base chain); zero literal operands in [1000,1_000_000) and zero in the flat space => R4_UNCLASSIFIED=0"
+ },
+ "M-603_L2_content_witnesses": {
+  "finding": "S165",
+  "status": "OBSERVED",
+  "raw": "findings/snapshots/s138-runtime-slots/slot-witnesses.txt",
+  "usdc_legacy_proxy": "0xb3d1c1ab4d30800162da40eb18b3024154924ba5",
+  "usdc": {
+   "slot201": "0x...d92e9f039e4189c342b4067cc61f5d063960d248 = IPOR owner EOA 0xD92E9F039E4189c342b4067CC61f5d063960D248",
+   "slot251": "0x562 << 160 = 1378 = _lastSwapId, independently the S60/M-194 USDC open count",
+   "slot255": "two uint128 (packed Balance word pair)",
+   "slot259_261": "uint32 timestamps 1769749643 / 1771522495 at offset 12"
+  },
+  "weeth_basev1_proxy": "0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5",
+  "weeth": {
+   "slot0": "1 = Initializable._initialized",
+   "slot151": "same IPOR owner EOA => owner at 151 in this era",
+   "slot201": "0 = _lastSwapId, matches getLastSwapId()=0 at S164/M-597",
+   "slot51_101_216_251_256_301": "zero"
+  },
+  "getter_decode": "weETH impl 0x4f4f..ef8c pc1296-1313 = (sload(201) >> 160) & 0xffffffff, a uint32 at byte offset 20 of slot 201",
+  "era_difference": "INFERRED: the two eras do not share a layout (owner 201->151, _lastSwapId 251->201); OBSERVED: no in-scope runtime touches the other era's slot set"
+ },
+ "M-604_L3_flat_space_is_a_loop_base": {
+  "finding": "S165",
+  "status": "OBSERVED",
+  "witness": {
+   "router": "pc 17140 push 1_000_000 next opcode 0x82 DUP3",
+   "treasuryBaseV2_stETH_weETH": "pc 10465 push 1_000_000 next 0x82",
+   "treasuryLegacy_USDC_USDT": "pc 10949 push 1_000_000 next 0x82",
+   "storageLegacy_USDC_USDT": "pc 21376 push 1_000_000 next 0x82",
+   "storageBaseV1_and_ipTokens": "0 flat-base pushes"
+  },
+  "context": "router pc 17138: JUMPDEST PUSH0 PUSH3 0x0f4240 DUP3 PUSH1 0x0c DUP2 GT ISZERO PUSH2 0x4309 JUMPI ... => base + 12-entry bound, computed slot",
+  "limitation": "flat-space scalars land in the DYNAMIC bucket (1,158 sites) and are NOT individually classified; the claim is 'no literal slot outside the base chain', never 'the flat space was enumerated slot by slot'"
+ },
+ "M-605_class_C138_verdict": {
+  "finding": "S165",
+  "status": "OBSERVED",
+  "verdict": "C-138 CLOSED NEGATIVE - 266 literal sites, 0 unclassified, 0 in the flat space, two content-verified witnesses; no hidden scalar storage",
+  "not_closed": [
+   "1,158 computed slot sites (mapping bases + flat-space loop) counted, not enumerated",
+   "delegatecalled services are not among the 13 addresses => router's effective storage surface is larger than its dispatcher runtime",
+   "third-party inlined code read as a unit",
+   "rebase (2,379 blocks short), fee-edge-four-pool (trigger did not fire), authority probe (due s139)"
+  ],
+  "payable": false
+ },
+ "tick_s138": {
+  "utc_start": "2027-01-02T04:21Z",
+  "mode": "post_window_readonly",
+  "tx_sent": false,
+  "head_alarm": 26762142,
+  "head_param": 26762143,
+  "head_census": 26762172,
+  "unit": "class C-138 (deployed runtime literal storage-slot surface) named, measured, closed negative",
+  "unit_why": "brief item (k): no open hypothesis, rebase ~7.5h away, authority probe due s139; rule 169 demands a lens whose blind spot differs from the two already used",
+  "alarm_set": {
+   "watch": "WATCH 0x1985b9e impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "sub_probes": "five rc=0",
+   "pause": "24/52 of 76",
+   "wiring": "GREEN",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "stETH": {
+    "supply": "26.099860015917816652",
+    "float": "0.025635320984763933",
+    "AM": "31.437946395293385031",
+    "LP": "30.391811456902234770",
+    "coverage": "1.035265x",
+    "rate": "1.164443465917703665",
+    "note": "float bit-identical to s129..s138 => no rebase since 26,757,377"
+   },
+   "weETH": {
+    "supply": "0.438684912160995870",
+    "float": "0.486320372188819783",
+    "AM": "0.000000000000000000",
+    "LP": "0.486320372188819783"
+   },
+   "USDC": {
+    "supply": "70196.480104",
+    "float": "2750.208094",
+    "AM": "90604.805468",
+    "LP": "92646.374081",
+    "coverage": "1.007649x"
+   },
+   "USDT": {
+    "supply": "12839.637171",
+    "float": "751.222950",
+    "AM": "17205.301899",
+    "LP": "17057.938959",
+    "coverage": "1.052678x"
+   },
+   "param": {
+    "pin": "0x1985b9f",
+    "keys": 75,
+    "drift": 1,
+    "new": 0,
+    "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move, rule 180)"
+   },
+   "fee_series": {
+    "cursor": 26762143,
+    "window": [
+     26762048,
+     26762143
+    ],
+    "moves": 0,
+    "fee_wad": "7368655560654280",
+    "fee_pct": "0.736866",
+    "set_block": 26761323,
+    "held_blocks": 820
+   },
+   "deps": "pycryptodome AND requests absent at container start (22nd consecutive tick, s117..s138); installed Crypto 4.8.1 / requests 2.34.2 first"
+  },
+  "not_measured": [
+   "rebase (2,379 blocks short of the low edge 26,764,522 at head 26,762,143)",
+   "authority probe (due s139)",
+   "fee-edge-four-pool (S157/M-574 trigger did not fire)",
+   "third-party inlined code",
+   "1,158 computed-slot sites"
+  ],
+  "payable": false,
+  "finding": "findings/S165-RUNTIME-LITERAL-SLOT-SURFACE-CLOSED.md"
  }
 }

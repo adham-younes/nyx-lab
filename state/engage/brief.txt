@@ -2,35 +2,36 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s138 - s137 CLOSED CLASS C-137 (S164/M-595..M-600, rule 201): the pagination/offset index
-            algebra is correct in a 3,528-case model AND on the deployed V2 storage at two historical
-            pins with a MIXED registry (concat exact, idsIndex 5/5 position-exact, the mixed page
-            offset=1 chunk=2 -> [(1374,0),(1372,1)] exact), and L3 proves ZERO on-chain consumers of
-            getSwapIds/getSwaps* (7 occurrences, 0 non-declaration) => lens-only, not payable.
-            Do NOT re-run pagination-index-algebra.py.
+next      : s139 - s138 CLOSED CLASS C-138 (S165/M-601..M-605, rule 202): the DEPLOYED RUNTIME's literal
+            storage-slot surface. 13 runtimes, 266 literal SLOAD/SSTORE sites, 1,158 computed sites,
+            R4_UNCLASSIFIED=0 (not one literal operand in [1,000, 1,000,000) and none in the flat
+            StorageId space). Slot numbers verified by CONTENT at two proxies: owner EOA at slot 201
+            (legacy) / 151 (BaseV1), _lastSwapId = 1,378 at slot 251 (legacy) / 0 at slot 201 (BaseV1).
+            Do NOT re-run runtime-slot-literal-census.py unless impl_drift fires.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s138`,
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s139`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
             `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor).
             Quote the COUNT of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat
             (rule 102). CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at every
-            container start s117..s137 (21 consecutive ticks); install before the set.
+            container start s117..s138 (22 consecutive ticks); install before the set.
             (b) **THE REBASE IS DUE 2027-01-02T12:00:11Z** (frame, exact) / 12:21:35Z..12:23:11Z (time
             window) / ~[26,764,522, 26,764,551] (block, +-45; estimator = span block-time 12.05798 s/block).
-            At head 26,762,047 it had NOT occurred (2,475 blocks short of the low edge) and stETH `float`
-            is bit-identical to s129..s137. Take the alarm set FIRST: the stETH `float` moving is the
+            At head 26,762,142 it had NOT occurred (2,380 blocks short of the low edge) and stETH `float`
+            is bit-identical to s129..s138. Take the alarm set FIRST: the stETH `float` moving is the
             log-free detector (S134/M-473). Once it has moved, adjudicate OFFLINE from a fresh saved clock
             file: `python3 findings/harness/oracle-clock-analyze.py <new oracle-clock.txt>` prints which of
             the three disjoint s134 projections contained the actual block (M-587 calibration, rule 197).
             This is NOT a hypothesis - do not write a new prereg JSON (M-576 adjudicated, rules 98/191).
-            (c) AUTHORITY PROBE next due **s139** (3-tick cadence from s136); crawler only on a membership
-            change (rule 84). s136 result at 26,761,954: not a proxy (8,872 B), `updateWithdrawFee` accepted
-            ONLY from setter EOA 0x6d3b..e6e6, seven other candidates revert 0x068ca9d8 (IPOR_014), role 902
-            admin 100, hasRole(100,.)=false, no membership change.
-            (d) **C-135 (S162), C-136 (S163) AND C-137 (S164) ARE ALL CLOSED** - do NOT re-run the
-            narrowing census, the uint-headroom read, the unchecked-block census or the pagination
-            harness. Re-open any of them ONLY if `impl_drift` fires and the new implementation has to be
-            re-scanned.
+            (c) **AUTHORITY PROBE IS DUE THIS TICK (s139)** (3-tick cadence from s136: s136 -> s139);
+            crawler only on a membership change (rule 84). s136 result at 26,761,954: not a proxy
+            (8,872 B), `updateWithdrawFee` accepted ONLY from setter EOA 0x6d3b..e6e6, seven other
+            candidates revert 0x068ca9d8 (IPOR_014), role 902 admin 100, hasRole(100,.)=false, no
+            membership change.
+            (d) **C-135 (S162), C-136 (S163), C-137 (S164) AND C-138 (S165) ARE ALL CLOSED** - do NOT
+            re-run the narrowing census, the uint-headroom read, the unchecked-block census, the
+            pagination harness or the runtime slot census. Re-open any of them ONLY if `impl_drift` fires
+            and the new implementation has to be re-scanned.
             (e) RULE 195 STILL APPLIES TO EVERY RATE IN THE RECORD: if a stream's rate is attributed to a
             protocol parameter, READ THE PARAMETER (diamond slot / getter in verified source) and check the
             verbatim formula. Rule 193: floor through the formula, never a per-second rate times dt.
@@ -39,59 +40,67 @@ next      : s138 - s137 CLOSED CLASS C-137 (S164/M-595..M-600, rule 201): the pa
             does, re-pin at blockNumber-1, expect residual 0, and print the secant vs the analytic
             derivative (rule 190).
             (g) FEE = 0.736866 % (`getWithdrawFee` = 7,368,655,560,654,280), set at 26,761,323, held
-            **724** blocks at s137 (0 moves over the 100-block window [26,761,944, 26,762,047]; cursor now
-            26,762,047). Quote value + block + move count.
+            **820** blocks at s138 (0 moves over the 100-block window [26,762,048, 26,762,143]; cursor now
+            26,762,143). Quote value + block + move count.
             (h) stETH rebase window law M-430: quote the TIME window. A block window carries a measured
             +-45-block penalty (rule 197) and MUST name its block-time estimator.
             `steth-rebase-prereg.json` is ADJUDICATED (CONFIRMED, M-576): do NOT re-record (rule 98) and
             do NOT re-check at head (rule 191). `freeze-margin-rebase-prereg.json` (M-438) stands (S155).
             (i) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320].
             (j) PREREGS: still no new economic one - there is no open hypothesis to arm.
-            (k) NO UN-CLASSED SEAM IS NOW VISIBLE in the two AmmStorage twins: the 9 loop counters are
-            C-136, the narrowing family is C-135, and the index algebra is C-137. The next class must be
-            NAMED before it is measured, must SPAN functions, and must enumerate every route out of the
-            property (rule 126). If none is named by s138, spend the tick on (b) if the rebase has fired,
-            else on a fresh instrument calibration (a lens whose blind spot differs from the one already
-            used - rule 169), NOT on re-running a closed census.
-            (l) ADDRESS BOOK (measured s137, keep it): USDC AmmStorage proxy
+            (k) **THE TWO SEAMS C-138 COULD NOT CLOSE ARE NOW THE ONLY NAMED ONES**: (i) the 1,158
+            COMPUTED slot sites (mapping bases + the flat-space loop) - enumerating them needs keys, i.e.
+            a different instrument; (ii) the DELEGATCALLED SERVICES (`AmmPoolsService`,
+            `AmmOpenSwapService`, ...) are NOT among the 13 addresses but run in the router's storage
+            context, so the router's effective storage surface is larger than its 20,089 B dispatcher.
+            The next class must be NAMED before it is measured, must SPAN functions, and must enumerate
+            every route out of the property (rule 126). If none is named by s139, spend the tick on (b) if
+            the rebase has fired, else on a fresh instrument calibration (a lens whose blind spot differs
+            from the three already used - rule 169), NOT on re-running a closed census.
+            (l) ADDRESS BOOK (measured s137/s138, keep it): USDC AmmStorage proxy
             0xb3d1c1ab4d30800162da40eb18b3024154924ba5 (lastSwapId 1378), USDT AmmStorage proxy
             0x364f116352eb95033d73822ba81257b8c1f5b1ce (463), weETH AmmStorage proxy
             0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5 (0). Resolve them with
             router.getAmmGovernancePoolConfiguration(asset)[2]; S1-SCOPE-MAP.md lists the
             IMPLEMENTATIONS for USDC/USDT, and an implementation answers getters from its own empty
             storage (it returned getLastSwapId=0 for a pool with 1,378 swaps).
-            (m) CLOSED - do NOT re-open: S164/M-595..M-600, S163/M-591..M-594, S162/M-588..M-590,
-            S161/M-584..M-587, S160/M-583, S159/M-579..M-582, S158/M-576..M-578, S157/M-573..M-575,
-            S156/M-571..M-572, S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562,
-            S152/M-555..M-558, S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543,
-            S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523,
-            S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b, S141/M-503..M-506,
-            S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480, S132..S135,
-            S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
+            (m) SLOT BOOK (measured s138/S165, keep it): the IPOR owner EOA
+            0xD92E9F039E4189c342b4067CC61f5d063960D248 sits at slot **201** in the legacy storages and
+            slot **151** in the BaseV1 storages; `_lastSwapId` is a uint32 at byte offset 20 of slot
+            **251** (legacy) and slot **201** (BaseV1); `Initializable._initialized = 1` at slot 0. The
+            two eras do NOT share a layout - never read a slot across eras.
+            (n) CLOSED - do NOT re-open: S165/M-601..M-605, S164/M-595..M-600, S163/M-591..M-594,
+            S162/M-588..M-590, S161/M-584..M-587, S160/M-583, S159/M-579..M-582, S158/M-576..M-578,
+            S157/M-573..M-575, S156/M-571..M-572, S155/M-568..M-570, S154/M-563..M-566,
+            S153/M-559..M-562, S152/M-555..M-558, S151/M-548..M-554, S150/M-544..M-547,
+            S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527,
+            S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b,
+            S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480,
+            S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
             S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443,
             S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423,
             S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405,
             S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397,
             S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386,
             S105/M-379..M-381, S104..S94, S87, S85, S83, S82, S32/M-103..M-107, M-303, S28.
-updated   : tick s137 2027-01-02T04:0xZ (sandbox clock; order by file position). s137 = CLASS C-137 CLOSED
-            (S164/M-595..M-600, rule 201). Head 26,762,047 at the alarm set, 26,762,071 for L2; read-only
-            (Sourcify v2 cache + eth_call), no tx, no fork.
-            (1) pycryptodome AND requests absent again (21st tick); installed before the set.
+updated   : tick s138 2027-01-02T04:4xZ (sandbox clock; order by file position). s138 = CLASS C-138 CLOSED
+            (S165/M-601..M-605, rule 202). Head 26,762,142 at the alarm set, 26,762,143 for
+            param/fee-series, 26,762,172 for the code/storage reads; read-only (eth_getCode +
+            eth_getStorageAt), no tx, no fork.
+            (1) pycryptodome AND requests absent again (22nd tick); installed before the set.
             (2) ALARM SET GREEN: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0
             emerg_not_owner=0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN, surplus 708.639481 /
-            898.585890 unchanged, stETH float bit-identical to s129..s137 => no rebase since 26,757,377.
-            PARAM drift=1 is the ALREADY-RECORDED s130 fee move (rule 180). FEE-SERIES 0 moves over 100
-            blocks; fee 0.736866 % held 724 blocks.
-            (3) THE CLASS PRODUCED A NEGATIVE WITH A MODEL AND TWO DEPLOYED PINS, and a caller census that
-            closes the payable question outright (0 non-declaration occurrences of getSwapIds/getSwaps* in
-            every cached verified source).
-            (4) Instrument trap reproduced and fixed (rule 201): S1-SCOPE-MAP.md's addresses for the USDC
-            and USDT storages are the IMPLEMENTATIONS; an implementation answers a getter from its own empty
-            storage, so the first L2 draft printed getLastSwapId=0 for a pool with 1,378 swaps and would
-            have called the empty page a measurement. Resolve the proxy on-chain and cross-check the counter
-            against the log census (1,378 / 463 == S60/M-194).
-            (5) NOT measured (recorded, never flat): the rebase (2,475 blocks short), fee-edge re-pin
-            (trigger did not fire), authority probe (due s139), third-party inlined code.
+            898.585890, stETH float bit-identical to s129..s138 => no rebase since 26,757,377. PARAM
+            drift=1 is the ALREADY-RECORDED s130 fee move (rule 180). FEE-SERIES 0 moves over 100 blocks;
+            fee 0.736866 % held 820 blocks.
+            (3) THE THIRD LENS (runtime bytecode) CLOSED THE CLASS THE FIRST TWO COULD NOT SEE, with a
+            count, a structural self-check (636/636 jump targets) and two CONTENT witnesses (owner EOA,
+            lastSwapId 1,378) - not with a narrative.
+            (4) Instrument trap avoided and recorded: the router's 0 literal sites looked like a parser
+            failure; the `PUSH3 1_000_000 -> DUP3` witness proved the flat space is walked as a LOOP
+            (computed slot), which turned a suspected failure into a finding about the compiler.
+            (5) NOT measured (recorded, never flat): the rebase (2,380 blocks short), fee-edge re-pin
+            (trigger did not fire), authority probe (due s139), third-party inlined code, the 1,158
+            computed-slot sites.
             NOT PAYABLE; S28 stands - every number read is in-scope lane state, in-scope verified source,
-            or an instrument calibration.
+            in-scope runtime bytecode, or an instrument calibration.
