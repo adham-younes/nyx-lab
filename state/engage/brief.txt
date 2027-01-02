@@ -2,8 +2,37 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s143 - s142 FALSIFIED M-621 AND CLOSED THE REQUEST-PATH SEAM (S169/M-622..M-627).
-            The record now holds **NO open hypothesis**: M-615 died at s141, M-621 died at s142.
+next      : s144 - s143 **CLOSED SEAM (k)(ii)**: C-139 R1/R2 ADJUDICATED FROM THE DEPLOYED SOURCE AND
+            PROVEN ON THE RUNTIME (S170/M-628..M-632). Read S170 first; it is short and final. What it
+            established, do NOT re-derive:
+            * the brief's blocking premise was FALSE: Sourcify v2 holds verified source for **8/8** of the
+              router-delegatecalled services (M-628). Coverage is a one-command check now:
+              `python3 findings/harness/sourcify-coverage-services.py`.
+            * **R1 CLOSED NEGATIVE** (M-630): every governance-WRITE selector is `_onlyOwner()` in
+              `IporProtocolRouterEthereum._getRouterImplementation` (0xcc735caf..61d6) BEFORE any delegatecall
+              target is returned; the two `transferTo*` selectors are guarded inside the service body by
+              `msg.sender == poolConfig.ammPoolsTreasuryManager / ammCharlieTreasuryManager`. Runtime positive
+              control (same calldata, two callers): 10/10 owner-gated selectors -> random EOA `IPOR_014`
+              CALLER_NOT_OWNER, owner EOA a DIFFERENT later failure; `transferTo*` -> `IPOR_404`/`IPOR_406`
+              for both. `python3 findings/harness/governance-guard-decode.py`.
+            * **R2 CLOSED** (M-631): exactly ONE owner-word LOAD+branch in a permissionless path -
+              `SwapCloseLogicLibBaseV1.getClosableStatusForSwap:139` with `account: msg.sender`; the OWNER
+              skips every closability check (`SWAP_IS_CLOSABLE`, `swapUnwindRequired=false`) and can force-close
+              any swap before maturity with no unwind fee. Owner-only privilege, NOT an escalation.
+            * **SEAM (k)(ii) IS CLOSED.** Only (k)(i) - the 1,295 computed slot sites - remains, and it is
+              UNMEASURABLE without mapping keys.
+            * **M-632 / rule 209**: a hand-RENDERED signature (literal `tuple` type) yields `IPOR_012`
+              ROUTER_INVALID_SIGNATURE for BOTH callers and looks exactly like a guard. Expand tuples to
+              canonical types before hashing. Rule 210: a guard is proven by a CHANGED failure mode on the
+              same input, never by an identical one.
+            * NEW UNKNOWN, named not claimed: where the payout goes when the owner force-closes a third
+              party's swap (`_transferPayout` / `_transferCollateral` destinations). Bounded next candidate.
+            REMAINING WORK, in order: (a) the per-tick alarm set below, unchanged; (b) **the rebase** -
+            frame `2027-01-02T12:00:11Z`, low edge 26,764,522 (595 blocks short at 26,763,927); adjudicate
+            offline with `oracle-clock-analyze.py` from a saved clock file, NOT a new prereg; (c) authority
+            delta due s145; (d) the payout-destination question above. Everything else below is HISTORY.
+prev(s143): the s142 record that follows is kept verbatim for its facts - do NOT re-derive it.
+            The record held **NO open hypothesis**: M-615 died at s141, M-621 died at s142.
             What s142 established, verbatim from the deployed source - keep it and do NOT re-derive:
             * `_canWithdrawFromRequest` returns `requestTimestamp_ < releaseFundsTimestamp_` => only
               requests made STRICTLY BEFORE the release stamp are eligible; the 623 s between the
@@ -68,11 +97,10 @@ next      : s143 - s142 FALSIFIED M-621 AND CLOSED THE REQUEST-PATH SEAM (S169/M
             (i) THE FEE HISTORY IS CLOSED (S153/M-559..M-562).
             (j) PREREGS: still none - there is no open hypothesis worth arming. If (b) fires, the rebase
             adjudication is an ADJUDICATION of an existing prereg, not a new one.
-            (k) THE NAMED OPEN SEAMS ARE NOW TWO, both needing a different instrument: (i) the 1,295
-            COMPUTED slot sites (mapping bases + the flat loop) - enumerating them needs keys; (ii) C-139
-            R1/R2, ordinal ownership in the eight services - it needs SOURCE CALL-SITE analysis and the
-            services are NOT in the Sourcify cache. The source lens works (S168/S169 both used it): verify
-            Sourcify coverage for ONE of the eight service addresses before committing a tick to (ii).
+            (k) OPEN SEAMS: **ONE left.** (ii) C-139 R1/R2 is **CLOSED** at s143 (S170/M-628..M-632): R1 negative
+            on the executed runtime, R2 owner-only; the eight services are 8/8 on Sourcify, so the old
+            "no source" premise is dead. The only remaining seam is (i) the 1,295 COMPUTED slot sites
+            (mapping bases + the flat loop) - UNMEASURABLE without mapping keys. Do NOT re-open C-139.
             (l) ADDRESS BOOK (measured s137/s138, keep it): USDC AmmStorage proxy
             0xb3d1c1ab4d30800162da40eb18b3024154924ba5 (lastSwapId 1378), USDT AmmStorage proxy
             0x364f116352eb95033d73822ba81257b8c1f5b1ce (463), weETH AmmStorage proxy
@@ -127,30 +155,27 @@ next      : s143 - s142 FALSIFIED M-621 AND CLOSED THE REQUEST-PATH SEAM (S169/M
             S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
             S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82,
             S32/M-103..M-107, M-303, S28.
-updated   : tick s142 2027-01-02T05:5xZ (sandbox clock; order by file position). s142 = M-621 FALSIFIER
-            (S169/M-622..M-627). Head 26,763,561 at tick start / 26,763,563 at the alarm set / 26,763,564
-            for param / 26,763,540 for fee-series / 26,763,543 for the authority delta; read-only (eth_call
-            incl. simulations + eth_getCode + eth_getStorageAt + eth_getLogs + Sourcify v2), no tx, no fork.
-            (1) pycryptodome AND requests absent again (26th tick); installed before the set.
+updated   : tick s143 2027-01-02T06:0xZ (sandbox clock; order by file position). s143 = SEAM (k)(ii)
+            CLOSED: C-139 R1/R2 adjudicated from verified source + a two-caller runtime control
+            (S170/M-628..M-632). Head 26,763,927 at the alarm set / 26,763,928 param / 26,763,648 fee-series;
+            read-only (eth_call incl. simulations, eth_getCode, eth_getLogs, Sourcify v2), no tx, no fork.
+            (1) deps absent again (27th tick), installed before the set.
             (2) ALARM SET GREEN: six drift terms 0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN,
-            surplus 708.639481 / 898.585890 byte-identical to s65..s141, stETH float bit-identical to
-            s127..s142 => no rebase since 26,757,377; due rebase 959 blocks short. PARAM drift=1 is the
-            recorded s130 fee move (rule 180). FEE-SERIES 0+0 moves over 93 blocks; fee held 2,217 blocks.
-            (3) AUTHORITY DELTA (new harness, 3-tick cadence) zero in both directions: mapping deltas=0,
-            9/9 gated selectors identical, manager 8,872 B keccak 0x5374c8ed..2816, AM 18,539 B, authority
-            agrees, controls clean, every grantDelay 0.
-            (4) M-621 DIES TWICE: the predicate requires the request to PREDATE the release stamp
-            (`requestTimestamp_ < releaseFundsTimestamp_`), so back-dating narrows coverage instead of
-            widening it; and the request fee is a real floored share transfer, reconciled to the wei in the
-            wild (step == floor(recorded*f/(1e18-f)), ratio == f/1e18 exactly).
-            (5) The 'missing selector' was not missing: the vault's fallback delegatecalls PlasmaVaultBase
-            0x2de732..71ab, which implements it `restricted`; the direct call's AccessManagedUnauthorized
-            revert is the executed positive control.
-            (6) redeemFromRequest is PUBLIC and fee-free; the two exit paths are levelled only by the
-            requestFee == withdrawFee operator constant (HYPOTHESIS with a privileged precondition, never
-            observed). The request window is read live while `end` is stored (latent, never fired).
-            (7) NOT measured (recorded, never flat): the rebase, the fee-edge re-pin (trigger did not fire),
-            cross-requester consumption (unwitnessed), fee-share distribution, C-139 R1/R2, the 1,295
-            computed-slot sites.
+            surplus 708.639481 / 898.585890 byte-identical to s65..s142, stETH float bit-identical to
+            s127..s143 => no rebase (low edge 26,764,522 = 595 blocks short). PARAM drift=1 = recorded s130
+            move (rule 180). FEE-SERIES 0+0 moves over 108 blocks; fee held 2,325 blocks.
+            (3) Sourcify covers 8/8 services (M-628) - the s166/s168/s169 premise was false.
+            (4) governance accessor census from source: 68 uses, 15 ABI-reachable, ALL in
+            ammGovernanceService; openSwap/stake/flow = 0 (M-629).
+            (5) R1 CLOSED NEGATIVE: `_onlyOwner()` in the router dispatcher before the delegatecall (12
+            selectors, one group at IporProtocolRouterEthereum.sol:298-313); runtime control 10/10 ->
+            IPOR_014 for a random EOA and a DIFFERENT later failure for the owner; transferTo* ->
+            IPOR_404/IPOR_406 for both (manager role, not owner) (M-630).
+            (6) R2 CLOSED: one owner-word branch (SwapCloseLogicLibBaseV1:139, account=msg.sender) that only
+            the owner can take; owner force-closes any swap pre-maturity with no unwind fee (M-631).
+            (7) M-632/rule 209: a hand-rendered signature (literal `tuple`) returns IPOR_012
+            ROUTER_INVALID_SIGNATURE for both callers and mimics a guard - expand tuples canonically.
+            (8) NOT measured (recorded, never flat): the rebase, the authority delta (due s145), the
+            owner-force-close payout destination, the 1,295 computed-slot sites.
             NOT PAYABLE; S28 stands - every number is an out-of-scope dependency's verified source, its own
-            getters/events, its own tx timing, or the AccessManager's own answers.
+            getters/errors, or the router's own answers.

@@ -1,0 +1,583 @@
+[
+ {
+  "service": "ammCloseSwapServiceDai",
+  "uses": [
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 19,
+    "accessor": "getOwner",
+    "fn": "getOwner",
+    "in_abi": false,
+    "code": "function getOwner() internal view returns (address) {"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 20,
+    "accessor": "getOwner",
+    "fn": "getOwner",
+    "in_abi": false,
+    "code": "return StorageLib.getOwner().owner;"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 27,
+    "accessor": "getAppointedOwner",
+    "fn": "appointToOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 35,
+    "accessor": "getAppointedOwner",
+    "fn": "confirmAppointmentToOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 43,
+    "accessor": "getAppointedOwner",
+    "fn": "renounceOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 49,
+    "accessor": "getOwner",
+    "fn": "transferOwnership",
+    "in_abi": false,
+    "code": "StorageLib.OwnerStorage storage ownerStorage = StorageLib.getOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 43,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "addSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 59,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "removeSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 72,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "isSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 86,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "addAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 102,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "removeAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 115,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "isAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 137,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "setAmmPoolsParams",
+    "in_abi": false,
+    "code": "StorageLib.getAmmPoolsParamsStorage().value[asset] = StorageLib.AmmPoolsParamsValue({"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 155,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "getAmmPoolsParams",
+    "in_abi": false,
+    "code": "return StorageLib.getAmmPoolsParamsStorage().value[asset];"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/base/amm/libraries/SwapCloseLogicLibBaseV1.sol",
+    "line": 139,
+    "accessor": "getOwner",
+    "fn": "getClosableStatusForSwap",
+    "in_abi": false,
+    "code": "if (closableSwapInput.account != OwnerManager.getOwner()) {"
+   }
+  ]
+ },
+ {
+  "service": "ammCloseSwapServiceUsdc",
+  "uses": [
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 19,
+    "accessor": "getOwner",
+    "fn": "getOwner",
+    "in_abi": false,
+    "code": "function getOwner() internal view returns (address) {"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 20,
+    "accessor": "getOwner",
+    "fn": "getOwner",
+    "in_abi": false,
+    "code": "return StorageLib.getOwner().owner;"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 27,
+    "accessor": "getAppointedOwner",
+    "fn": "appointToOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 35,
+    "accessor": "getAppointedOwner",
+    "fn": "confirmAppointmentToOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 43,
+    "accessor": "getAppointedOwner",
+    "fn": "renounceOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 49,
+    "accessor": "getOwner",
+    "fn": "transferOwnership",
+    "in_abi": false,
+    "code": "StorageLib.OwnerStorage storage ownerStorage = StorageLib.getOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 43,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "addSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 59,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "removeSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 72,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "isSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 86,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "addAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 102,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "removeAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 115,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "isAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 137,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "setAmmPoolsParams",
+    "in_abi": false,
+    "code": "StorageLib.getAmmPoolsParamsStorage().value[asset] = StorageLib.AmmPoolsParamsValue({"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 155,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "getAmmPoolsParams",
+    "in_abi": false,
+    "code": "return StorageLib.getAmmPoolsParamsStorage().value[asset];"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/base/amm/libraries/SwapCloseLogicLibBaseV1.sol",
+    "line": 139,
+    "accessor": "getOwner",
+    "fn": "getClosableStatusForSwap",
+    "in_abi": false,
+    "code": "if (closableSwapInput.account != OwnerManager.getOwner()) {"
+   }
+  ]
+ },
+ {
+  "service": "ammCloseSwapServiceUsdt",
+  "uses": [
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 19,
+    "accessor": "getOwner",
+    "fn": "getOwner",
+    "in_abi": false,
+    "code": "function getOwner() internal view returns (address) {"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 20,
+    "accessor": "getOwner",
+    "fn": "getOwner",
+    "in_abi": false,
+    "code": "return StorageLib.getOwner().owner;"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 27,
+    "accessor": "getAppointedOwner",
+    "fn": "appointToOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 35,
+    "accessor": "getAppointedOwner",
+    "fn": "confirmAppointmentToOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 43,
+    "accessor": "getAppointedOwner",
+    "fn": "renounceOwnership",
+    "in_abi": false,
+    "code": "StorageLib.AppointedOwnerStorage storage appointedOwnerStorage = StorageLib.getAppointedOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/security/OwnerManager.sol",
+    "line": 49,
+    "accessor": "getOwner",
+    "fn": "transferOwnership",
+    "in_abi": false,
+    "code": "StorageLib.OwnerStorage storage ownerStorage = StorageLib.getOwner();"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 43,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "addSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 59,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "removeSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 72,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "isSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 86,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "addAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 102,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "removeAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 115,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "isAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 137,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "setAmmPoolsParams",
+    "in_abi": false,
+    "code": "StorageLib.getAmmPoolsParamsStorage().value[asset] = StorageLib.AmmPoolsParamsValue({"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 155,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "getAmmPoolsParams",
+    "in_abi": false,
+    "code": "return StorageLib.getAmmPoolsParamsStorage().value[asset];"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/base/amm/libraries/SwapCloseLogicLibBaseV1.sol",
+    "line": 139,
+    "accessor": "getOwner",
+    "fn": "getClosableStatusForSwap",
+    "in_abi": false,
+    "code": "if (closableSwapInput.account != OwnerManager.getOwner()) {"
+   }
+  ]
+ },
+ {
+  "service": "ammGovernanceService",
+  "uses": [
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 84,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "getAmmGovernancePoolConfiguration",
+    "in_abi": true,
+    "code": ".getAssetGovernancePoolConfigStorage()"
+   },
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 108,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "setAmmGovernancePoolConfiguration",
+    "in_abi": true,
+    "code": "StorageLibBaseV1.getAssetGovernancePoolConfigStorage().value[asset] = assetGovernancePoolConfig;"
+   },
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 116,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "depositToAssetManagement",
+    "in_abi": true,
+    "code": ".getAssetGovernancePoolConfigStorage()"
+   },
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 126,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "withdrawFromAssetManagement",
+    "in_abi": true,
+    "code": ".getAssetGovernancePoolConfigStorage()"
+   },
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 133,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "withdrawAllFromAssetManagement",
+    "in_abi": true,
+    "code": ".getAssetGovernancePoolConfigStorage()"
+   },
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 140,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "transferToTreasury",
+    "in_abi": true,
+    "code": ".getAssetGovernancePoolConfigStorage()"
+   },
+   {
+    "file": "contracts/base/amm/services/AmmGovernanceServiceBaseV1.sol",
+    "line": 159,
+    "accessor": "getAssetGovernancePoolConfigStorage",
+    "fn": "transferToCharlieTreasury",
+    "in_abi": true,
+    "code": ".getAssetGovernancePoolConfigStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 43,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "addSwapLiquidator",
+    "in_abi": true,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 59,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "removeSwapLiquidator",
+    "in_abi": true,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 72,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "isSwapLiquidator",
+    "in_abi": true,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 86,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "addAppointedToRebalanceInAmm",
+    "in_abi": true,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 102,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "removeAppointedToRebalanceInAmm",
+    "in_abi": true,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 115,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "isAppointedToRebalanceInAmm",
+    "in_abi": true,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 137,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "setAmmPoolsParams",
+    "in_abi": true,
+    "code": "StorageLibBaseV1.getAmmPoolsParamsStorage().value[asset] = StorageLibBaseV1.AmmPoolsParamsValue({"
+   },
+   {
+    "file": "contracts/governance/AmmConfigurationManager.sol",
+    "line": 155,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "getAmmPoolsParams",
+    "in_abi": true,
+    "code": "return StorageLibBaseV1.getAmmPoolsParamsStorage().value[asset];"
+   }
+  ]
+ },
+ {
+  "service": "ammOpenSwapService",
+  "uses": []
+ },
+ {
+  "service": "ammPoolsService",
+  "uses": [
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 43,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "addSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 59,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "removeSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 72,
+    "accessor": "getAmmSwapsLiquidatorsStorage",
+    "fn": "isSwapLiquidator",
+    "in_abi": false,
+    "code": ".getAmmSwapsLiquidatorsStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 86,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "addAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 102,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "removeAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 115,
+    "accessor": "getAmmPoolsAppointedToRebalanceStorage",
+    "fn": "isAppointedToRebalanceInAmm",
+    "in_abi": false,
+    "code": ".getAmmPoolsAppointedToRebalanceStorage()"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 137,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "setAmmPoolsParams",
+    "in_abi": false,
+    "code": "StorageLib.getAmmPoolsParamsStorage().value[asset] = StorageLib.AmmPoolsParamsValue({"
+   },
+   {
+    "file": "lib/ipor-protocol/contracts/governance/AmmConfigurationManager.sol",
+    "line": 155,
+    "accessor": "getAmmPoolsParamsStorage",
+    "fn": "getAmmPoolsParams",
+    "in_abi": false,
+    "code": "return StorageLib.getAmmPoolsParamsStorage().value[asset];"
+   }
+  ]
+ },
+ {
+  "service": "flowService",
+  "uses": []
+ },
+ {
+  "service": "stakeService",
+  "uses": []
+ }
+]
