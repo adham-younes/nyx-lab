@@ -6242,7 +6242,104 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s131 2027-01-02T02:0xZ (sandbox clock; order by file position)",
+ "tick_s133": {
+  "M_582_status": "CONFIRMED (S160/M-583); the record now has ZERO open hypotheses",
+  "M_583_fee_is_a_stored_parameter": {
+   "artifact": "findings/S160-AM-FEE-IS-A-STORED-PARAMETER-NOT-A-FIT.md",
+   "correction": "S159 implied-gross gap 0.013813 stETH == the measured unrealized fee 0.014113248 stETH 1,570.8 s earlier (rule 196)",
+   "dt_histogram": "[(12, 60)]",
+   "fee_account": "0xde48cff1afef35dd24ad9217c440289352a5b195",
+   "fee_in_percentage": 30,
+   "fee_pct_yr": "0.3000 (uint16, 1e4 = 100 %)",
+   "gross": "2009297130052411047709 wei BIT-IDENTICAL at all 61 pins; d_gross=0 on 60/60 blocks",
+   "identity": "fee == floor(gross*(t-lastUpdate)*30/(31536000*1e4)) residual 0 at 61/61 pins; per-block floor-difference residual 0 at 60/60",
+   "kind": "OBSERVED",
+   "last_update_ts": 1798783163,
+   "last_update_utc": "2027-01-01T05:59:23Z",
+   "pins": "61 pins [26,761,584, 26,761,644], 60 steps",
+   "slope": "measured (ta_lo-ta_hi)/dt = 191143182082.6 wei/s == implied from the stored parameter 191143182082.6; ratio 1.000000000000",
+   "slot": "0x239dd7e43331d2af55e2a25a6908f3bcec2957025f1459db97dcdc37c0003f00 (erc7201 io.ipor.PlasmaVaultManagementFeeData)",
+   "upgrade": "S159 INFERRED 'accrual denominated in gross' -> OBSERVED; the -2,293,718,184,991/992 alternation is the FLOOR of one linear accumulator",
+   "verdict": "M-582 CONFIRMED; its original falsifier (wait for a gross step) SUPERSEDED",
+   "word": "0x0000000000006b3740bb001ede48cff1afef35dd24ad9217c440289352a5b195"
+  },
+  "accrual_span_s133": {
+   "annual": "min 0.300002094 median 0.300002111 max 0.300002127 spread_ppb 113.014 outliers_gt_1ppm 0",
+   "artifact": "findings/snapshots/s133-20270102T0241Z/am-mark-accrual-s133span.txt",
+   "blocks": 100,
+   "d_per_s": "191143182082.6 (identical to the s130 and s132 spans)",
+   "dt_histogram": "[(12, 100)]",
+   "note": "rule 194 identity: spread = 100*slope/ta = the net denominator's own decline over the span"
+  },
+  "authority_probe": {
+   "block": 26761649,
+   "code_bytes": 8872,
+   "crawler": "NOT run - no membership change (rule 84)",
+   "due": "s133 (ran)",
+   "getters": "only asset() / getWithdrawFee() / getSharesToRelease() present of 27 probed",
+   "manager": "0xad88f84c152f9a65f71472235f9e8f3f63abee79",
+   "membership": "setter EOA 0x6d3b..e6e6 only [1,0]; seven other accounts [0,0]; hasRole(100,.) all [0,0]",
+   "next_due": "s136",
+   "proxy": "three EIP-1967 slots empty",
+   "roles": "updateWithdrawFee -> role 902, adminRole 100, guardian 2, grantDelay 0; 9 of 28 PUSH4 gated"
+  },
+  "bound_repin_trigger": "DID NOT FIRE - fee quiet, AM totalSupply constant, stETH idle unmoved => fee-edge-four-pool.py deliberately not re-run (S157/M-574)",
+  "deps": "pycryptodome AND requests absent again (17th tick s117..s133); installed Crypto 4.8.1 / requests 2.34.2",
+  "fee_series": {
+   "cursor": 26761650,
+   "events": 0,
+   "fee_now": "7368655560654280 = 0.736866 %",
+   "held_blocks": 327,
+   "last_withdraw_move": 26761323,
+   "request_fee_moves": 0,
+   "window": [
+    26761572,
+    26761650
+   ],
+   "withdraw_fee_moves": 0
+  },
+  "head_start": 26761644,
+  "head_start_hex": "0x19859ac",
+  "mode": "read-only",
+  "not_measured": [
+   "second clock (not re-run s115..s133 - 19 ticks, now the largest standing debit)",
+   "11 inner MorphoFlashLoanFuse actions (vault-internal, out of scope)",
+   "B-reachability at historical blocks (S152, two pins both no)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move; rule 180)",
+   "keys": 75,
+   "new": 0,
+   "pin": "0x19859b1"
+  },
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "unit": "close the record's LAST open hypothesis (M-582) by reading the accrual parameter instead of waiting for a gross step",
+  "utc_start": "2027-01-02T02:40Z",
+  "verdict": "NOT PAYABLE; S28 stands (out-of-scope PlasmaVault 0xB8a4..715E and out-of-scope fuses); nothing open",
+  "watch": {
+   "coverage": "1.035265x / 1.000000x / 1.007649x / 1.052678x",
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "note": "surplus byte-identical to s65..s132; float bit-identical to s129..s132 => no rebase since 26,757,377",
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x19859ac",
+   "pin_decimal": 26761644,
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "sub_probes_rc": "five rc=0",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "updated": "tick s133 2027-01-02T02:4xZ (sandbox clock; order by file position)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,

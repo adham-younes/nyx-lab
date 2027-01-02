@@ -1,0 +1,45 @@
+# block=0x19859ac (26761644) rpc=https://eth.drpc.org from=0x000000000000000000000000000000000000dEaD
+
+## 1. router storage: owner / messageSigner
+   slot 1000000 (Owner)         = 0x000000000000000000000000d92e9f039e4189c342b4067cc61f5d063960d248
+   slot 1000009 (MessageSigner) = 0x000000000000000000000000e10ceaaf30885fbce8e58d044355990931ea71fd
+
+## 2. stETH close service 0xa07f30cb: deployed immutables (positive control vs Sourcify)
+   asset                                                      0x000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe84 (996101235222674412020337938588541139382869425796)
+   ammStorage                                                 0x00000000000000000000000008a8ec037df2e54194b397cd7c761631440197c6 (49439011047685542243197753424544396577666602950)
+   ammTreasury                                                0x00000000000000000000000063395edaf74a80aa1155db7cd9bba976a88dee4e (566469491853016087194906330559237388871794552398)
+   ammAssetManagement                                         0x000000000000000000000000b8a451107a9f87fde481d4d686247d6e43ed715e (1054118685746817986896112045201942181618897482078)
+   spread                                                     0x000000000000000000000000768762712eca97bc9ec930320d3ee0bd91a358fb (676680087077139881913252762707316779846190979323)
+   iporOracle                                                 0x000000000000000000000000421c69eaa54646294db30026aee80d01988a6876 (377427038375716463498531061841833793995437402230)
+   unwindingFeeRate                                           0x0000000000000000000000000000000000000000000000000001c6bf52634000 (500000000000000)
+   unwindingFeeTreasuryPortionRate                            0x00000000000000000000000000000000000000000000000006f05b59d3b20000 (500000000000000000)
+   liquidationLegLimit                                        0x000000000000000000000000000000000000000000000000000000000000000a (10)
+   minLiquidationThresholdToCloseBeforeMaturityByCommunity    0x0000000000000000000000000000000000000000000000000dcef33a6f838000 (995000000000000000)
+   minLiquidationThresholdToCloseBeforeMaturityByBuyer        0x0000000000000000000000000000000000000000000000000dbd2fc137a30000 (990000000000000000)
+   getPoolConfiguration() -> OK 0x000000000000000000000000ae7ab96520de3a18e5e111b5eaab095312d7fe84000000000000000000000000000000000000000000000000000000000000001200000000000000000000000008a8ec037df2e54194b397cd7c761631440197c600000000
+
+## 3. service own-context messageSigner slot (must be 0 -> reads router slot via delegatecall)
+   stETH 0xa07f30cb9797b537f7bc4739477ab3a650292734 slot 1000009 = 0x0000000000000000000000000000000000000000000000000000000000000000
+   USDC  0x9a9f60349e2da59250433276b3ef474f1f69f8e8 slot 1000009 = 0x0000000000000000000000000000000000000000000000000000000000000000
+   USDT  0x11a02a63e9142ed929b9fd95357762fc7bab56f9 slot 1000009 = 0x0000000000000000000000000000000000000000000000000000000000000000
+   DAI   0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9 slot 1000009 = 0x0000000000000000000000000000000000000000000000000000000000000000
+
+## 4. reachability from an unprivileged EOA (router, then service direct)
+   router  0xe4340da9 emergencyCloseSwapsStEth   -> REVERT IPOR_014
+   router  0xb0639519 emergencyCloseSwapsUsdc    -> REVERT IPOR_014
+   router  0x4928bf86 emergencyCloseSwapsUsdt    -> REVERT IPOR_014
+   router  0xfb4c5519 emergencyCloseSwapsDai     -> REVERT IPOR_014
+   router  0x9606f781 closeSwapsStEth            -> REVERT Address: low-level delegate call failed
+   router  0xa5450264 closeSwapsUsdc             -> REVERT Address: low-level delegate call failed
+   router  0xef04a40e closeSwapsUsdt             -> REVERT Address: low-level delegate call failed
+   router  0xd0aa46b1 closeSwapsDai              -> REVERT Address: low-level delegate call failed
+   direct  0xa07f30cb9797b537f7bc4739477ab3a650292734 emergencyCloseSwapsStEth   -> REVERT no return data
+   direct  0x9a9f60349e2da59250433276b3ef474f1f69f8e8 emergencyCloseSwapsUsdc    -> REVERT no return data
+   direct  0x11a02a63e9142ed929b9fd95357762fc7bab56f9 emergencyCloseSwapsUsdt    -> REVERT no return data
+   direct  0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9 emergencyCloseSwapsDai     -> REVERT no return data
+   direct  0xa07f30cb9797b537f7bc4739477ab3a650292734 closeSwapsStEth            -> REVERT no return data
+   direct  0x9a9f60349e2da59250433276b3ef474f1f69f8e8 closeSwapsUsdc             -> REVERT no return data
+   direct  0x11a02a63e9142ed929b9fd95357762fc7bab56f9 closeSwapsUsdt             -> REVERT no return data
+   direct  0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9 closeSwapsDai              -> REVERT no return data
+
+# wrote findings/snapshots/watch-s133-20270102T0241Z/emergency.json
