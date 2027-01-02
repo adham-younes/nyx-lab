@@ -2025,7 +2025,7 @@
   "42. to separate a STOCK from a FLOW, use a zero-event window and show the flow quantity moving while the stock does not (S93/M-333)"
  ],
  "mode": "post_window_readonly",
- "next": "s122: (a) alarm set (standing-watch.sh s122 / param-watch.py / fee-event-series.py, quote the COUNT); import Crypto, requests first (absent s117..s121). (b) THE VAULT SURFACE IS CLOSED - do NOT re-open S148/M-533..M-536. (c) fee history below 26,400,000 is the only UNMEASURED fee window; deploy block now KNOWN = 20,855,940; de-duplicate [26,600,000,26,701,765] vs [26,700,000,26,754,323] before quoting a total (rule 146). (d) stETH drift via steth-mw-drift-slots.py, quote every GAPS line. (e) per-lane row at blockNumber-1 (per-lane lines only). (f) authority probe next due s123; crawler ONLY on a membership change (rule 84). (g) second clock not re-run s115..s121 = not re-measured, never flat. (h) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN, NO OPEN STRUCTURAL CLASS - a new class must be NAMED first, must SPAN functions, and must enumerate every route out of the property (rule 126).",
+ "next": "s136 - alarm set first (standing-watch.sh s136, param-watch.py, fee-event-series.py; quote the COUNT); (b) the rebase due 2027-01-02T12:00:11Z had NOT occurred at head 26,761,858 -> after the event adjudicate the three disjoint s134 projections offline with oracle-clock-analyze.py; (c) AUTHORITY PROBE DUE s136 (3-tick cadence from s133), crawler only on a membership change (rule 84); (d) do NOT re-open C-135/S162, the narrowing casts are closed at 0 raw casts; (e) fee 0.736866% held 519 blocks at s135; (f) stETH AmmStorage 0x9525 is an IMPLEMENTATION - calling it returns empty storage (re-confirmed s135)",
  "objective": "bug-bounty: find verified, payable vuln on a live program (scope/strategy mine)",
  "rpc_capability_update_20261226T0355Z": {
   "consequence": "S38/M-133 'publicnode 10k log windows' obsoleted; use state valuation (4 calls/pin) instead of log reconstruction",
@@ -6339,7 +6339,7 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s134 2027-01-02T03:0xZ (sandbox clock; order by file position)",
+ "updated": "tick s135 2027-01-02T03:3xZ - class C-135 closed negative (S162/M-588..M-590)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -6601,5 +6601,87 @@
   "deps": "pycryptodome AND requests absent at container start for the 18th consecutive tick (s117..s134); installed Crypto 4.8.1 / requests 2.34.2 first",
   "artifact": "findings/S161-SECOND-CLOCK-FRAME-EXACT-BLOCK-WINDOW-NOT.md",
   "verdict": "NOT PAYABLE; S28 stands (Lido rebase topic + in-scope lane state + out-of-scope PlasmaVault views); zero open hypotheses"
+ },
+ "M-588_narrowing_cast_census": {
+  "status": "OBSERVED",
+  "command": "python3 findings/harness/narrowing-cast-census.py",
+  "raw": "findings/snapshots/s135-20270102T0322Z/narrowing-cast-census.txt",
+  "sites_total": 1112,
+  "contracts": 13,
+  "runtime_match": "match on 11, exact_match on the 2 legacy treasuries",
+  "raw_casts_in_project_files": 0,
+  "safecast_calls_ammstorage_sol": 68,
+  "entry_level_sites": [
+   "AmmStorage.sol:249 addLiquidityInternal",
+   "AmmStorage.sol:256 subtractLiquidityInternal",
+   "AmmStorage.sol:367 updateStorageWhenTransferToCharlieTreasuryInternal",
+   "AmmStorage.sol:379 updateStorageWhenTransferToTreasuryInternal"
+  ],
+  "assembly": "9-13 per codebase, all ERC-7201 diamond-slot getters + IporMath.rayPow (read, not scanned)",
+  "unchecked_blocks": "AmmStorage.sol:236,477 PauseManager.sol:36,56 IporMath.sol:24,41 (out of class)"
+ },
+ "M-589_uint128_headroom": {
+  "status": "OBSERVED",
+  "command": "RPC=https://eth.drpc.org python3 findings/harness/uint-headroom.py",
+  "raw": "findings/snapshots/s135-20270102T0322Z/uint-headroom.txt",
+  "pin": 26761858,
+  "usdc_stored_lp": "91357.971575726717683080",
+  "usdc_vault": "89316.402963000000000000",
+  "usdt_stored_lp": "16872.119761555879086551",
+  "usdt_vault": "17019.482702000000000000",
+  "swap_side_words": "totalCollateral* and totalNotional* = 0 on all four storages (books empty, re-confirms S23/M-071)",
+  "uint128_max": 340282366920938463463374607431768211455,
+  "maxLiquidityPoolBalance": 4294967295000000000000000000,
+  "cap_over_lp_usdc": 47012.5,
+  "uint128_over_cap": 79228162532.71,
+  "verdict": "SafeCast-only + cap binds 7.9e10x before uint128 => C-135 closed negative"
+ },
+ "M-590_stored_vs_mark_lens_identity": {
+  "status": "OBSERVED",
+  "identity": "LP_watch = liquidityPool_stored + (maxWithdraw(treasury) - vault_stored)",
+  "usdc": {
+   "stored_lp": "91357.971575726717683080",
+   "vault": "89316.402963",
+   "am": "90604.488116",
+   "am_minus_vault": "1288.085153",
+   "reconstructed": "92646.056728726717683080",
+   "watch_lp": "92646.056729",
+   "residual": "-2.73e-7"
+  },
+  "usdt": {
+   "stored_lp": "16872.119761555879086551",
+   "vault": "17019.482702",
+   "am": "17205.321609",
+   "am_minus_vault": "185.838907",
+   "reconstructed": "17057.958668555879086551",
+   "watch_lp": "17057.958669",
+   "residual": "-4.44e-7"
+  },
+  "note": "residual below half of the watch's last printed digit; 'surplus' is the AM unrealised gain, not a hole",
+  "weeth": "not testable - BaseV1 getBalance() does not expose liquidityPool and the AM leg is 0"
+ },
+ "tick_s135": {
+  "label": "s135 - class C-135 (narrowing-cast family) named, measured, closed negative",
+  "start": "2027-01-02T03:20Z",
+  "head_watch": 26761842,
+  "head_census": 26761855,
+  "head_headroom": 26761858,
+  "mode": "post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z)",
+  "alarm_set": {
+   "watch": "WATCH 0x1985a72 impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "param": "drift=1 (already-recorded s130 fee move), new=0, keys=75",
+   "fee_series": "withdraw_fee_moves=0 request_fee_moves=0 events=0 over 82 blocks [26761761,26761842]; fee 0.736866% held since 26761323 = 519 blocks",
+   "deps": "Crypto and requests absent at container start (19th consecutive tick), installed 4.8.1/2.34.2 first"
+  },
+  "first_command": "coverage-matrix.py -> never_named=0 of 339 ABI fns (177 state-changing)",
+  "unit": "findings/harness/narrowing-cast-census.py + findings/harness/uint-headroom.py",
+  "result": "0 raw narrowing casts; all 68 AmmStorage conversions are SafeCast; cap binds 7.9e10x before uint128",
+  "not_measured": [
+   "assembly masking (read only)",
+   "unchecked underflow (out of class)",
+   "out-of-scope AM vault"
+  ],
+  "payable": false,
+  "findings": "findings/S162-NARROWING-CAST-FAMILY-CLOSED.md"
  }
 }

@@ -1,0 +1,1176 @@
+
+=== IporProtocolRouterEthereum 0xcc73..61d6 0xcc735caf5354415308dbd826e9734a70b69461d6
+  runtimeMatch=match matchId=10492103 files=43
+  NARROW_SITES IporProtocolRouterEthereum = 0
+
+=== AmmTreasuryBaseV2 stETH 0x30ae..153c 0x30ae182cc30d312dd4f2824c635b8dc5f805153c
+  runtimeMatch=match matchId=55976093 files=37
+  -- node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol  sites=93
+     L35    u248 inner toUint248                              function toUint248(uint256 value) internal pure returns (uint248) {
+     L37    u248 inner toUint248                              return uint248(value);
+     L52    u240 inner toUint240                              function toUint240(uint256 value) internal pure returns (uint240) {
+     L54    u240 inner toUint240                              return uint240(value);
+     L69    u232 inner toUint232                              function toUint232(uint256 value) internal pure returns (uint232) {
+     L71    u232 inner toUint232                              return uint232(value);
+     L86    u224 inner toUint224                              function toUint224(uint256 value) internal pure returns (uint224) {
+     L88    u224 inner toUint224                              return uint224(value);
+     L103   u216 inner toUint216                              function toUint216(uint256 value) internal pure returns (uint216) {
+     L105   u216 inner toUint216                              return uint216(value);
+     L120   u208 inner toUint208                              function toUint208(uint256 value) internal pure returns (uint208) {
+     L122   u208 inner toUint208                              return uint208(value);
+     L137   u200 inner toUint200                              function toUint200(uint256 value) internal pure returns (uint200) {
+     L139   u200 inner toUint200                              return uint200(value);
+     L154   u192 inner toUint192                              function toUint192(uint256 value) internal pure returns (uint192) {
+     L156   u192 inner toUint192                              return uint192(value);
+     L171   u184 inner toUint184                              function toUint184(uint256 value) internal pure returns (uint184) {
+     L173   u184 inner toUint184                              return uint184(value);
+     L188   u176 inner toUint176                              function toUint176(uint256 value) internal pure returns (uint176) {
+     L190   u176 inner toUint176                              return uint176(value);
+     L205   u168 inner toUint168                              function toUint168(uint256 value) internal pure returns (uint168) {
+     L207   u168 inner toUint168                              return uint168(value);
+     L222   u160 inner toUint160                              function toUint160(uint256 value) internal pure returns (uint160) {
+     L224   u160 inner toUint160                              return uint160(value);
+     L239   u152 inner toUint152                              function toUint152(uint256 value) internal pure returns (uint152) {
+     L241   u152 inner toUint152                              return uint152(value);
+     L256   u144 inner toUint144                              function toUint144(uint256 value) internal pure returns (uint144) {
+     L258   u144 inner toUint144                              return uint144(value);
+     L273   u136 inner toUint136                              function toUint136(uint256 value) internal pure returns (uint136) {
+     L275   u136 inner toUint136                              return uint136(value);
+     L290   u128 inner toUint128                              function toUint128(uint256 value) internal pure returns (uint128) {
+     L292   u128 inner toUint128                              return uint128(value);
+     L307   u120 inner toUint120                              function toUint120(uint256 value) internal pure returns (uint120) {
+     L309   u120 inner toUint120                              return uint120(value);
+     L324   u112 inner toUint112                              function toUint112(uint256 value) internal pure returns (uint112) {
+     L326   u112 inner toUint112                              return uint112(value);
+     L341   u104 inner toUint104                              function toUint104(uint256 value) internal pure returns (uint104) {
+     L343   u104 inner toUint104                              return uint104(value);
+     L358   u96  inner toUint96                               function toUint96(uint256 value) internal pure returns (uint96) {
+     L360   u96  inner toUint96                               return uint96(value);
+     L375   u88  inner toUint88                               function toUint88(uint256 value) internal pure returns (uint88) {
+     L377   u88  inner toUint88                               return uint88(value);
+     L392   u80  inner toUint80                               function toUint80(uint256 value) internal pure returns (uint80) {
+     L394   u80  inner toUint80                               return uint80(value);
+     L409   u72  inner toUint72                               function toUint72(uint256 value) internal pure returns (uint72) {
+     L411   u72  inner toUint72                               return uint72(value);
+     L426   u64  inner toUint64                               function toUint64(uint256 value) internal pure returns (uint64) {
+     L428   u64  inner toUint64                               return uint64(value);
+     L443   u56  inner toUint56                               function toUint56(uint256 value) internal pure returns (uint56) {
+     L445   u56  inner toUint56                               return uint56(value);
+     L460   u48  inner toUint48                               function toUint48(uint256 value) internal pure returns (uint48) {
+     L462   u48  inner toUint48                               return uint48(value);
+     L477   u40  inner toUint40                               function toUint40(uint256 value) internal pure returns (uint40) {
+     L479   u40  inner toUint40                               return uint40(value);
+     L494   u32  inner toUint32                               function toUint32(uint256 value) internal pure returns (uint32) {
+     L496   u32  inner toUint32                               return uint32(value);
+     L511   u24  inner toUint24                               function toUint24(uint256 value) internal pure returns (uint24) {
+     L513   u24  inner toUint24                               return uint24(value);
+     L528   u16  inner toUint16                               function toUint16(uint256 value) internal pure returns (uint16) {
+     L530   u16  inner toUint16                               return uint16(value);
+     L545   u8   inner toUint8                                function toUint8(uint256 value) internal pure returns (uint8) {
+     L547   u8   inner toUint8                                return uint8(value);
+     L578   u248 inner toInt248                               downcasted = int248(value);
+     L596   u240 inner toInt240                               downcasted = int240(value);
+     L614   u232 inner toInt232                               downcasted = int232(value);
+     L632   u224 inner toInt224                               downcasted = int224(value);
+     L650   u216 inner toInt216                               downcasted = int216(value);
+     L668   u208 inner toInt208                               downcasted = int208(value);
+     L686   u200 inner toInt200                               downcasted = int200(value);
+     L704   u192 inner toInt192                               downcasted = int192(value);
+     L722   u184 inner toInt184                               downcasted = int184(value);
+     L740   u176 inner toInt176                               downcasted = int176(value);
+     L758   u168 inner toInt168                               downcasted = int168(value);
+     L776   u160 inner toInt160                               downcasted = int160(value);
+     L794   u152 inner toInt152                               downcasted = int152(value);
+     L812   u144 inner toInt144                               downcasted = int144(value);
+     L830   u136 inner toInt136                               downcasted = int136(value);
+     L848   u128 inner toInt128                               downcasted = int128(value);
+     L866   u120 inner toInt120                               downcasted = int120(value);
+     L884   u112 inner toInt112                               downcasted = int112(value);
+     L902   u104 inner toInt104                               downcasted = int104(value);
+     L920   u96  inner toInt96                                downcasted = int96(value);
+     L938   u88  inner toInt88                                downcasted = int88(value);
+     L956   u80  inner toInt80                                downcasted = int80(value);
+     L974   u72  inner toInt72                                downcasted = int72(value);
+     L992   u64  inner toInt64                                downcasted = int64(value);
+     L1010  u56  inner toInt56                                downcasted = int56(value);
+     L1028  u48  inner toInt48                                downcasted = int48(value);
+     L1046  u40  inner toInt40                                downcasted = int40(value);
+     L1064  u32  inner toInt32                                downcasted = int32(value);
+     L1082  u24  inner toInt24                                downcasted = int24(value);
+     L1100  u16  inner toInt16                                downcasted = int16(value);
+     L1118  u8   inner toInt8                                 downcasted = int8(value);
+  NARROW_SITES AmmTreasuryBaseV2 = 93
+
+=== AmmTreasuryBaseV2 weETH 0xb1c0..f0c0 0xb1c0ccb170f0af6ec8ad6a8622d0136fb744f0c0
+  runtimeMatch=match matchId=28210348 files=37
+  -- node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol  sites=93
+     L35    u248 inner toUint248                              function toUint248(uint256 value) internal pure returns (uint248) {
+     L37    u248 inner toUint248                              return uint248(value);
+     L52    u240 inner toUint240                              function toUint240(uint256 value) internal pure returns (uint240) {
+     L54    u240 inner toUint240                              return uint240(value);
+     L69    u232 inner toUint232                              function toUint232(uint256 value) internal pure returns (uint232) {
+     L71    u232 inner toUint232                              return uint232(value);
+     L86    u224 inner toUint224                              function toUint224(uint256 value) internal pure returns (uint224) {
+     L88    u224 inner toUint224                              return uint224(value);
+     L103   u216 inner toUint216                              function toUint216(uint256 value) internal pure returns (uint216) {
+     L105   u216 inner toUint216                              return uint216(value);
+     L120   u208 inner toUint208                              function toUint208(uint256 value) internal pure returns (uint208) {
+     L122   u208 inner toUint208                              return uint208(value);
+     L137   u200 inner toUint200                              function toUint200(uint256 value) internal pure returns (uint200) {
+     L139   u200 inner toUint200                              return uint200(value);
+     L154   u192 inner toUint192                              function toUint192(uint256 value) internal pure returns (uint192) {
+     L156   u192 inner toUint192                              return uint192(value);
+     L171   u184 inner toUint184                              function toUint184(uint256 value) internal pure returns (uint184) {
+     L173   u184 inner toUint184                              return uint184(value);
+     L188   u176 inner toUint176                              function toUint176(uint256 value) internal pure returns (uint176) {
+     L190   u176 inner toUint176                              return uint176(value);
+     L205   u168 inner toUint168                              function toUint168(uint256 value) internal pure returns (uint168) {
+     L207   u168 inner toUint168                              return uint168(value);
+     L222   u160 inner toUint160                              function toUint160(uint256 value) internal pure returns (uint160) {
+     L224   u160 inner toUint160                              return uint160(value);
+     L239   u152 inner toUint152                              function toUint152(uint256 value) internal pure returns (uint152) {
+     L241   u152 inner toUint152                              return uint152(value);
+     L256   u144 inner toUint144                              function toUint144(uint256 value) internal pure returns (uint144) {
+     L258   u144 inner toUint144                              return uint144(value);
+     L273   u136 inner toUint136                              function toUint136(uint256 value) internal pure returns (uint136) {
+     L275   u136 inner toUint136                              return uint136(value);
+     L290   u128 inner toUint128                              function toUint128(uint256 value) internal pure returns (uint128) {
+     L292   u128 inner toUint128                              return uint128(value);
+     L307   u120 inner toUint120                              function toUint120(uint256 value) internal pure returns (uint120) {
+     L309   u120 inner toUint120                              return uint120(value);
+     L324   u112 inner toUint112                              function toUint112(uint256 value) internal pure returns (uint112) {
+     L326   u112 inner toUint112                              return uint112(value);
+     L341   u104 inner toUint104                              function toUint104(uint256 value) internal pure returns (uint104) {
+     L343   u104 inner toUint104                              return uint104(value);
+     L358   u96  inner toUint96                               function toUint96(uint256 value) internal pure returns (uint96) {
+     L360   u96  inner toUint96                               return uint96(value);
+     L375   u88  inner toUint88                               function toUint88(uint256 value) internal pure returns (uint88) {
+     L377   u88  inner toUint88                               return uint88(value);
+     L392   u80  inner toUint80                               function toUint80(uint256 value) internal pure returns (uint80) {
+     L394   u80  inner toUint80                               return uint80(value);
+     L409   u72  inner toUint72                               function toUint72(uint256 value) internal pure returns (uint72) {
+     L411   u72  inner toUint72                               return uint72(value);
+     L426   u64  inner toUint64                               function toUint64(uint256 value) internal pure returns (uint64) {
+     L428   u64  inner toUint64                               return uint64(value);
+     L443   u56  inner toUint56                               function toUint56(uint256 value) internal pure returns (uint56) {
+     L445   u56  inner toUint56                               return uint56(value);
+     L460   u48  inner toUint48                               function toUint48(uint256 value) internal pure returns (uint48) {
+     L462   u48  inner toUint48                               return uint48(value);
+     L477   u40  inner toUint40                               function toUint40(uint256 value) internal pure returns (uint40) {
+     L479   u40  inner toUint40                               return uint40(value);
+     L494   u32  inner toUint32                               function toUint32(uint256 value) internal pure returns (uint32) {
+     L496   u32  inner toUint32                               return uint32(value);
+     L511   u24  inner toUint24                               function toUint24(uint256 value) internal pure returns (uint24) {
+     L513   u24  inner toUint24                               return uint24(value);
+     L528   u16  inner toUint16                               function toUint16(uint256 value) internal pure returns (uint16) {
+     L530   u16  inner toUint16                               return uint16(value);
+     L545   u8   inner toUint8                                function toUint8(uint256 value) internal pure returns (uint8) {
+     L547   u8   inner toUint8                                return uint8(value);
+     L578   u248 inner toInt248                               downcasted = int248(value);
+     L596   u240 inner toInt240                               downcasted = int240(value);
+     L614   u232 inner toInt232                               downcasted = int232(value);
+     L632   u224 inner toInt224                               downcasted = int224(value);
+     L650   u216 inner toInt216                               downcasted = int216(value);
+     L668   u208 inner toInt208                               downcasted = int208(value);
+     L686   u200 inner toInt200                               downcasted = int200(value);
+     L704   u192 inner toInt192                               downcasted = int192(value);
+     L722   u184 inner toInt184                               downcasted = int184(value);
+     L740   u176 inner toInt176                               downcasted = int176(value);
+     L758   u168 inner toInt168                               downcasted = int168(value);
+     L776   u160 inner toInt160                               downcasted = int160(value);
+     L794   u152 inner toInt152                               downcasted = int152(value);
+     L812   u144 inner toInt144                               downcasted = int144(value);
+     L830   u136 inner toInt136                               downcasted = int136(value);
+     L848   u128 inner toInt128                               downcasted = int128(value);
+     L866   u120 inner toInt120                               downcasted = int120(value);
+     L884   u112 inner toInt112                               downcasted = int112(value);
+     L902   u104 inner toInt104                               downcasted = int104(value);
+     L920   u96  inner toInt96                                downcasted = int96(value);
+     L938   u88  inner toInt88                                downcasted = int88(value);
+     L956   u80  inner toInt80                                downcasted = int80(value);
+     L974   u72  inner toInt72                                downcasted = int72(value);
+     L992   u64  inner toInt64                                downcasted = int64(value);
+     L1010  u56  inner toInt56                                downcasted = int56(value);
+     L1028  u48  inner toInt48                                downcasted = int48(value);
+     L1046  u40  inner toInt40                                downcasted = int40(value);
+     L1064  u32  inner toInt32                                downcasted = int32(value);
+     L1082  u24  inner toInt24                                downcasted = int24(value);
+     L1100  u16  inner toInt16                                downcasted = int16(value);
+     L1118  u8   inner toInt8                                 downcasted = int8(value);
+  NARROW_SITES AmmTreasuryBaseV2 = 93
+
+=== AmmTreasury legacy USDC 0x866d..eb49 0x866d6c951c4b29120e5a545440280ad8d4a0eb49
+  runtimeMatch=exact_match matchId=5453203 files=36
+  NARROW_SITES AmmTreasury = 0
+
+=== AmmTreasury legacy USDT 0xabcb..a82b 0xabcb3ad4f5ec4f662c4e253916d952244049a82b
+  runtimeMatch=exact_match matchId=19834964 files=36
+  NARROW_SITES AmmTreasury = 0
+
+=== AmmStorage legacy USDC 0x91c3..6ab1 0x91c35e8edc103468692d2394b48b0b3d228f6ab1
+  runtimeMatch=match matchId=5453619 files=35
+  -- lib/ipor-protocol/contracts/amm/AmmStorage.sol  sites=68
+     L165   u32  inner getSwap                                uint32 id = swapId.toUint32();
+     L249   u128 ENTRY addLiquidityInternal                   uint128 newLiquidityPoolBalance = _balances.liquidityPool + assetAmount.toUint128();
+     L256   u128 ENTRY subtractLiquidityInternal              _balances.liquidityPool = _balances.liquidityPool - assetAmount.toUint128();
+     L367   u128 ENTRY updateStorageWhenTransferToCharlieTreasuryInternal _balances.iporPublicationFee = balance.toUint128();
+     L379   u128 ENTRY updateStorageWhenTransferToTreasuryInternal _balances.treasury = balance.toUint128();
+     L443   u128 inner _updateStorageWhenInteractionWithAssetManagement _balances.liquidityPool = ammLiquidityPoolBalance.toUint128();
+     L444   u128 inner _updateStorageWhenInteractionWithAssetManagement _balances.vault = vaultBalance.toUint128();
+     L490   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.totalCollateralPayFixed = _balances.totalCollateralPayFixed + collateral.toUint128();
+     L492   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.iporPublicationFee = _balances.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L494   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.liquidityPool = _balances.liquidityPool + openingFeeLPAmount.toUint128();
+     L495   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.treasury = _balances.treasury + openingFeeTreasuryAmount.toUint128();
+     L504   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.totalCollateralReceiveFixed = _balances.totalCollateralReceiveFixed + collateral.toUint128();
+     L506   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.iporPublicationFee = _balances.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L508   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.liquidityPool = _balances.liquidityPool + openingFeeLPAmount.toUint128();
+     L509   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.treasury = _balances.treasury + openingFeeTreasuryAmount.toUint128();
+     L519   u128 inner _updateBalancesWhenCloseSwapPayFixed   _balances.totalCollateralPayFixed = _balances.totalCollateralPayFixed - swap.collateral.toUint128();
+     L529   u128 inner _updateBalancesWhenCloseSwapReceiveFixed _balances.totalCollateralReceiveFixed = _balances.totalCollateralReceiveFixed - swap.collateral.toUint128();
+     L545   u128 inner _updateBalancesWhenCloseSwap           absPnlValue.toUint128() +
+     L546   u128 inner _updateBalancesWhenCloseSwap           swapUnwindFeeLPAmount.toUint128();
+     L551   u128 inner _updateBalancesWhenCloseSwap           absPnlValue.toUint128() +
+     L552   u128 inner _updateBalancesWhenCloseSwap           swapUnwindFeeLPAmount.toUint128();
+     L554   u128 inner _updateBalancesWhenCloseSwap           _balances.treasury = _balances.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+     L569   u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsPayFixed.ids[newSwap.buyer].length.toUint32();
+     L572   u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsReceiveFixed.ids[newSwap.buyer].length.toUint32();
+     L579   u32  inner _updateSwapsWhenOpen                   swap.openTimestamp = newSwap.openTimestamp.toUint32();
+     L581   u128 inner _updateSwapsWhenOpen                   swap.collateral = newSwap.collateral.toUint128();
+     L582   u128 inner _updateSwapsWhenOpen                   swap.notional = newSwap.notional.toUint128();
+     L583   u128 inner _updateSwapsWhenOpen                   swap.ibtQuantity = newSwap.ibtQuantity.toUint128();
+     L584   u64  inner _updateSwapsWhenOpen                   swap.fixedInterestRate = newSwap.fixedInterestRate.toUint64();
+     L585   u32  inner _updateSwapsWhenOpen                   swap.liquidationDepositAmount = newSwap.liquidationDepositAmount.toUint32();
+     L606   u32  inner _updateSwapsWhenClosePayFixed          uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L617   u32  inner _updateSwapsWhenClosePayFixed          _swapsPayFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L625   u32  inner _updateSwapsWhenCloseReceiveFixed      uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L637   u32  inner _updateSwapsWhenCloseReceiveFixed      _swapsReceiveFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L657   u32  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.rebalanceTimestamp = pf.rebalanceTimestamp.toUint32();
+     L658   u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalNotional = pf.totalNotional.toUint128();
+     L659   u64  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.averageInterestRate = pf.averageInterestRate.toUint64();
+     L660   u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalIbtQuantity = pf.totalIbtQuantity.toUint128();
+     L679   u32  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.rebalanceTimestamp = rf.rebalanceTimestamp.toUint32();
+     L680   u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalNotional = rf.totalNotional.toUint128();
+     L681   u64  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.averageInterestRate = rf.averageInterestRate.toUint64();
+     L682   u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalIbtQuantity = rf.totalIbtQuantity.toUint128();
+     L705   u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalNotional.toUint128(),
+     L706   u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalIbtQuantity.toUint128(),
+     L707   u64  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.averageInterestRate.toUint64(),
+     L708   u32  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.rebalanceTimestamp.toUint32()
+     L734   u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalNotional.toUint128(),
+     L735   u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalIbtQuantity.toUint128(),
+     L736   u64  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.averageInterestRate.toUint64(),
+     L737   u32  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.rebalanceTimestamp.toUint32()
+     L747   u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L748   u32  inner _updateOpenedSwapWhenOpenPayFixed      swapId.toUint32(),
+     L751   u32  inner _updateOpenedSwapWhenOpenPayFixed      openTimestamp.toUint32()
+     L753   u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].headSwapId = swapId.toUint32();
+     L754   u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L762   u32  inner _updateOpenedSwapWhenClosePayFixed     AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L766   u32  inner _updateOpenedSwapWhenClosePayFixed     if (swapId.toUint32() == headSwapId) {
+     L771   u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L779   u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L790   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L791   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  swapId.toUint32(),
+     L794   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  openTimestamp.toUint32()
+     L796   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].headSwapId = swapId.toUint32();
+     L797   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L805   u32  inner _updateOpenedSwapWhenCloseReceiveFixed AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L809   u32  inner _updateOpenedSwapWhenCloseReceiveFixed if (swapId.toUint32() == headSwapId) {
+     L814   u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L822   u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+  -- lib/ipor-protocol/node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol  sites=93
+     L35    u248 inner toUint248                              function toUint248(uint256 value) internal pure returns (uint248) {
+     L37    u248 inner toUint248                              return uint248(value);
+     L52    u240 inner toUint240                              function toUint240(uint256 value) internal pure returns (uint240) {
+     L54    u240 inner toUint240                              return uint240(value);
+     L69    u232 inner toUint232                              function toUint232(uint256 value) internal pure returns (uint232) {
+     L71    u232 inner toUint232                              return uint232(value);
+     L86    u224 inner toUint224                              function toUint224(uint256 value) internal pure returns (uint224) {
+     L88    u224 inner toUint224                              return uint224(value);
+     L103   u216 inner toUint216                              function toUint216(uint256 value) internal pure returns (uint216) {
+     L105   u216 inner toUint216                              return uint216(value);
+     L120   u208 inner toUint208                              function toUint208(uint256 value) internal pure returns (uint208) {
+     L122   u208 inner toUint208                              return uint208(value);
+     L137   u200 inner toUint200                              function toUint200(uint256 value) internal pure returns (uint200) {
+     L139   u200 inner toUint200                              return uint200(value);
+     L154   u192 inner toUint192                              function toUint192(uint256 value) internal pure returns (uint192) {
+     L156   u192 inner toUint192                              return uint192(value);
+     L171   u184 inner toUint184                              function toUint184(uint256 value) internal pure returns (uint184) {
+     L173   u184 inner toUint184                              return uint184(value);
+     L188   u176 inner toUint176                              function toUint176(uint256 value) internal pure returns (uint176) {
+     L190   u176 inner toUint176                              return uint176(value);
+     L205   u168 inner toUint168                              function toUint168(uint256 value) internal pure returns (uint168) {
+     L207   u168 inner toUint168                              return uint168(value);
+     L222   u160 inner toUint160                              function toUint160(uint256 value) internal pure returns (uint160) {
+     L224   u160 inner toUint160                              return uint160(value);
+     L239   u152 inner toUint152                              function toUint152(uint256 value) internal pure returns (uint152) {
+     L241   u152 inner toUint152                              return uint152(value);
+     L256   u144 inner toUint144                              function toUint144(uint256 value) internal pure returns (uint144) {
+     L258   u144 inner toUint144                              return uint144(value);
+     L273   u136 inner toUint136                              function toUint136(uint256 value) internal pure returns (uint136) {
+     L275   u136 inner toUint136                              return uint136(value);
+     L290   u128 inner toUint128                              function toUint128(uint256 value) internal pure returns (uint128) {
+     L292   u128 inner toUint128                              return uint128(value);
+     L307   u120 inner toUint120                              function toUint120(uint256 value) internal pure returns (uint120) {
+     L309   u120 inner toUint120                              return uint120(value);
+     L324   u112 inner toUint112                              function toUint112(uint256 value) internal pure returns (uint112) {
+     L326   u112 inner toUint112                              return uint112(value);
+     L341   u104 inner toUint104                              function toUint104(uint256 value) internal pure returns (uint104) {
+     L343   u104 inner toUint104                              return uint104(value);
+     L358   u96  inner toUint96                               function toUint96(uint256 value) internal pure returns (uint96) {
+     L360   u96  inner toUint96                               return uint96(value);
+     L375   u88  inner toUint88                               function toUint88(uint256 value) internal pure returns (uint88) {
+     L377   u88  inner toUint88                               return uint88(value);
+     L392   u80  inner toUint80                               function toUint80(uint256 value) internal pure returns (uint80) {
+     L394   u80  inner toUint80                               return uint80(value);
+     L409   u72  inner toUint72                               function toUint72(uint256 value) internal pure returns (uint72) {
+     L411   u72  inner toUint72                               return uint72(value);
+     L426   u64  inner toUint64                               function toUint64(uint256 value) internal pure returns (uint64) {
+     L428   u64  inner toUint64                               return uint64(value);
+     L443   u56  inner toUint56                               function toUint56(uint256 value) internal pure returns (uint56) {
+     L445   u56  inner toUint56                               return uint56(value);
+     L460   u48  inner toUint48                               function toUint48(uint256 value) internal pure returns (uint48) {
+     L462   u48  inner toUint48                               return uint48(value);
+     L477   u40  inner toUint40                               function toUint40(uint256 value) internal pure returns (uint40) {
+     L479   u40  inner toUint40                               return uint40(value);
+     L494   u32  inner toUint32                               function toUint32(uint256 value) internal pure returns (uint32) {
+     L496   u32  inner toUint32                               return uint32(value);
+     L511   u24  inner toUint24                               function toUint24(uint256 value) internal pure returns (uint24) {
+     L513   u24  inner toUint24                               return uint24(value);
+     L528   u16  inner toUint16                               function toUint16(uint256 value) internal pure returns (uint16) {
+     L530   u16  inner toUint16                               return uint16(value);
+     L545   u8   inner toUint8                                function toUint8(uint256 value) internal pure returns (uint8) {
+     L547   u8   inner toUint8                                return uint8(value);
+     L578   u248 inner toInt248                               downcasted = int248(value);
+     L596   u240 inner toInt240                               downcasted = int240(value);
+     L614   u232 inner toInt232                               downcasted = int232(value);
+     L632   u224 inner toInt224                               downcasted = int224(value);
+     L650   u216 inner toInt216                               downcasted = int216(value);
+     L668   u208 inner toInt208                               downcasted = int208(value);
+     L686   u200 inner toInt200                               downcasted = int200(value);
+     L704   u192 inner toInt192                               downcasted = int192(value);
+     L722   u184 inner toInt184                               downcasted = int184(value);
+     L740   u176 inner toInt176                               downcasted = int176(value);
+     L758   u168 inner toInt168                               downcasted = int168(value);
+     L776   u160 inner toInt160                               downcasted = int160(value);
+     L794   u152 inner toInt152                               downcasted = int152(value);
+     L812   u144 inner toInt144                               downcasted = int144(value);
+     L830   u136 inner toInt136                               downcasted = int136(value);
+     L848   u128 inner toInt128                               downcasted = int128(value);
+     L866   u120 inner toInt120                               downcasted = int120(value);
+     L884   u112 inner toInt112                               downcasted = int112(value);
+     L902   u104 inner toInt104                               downcasted = int104(value);
+     L920   u96  inner toInt96                                downcasted = int96(value);
+     L938   u88  inner toInt88                                downcasted = int88(value);
+     L956   u80  inner toInt80                                downcasted = int80(value);
+     L974   u72  inner toInt72                                downcasted = int72(value);
+     L992   u64  inner toInt64                                downcasted = int64(value);
+     L1010  u56  inner toInt56                                downcasted = int56(value);
+     L1028  u48  inner toInt48                                downcasted = int48(value);
+     L1046  u40  inner toInt40                                downcasted = int40(value);
+     L1064  u32  inner toInt32                                downcasted = int32(value);
+     L1082  u24  inner toInt24                                downcasted = int24(value);
+     L1100  u16  inner toInt16                                downcasted = int16(value);
+     L1118  u8   inner toInt8                                 downcasted = int8(value);
+  -- node_modules/abdk-libraries-solidity/ABDKMathQuad.sol  sites=73
+     L60    u128 inner fromInt                                return bytes16 (uint128 (result));
+     L74    u128 inner toInt                                  uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L79    u128 inner toInt                                  uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L85    u128 inner toInt                                  if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L113   u128 inner fromUInt                               return bytes16 (uint128 (result));
+     L129   u128 inner toUInt                                 uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L133   u128 inner toUInt                                 require (uint128 (x) < 0x80000000000000000000000000000000); // Negative
+     L136   u128 inner toUInt                                 uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L167   u128 inner from128x128                            return bytes16 (uint128 (result));
+     L181   u128 inner to128x128                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L186   u128 inner to128x128                              uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L192   u128 inner to128x128                              if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L214   u128 inner from64x64                              uint256 result = uint128 (x > 0 ? x : -x);
+     L223   u128 inner from64x64                              return bytes16 (uint128 (result));
+     L237   u128 inner to64x64                                uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L242   u128 inner to64x64                                uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L248   u128 inner to64x64                                if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L250   u128 inner to64x64                                return -int128 (int256 (result)); // We rely on overflow behavior here
+     L253   u128 inner to64x64                                return int128 (int256 (result));
+     L288   u128 inner fromOctuple                            uint128 result = uint128 (significand | exponent << 112);
+     L303   u128 inner toOctuple                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L305   u128 inner toOctuple                              uint256 result = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L320   u128 inner toOctuple                              if (uint128 (x) >= 0x80000000000000000000000000000000)
+     L335   u64  inner fromDouble                             uint256 exponent = uint64 (x) >> 52 & 0x7FF;
+     L337   u64  inner fromDouble                             uint256 result = uint64 (x) & 0xFFFFFFFFFFFFF;
+     L355   u128 inner fromDouble                             return bytes16 (uint128 (result));
+     L367   u128 inner toDouble                               bool negative = uint128 (x) >= 0x80000000000000000000000000000000;
+     L369   u128 inner toDouble                               uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L370   u128 inner toDouble                               uint256 significand = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L395   u64  inner toDouble                               uint64 result = uint64 (significand | exponent << 52);
+     L410   u128 inner isNaN                                  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF >
+     L424   u128 inner isInfinity                             return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF ==
+     L438   u128 inner sign                                   uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L443   u128 inner sign                                   else if (uint128 (x) >= 0x80000000000000000000000000000000) return -1;
+     L458   u128 inner cmp                                    uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L462   u128 inner cmp                                    uint128 absoluteY = uint128 (y) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L471   u128 inner cmp                                    bool negativeX = uint128 (x) >= 0x80000000000000000000000000000000;
+     L472   u128 inner cmp                                    bool negativeY = uint128 (y) >= 0x80000000000000000000000000000000;
+     L475   u8   inner cmp                                    if (negativeY) return absoluteX > absoluteY ? -1 : int8 (1);
+     L479   u8   inner cmp                                    else return absoluteX > absoluteY ? int8 (1) : -1;
+     L496   u128 inner eq                                     return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF <
+     L518   u128 inner add                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L519   u128 inner add                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L528   u128 inner add                                    bool xSign = uint128 (x) >= 0x80000000000000000000000000000000;
+     L529   u128 inner add                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L533   u128 inner add                                    bool ySign = uint128 (y) >= 0x80000000000000000000000000000000;
+     L534   u128 inner add                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L565   u128 inner add                                    return bytes16 (uint128 (
+     L611   u128 inner add                                    else return bytes16 (uint128 (
+     L662   u128 inner mul                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L663   u128 inner mul                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L678   u128 inner mul                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L682   u128 inner mul                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L721   u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L721   u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L763   u128 inner div                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L764   u128 inner div                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L776   u128 inner div                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L780   u128 inner div                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L829   u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L829   u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L867   u128 inner sqrt                                   if (uint128 (x) >  0x80000000000000000000000000000000) return NaN;
+     L869   u128 inner sqrt                                   uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L872   u128 inner sqrt                                   uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L912   u128 inner sqrt                                   return bytes16 (uint128 (xExponent << 112 | r & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF));
+     L926   u128 inner log_2                                  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN;
+     L929   u128 inner log_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L932   u128 inner log_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L976   u128 inner log_2                                  return bytes16 (uint128 ((resultNegative ? 0x80000000000000000000000000000000 : 0) |
+     L1003  u128 inner pow_2                                  bool xNegative = uint128 (x) > 0x80000000000000000000000000000000;
+     L1004  u128 inner pow_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L1005  u128 inner pow_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L1173  u128 inner pow_2                                  return bytes16 (uint128 (resultExponent << 112 | resultSignifier));
+  NARROW_SITES AmmStorage = 234
+
+=== AmmStorage legacy USDT 0x6228..3f2e 0x622827f76a106aa9f4399d8e2f5ff9822a593f2e
+  runtimeMatch=match matchId=5453537 files=35
+  -- lib/ipor-protocol/contracts/amm/AmmStorage.sol  sites=68
+     L165   u32  inner getSwap                                uint32 id = swapId.toUint32();
+     L249   u128 ENTRY addLiquidityInternal                   uint128 newLiquidityPoolBalance = _balances.liquidityPool + assetAmount.toUint128();
+     L256   u128 ENTRY subtractLiquidityInternal              _balances.liquidityPool = _balances.liquidityPool - assetAmount.toUint128();
+     L367   u128 ENTRY updateStorageWhenTransferToCharlieTreasuryInternal _balances.iporPublicationFee = balance.toUint128();
+     L379   u128 ENTRY updateStorageWhenTransferToTreasuryInternal _balances.treasury = balance.toUint128();
+     L443   u128 inner _updateStorageWhenInteractionWithAssetManagement _balances.liquidityPool = ammLiquidityPoolBalance.toUint128();
+     L444   u128 inner _updateStorageWhenInteractionWithAssetManagement _balances.vault = vaultBalance.toUint128();
+     L490   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.totalCollateralPayFixed = _balances.totalCollateralPayFixed + collateral.toUint128();
+     L492   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.iporPublicationFee = _balances.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L494   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.liquidityPool = _balances.liquidityPool + openingFeeLPAmount.toUint128();
+     L495   u128 inner _updateBalancesWhenOpenSwapPayFixed    _balances.treasury = _balances.treasury + openingFeeTreasuryAmount.toUint128();
+     L504   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.totalCollateralReceiveFixed = _balances.totalCollateralReceiveFixed + collateral.toUint128();
+     L506   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.iporPublicationFee = _balances.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L508   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.liquidityPool = _balances.liquidityPool + openingFeeLPAmount.toUint128();
+     L509   u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balances.treasury = _balances.treasury + openingFeeTreasuryAmount.toUint128();
+     L519   u128 inner _updateBalancesWhenCloseSwapPayFixed   _balances.totalCollateralPayFixed = _balances.totalCollateralPayFixed - swap.collateral.toUint128();
+     L529   u128 inner _updateBalancesWhenCloseSwapReceiveFixed _balances.totalCollateralReceiveFixed = _balances.totalCollateralReceiveFixed - swap.collateral.toUint128();
+     L545   u128 inner _updateBalancesWhenCloseSwap           absPnlValue.toUint128() +
+     L546   u128 inner _updateBalancesWhenCloseSwap           swapUnwindFeeLPAmount.toUint128();
+     L551   u128 inner _updateBalancesWhenCloseSwap           absPnlValue.toUint128() +
+     L552   u128 inner _updateBalancesWhenCloseSwap           swapUnwindFeeLPAmount.toUint128();
+     L554   u128 inner _updateBalancesWhenCloseSwap           _balances.treasury = _balances.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+     L569   u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsPayFixed.ids[newSwap.buyer].length.toUint32();
+     L572   u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsReceiveFixed.ids[newSwap.buyer].length.toUint32();
+     L579   u32  inner _updateSwapsWhenOpen                   swap.openTimestamp = newSwap.openTimestamp.toUint32();
+     L581   u128 inner _updateSwapsWhenOpen                   swap.collateral = newSwap.collateral.toUint128();
+     L582   u128 inner _updateSwapsWhenOpen                   swap.notional = newSwap.notional.toUint128();
+     L583   u128 inner _updateSwapsWhenOpen                   swap.ibtQuantity = newSwap.ibtQuantity.toUint128();
+     L584   u64  inner _updateSwapsWhenOpen                   swap.fixedInterestRate = newSwap.fixedInterestRate.toUint64();
+     L585   u32  inner _updateSwapsWhenOpen                   swap.liquidationDepositAmount = newSwap.liquidationDepositAmount.toUint32();
+     L606   u32  inner _updateSwapsWhenClosePayFixed          uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L617   u32  inner _updateSwapsWhenClosePayFixed          _swapsPayFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L625   u32  inner _updateSwapsWhenCloseReceiveFixed      uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L637   u32  inner _updateSwapsWhenCloseReceiveFixed      _swapsReceiveFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L657   u32  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.rebalanceTimestamp = pf.rebalanceTimestamp.toUint32();
+     L658   u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalNotional = pf.totalNotional.toUint128();
+     L659   u64  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.averageInterestRate = pf.averageInterestRate.toUint64();
+     L660   u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalIbtQuantity = pf.totalIbtQuantity.toUint128();
+     L679   u32  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.rebalanceTimestamp = rf.rebalanceTimestamp.toUint32();
+     L680   u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalNotional = rf.totalNotional.toUint128();
+     L681   u64  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.averageInterestRate = rf.averageInterestRate.toUint64();
+     L682   u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalIbtQuantity = rf.totalIbtQuantity.toUint128();
+     L705   u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalNotional.toUint128(),
+     L706   u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalIbtQuantity.toUint128(),
+     L707   u64  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.averageInterestRate.toUint64(),
+     L708   u32  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.rebalanceTimestamp.toUint32()
+     L734   u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalNotional.toUint128(),
+     L735   u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalIbtQuantity.toUint128(),
+     L736   u64  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.averageInterestRate.toUint64(),
+     L737   u32  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.rebalanceTimestamp.toUint32()
+     L747   u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L748   u32  inner _updateOpenedSwapWhenOpenPayFixed      swapId.toUint32(),
+     L751   u32  inner _updateOpenedSwapWhenOpenPayFixed      openTimestamp.toUint32()
+     L753   u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].headSwapId = swapId.toUint32();
+     L754   u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L762   u32  inner _updateOpenedSwapWhenClosePayFixed     AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L766   u32  inner _updateOpenedSwapWhenClosePayFixed     if (swapId.toUint32() == headSwapId) {
+     L771   u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L779   u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L790   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L791   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  swapId.toUint32(),
+     L794   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  openTimestamp.toUint32()
+     L796   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].headSwapId = swapId.toUint32();
+     L797   u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L805   u32  inner _updateOpenedSwapWhenCloseReceiveFixed AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L809   u32  inner _updateOpenedSwapWhenCloseReceiveFixed if (swapId.toUint32() == headSwapId) {
+     L814   u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L822   u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+  -- lib/ipor-protocol/node_modules/@openzeppelin/contracts/utils/math/SafeCast.sol  sites=93
+     L35    u248 inner toUint248                              function toUint248(uint256 value) internal pure returns (uint248) {
+     L37    u248 inner toUint248                              return uint248(value);
+     L52    u240 inner toUint240                              function toUint240(uint256 value) internal pure returns (uint240) {
+     L54    u240 inner toUint240                              return uint240(value);
+     L69    u232 inner toUint232                              function toUint232(uint256 value) internal pure returns (uint232) {
+     L71    u232 inner toUint232                              return uint232(value);
+     L86    u224 inner toUint224                              function toUint224(uint256 value) internal pure returns (uint224) {
+     L88    u224 inner toUint224                              return uint224(value);
+     L103   u216 inner toUint216                              function toUint216(uint256 value) internal pure returns (uint216) {
+     L105   u216 inner toUint216                              return uint216(value);
+     L120   u208 inner toUint208                              function toUint208(uint256 value) internal pure returns (uint208) {
+     L122   u208 inner toUint208                              return uint208(value);
+     L137   u200 inner toUint200                              function toUint200(uint256 value) internal pure returns (uint200) {
+     L139   u200 inner toUint200                              return uint200(value);
+     L154   u192 inner toUint192                              function toUint192(uint256 value) internal pure returns (uint192) {
+     L156   u192 inner toUint192                              return uint192(value);
+     L171   u184 inner toUint184                              function toUint184(uint256 value) internal pure returns (uint184) {
+     L173   u184 inner toUint184                              return uint184(value);
+     L188   u176 inner toUint176                              function toUint176(uint256 value) internal pure returns (uint176) {
+     L190   u176 inner toUint176                              return uint176(value);
+     L205   u168 inner toUint168                              function toUint168(uint256 value) internal pure returns (uint168) {
+     L207   u168 inner toUint168                              return uint168(value);
+     L222   u160 inner toUint160                              function toUint160(uint256 value) internal pure returns (uint160) {
+     L224   u160 inner toUint160                              return uint160(value);
+     L239   u152 inner toUint152                              function toUint152(uint256 value) internal pure returns (uint152) {
+     L241   u152 inner toUint152                              return uint152(value);
+     L256   u144 inner toUint144                              function toUint144(uint256 value) internal pure returns (uint144) {
+     L258   u144 inner toUint144                              return uint144(value);
+     L273   u136 inner toUint136                              function toUint136(uint256 value) internal pure returns (uint136) {
+     L275   u136 inner toUint136                              return uint136(value);
+     L290   u128 inner toUint128                              function toUint128(uint256 value) internal pure returns (uint128) {
+     L292   u128 inner toUint128                              return uint128(value);
+     L307   u120 inner toUint120                              function toUint120(uint256 value) internal pure returns (uint120) {
+     L309   u120 inner toUint120                              return uint120(value);
+     L324   u112 inner toUint112                              function toUint112(uint256 value) internal pure returns (uint112) {
+     L326   u112 inner toUint112                              return uint112(value);
+     L341   u104 inner toUint104                              function toUint104(uint256 value) internal pure returns (uint104) {
+     L343   u104 inner toUint104                              return uint104(value);
+     L358   u96  inner toUint96                               function toUint96(uint256 value) internal pure returns (uint96) {
+     L360   u96  inner toUint96                               return uint96(value);
+     L375   u88  inner toUint88                               function toUint88(uint256 value) internal pure returns (uint88) {
+     L377   u88  inner toUint88                               return uint88(value);
+     L392   u80  inner toUint80                               function toUint80(uint256 value) internal pure returns (uint80) {
+     L394   u80  inner toUint80                               return uint80(value);
+     L409   u72  inner toUint72                               function toUint72(uint256 value) internal pure returns (uint72) {
+     L411   u72  inner toUint72                               return uint72(value);
+     L426   u64  inner toUint64                               function toUint64(uint256 value) internal pure returns (uint64) {
+     L428   u64  inner toUint64                               return uint64(value);
+     L443   u56  inner toUint56                               function toUint56(uint256 value) internal pure returns (uint56) {
+     L445   u56  inner toUint56                               return uint56(value);
+     L460   u48  inner toUint48                               function toUint48(uint256 value) internal pure returns (uint48) {
+     L462   u48  inner toUint48                               return uint48(value);
+     L477   u40  inner toUint40                               function toUint40(uint256 value) internal pure returns (uint40) {
+     L479   u40  inner toUint40                               return uint40(value);
+     L494   u32  inner toUint32                               function toUint32(uint256 value) internal pure returns (uint32) {
+     L496   u32  inner toUint32                               return uint32(value);
+     L511   u24  inner toUint24                               function toUint24(uint256 value) internal pure returns (uint24) {
+     L513   u24  inner toUint24                               return uint24(value);
+     L528   u16  inner toUint16                               function toUint16(uint256 value) internal pure returns (uint16) {
+     L530   u16  inner toUint16                               return uint16(value);
+     L545   u8   inner toUint8                                function toUint8(uint256 value) internal pure returns (uint8) {
+     L547   u8   inner toUint8                                return uint8(value);
+     L578   u248 inner toInt248                               downcasted = int248(value);
+     L596   u240 inner toInt240                               downcasted = int240(value);
+     L614   u232 inner toInt232                               downcasted = int232(value);
+     L632   u224 inner toInt224                               downcasted = int224(value);
+     L650   u216 inner toInt216                               downcasted = int216(value);
+     L668   u208 inner toInt208                               downcasted = int208(value);
+     L686   u200 inner toInt200                               downcasted = int200(value);
+     L704   u192 inner toInt192                               downcasted = int192(value);
+     L722   u184 inner toInt184                               downcasted = int184(value);
+     L740   u176 inner toInt176                               downcasted = int176(value);
+     L758   u168 inner toInt168                               downcasted = int168(value);
+     L776   u160 inner toInt160                               downcasted = int160(value);
+     L794   u152 inner toInt152                               downcasted = int152(value);
+     L812   u144 inner toInt144                               downcasted = int144(value);
+     L830   u136 inner toInt136                               downcasted = int136(value);
+     L848   u128 inner toInt128                               downcasted = int128(value);
+     L866   u120 inner toInt120                               downcasted = int120(value);
+     L884   u112 inner toInt112                               downcasted = int112(value);
+     L902   u104 inner toInt104                               downcasted = int104(value);
+     L920   u96  inner toInt96                                downcasted = int96(value);
+     L938   u88  inner toInt88                                downcasted = int88(value);
+     L956   u80  inner toInt80                                downcasted = int80(value);
+     L974   u72  inner toInt72                                downcasted = int72(value);
+     L992   u64  inner toInt64                                downcasted = int64(value);
+     L1010  u56  inner toInt56                                downcasted = int56(value);
+     L1028  u48  inner toInt48                                downcasted = int48(value);
+     L1046  u40  inner toInt40                                downcasted = int40(value);
+     L1064  u32  inner toInt32                                downcasted = int32(value);
+     L1082  u24  inner toInt24                                downcasted = int24(value);
+     L1100  u16  inner toInt16                                downcasted = int16(value);
+     L1118  u8   inner toInt8                                 downcasted = int8(value);
+  -- node_modules/abdk-libraries-solidity/ABDKMathQuad.sol  sites=73
+     L60    u128 inner fromInt                                return bytes16 (uint128 (result));
+     L74    u128 inner toInt                                  uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L79    u128 inner toInt                                  uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L85    u128 inner toInt                                  if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L113   u128 inner fromUInt                               return bytes16 (uint128 (result));
+     L129   u128 inner toUInt                                 uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L133   u128 inner toUInt                                 require (uint128 (x) < 0x80000000000000000000000000000000); // Negative
+     L136   u128 inner toUInt                                 uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L167   u128 inner from128x128                            return bytes16 (uint128 (result));
+     L181   u128 inner to128x128                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L186   u128 inner to128x128                              uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L192   u128 inner to128x128                              if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L214   u128 inner from64x64                              uint256 result = uint128 (x > 0 ? x : -x);
+     L223   u128 inner from64x64                              return bytes16 (uint128 (result));
+     L237   u128 inner to64x64                                uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L242   u128 inner to64x64                                uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L248   u128 inner to64x64                                if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L250   u128 inner to64x64                                return -int128 (int256 (result)); // We rely on overflow behavior here
+     L253   u128 inner to64x64                                return int128 (int256 (result));
+     L288   u128 inner fromOctuple                            uint128 result = uint128 (significand | exponent << 112);
+     L303   u128 inner toOctuple                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L305   u128 inner toOctuple                              uint256 result = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L320   u128 inner toOctuple                              if (uint128 (x) >= 0x80000000000000000000000000000000)
+     L335   u64  inner fromDouble                             uint256 exponent = uint64 (x) >> 52 & 0x7FF;
+     L337   u64  inner fromDouble                             uint256 result = uint64 (x) & 0xFFFFFFFFFFFFF;
+     L355   u128 inner fromDouble                             return bytes16 (uint128 (result));
+     L367   u128 inner toDouble                               bool negative = uint128 (x) >= 0x80000000000000000000000000000000;
+     L369   u128 inner toDouble                               uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L370   u128 inner toDouble                               uint256 significand = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L395   u64  inner toDouble                               uint64 result = uint64 (significand | exponent << 52);
+     L410   u128 inner isNaN                                  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF >
+     L424   u128 inner isInfinity                             return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF ==
+     L438   u128 inner sign                                   uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L443   u128 inner sign                                   else if (uint128 (x) >= 0x80000000000000000000000000000000) return -1;
+     L458   u128 inner cmp                                    uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L462   u128 inner cmp                                    uint128 absoluteY = uint128 (y) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L471   u128 inner cmp                                    bool negativeX = uint128 (x) >= 0x80000000000000000000000000000000;
+     L472   u128 inner cmp                                    bool negativeY = uint128 (y) >= 0x80000000000000000000000000000000;
+     L475   u8   inner cmp                                    if (negativeY) return absoluteX > absoluteY ? -1 : int8 (1);
+     L479   u8   inner cmp                                    else return absoluteX > absoluteY ? int8 (1) : -1;
+     L496   u128 inner eq                                     return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF <
+     L518   u128 inner add                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L519   u128 inner add                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L528   u128 inner add                                    bool xSign = uint128 (x) >= 0x80000000000000000000000000000000;
+     L529   u128 inner add                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L533   u128 inner add                                    bool ySign = uint128 (y) >= 0x80000000000000000000000000000000;
+     L534   u128 inner add                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L565   u128 inner add                                    return bytes16 (uint128 (
+     L611   u128 inner add                                    else return bytes16 (uint128 (
+     L662   u128 inner mul                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L663   u128 inner mul                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L678   u128 inner mul                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L682   u128 inner mul                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L721   u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L721   u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L763   u128 inner div                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L764   u128 inner div                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L776   u128 inner div                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L780   u128 inner div                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L829   u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L829   u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L867   u128 inner sqrt                                   if (uint128 (x) >  0x80000000000000000000000000000000) return NaN;
+     L869   u128 inner sqrt                                   uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L872   u128 inner sqrt                                   uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L912   u128 inner sqrt                                   return bytes16 (uint128 (xExponent << 112 | r & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF));
+     L926   u128 inner log_2                                  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN;
+     L929   u128 inner log_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L932   u128 inner log_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L976   u128 inner log_2                                  return bytes16 (uint128 ((resultNegative ? 0x80000000000000000000000000000000 : 0) |
+     L1003  u128 inner pow_2                                  bool xNegative = uint128 (x) > 0x80000000000000000000000000000000;
+     L1004  u128 inner pow_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L1005  u128 inner pow_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L1173  u128 inner pow_2                                  return bytes16 (uint128 (resultExponent << 112 | resultSignifier));
+  NARROW_SITES AmmStorage = 234
+
+=== AmmStorageBaseV1 weETH 0x4f4f..ef8c 0x4f4f1613e9bb13e874d1d066dfeb2aacfe84ef8c
+  runtimeMatch=match matchId=2367985 files=1
+  -- AmmStorageBaseV1.sol  sites=229
+     L600   u248 inner toUint248                              function toUint248(uint256 value) internal pure returns (uint248) {
+     L602   u248 inner toUint248                              return uint248(value);
+     L617   u240 inner toUint240                              function toUint240(uint256 value) internal pure returns (uint240) {
+     L619   u240 inner toUint240                              return uint240(value);
+     L634   u232 inner toUint232                              function toUint232(uint256 value) internal pure returns (uint232) {
+     L636   u232 inner toUint232                              return uint232(value);
+     L651   u224 inner toUint224                              function toUint224(uint256 value) internal pure returns (uint224) {
+     L653   u224 inner toUint224                              return uint224(value);
+     L668   u216 inner toUint216                              function toUint216(uint256 value) internal pure returns (uint216) {
+     L670   u216 inner toUint216                              return uint216(value);
+     L685   u208 inner toUint208                              function toUint208(uint256 value) internal pure returns (uint208) {
+     L687   u208 inner toUint208                              return uint208(value);
+     L702   u200 inner toUint200                              function toUint200(uint256 value) internal pure returns (uint200) {
+     L704   u200 inner toUint200                              return uint200(value);
+     L719   u192 inner toUint192                              function toUint192(uint256 value) internal pure returns (uint192) {
+     L721   u192 inner toUint192                              return uint192(value);
+     L736   u184 inner toUint184                              function toUint184(uint256 value) internal pure returns (uint184) {
+     L738   u184 inner toUint184                              return uint184(value);
+     L753   u176 inner toUint176                              function toUint176(uint256 value) internal pure returns (uint176) {
+     L755   u176 inner toUint176                              return uint176(value);
+     L770   u168 inner toUint168                              function toUint168(uint256 value) internal pure returns (uint168) {
+     L772   u168 inner toUint168                              return uint168(value);
+     L787   u160 inner toUint160                              function toUint160(uint256 value) internal pure returns (uint160) {
+     L789   u160 inner toUint160                              return uint160(value);
+     L804   u152 inner toUint152                              function toUint152(uint256 value) internal pure returns (uint152) {
+     L806   u152 inner toUint152                              return uint152(value);
+     L821   u144 inner toUint144                              function toUint144(uint256 value) internal pure returns (uint144) {
+     L823   u144 inner toUint144                              return uint144(value);
+     L838   u136 inner toUint136                              function toUint136(uint256 value) internal pure returns (uint136) {
+     L840   u136 inner toUint136                              return uint136(value);
+     L855   u128 inner toUint128                              function toUint128(uint256 value) internal pure returns (uint128) {
+     L857   u128 inner toUint128                              return uint128(value);
+     L872   u120 inner toUint120                              function toUint120(uint256 value) internal pure returns (uint120) {
+     L874   u120 inner toUint120                              return uint120(value);
+     L889   u112 inner toUint112                              function toUint112(uint256 value) internal pure returns (uint112) {
+     L891   u112 inner toUint112                              return uint112(value);
+     L906   u104 inner toUint104                              function toUint104(uint256 value) internal pure returns (uint104) {
+     L908   u104 inner toUint104                              return uint104(value);
+     L923   u96  inner toUint96                               function toUint96(uint256 value) internal pure returns (uint96) {
+     L925   u96  inner toUint96                               return uint96(value);
+     L940   u88  inner toUint88                               function toUint88(uint256 value) internal pure returns (uint88) {
+     L942   u88  inner toUint88                               return uint88(value);
+     L957   u80  inner toUint80                               function toUint80(uint256 value) internal pure returns (uint80) {
+     L959   u80  inner toUint80                               return uint80(value);
+     L974   u72  inner toUint72                               function toUint72(uint256 value) internal pure returns (uint72) {
+     L976   u72  inner toUint72                               return uint72(value);
+     L991   u64  inner toUint64                               function toUint64(uint256 value) internal pure returns (uint64) {
+     L993   u64  inner toUint64                               return uint64(value);
+     L1008  u56  inner toUint56                               function toUint56(uint256 value) internal pure returns (uint56) {
+     L1010  u56  inner toUint56                               return uint56(value);
+     L1025  u48  inner toUint48                               function toUint48(uint256 value) internal pure returns (uint48) {
+     L1027  u48  inner toUint48                               return uint48(value);
+     L1042  u40  inner toUint40                               function toUint40(uint256 value) internal pure returns (uint40) {
+     L1044  u40  inner toUint40                               return uint40(value);
+     L1059  u32  inner toUint32                               function toUint32(uint256 value) internal pure returns (uint32) {
+     L1061  u32  inner toUint32                               return uint32(value);
+     L1076  u24  inner toUint24                               function toUint24(uint256 value) internal pure returns (uint24) {
+     L1078  u24  inner toUint24                               return uint24(value);
+     L1093  u16  inner toUint16                               function toUint16(uint256 value) internal pure returns (uint16) {
+     L1095  u16  inner toUint16                               return uint16(value);
+     L1110  u8   inner toUint8                                function toUint8(uint256 value) internal pure returns (uint8) {
+     L1112  u8   inner toUint8                                return uint8(value);
+     L1143  u248 inner toInt248                               downcasted = int248(value);
+     L1161  u240 inner toInt240                               downcasted = int240(value);
+     L1179  u232 inner toInt232                               downcasted = int232(value);
+     L1197  u224 inner toInt224                               downcasted = int224(value);
+     L1215  u216 inner toInt216                               downcasted = int216(value);
+     L1233  u208 inner toInt208                               downcasted = int208(value);
+     L1251  u200 inner toInt200                               downcasted = int200(value);
+     L1269  u192 inner toInt192                               downcasted = int192(value);
+     L1287  u184 inner toInt184                               downcasted = int184(value);
+     L1305  u176 inner toInt176                               downcasted = int176(value);
+     L1323  u168 inner toInt168                               downcasted = int168(value);
+     L1341  u160 inner toInt160                               downcasted = int160(value);
+     L1359  u152 inner toInt152                               downcasted = int152(value);
+     L1377  u144 inner toInt144                               downcasted = int144(value);
+     L1395  u136 inner toInt136                               downcasted = int136(value);
+     L1413  u128 inner toInt128                               downcasted = int128(value);
+     L1431  u120 inner toInt120                               downcasted = int120(value);
+     L1449  u112 inner toInt112                               downcasted = int112(value);
+     L1467  u104 inner toInt104                               downcasted = int104(value);
+     L1485  u96  inner toInt96                                downcasted = int96(value);
+     L1503  u88  inner toInt88                                downcasted = int88(value);
+     L1521  u80  inner toInt80                                downcasted = int80(value);
+     L1539  u72  inner toInt72                                downcasted = int72(value);
+     L1557  u64  inner toInt64                                downcasted = int64(value);
+     L1575  u56  inner toInt56                                downcasted = int56(value);
+     L1593  u48  inner toInt48                                downcasted = int48(value);
+     L1611  u40  inner toInt40                                downcasted = int40(value);
+     L1629  u32  inner toInt32                                downcasted = int32(value);
+     L1647  u24  inner toInt24                                downcasted = int24(value);
+     L1665  u16  inner toInt16                                downcasted = int16(value);
+     L1683  u8   inner toInt8                                 downcasted = int8(value);
+     L2194  u128 inner fromInt                                return bytes16 (uint128 (result));
+     L2208  u128 inner toInt                                  uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2213  u128 inner toInt                                  uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2219  u128 inner toInt                                  if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L2247  u128 inner fromUInt                               return bytes16 (uint128 (result));
+     L2263  u128 inner toUInt                                 uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2267  u128 inner toUInt                                 require (uint128 (x) < 0x80000000000000000000000000000000); // Negative
+     L2270  u128 inner toUInt                                 uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2301  u128 inner from128x128                            return bytes16 (uint128 (result));
+     L2315  u128 inner to128x128                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2320  u128 inner to128x128                              uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2326  u128 inner to128x128                              if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L2348  u128 inner from64x64                              uint256 result = uint128 (x > 0 ? x : -x);
+     L2357  u128 inner from64x64                              return bytes16 (uint128 (result));
+     L2371  u128 inner to64x64                                uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2376  u128 inner to64x64                                uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2382  u128 inner to64x64                                if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L2384  u128 inner to64x64                                return -int128 (int256 (result)); // We rely on overflow behavior here
+     L2387  u128 inner to64x64                                return int128 (int256 (result));
+     L2422  u128 inner fromOctuple                            uint128 result = uint128 (significand | exponent << 112);
+     L2437  u128 inner toOctuple                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2439  u128 inner toOctuple                              uint256 result = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2454  u128 inner toOctuple                              if (uint128 (x) >= 0x80000000000000000000000000000000)
+     L2469  u64  inner fromDouble                             uint256 exponent = uint64 (x) >> 52 & 0x7FF;
+     L2471  u64  inner fromDouble                             uint256 result = uint64 (x) & 0xFFFFFFFFFFFFF;
+     L2489  u128 inner fromDouble                             return bytes16 (uint128 (result));
+     L2501  u128 inner toDouble                               bool negative = uint128 (x) >= 0x80000000000000000000000000000000;
+     L2503  u128 inner toDouble                               uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2504  u128 inner toDouble                               uint256 significand = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2529  u64  inner toDouble                               uint64 result = uint64 (significand | exponent << 52);
+     L2544  u128 inner isNaN                                  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF >
+     L2558  u128 inner isInfinity                             return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF ==
+     L2572  u128 inner sign                                   uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2577  u128 inner sign                                   else if (uint128 (x) >= 0x80000000000000000000000000000000) return -1;
+     L2592  u128 inner cmp                                    uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2596  u128 inner cmp                                    uint128 absoluteY = uint128 (y) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2605  u128 inner cmp                                    bool negativeX = uint128 (x) >= 0x80000000000000000000000000000000;
+     L2606  u128 inner cmp                                    bool negativeY = uint128 (y) >= 0x80000000000000000000000000000000;
+     L2609  u8   inner cmp                                    if (negativeY) return absoluteX > absoluteY ? -1 : int8 (1);
+     L2613  u8   inner cmp                                    else return absoluteX > absoluteY ? int8 (1) : -1;
+     L2630  u128 inner eq                                     return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF <
+     L2652  u128 inner add                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L2653  u128 inner add                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L2662  u128 inner add                                    bool xSign = uint128 (x) >= 0x80000000000000000000000000000000;
+     L2663  u128 inner add                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2667  u128 inner add                                    bool ySign = uint128 (y) >= 0x80000000000000000000000000000000;
+     L2668  u128 inner add                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2699  u128 inner add                                    return bytes16 (uint128 (
+     L2745  u128 inner add                                    else return bytes16 (uint128 (
+     L2796  u128 inner mul                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L2797  u128 inner mul                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L2812  u128 inner mul                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2816  u128 inner mul                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2855  u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2855  u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2897  u128 inner div                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L2898  u128 inner div                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L2910  u128 inner div                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2914  u128 inner div                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2963  u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2963  u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L3001  u128 inner sqrt                                   if (uint128 (x) >  0x80000000000000000000000000000000) return NaN;
+     L3003  u128 inner sqrt                                   uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L3006  u128 inner sqrt                                   uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L3046  u128 inner sqrt                                   return bytes16 (uint128 (xExponent << 112 | r & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF));
+     L3060  u128 inner log_2                                  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN;
+     L3063  u128 inner log_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L3066  u128 inner log_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L3110  u128 inner log_2                                  return bytes16 (uint128 ((resultNegative ? 0x80000000000000000000000000000000 : 0) |
+     L3137  u128 inner pow_2                                  bool xNegative = uint128 (x) > 0x80000000000000000000000000000000;
+     L3138  u128 inner pow_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L3139  u128 inner pow_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L3307  u128 inner pow_2                                  return bytes16 (uint128 (resultExponent << 112 | resultSignifier));
+     L5238  u32  inner getSwap                                uint32 id = swapId.toUint32();
+     L5405  u128 ENTRY updateStorageWhenTransferToCharlieTreasuryInternal _balance.iporPublicationFee = balance.toUint128();
+     L5417  u128 ENTRY updateStorageWhenTransferToTreasuryInternal _balance.treasury = balance.toUint128();
+     L5495  u128 inner _updateBalancesWhenOpenSwapPayFixed    _balance.totalCollateralPayFixed = _balance.totalCollateralPayFixed + newSwap.collateral.toUint128();
+     L5496  u128 inner _updateBalancesWhenOpenSwapPayFixed    _balance.iporPublicationFee = _balance.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L5497  u128 inner _updateBalancesWhenOpenSwapPayFixed    _balance.treasury = _balance.treasury + newSwap.openingFeeTreasuryAmount.toUint128();
+     L5500  u128 inner _updateBalancesWhenOpenSwapPayFixed    (newSwap.liquidationDepositAmount * _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT).toUint128();
+     L5507  u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balance.totalCollateralReceiveFixed = _balance.totalCollateralReceiveFixed + newSwap.collateral.toUint128();
+     L5508  u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balance.iporPublicationFee = _balance.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L5509  u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balance.treasury = _balance.treasury + newSwap.openingFeeTreasuryAmount.toUint128();
+     L5512  u128 inner _updateBalancesWhenOpenSwapReceiveFixed (newSwap.liquidationDepositAmount * _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT).toUint128();
+     L5521  u128 inner _updateBalancesWhenCloseSwapPayFixed   _balance.totalCollateralPayFixed = _balance.totalCollateralPayFixed - swap.collateral.toUint128();
+     L5522  u128 inner _updateBalancesWhenCloseSwapPayFixed   _balance.treasury = _balance.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+     L5523  u128 inner _updateBalancesWhenCloseSwapPayFixed   totalLiquidationDepositBalance = totalLiquidationDepositBalance - swap.wadLiquidationDepositAmount.toUint128();
+     L5532  u128 inner _updateBalancesWhenCloseSwapReceiveFixed _balance.totalCollateralReceiveFixed = _balance.totalCollateralReceiveFixed - swap.collateral.toUint128();
+     L5533  u128 inner _updateBalancesWhenCloseSwapReceiveFixed _balance.treasury = _balance.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+     L5534  u128 inner _updateBalancesWhenCloseSwapReceiveFixed totalLiquidationDepositBalance = totalLiquidationDepositBalance - swap.wadLiquidationDepositAmount.toUint128();
+     L5548  u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsPayFixed.ids[newSwap.buyer].length.toUint32();
+     L5551  u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsReceiveFixed.ids[newSwap.buyer].length.toUint32();
+     L5558  u32  inner _updateSwapsWhenOpen                   swap.openTimestamp = newSwap.openTimestamp.toUint32();
+     L5560  u128 inner _updateSwapsWhenOpen                   swap.collateral = newSwap.collateral.toUint128();
+     L5561  u128 inner _updateSwapsWhenOpen                   swap.notional = newSwap.notional.toUint128();
+     L5562  u128 inner _updateSwapsWhenOpen                   swap.ibtQuantity = newSwap.ibtQuantity.toUint128();
+     L5563  u64  inner _updateSwapsWhenOpen                   swap.fixedInterestRate = newSwap.fixedInterestRate.toUint64();
+     L5564  u32  inner _updateSwapsWhenOpen                   swap.liquidationDepositAmount = newSwap.liquidationDepositAmount.toUint32();
+     L5585  u32  inner _updateSwapsWhenClosePayFixed          uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L5596  u32  inner _updateSwapsWhenClosePayFixed          _swapsPayFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L5604  u32  inner _updateSwapsWhenCloseReceiveFixed      uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L5616  u32  inner _updateSwapsWhenCloseReceiveFixed      _swapsReceiveFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L5636  u32  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.rebalanceTimestamp = pf.rebalanceTimestamp.toUint32();
+     L5637  u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalNotional = pf.totalNotional.toUint128();
+     L5638  u64  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.averageInterestRate = pf.averageInterestRate.toUint64();
+     L5639  u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalIbtQuantity = pf.totalIbtQuantity.toUint128();
+     L5658  u32  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.rebalanceTimestamp = rf.rebalanceTimestamp.toUint32();
+     L5659  u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalNotional = rf.totalNotional.toUint128();
+     L5660  u64  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.averageInterestRate = rf.averageInterestRate.toUint64();
+     L5661  u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalIbtQuantity = rf.totalIbtQuantity.toUint128();
+     L5687  u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalNotional.toUint128(),
+     L5688  u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalIbtQuantity.toUint128(),
+     L5689  u64  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.averageInterestRate.toUint64(),
+     L5690  u32  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.rebalanceTimestamp.toUint32()
+     L5716  u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalNotional.toUint128(),
+     L5717  u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalIbtQuantity.toUint128(),
+     L5718  u64  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.averageInterestRate.toUint64(),
+     L5719  u32  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.rebalanceTimestamp.toUint32()
+     L5729  u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L5730  u32  inner _updateOpenedSwapWhenOpenPayFixed      swapId.toUint32(),
+     L5733  u32  inner _updateOpenedSwapWhenOpenPayFixed      openTimestamp.toUint32()
+     L5735  u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].headSwapId = swapId.toUint32();
+     L5736  u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L5744  u32  inner _updateOpenedSwapWhenClosePayFixed     AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L5748  u32  inner _updateOpenedSwapWhenClosePayFixed     if (swapId.toUint32() == headSwapId) {
+     L5753  u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L5761  u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L5772  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L5773  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  swapId.toUint32(),
+     L5776  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  openTimestamp.toUint32()
+     L5778  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].headSwapId = swapId.toUint32();
+     L5779  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L5787  u32  inner _updateOpenedSwapWhenCloseReceiveFixed AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L5791  u32  inner _updateOpenedSwapWhenCloseReceiveFixed if (swapId.toUint32() == headSwapId) {
+     L5796  u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L5804  u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+  NARROW_SITES AmmStorageBaseV1 = 229
+
+=== AmmStorageBaseV1 stETH 0x9525..a281 0x95257efe3ab9d36969d0014553eafcdca594a281
+  runtimeMatch=match matchId=9316255 files=1
+  -- AmmStorageBaseV1.sol  sites=229
+     L594   u248 inner toUint248                              function toUint248(uint256 value) internal pure returns (uint248) {
+     L596   u248 inner toUint248                              return uint248(value);
+     L611   u240 inner toUint240                              function toUint240(uint256 value) internal pure returns (uint240) {
+     L613   u240 inner toUint240                              return uint240(value);
+     L628   u232 inner toUint232                              function toUint232(uint256 value) internal pure returns (uint232) {
+     L630   u232 inner toUint232                              return uint232(value);
+     L645   u224 inner toUint224                              function toUint224(uint256 value) internal pure returns (uint224) {
+     L647   u224 inner toUint224                              return uint224(value);
+     L662   u216 inner toUint216                              function toUint216(uint256 value) internal pure returns (uint216) {
+     L664   u216 inner toUint216                              return uint216(value);
+     L679   u208 inner toUint208                              function toUint208(uint256 value) internal pure returns (uint208) {
+     L681   u208 inner toUint208                              return uint208(value);
+     L696   u200 inner toUint200                              function toUint200(uint256 value) internal pure returns (uint200) {
+     L698   u200 inner toUint200                              return uint200(value);
+     L713   u192 inner toUint192                              function toUint192(uint256 value) internal pure returns (uint192) {
+     L715   u192 inner toUint192                              return uint192(value);
+     L730   u184 inner toUint184                              function toUint184(uint256 value) internal pure returns (uint184) {
+     L732   u184 inner toUint184                              return uint184(value);
+     L747   u176 inner toUint176                              function toUint176(uint256 value) internal pure returns (uint176) {
+     L749   u176 inner toUint176                              return uint176(value);
+     L764   u168 inner toUint168                              function toUint168(uint256 value) internal pure returns (uint168) {
+     L766   u168 inner toUint168                              return uint168(value);
+     L781   u160 inner toUint160                              function toUint160(uint256 value) internal pure returns (uint160) {
+     L783   u160 inner toUint160                              return uint160(value);
+     L798   u152 inner toUint152                              function toUint152(uint256 value) internal pure returns (uint152) {
+     L800   u152 inner toUint152                              return uint152(value);
+     L815   u144 inner toUint144                              function toUint144(uint256 value) internal pure returns (uint144) {
+     L817   u144 inner toUint144                              return uint144(value);
+     L832   u136 inner toUint136                              function toUint136(uint256 value) internal pure returns (uint136) {
+     L834   u136 inner toUint136                              return uint136(value);
+     L849   u128 inner toUint128                              function toUint128(uint256 value) internal pure returns (uint128) {
+     L851   u128 inner toUint128                              return uint128(value);
+     L866   u120 inner toUint120                              function toUint120(uint256 value) internal pure returns (uint120) {
+     L868   u120 inner toUint120                              return uint120(value);
+     L883   u112 inner toUint112                              function toUint112(uint256 value) internal pure returns (uint112) {
+     L885   u112 inner toUint112                              return uint112(value);
+     L900   u104 inner toUint104                              function toUint104(uint256 value) internal pure returns (uint104) {
+     L902   u104 inner toUint104                              return uint104(value);
+     L917   u96  inner toUint96                               function toUint96(uint256 value) internal pure returns (uint96) {
+     L919   u96  inner toUint96                               return uint96(value);
+     L934   u88  inner toUint88                               function toUint88(uint256 value) internal pure returns (uint88) {
+     L936   u88  inner toUint88                               return uint88(value);
+     L951   u80  inner toUint80                               function toUint80(uint256 value) internal pure returns (uint80) {
+     L953   u80  inner toUint80                               return uint80(value);
+     L968   u72  inner toUint72                               function toUint72(uint256 value) internal pure returns (uint72) {
+     L970   u72  inner toUint72                               return uint72(value);
+     L985   u64  inner toUint64                               function toUint64(uint256 value) internal pure returns (uint64) {
+     L987   u64  inner toUint64                               return uint64(value);
+     L1002  u56  inner toUint56                               function toUint56(uint256 value) internal pure returns (uint56) {
+     L1004  u56  inner toUint56                               return uint56(value);
+     L1019  u48  inner toUint48                               function toUint48(uint256 value) internal pure returns (uint48) {
+     L1021  u48  inner toUint48                               return uint48(value);
+     L1036  u40  inner toUint40                               function toUint40(uint256 value) internal pure returns (uint40) {
+     L1038  u40  inner toUint40                               return uint40(value);
+     L1053  u32  inner toUint32                               function toUint32(uint256 value) internal pure returns (uint32) {
+     L1055  u32  inner toUint32                               return uint32(value);
+     L1070  u24  inner toUint24                               function toUint24(uint256 value) internal pure returns (uint24) {
+     L1072  u24  inner toUint24                               return uint24(value);
+     L1087  u16  inner toUint16                               function toUint16(uint256 value) internal pure returns (uint16) {
+     L1089  u16  inner toUint16                               return uint16(value);
+     L1104  u8   inner toUint8                                function toUint8(uint256 value) internal pure returns (uint8) {
+     L1106  u8   inner toUint8                                return uint8(value);
+     L1137  u248 inner toInt248                               downcasted = int248(value);
+     L1155  u240 inner toInt240                               downcasted = int240(value);
+     L1173  u232 inner toInt232                               downcasted = int232(value);
+     L1191  u224 inner toInt224                               downcasted = int224(value);
+     L1209  u216 inner toInt216                               downcasted = int216(value);
+     L1227  u208 inner toInt208                               downcasted = int208(value);
+     L1245  u200 inner toInt200                               downcasted = int200(value);
+     L1263  u192 inner toInt192                               downcasted = int192(value);
+     L1281  u184 inner toInt184                               downcasted = int184(value);
+     L1299  u176 inner toInt176                               downcasted = int176(value);
+     L1317  u168 inner toInt168                               downcasted = int168(value);
+     L1335  u160 inner toInt160                               downcasted = int160(value);
+     L1353  u152 inner toInt152                               downcasted = int152(value);
+     L1371  u144 inner toInt144                               downcasted = int144(value);
+     L1389  u136 inner toInt136                               downcasted = int136(value);
+     L1407  u128 inner toInt128                               downcasted = int128(value);
+     L1425  u120 inner toInt120                               downcasted = int120(value);
+     L1443  u112 inner toInt112                               downcasted = int112(value);
+     L1461  u104 inner toInt104                               downcasted = int104(value);
+     L1479  u96  inner toInt96                                downcasted = int96(value);
+     L1497  u88  inner toInt88                                downcasted = int88(value);
+     L1515  u80  inner toInt80                                downcasted = int80(value);
+     L1533  u72  inner toInt72                                downcasted = int72(value);
+     L1551  u64  inner toInt64                                downcasted = int64(value);
+     L1569  u56  inner toInt56                                downcasted = int56(value);
+     L1587  u48  inner toInt48                                downcasted = int48(value);
+     L1605  u40  inner toInt40                                downcasted = int40(value);
+     L1623  u32  inner toInt32                                downcasted = int32(value);
+     L1641  u24  inner toInt24                                downcasted = int24(value);
+     L1659  u16  inner toInt16                                downcasted = int16(value);
+     L1677  u8   inner toInt8                                 downcasted = int8(value);
+     L2188  u128 inner fromInt                                return bytes16 (uint128 (result));
+     L2202  u128 inner toInt                                  uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2207  u128 inner toInt                                  uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2213  u128 inner toInt                                  if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L2241  u128 inner fromUInt                               return bytes16 (uint128 (result));
+     L2257  u128 inner toUInt                                 uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2261  u128 inner toUInt                                 require (uint128 (x) < 0x80000000000000000000000000000000); // Negative
+     L2264  u128 inner toUInt                                 uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2295  u128 inner from128x128                            return bytes16 (uint128 (result));
+     L2309  u128 inner to128x128                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2314  u128 inner to128x128                              uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2320  u128 inner to128x128                              if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L2342  u128 inner from64x64                              uint256 result = uint128 (x > 0 ? x : -x);
+     L2351  u128 inner from64x64                              return bytes16 (uint128 (result));
+     L2365  u128 inner to64x64                                uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2370  u128 inner to64x64                                uint256 result = uint256 (uint128 (x)) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF |
+     L2376  u128 inner to64x64                                if (uint128 (x) >= 0x80000000000000000000000000000000) { // Negative
+     L2378  u128 inner to64x64                                return -int128 (int256 (result)); // We rely on overflow behavior here
+     L2381  u128 inner to64x64                                return int128 (int256 (result));
+     L2416  u128 inner fromOctuple                            uint128 result = uint128 (significand | exponent << 112);
+     L2431  u128 inner toOctuple                              uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2433  u128 inner toOctuple                              uint256 result = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2448  u128 inner toOctuple                              if (uint128 (x) >= 0x80000000000000000000000000000000)
+     L2463  u64  inner fromDouble                             uint256 exponent = uint64 (x) >> 52 & 0x7FF;
+     L2465  u64  inner fromDouble                             uint256 result = uint64 (x) & 0xFFFFFFFFFFFFF;
+     L2483  u128 inner fromDouble                             return bytes16 (uint128 (result));
+     L2495  u128 inner toDouble                               bool negative = uint128 (x) >= 0x80000000000000000000000000000000;
+     L2497  u128 inner toDouble                               uint256 exponent = uint128 (x) >> 112 & 0x7FFF;
+     L2498  u128 inner toDouble                               uint256 significand = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2523  u64  inner toDouble                               uint64 result = uint64 (significand | exponent << 52);
+     L2538  u128 inner isNaN                                  return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF >
+     L2552  u128 inner isInfinity                             return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF ==
+     L2566  u128 inner sign                                   uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2571  u128 inner sign                                   else if (uint128 (x) >= 0x80000000000000000000000000000000) return -1;
+     L2586  u128 inner cmp                                    uint128 absoluteX = uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2590  u128 inner cmp                                    uint128 absoluteY = uint128 (y) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2599  u128 inner cmp                                    bool negativeX = uint128 (x) >= 0x80000000000000000000000000000000;
+     L2600  u128 inner cmp                                    bool negativeY = uint128 (y) >= 0x80000000000000000000000000000000;
+     L2603  u8   inner cmp                                    if (negativeY) return absoluteX > absoluteY ? -1 : int8 (1);
+     L2607  u8   inner cmp                                    else return absoluteX > absoluteY ? int8 (1) : -1;
+     L2624  u128 inner eq                                     return uint128 (x) & 0x7FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF <
+     L2646  u128 inner add                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L2647  u128 inner add                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L2656  u128 inner add                                    bool xSign = uint128 (x) >= 0x80000000000000000000000000000000;
+     L2657  u128 inner add                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2661  u128 inner add                                    bool ySign = uint128 (y) >= 0x80000000000000000000000000000000;
+     L2662  u128 inner add                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2693  u128 inner add                                    return bytes16 (uint128 (
+     L2739  u128 inner add                                    else return bytes16 (uint128 (
+     L2790  u128 inner mul                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L2791  u128 inner mul                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L2806  u128 inner mul                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2810  u128 inner mul                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2849  u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2849  u128 inner mul                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2891  u128 inner div                                    uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L2892  u128 inner div                                    uint256 yExponent = uint128 (y) >> 112 & 0x7FFF;
+     L2904  u128 inner div                                    uint256 ySignifier = uint128 (y) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2908  u128 inner div                                    uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L2957  u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2957  u128 inner div                                    return bytes16 (uint128 (uint128 ((x ^ y) & 0x80000000000000000000000000000000) |
+     L2995  u128 inner sqrt                                   if (uint128 (x) >  0x80000000000000000000000000000000) return NaN;
+     L2997  u128 inner sqrt                                   uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L3000  u128 inner sqrt                                   uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L3040  u128 inner sqrt                                   return bytes16 (uint128 (xExponent << 112 | r & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF));
+     L3054  u128 inner log_2                                  if (uint128 (x) > 0x80000000000000000000000000000000) return NaN;
+     L3057  u128 inner log_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L3060  u128 inner log_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L3104  u128 inner log_2                                  return bytes16 (uint128 ((resultNegative ? 0x80000000000000000000000000000000 : 0) |
+     L3131  u128 inner pow_2                                  bool xNegative = uint128 (x) > 0x80000000000000000000000000000000;
+     L3132  u128 inner pow_2                                  uint256 xExponent = uint128 (x) >> 112 & 0x7FFF;
+     L3133  u128 inner pow_2                                  uint256 xSignifier = uint128 (x) & 0xFFFFFFFFFFFFFFFFFFFFFFFFFFFF;
+     L3301  u128 inner pow_2                                  return bytes16 (uint128 (resultExponent << 112 | resultSignifier));
+     L5224  u32  inner getSwap                                uint32 id = swapId.toUint32();
+     L5391  u128 ENTRY updateStorageWhenTransferToCharlieTreasuryInternal _balance.iporPublicationFee = balance.toUint128();
+     L5403  u128 ENTRY updateStorageWhenTransferToTreasuryInternal _balance.treasury = balance.toUint128();
+     L5481  u128 inner _updateBalancesWhenOpenSwapPayFixed    _balance.totalCollateralPayFixed = _balance.totalCollateralPayFixed + newSwap.collateral.toUint128();
+     L5482  u128 inner _updateBalancesWhenOpenSwapPayFixed    _balance.iporPublicationFee = _balance.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L5483  u128 inner _updateBalancesWhenOpenSwapPayFixed    _balance.treasury = _balance.treasury + newSwap.openingFeeTreasuryAmount.toUint128();
+     L5486  u128 inner _updateBalancesWhenOpenSwapPayFixed    (newSwap.liquidationDepositAmount * _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT).toUint128();
+     L5493  u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balance.totalCollateralReceiveFixed = _balance.totalCollateralReceiveFixed + newSwap.collateral.toUint128();
+     L5494  u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balance.iporPublicationFee = _balance.iporPublicationFee + cfgIporPublicationFee.toUint128();
+     L5495  u128 inner _updateBalancesWhenOpenSwapReceiveFixed _balance.treasury = _balance.treasury + newSwap.openingFeeTreasuryAmount.toUint128();
+     L5498  u128 inner _updateBalancesWhenOpenSwapReceiveFixed (newSwap.liquidationDepositAmount * _DECIMALS_OFFSET_LIQUIDATION_DEPOSIT).toUint128();
+     L5507  u128 inner _updateBalancesWhenCloseSwapPayFixed   _balance.totalCollateralPayFixed = _balance.totalCollateralPayFixed - swap.collateral.toUint128();
+     L5508  u128 inner _updateBalancesWhenCloseSwapPayFixed   _balance.treasury = _balance.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+     L5509  u128 inner _updateBalancesWhenCloseSwapPayFixed   totalLiquidationDepositBalance = totalLiquidationDepositBalance - swap.wadLiquidationDepositAmount.toUint128();
+     L5518  u128 inner _updateBalancesWhenCloseSwapReceiveFixed _balance.totalCollateralReceiveFixed = _balance.totalCollateralReceiveFixed - swap.collateral.toUint128();
+     L5519  u128 inner _updateBalancesWhenCloseSwapReceiveFixed _balance.treasury = _balance.treasury + swapUnwindFeeTreasuryAmount.toUint128();
+     L5520  u128 inner _updateBalancesWhenCloseSwapReceiveFixed totalLiquidationDepositBalance = totalLiquidationDepositBalance - swap.wadLiquidationDepositAmount.toUint128();
+     L5535  u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsPayFixed.ids[newSwap.buyer].length.toUint32();
+     L5538  u32  inner _updateSwapsWhenOpen                   idsIndexLocal = _swapsReceiveFixed.ids[newSwap.buyer].length.toUint32();
+     L5545  u32  inner _updateSwapsWhenOpen                   swap.openTimestamp = newSwap.openTimestamp.toUint32();
+     L5547  u128 inner _updateSwapsWhenOpen                   swap.collateral = newSwap.collateral.toUint128();
+     L5548  u128 inner _updateSwapsWhenOpen                   swap.notional = newSwap.notional.toUint128();
+     L5549  u128 inner _updateSwapsWhenOpen                   swap.ibtQuantity = newSwap.ibtQuantity.toUint128();
+     L5550  u64  inner _updateSwapsWhenOpen                   swap.fixedInterestRate = newSwap.fixedInterestRate.toUint64();
+     L5551  u32  inner _updateSwapsWhenOpen                   swap.liquidationDepositAmount = newSwap.liquidationDepositAmount.toUint32();
+     L5572  u32  inner _updateSwapsWhenClosePayFixed          uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L5583  u32  inner _updateSwapsWhenClosePayFixed          _swapsPayFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L5591  u32  inner _updateSwapsWhenCloseReceiveFixed      uint32 idsIndexToDelete = swap.idsIndex.toUint32();
+     L5603  u32  inner _updateSwapsWhenCloseReceiveFixed      _swapsReceiveFixed.swaps[swap.id.toUint32()].state = IporTypes.SwapState.INACTIVE;
+     L5623  u32  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.rebalanceTimestamp = pf.rebalanceTimestamp.toUint32();
+     L5624  u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalNotional = pf.totalNotional.toUint128();
+     L5625  u64  inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.averageInterestRate = pf.averageInterestRate.toUint64();
+     L5626  u128 inner _updateSoapIndicatorsWhenOpenSwapPayFixed _soapIndicatorsPayFixed.totalIbtQuantity = pf.totalIbtQuantity.toUint128();
+     L5645  u32  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.rebalanceTimestamp = rf.rebalanceTimestamp.toUint32();
+     L5646  u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalNotional = rf.totalNotional.toUint128();
+     L5647  u64  inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.averageInterestRate = rf.averageInterestRate.toUint64();
+     L5648  u128 inner _updateSoapIndicatorsWhenOpenSwapReceiveFixed _soapIndicatorsReceiveFixed.totalIbtQuantity = rf.totalIbtQuantity.toUint128();
+     L5674  u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalNotional.toUint128(),
+     L5675  u128 inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.totalIbtQuantity.toUint128(),
+     L5676  u64  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.averageInterestRate.toUint64(),
+     L5677  u32  inner _updateSoapIndicatorsWhenCloseSwapPayFixed pf.rebalanceTimestamp.toUint32()
+     L5703  u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalNotional.toUint128(),
+     L5704  u128 inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.totalIbtQuantity.toUint128(),
+     L5705  u64  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.averageInterestRate.toUint64(),
+     L5706  u32  inner _updateSoapIndicatorsWhenCloseSwapReceiveFixed rf.rebalanceTimestamp.toUint32()
+     L5716  u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L5717  u32  inner _updateOpenedSwapWhenOpenPayFixed      swapId.toUint32(),
+     L5720  u32  inner _updateOpenedSwapWhenOpenPayFixed      openTimestamp.toUint32()
+     L5722  u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].headSwapId = swapId.toUint32();
+     L5723  u32  inner _updateOpenedSwapWhenOpenPayFixed      _openedSwapsPayFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L5731  u32  inner _updateOpenedSwapWhenClosePayFixed     AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L5735  u32  inner _updateOpenedSwapWhenClosePayFixed     if (swapId.toUint32() == headSwapId) {
+     L5740  u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L5748  u32  inner _updateOpenedSwapWhenClosePayFixed     delete _openedSwapsPayFixed[tenor].swaps[swapId.toUint32()];
+     L5759  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()] = AmmInternalTypes.OpenSwapItem(
+     L5760  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  swapId.toUint32(),
+     L5763  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  openTimestamp.toUint32()
+     L5765  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].headSwapId = swapId.toUint32();
+     L5766  u32  inner _updateOpenedSwapWhenOpenReceiveFixed  _openedSwapsReceiveFixed[tenor].swaps[headSwapId].nextSwapId = swapId.toUint32();
+     L5774  u32  inner _updateOpenedSwapWhenCloseReceiveFixed AmmInternalTypes.OpenSwapItem memory swap = _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L5778  u32  inner _updateOpenedSwapWhenCloseReceiveFixed if (swapId.toUint32() == headSwapId) {
+     L5783  u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+     L5791  u32  inner _updateOpenedSwapWhenCloseReceiveFixed delete _openedSwapsReceiveFixed[tenor].swaps[swapId.toUint32()];
+  NARROW_SITES AmmStorageBaseV1 = 229
+
+=== ipUSDC 0x7c0e72f431FD69560D951e4C04A4de3657621a88
+  runtimeMatch=match matchId=6607455 files=1
+  NARROW_SITES ipUSDC = 0
+
+=== ipUSDT 0x9Bd2177027edEE300DC9F1fb88F24DB6e5e1edC6
+  runtimeMatch=match matchId=6647858 files=1
+  NARROW_SITES ipUSDT = 0
+
+=== ipweETH 0xaC5B04988BC71bEE96f8D93040777Db3ef166125
+  runtimeMatch=match matchId=2638874 files=1
+  NARROW_SITES ipweETH = 0
+
+=== ipstETH 0xc40431b6C510AeB45Fbb5e21E40D49F12b0c1F0c
+  runtimeMatch=match matchId=2679184 files=1
+  NARROW_SITES ipstETH = 0
+
+# SUMMARY narrowing_sites_total=1112 contracts=13

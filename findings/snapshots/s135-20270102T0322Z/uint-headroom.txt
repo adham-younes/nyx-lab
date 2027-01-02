@@ -1,0 +1,87 @@
+# uint-headroom rpc=https://eth.drpc.org head=26761858 (0x1985a82) pin=latest
+# selectors getBalance()=0x12065fe0 getBalancesForOpenSwap()=0x6c2c986e
+
+=== AmmStorage legacy USDC 0xB3d1c1aB4D30800162da40eb18B3024154924ba5
+  bal: words=4 (expect 4)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalCollateralReceiveFixed  = 0
+    [2] liquidityPool                = 91357971575726717683080
+    [3] vault                        = 89316402963000000000000
+  open: words=5 (expect 5)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalNotionalPayFixed        = 0
+    [2] totalCollateralReceiveFixed  = 0
+    [3] totalNotionalReceiveFixed    = 0
+    [4] liquidityPool                = 91357971575726717683080
+  SCALE = 91357971575726717683080 ('liquidityPool' exposed=True)
+    totalCollateralPayFixed      headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 3,724,714,560,227,271.0 x scale | 1.000000 of uint128
+    totalCollateralReceiveFixed  headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 3,724,714,560,227,271.0 x scale | 1.000000 of uint128
+    vault                        headroom=340,282,366,920,938,374,146,971,644,431,768,211,455 = 3,724,714,560,227,270.0 x scale | 1.000000 of uint128
+    totalNotionalPayFixed        headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 3,724,714,560,227,271.0 x scale | 1.000000 of uint128
+    totalNotionalReceiveFixed    headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 3,724,714,560,227,271.0 x scale | 1.000000 of uint128
+
+=== AmmStorage legacy USDT 0x364f116352EB95033D73822bA81257B8c1f5B1CE
+  bal: words=4 (expect 4)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalCollateralReceiveFixed  = 0
+    [2] liquidityPool                = 16872119761555879086551
+    [3] vault                        = 17019482702000000000000
+  open: words=5 (expect 5)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalNotionalPayFixed        = 0
+    [2] totalCollateralReceiveFixed  = 0
+    [3] totalNotionalReceiveFixed    = 0
+    [4] liquidityPool                = 16872119761555879086551
+  SCALE = 16872119761555879086551 ('liquidityPool' exposed=True)
+    totalCollateralPayFixed      headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 20,168,323,348,219,228.0 x scale | 1.000000 of uint128
+    totalCollateralReceiveFixed  headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 20,168,323,348,219,228.0 x scale | 1.000000 of uint128
+    vault                        headroom=340,282,366,920,938,446,443,891,905,431,768,211,455 = 20,168,323,348,219,228.0 x scale | 1.000000 of uint128
+    totalNotionalPayFixed        headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 20,168,323,348,219,228.0 x scale | 1.000000 of uint128
+    totalNotionalReceiveFixed    headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = 20,168,323,348,219,228.0 x scale | 1.000000 of uint128
+
+=== AmmStorageBaseV1 weETH (proxy) 0x77Fe3a8E8d1d73Df54Ca07674Bf1bD6C5841e3b5
+  bal: words=5 (expect 5)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalCollateralReceiveFixed  = 0
+    [2] iporPublicationFee           = 0
+    [3] treasury                     = 0
+    [4] totalLiquidationDepositBalance = 0
+  open: words=4 (expect 4)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalNotionalPayFixed        = 0
+    [2] totalCollateralReceiveFixed  = 0
+    [3] totalNotionalReceiveFixed    = 0
+  SCALE = 0 ('liquidityPool' exposed=False)
+    totalCollateralPayFixed      headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalCollateralReceiveFixed  headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    iporPublicationFee           headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    treasury                     headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalLiquidationDepositBalance headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalNotionalPayFixed        headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalNotionalReceiveFixed    headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+
+=== AmmStorageBaseV1 stETH (IMPL, own storage) 0x95257efe3ab9d36969d0014553eafcdca594a281
+  bal: words=5 (expect 5)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalCollateralReceiveFixed  = 0
+    [2] iporPublicationFee           = 0
+    [3] treasury                     = 0
+    [4] totalLiquidationDepositBalance = 0
+  open: words=4 (expect 4)
+    [0] totalCollateralPayFixed      = 0
+    [1] totalNotionalPayFixed        = 0
+    [2] totalCollateralReceiveFixed  = 0
+    [3] totalNotionalReceiveFixed    = 0
+  SCALE = 0 ('liquidityPool' exposed=False)
+    totalCollateralPayFixed      headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalCollateralReceiveFixed  headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    iporPublicationFee           headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    treasury                     headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalLiquidationDepositBalance headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalNotionalPayFixed        headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+    totalNotionalReceiveFixed    headroom=340,282,366,920,938,463,463,374,607,431,768,211,455 = nan x scale | 1.000000 of uint128
+
+# REFERENCE BOUNDS
+# uint128_max            = 340282366920938463463374607431768211455
+# maxLiquidityPoolBalance= 4294967295000000000000000000 = (2^32-1)*1e18
+# uint128_max / cap      = 79,228,162,532.7111
