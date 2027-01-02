@@ -1586,6 +1586,8 @@
   "kind": "CONFIRMED",
   "payable": false
  },
+ "head_at_start": 26760954,
+ "head_at_start_hex": "0x19856fa",
  "impl_code_baseline_26718543": {
   "note": "first measurement of code identity at the pinned impl addresses (dimension x); compare on every later tick",
   "router": [
@@ -1629,6 +1631,7 @@
    "0x0d45315ab22d429499b47e20837e6a34baa5e7b3277542c0cb02ea09a98e9217"
   ]
  },
+ "last_read_pin": 26760980,
  "legacy_am_valuation": {
   "harness": "findings/harness/legacy-am-valuation.py",
   "identity": "surplus = asset.balanceOf(treasury) + AM_value - rate*supply/1e18 ; AM_value = totalBalance() (legacy) | maxWithdraw(treasury) (successor)",
@@ -5582,7 +5585,123 @@
   "utc_start": "2027-01-02T00:05Z",
   "verdict": "NOT PAYABLE; S28 stands (out-of-scope PlasmaVault 0x43Ee..7cA2 + out-of-scope Morpho markets)"
  },
- "updated": "tick s125 2027-01-02T00:0xZ",
+ "tick_s126": {
+  "artifact": "findings/S153-FEE-HISTORY-CLOSED-NO-UNSCANNED-SUB-SPAN.md",
+  "deps": "pycryptodome AND requests both absent at container start (10th tick running); installed Crypto 4.8.1",
+  "fee_series": {
+   "events": 0,
+   "fee_now": "7596474129096220 = 0.759647 %",
+   "held_ge_blocks_since_26760429": 526,
+   "last_withdraw_move": 26760429,
+   "request_fee_moves": 0,
+   "window": [
+    26760905,
+    26760955
+   ],
+   "withdraw_fee_moves": 0
+  },
+  "head_end": 26760980,
+  "head_end_hex": "0x1985714",
+  "head_start": 26760954,
+  "head_start_hex": "0x19856fa",
+  "ledger_withdraw_fee_events_23617599_26755320": {
+   "note": "terms 2 and 4 inherited from S149/M-537, not re-scanned this tick",
+   "terms": {
+    "23617599_26400000": 458,
+    "26400000_26600000": 256,
+    "26600000_26700000": 61,
+    "26700000_26754323": 32,
+    "26754323_26755320": 0
+   },
+   "total": 807
+  },
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "per-lane bound row",
+   "stETH drift (not re-bisected: no fee move, rule 90)",
+   "second clock",
+   "preregs",
+   "authority probe (due s127)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7596474129096220",
+   "keys": 75,
+   "new": 0,
+   "note": "the drift is the ALREADY-RECORDED s125 move (un-sealed baseline, rule 180) - not a new move",
+   "pin": "0x19856fa"
+  },
+  "result": "both remaining fee sub-spans MEASURED (61 pairs / 0 moves), seams closed, ledger 807 with no unscanned segment",
+  "span_26600000_26700000": {
+   "agreement": "61/61 exact blocks, 0 off-by-one",
+   "bisect_lens": {
+    "calls": 670,
+    "pin_size": 25000,
+    "pins": 5,
+    "transitions": 61
+   },
+   "log_lens": {
+    "blocks_answered": 100000,
+    "blocks_requested": 100000,
+    "coverage_pct": 100.0,
+    "events": 122,
+    "failed_chunks": 0,
+    "request": 61,
+    "withdraw": 61
+   },
+   "range": {
+    "down": 19,
+    "first_pct": 0.5607,
+    "last_pct": 1.01413,
+    "max_block": 26639938,
+    "max_pct": 2.178418,
+    "median_pct": 1.019992,
+    "min_pct": 0.5607,
+    "up": 42
+   },
+   "seam": "eth_call 26,700,000 = 10,141,296,308,158,030 == bisect ENDPOINT 26,699,999"
+  },
+  "span_26754323_26755320": {
+   "bisect_lens": {
+    "calls": 2,
+    "endpoint": "9271774321361920 = 0.927177 %",
+    "pins": 2,
+    "transitions": 0
+   },
+   "log_lens": {
+    "blocks_answered": 997,
+    "coverage_pct": 100.0,
+    "events": 0,
+    "failed_chunks": 0
+   },
+   "seam": "eth_call 26,754,323 == 26,755,319 == 0.927177 %"
+  },
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "unit": "close the two remaining unscanned fee sub-spans (26,600,000-26,700,000) and (26,754,323-26,755,320) with three lenses",
+  "utc_start": "2027-01-02T00:21Z",
+  "verdict": "NOT PAYABLE; S28 stands",
+  "watch": {
+   "block": 26760954,
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "note": "stETH float is NOT the s65..s124 value 0.025633425915716737 => a stETH rebase occurred between the s124 pin (26,755,501) and this pin; all alarm terms 0",
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x19856fa",
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "stETH_rate": "1.164445109090049659",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "updated": "tick s126 2027-01-02T00:3xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
