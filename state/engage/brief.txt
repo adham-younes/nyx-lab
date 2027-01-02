@@ -2,85 +2,83 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s132 - s131 ADJUDICATED THE ONE FALSIFIABLE ITEM STILL OPEN: THE S118 PREREG IS CONFIRMED
-            AT ITS OWN EVENT, TO THE WEI (S158/M-576..M-578, rules 191-192).
-            * M-576: the frozen prereg (written 2026-12-31T00:43:33Z, pre_pin 26,746,657,
-              hash 0x509921cb.., shares 1,775,983,051,750,197,739) is CONFIRMED. TokenRebased at
-              26,750,230 (tx 0xf449026f8e725237.., timeElapsed 86,400), rate 1.253373985312944416 ->
-              1.253460973919121368 (+0.006940355 %, 2.5332 %/yr INSIDE the frozen band [2.0,3.5]);
-              idle 2,225,970,955,420,390,693 -> 2,226,125,445,710,656,194 = +154,490,290,265,501 ==
-              the model step on the FROZEN share count, RESIDUAL 0, identity residual 0. Due mode
-              26,750,233 vs actual 26,750,230 => inside the M-430 window [26,750,228, 26,750,277].
-            * M-577: WHY it sat unadjudicated for 13 ticks - a single-block deposit at 26,750,248
-              (the already-recorded S138 flow) added +22,128,775,999,816,254 vault shares (+1.246 %)
-              18 blocks after the rebase; the valid check window is only [26,750,231, 26,750,247]
-              (17 blocks). Any pin >= 26,750,248 returns FLOW_OR_BROKEN. A FLOW_OR_BROKEN on a prereg
-              whose due event is past is a DATE-THE-FLOW instruction, never a "not yet".
-            * M-578: same law at 26,757,377 (shares SAME across it, step +166,619,865,681,954,
-              residual 0, 2.6984 %/yr) and at head-1 26,761,453 identity residual 0. The vault's
-              shares FELL by 385,362,313,186,351 before 26,759,000 => that is why `idle` is
-              bit-identical at pins A/B/C/D: the numerator is frozen because the denominator is.
+next      : s133 - s132 MEASURED WHAT THE "DRIFT" ACTUALLY IS: THE AM MARK ACCRUES IN TIME, EVERY BLOCK,
+            AT 0.3000021 %/yr vs net, AND THE S131 UNFITTED RESIDUAL IS CLOSED TO 43 WEI (S159/M-579..M-582,
+            rules 193-194).
+            * M-579: census over (26,761,454, 26,761,543] = 89 steps in 89 blocks, 89/89 ASSET_STEP
+              (d_shares=0 d_supply=0 d_ta!=0), ZERO FEE_MINT/BURN, per-step d_mw sums to the pin delta
+              EXACTLY (-3,229,950,744,037), identity residual 0 at all 91 touched pins => the decline carries
+              NO flow, so S146's fee-dilution law is not its mechanism.
+            * M-580: d_ta in {-2,293,718,184,991 x58, -2,293,718,184,992 x30, -4,587,436,369,982 x1} where
+              the singleton is block 26,761,511 with dt=24 s and equals EXACTLY 2x the 12 s step;
+              d_ta/dt = 191,143,182,082.6 wei/s IDENTICAL in the adjacent span (105 block-times) => the base
+              is constant over >=194 blocks => accrual is denominated in GROSS while net ta falls (S147/S148).
+              annual-vs-net spread 101.599 ppb == 89*slope/ta (an identity, rule 194).
+            * M-581: s131's "+1.0 % larger" = 105 block-times x 35,888,341,600 = 3,768,275,868,000 vs the
+              recorded 3,768,275,868,043 => 43 wei; ratio 1.010106 reconstructed both ways: 105/104 (+0.96 %,
+              the dt=24 block) x 1.000486 (secant base). RULE 151 DISCHARGED.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s132`,
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s133`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
             `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor).
-            Quote the COUNT of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is
-            never flat (rule 102). CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH
-            absent at container start s117..s131 (15 consecutive ticks); install before the set.
-            (b) PER-LANE BOUND IS CLOSED AT THREE PINS (S157/M-574). Do NOT re-run
-            fee-edge-four-pool.py until EITHER the fee moves again OR stETH `idle` moves; when it
-            does, re-pin at blockNumber-1, expect residual 0, and ALSO print the secant vs the
-            analytic derivative (rule 190). At s131 neither trigger fired: fee 0.736866 % with
-            0 moves over 103 blocks (held >=130 blocks since 26,761,323) and idle delta 0
-            (4th pin). Expect fee moves: it is a continuously driven parameter (~1.5 moves/day).
-            (c) FEE = 0.736866 % (7,368,655,560,654,280), set at 26,761,323, 130 blocks old at the
-            s131 pin. Quote value + block + move count.
-            (d) AUTHORITY PROBE next due s133 (3-tick cadence from s130); crawler only on a
-            membership change (rule 84).
-            (e) SECOND CLOCK: not re-run s115..s131 - recorded as not re-measured, never as flat.
-            (f) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599,
-            26,755,320] and do NOT re-run the two sub-span censuses unless the manager address or
-            log RPC changes.
-            (g) PREREGS: `steth-rebase-prereg.json` is now ADJUDICATED (CONFIRMED) - do NOT
-            re-record it (rule 98) and do NOT re-check it at head (it will return FLOW_OR_BROKEN
-            forever, rule 191). `freeze-margin-rebase-prereg.json` (M-438) was checked at S155 and
-            stands. The next stETH rebase is ~10 h away (time-driven, ~12:21Z daily, M-424); the
-            window law is M-430.
-            (h) NO OPEN HYPOTHESIS; open UNKNOWNs are only: (i) WHICH of the 11 inner
-            MorphoFlashLoanFuse actions produced the +1.00068 stETH mark at 26,757,397
-            (vault-internal, out of scope); (ii) the venue SELECTOR (declared out of scope, do not
-            narrate); (iii) B-reachability at historical blocks (two pins, both no).
-            (i) A NEW CLASS MUST BE NAMED BEFORE IT IS MEASURED, must SPAN functions, and must
-            enumerate every route out of the property (rule 126).
-            (j) CLOSED - do NOT re-open: S158/M-576..M-578, S157/M-573..M-575, S156/M-571..M-572,
-            S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562, S152/M-555..M-558,
-            S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536,
-            S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519,
-            S143/M-511..M-515, S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502,
-            S139/M-497, S138/M-491, S137/M-484, S136/M-480, S132..S135, S131/M-464..M-466,
-            S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457, S127/M-450..M-452,
-            S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
+            Quote the COUNT of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat
+            (rule 102). CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at container start
+            s117..s132 (16 consecutive ticks); install before the set.
+            (b) M-582 IS THE ONLY ARMED FALSIFIER AND IT IS CHEAP: the accrual coefficient hypothesis is
+            exactly 0.3 %/yr on gross; at the NEXT gross step of the AM (deposit / withdrawal / market mark)
+            `d_ta/dt` must step by exactly dgross * 0.003 / 31,536,000 = 95.13 wei/s per stETH and
+            (implied_gross - net ta) must jump by the same dgross. One deposit, one measurement. That is
+            CALIBRATION of an out-of-scope vault, never a candidate. Instrument:
+            `findings/harness/am-mark-step-census.py --accrual <lo> <hi>`.
+            (c) RULE 193 APPLIES TO EVERY RATE STILL QUOTED IN THE RECORD: a per-block slope is a secant and
+            is only valid with its dt histogram printed. Do NOT compare `-35,870,919,553` with
+            `-35,888,341,600` without normalizing to block-time.
+            (d) PER-LANE BOUND IS CLOSED AT THREE PINS (S157/M-574). Do NOT re-run fee-edge-four-pool.py until
+            EITHER the fee moves again OR stETH `idle` moves OR the AM `totalSupply` moves; when it does,
+            re-pin at blockNumber-1, expect residual 0, and print the secant vs the analytic derivative
+            (rule 190). At s132: totalSupply constant (M-579), fee quiet, idle unmoved -> no trigger.
+            (e) FEE = 0.736866 % (7,368,655,560,654,280), set at 26,761,323, held 248 blocks at s132
+            (0 moves over 90 blocks + 0 over the 27-block cursor extension; cursor now 26,761,571). Quote value + block + move count.
+            (f) AUTHORITY PROBE **DUE s133** (3-tick cadence from s130); crawler only on a membership change
+            (rule 84).
+            (g) SECOND CLOCK: not re-run s115..s132 - recorded as not re-measured, never as flat.
+            (h) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320].
+            (i) PREREGS: `steth-rebase-prereg.json` is ADJUDICATED (CONFIRMED, M-576) - do NOT re-record it
+            (rule 98) and do NOT re-check it at head (it returns FLOW_OR_BROKEN forever, rule 191).
+            `freeze-margin-rebase-prereg.json` (M-438) stands (checked S155). Next stETH rebase ~10 h away
+            (time-driven, ~12:21Z daily, M-424); the window law is M-430.
+            (j) NO OPEN HYPOTHESIS except M-582 (calibration). Open UNKNOWNs are only: (i) WHICH of the 11
+            inner MorphoFlashLoanFuse actions produced the +1.00068 stETH mark at 26,757,397 (vault-internal,
+            out of scope); (ii) the venue SELECTOR (declared out of scope, do not narrate); (iii)
+            B-reachability at historical blocks (two pins, both no).
+            (k) A NEW CLASS MUST BE NAMED BEFORE IT IS MEASURED, must SPAN functions, and must enumerate
+            every route out of the property (rule 126).
+            (l) CLOSED - do NOT re-open: S159/M-579..M-582, S158/M-576..M-578, S157/M-573..M-575,
+            S156/M-571..M-572, S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562, S152/M-555..M-558,
+            S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532,
+            S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b,
+            S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480,
+            S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
+            S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
             S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422,
             S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404,
-            S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395,
-            S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381,
-            S104..S94, S87, S85, S83, S82, S32/M-103..M-107, M-303, S28.
-updated   : tick s131 2027-01-02T02:0xZ (sandbox clock; order by file position). s131 = THE ARMED
-            FALSIFIER IS CONFIRMED AT ITS OWN EVENT + THE FLOW THAT HID IT (S158/M-576..M-578,
-            rules 191-192). Head at start 26,761,450 (0x19858ea); three RPCs agree
-            (drpc/publicnode/mevblocker); read-only, no tx.
-            (1) pycryptodome AND requests absent again (15th tick); installed before the set.
-            (2) WATCH 0x19858ec (=26,761,452, by expression) green: impl_drift=0 wiring_drift=0
-            soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, five sub-probes rc=0,
-            pause 24/52 of 76, WIRING GREEN, both surplus invariants byte-identical to s65..s130
-            (708.639481 / 898.585890); stETH float bit-identical to s129/s130 => no rebase since
-            26,757,377. PARAM drift=1 is the ALREADY-RECORDED s130 fee move (rule 180).
-            (3) FEE-SERIES 0 moves over [26,761,351, 26,761,453] = 103 blocks => 0.736866 % held
-            >=130 blocks; neither bound re-pin trigger fired (fee quiet, idle delta 0, 4th pin).
-            (4) M-576 CONFIRMED wei-exact; M-577 the 26,750,248 deposit (S138 flow) is why every
-            head-pinned check returned FLOW_OR_BROKEN; M-578 second event + identity 0.
-            (5) Drift, not an event: mw -3,768,275,868,043 over 104 blocks vs the recorded
-            -35,870,919,553/blk projection (1.0 % larger) - rate NOT re-measured, residual recorded
-            unfitted (rule 151).
-            NOT PAYABLE; S28 stands - every number is a read of in-scope lane state plus the
-            out-of-scope AM vaults' own idle/shares/pooled/mw.
+            S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
+            S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82,
+            S32/M-103..M-107, M-303, S28.
+updated   : tick s132 2027-01-02T02:3xZ (sandbox clock; order by file position). s132 = THE MARK IS AN
+            ACCRUAL, NOT A DRIFT; THE S131 RESIDUAL IS A UNIT ERROR AND IS CLOSED (S159/M-579..M-582,
+            rules 193-194). Head 26,761,543 (0x1985947) at the watch; 26,761,544 for the fee series;
+            read-only, no tx.
+            (1) pycryptodome AND requests absent again (16th tick); installed before the set.
+            (2) WATCH 0x1985947 green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0
+            pause_disagree=0 emerg_not_owner=0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN, surplus
+            708.639481 / 898.585890 byte-identical to s65..s131; stETH float bit-identical to
+            s129/s130/s131 => no rebase since 26,757,377. PARAM drift=1 is the ALREADY-RECORDED s130 fee move
+            (rule 180). FEE-SERIES 0 moves over 90 blocks; fee 0.736866 % held 221 blocks.
+            (3) M-579/580/581: 89 steps in 89 blocks, all ASSET_STEP, d_ta time-proportional (the single 24 s
+            block accrues exactly 2x), 191,143,182,082.6 wei/s constant across 194 blocks, and the s131
+            "+1.0 %" reconstructs as 105/104 x 1.000486 to 43 wei.
+            (4) NOT measured (recorded, never flat): second clock (s115..s132), authority probe (next due
+            s133, it is DUE), the 11 inner flash-loan actions (out of scope), B-reachability (S152).
+            NOT PAYABLE; S28 stands - every number read is in-scope lane state plus the out-of-scope AM
+            vault's own maxWithdraw/totalSupply/totalAssets/balanceOf.

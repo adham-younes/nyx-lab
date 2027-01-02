@@ -761,6 +761,34 @@
   "claim": "The 26,757,397 share mint is the operator's own execute() fee mint: single tx 0x6d1fdf83.. from ops EOA 0x6d3b..e6e6, sel 0xbaae8abf, 2 fuses (StEthWrapperFuse.wrap 483,072,331,104,732 then MorphoFlashLoanFuse 4,699.150221 WETH with 11 inner actions); the mint 2,579,553,360,075,153,199 is Transfer(0x0 -> 0x861c1cdc..25e8) and equals d_supply exactly while treasury shares are byte-identical. Rate ROSE +0.049828 % => not dilutive. The brief's '1.0007 stETH without shares' (1,000,682,677,363,434,299 wei) reproduces but is a NAV rise, not an anomaly.",
   "kind": "OBSERVED+INFERRED"
  },
+ "M-579_am_mark_steps_every_block": {
+  "artifact": "findings/S159-AM-MARK-ACCRUES-IN-TIME-NOT-DRIFT.md",
+  "at": "2027-01-02T02:3xZ",
+  "claim": "am-mark-step-census.py over [26,761,454, 26,761,543]: 89 steps in 89 blocks (no block without a step), 89/89 kind=ASSET_STEP (d_shares=0, d_supply=0, d_ta!=0), ZERO FEE_MINT/BURN/MIXED, per-step d_mw sums to the pin delta exactly (-3,229,950,744,037, reconciles=True), identity mw==floor(shares*ta/supply) residual 0 at all 91 touched pins. => the AM mark declines with no flow at all; the S146 fee-dilution law is NOT the mechanism of the decline.",
+  "kind": "OBSERVED",
+  "pin": 26761543
+ },
+ "M-580_am_accrual_is_time_denominated": {
+  "artifact": "findings/S159-AM-MARK-ACCRUES-IN-TIME-NOT-DRIFT.md",
+  "at": "2027-01-02T02:3xZ",
+  "claim": "d_ta takes exactly three values over 89 blocks: -2,293,718,184,991 (58x, dt=12), -2,293,718,184,992 (30x, dt=12), -4,587,436,369,982 (1x, block 26,761,511, dt=24) == exactly 2x the 12s step. d_ta/dt = 191,143,182,082.6 wei/s identical in the adjacent span [26,761,349, 26,761,454] (105 block-times, dt hist (12,104)/(24,1)) => time-denominated, base constant over >=194 blocks. annual-vs-net 0.300002062..0.300002093 % with spread 101.599 ppb == 89*slope/ta (the net denominator's own decline), 0 outliers >1ppm.",
+  "kind": "OBSERVED",
+  "pin": 26761543
+ },
+ "M-581_s131_drift_residual_closed_43wei": {
+  "artifact": "findings/S159-AM-MARK-ACCRUES-IN-TIME-NOT-DRIFT.md",
+  "at": "2027-01-02T02:3xZ",
+  "claim": "s131 unfitted residual CLOSED. Window [26,761,350, 26,761,453] contains one dt=24 block (26,761,404) => 105 block-times in 104 blocks. 105 * floor(0.015646360496784178 * 2,293,718,184,991) = 3,768,275,868,000 vs recorded 3,768,275,868,043 => residual 43 wei. Ratio to the old projection 1.010106 both measured and reconstructed; factors 105/104=+0.96 % (block-time) x 1.000486 (secant base) = 1.010106.",
+  "kind": "OBSERVED",
+  "pin": 26761543
+ },
+ "M-582_am_accrual_coefficient_hypothesis": {
+  "artifact": "findings/S159-AM-MARK-ACCRUES-IN-TIME-NOT-DRIFT.md",
+  "at": "2027-01-02T02:3xZ",
+  "claim": "HYPOTHESIS: accrual is exactly 0.3 %/yr on GROSS (implied gross 2.009297e21 vs net ta 2.009283e21, gap 0.013813 stETH = 6.9 ppm). FALSIFIER: at the next gross step (deposit/withdrawal/market mark) d_ta/dt must step by exactly dgross*0.003/31,536,000 = 95.13 wei/s per stETH and implied_gross-net must jump by dgross. Untested.",
+  "kind": "HYPOTHESIS",
+  "pin": 26761543
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
