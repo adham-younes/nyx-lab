@@ -1,0 +1,66 @@
+# authority delta @ block 26762543 (0x1985d2f) rpc=https://eth.drpc.org
+A manager code=8872 B keccak=0x5374c8ed2cb9a1c99765d249559616b1fbdbadef5b9d5890ff29c42441952816
+A manager.authority()=0xa3281cd6a4b7e4d324ba06be334861e867fa7238 expected=0xa3281cd6a4b7e4d324ba06be334861e867fa7238 agree=True
+A AccessManager code=18539 B
+B ABI functions=21
+B GATED canWithdrawFromRequest(address,uint256)              sel=0x5aa42e1c role=3
+B GATED canWithdrawFromUnallocated(uint256)                  sel=0xd8b3b0b4 role=3
+B GATED clearContext()                                       sel=0xdb99bddd role=5
+B GATED releaseFunds(uint256,uint256)                        sel=0xdf7843ae role=200
+B GATED setupContext(address)                                sel=0x87ef0b87 role=5
+B GATED updatePlasmaVaultAddress(address)                    sel=0x2eb6be66 role=100
+B GATED updateRequestFee(uint256)                            sel=0x103cd6c8 role=901
+B GATED updateWithdrawFee(uint256)                           sel=0xdaf635de role=902
+B GATED updateWithdrawWindow(uint256)                        sel=0x99fd908c role=100
+B mapping deltas=0 baseline_sigs_missing=[] gated_live=9 gated_base=9
+C role   1 stETH-AM-vault     isMember=0 delay=0
+C role   1 setter-EOA         isMember=0 delay=0
+C role   1 pools-EOA          isMember=0 delay=0
+C role   1 manager            isMember=0 delay=0
+C role   1 CONTROL-DeadBeef   isMember=0 delay=0
+C role   1 CONTROL-zero       isMember=0 delay=0
+C role   3 stETH-AM-vault     isMember=1 delay=0
+C role   3 setter-EOA         isMember=0 delay=0
+C role   3 pools-EOA          isMember=0 delay=0
+C role   3 manager            isMember=0 delay=0
+C role   3 CONTROL-DeadBeef   isMember=0 delay=0
+C role   3 CONTROL-zero       isMember=0 delay=0
+C role   5 stETH-AM-vault     isMember=0 delay=0
+C role   5 setter-EOA         isMember=0 delay=0
+C role   5 pools-EOA          isMember=0 delay=0
+C role   5 manager            isMember=0 delay=0
+C role   5 CONTROL-DeadBeef   isMember=0 delay=0
+C role   5 CONTROL-zero       isMember=0 delay=0
+C role 100 stETH-AM-vault     isMember=0 delay=0
+C role 100 setter-EOA         isMember=0 delay=0
+C role 100 pools-EOA          isMember=0 delay=0
+C role 100 manager            isMember=0 delay=0
+C role 100 CONTROL-DeadBeef   isMember=0 delay=0
+C role 100 CONTROL-zero       isMember=0 delay=0
+C role 200 stETH-AM-vault     isMember=0 delay=0
+C role 200 setter-EOA         isMember=1 delay=0
+C role 200 pools-EOA          isMember=0 delay=0
+C role 200 manager            isMember=0 delay=0
+C role 200 CONTROL-DeadBeef   isMember=0 delay=0
+C role 200 CONTROL-zero       isMember=0 delay=0
+C role 901 stETH-AM-vault     isMember=0 delay=0
+C role 901 setter-EOA         isMember=1 delay=0
+C role 901 pools-EOA          isMember=0 delay=0
+C role 901 manager            isMember=0 delay=0
+C role 901 CONTROL-DeadBeef   isMember=0 delay=0
+C role 901 CONTROL-zero       isMember=0 delay=0
+C role 902 stETH-AM-vault     isMember=0 delay=0
+C role 902 setter-EOA         isMember=1 delay=0
+C role 902 pools-EOA          isMember=0 delay=0
+C role 902 manager            isMember=0 delay=0
+C role 902 CONTROL-DeadBeef   isMember=0 delay=0
+C role 902 CONTROL-zero       isMember=0 delay=0
+D role   1 grantDelay=0
+D role   3 grantDelay=0
+D role   5 grantDelay=0
+D role 100 grantDelay=0
+D role 200 grantDelay=0
+D role 901 grantDelay=0
+D role 902 grantDelay=0
+MEMBERS 3:stETH-AM-vault(0xb8a451107a9f87fde481d4d686247d6e43ed715e); 200:setter-EOA(0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6); 901:setter-EOA(0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6); 902:setter-EOA(0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6)
+CONTROL leaks=0 (must be 0)
