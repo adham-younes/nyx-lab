@@ -1,0 +1,142 @@
+# service-slot-census head=26762249 rpc=https://eth.drpc.org router=0x16d104009964e694761C0bf09d7Be49B7E3C26fd
+RESOLVE ammPoolsService          0xfa8dea65 -> 0x912ae5d95bd86f4ae6e580a0fa14a124c998f337
+RESOLVE ammOpenSwapService       0x81e1176a -> 0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1
+RESOLVE ammCloseSwapServiceUsdc  0x7c6a87b8 -> 0x9a9f60349e2da59250433276b3ef474f1f69f8e8
+RESOLVE ammCloseSwapServiceUsdt  0x4ce5cc6b -> 0x11a02a63e9142ed929b9fd95357762fc7bab56f9
+RESOLVE ammCloseSwapServiceDai   0xd2fdb662 -> 0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9
+RESOLVE ammGovernanceService     0xfad18f1c -> 0xb64f71300626499d3d9f8e87bfa34f50c75f0470
+RESOLVE stakeService             0x542d2bf1 -> 0x3790383f8685b439391dc1bc56f7b3f82236f6c7
+RESOLVE flowService              0xe20953f6 -> 0xd3486d81d52b52125b9fb1ae9d674645ece665ac
+RESOLVE ammPoolsLens             0x73a129cc -> 0x1f44c5ada019cbb0729e277775877ccdb940e04a
+RESOLVE ammPoolsLensBaseV1       0x91d88cf8 -> 0xce96800a16791d68ee96706915ead714d67db70d
+RESOLVE ammSwapsLens             0xdcfee2ab -> 0x476c44e60a377c1d23877e9dd2955c384b2dcd8c
+RESOLVE ammCloseSwapLens         0x59f41cc9 -> 0x066cbd24d8285e25cb38222ea669735bdebbaac2
+RESOLVE assetManagementLens      0xb9344efe -> 0x1d4c4c07e34a6b43f104204d243aae084d5f6e09
+RESOLVE liquidityMiningLens      0xa93b3dcd -> 0x769d54d25dd9da2159fa690e67b27484eeb39e98
+RESOLVE powerTokenLens           0xbfaabe0d -> 0x5a4fc8f98ca356b7e957d18c155bc62e32d21ec3
+
+# L1 disassembly (literal slot lens, same instrument as S165/C-138)
+
+== ammPoolsService 0x912ae5d95bd86f4ae6e580a0fa14a124c998f337  runtime=21056B  literal=0 dynamic=2  DELEGATECALL=0 CALL=9 STATICCALL=10
+   flat_base_pushes=1 pc=9741 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammOpenSwapService 0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1  runtime=12655B  literal=0 dynamic=0  DELEGATECALL=0 CALL=3 STATICCALL=5
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammCloseSwapServiceUsdc 0x9a9f60349e2da59250433276b3ef474f1f69f8e8  runtime=24525B  literal=0 dynamic=3  DELEGATECALL=0 CALL=4 STATICCALL=9
+   flat_base_pushes=1 pc=12408 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammCloseSwapServiceUsdt 0x11a02a63e9142ed929b9fd95357762fc7bab56f9  runtime=24525B  literal=0 dynamic=3  DELEGATECALL=0 CALL=4 STATICCALL=9
+   flat_base_pushes=1 pc=12408 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammCloseSwapServiceDai 0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9  runtime=24525B  literal=0 dynamic=3  DELEGATECALL=0 CALL=4 STATICCALL=9
+   flat_base_pushes=1 pc=12408 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammGovernanceService 0xb64f71300626499d3d9f8e87bfa34f50c75f0470  runtime=12531B  literal=0 dynamic=86  DELEGATECALL=0 CALL=5 STATICCALL=0
+   flat_base_pushes=1 pc=8771 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== stakeService 0x3790383f8685b439391dc1bc56f7b3f82236f6c7  runtime=6471B  literal=0 dynamic=0  DELEGATECALL=0 CALL=10 STATICCALL=1
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== flowService 0xd3486d81d52b52125b9fb1ae9d674645ece665ac  runtime=4252B  literal=0 dynamic=0  DELEGATECALL=0 CALL=7 STATICCALL=0
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammPoolsLens 0x1f44c5ada019cbb0729e277775877ccdb940e04a  runtime=14283B  literal=0 dynamic=0  DELEGATECALL=0 CALL=0 STATICCALL=5
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammPoolsLensBaseV1 0xce96800a16791d68ee96706915ead714d67db70d  runtime=11780B  literal=0 dynamic=7  DELEGATECALL=0 CALL=0 STATICCALL=4
+   flat_base_pushes=1 pc=1450 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammSwapsLens 0x476c44e60a377c1d23877e9dd2955c384b2dcd8c  runtime=21293B  literal=0 dynamic=0  DELEGATECALL=1 CALL=0 STATICCALL=25
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== ammCloseSwapLens 0x066cbd24d8285e25cb38222ea669735bdebbaac2  runtime=23144B  literal=0 dynamic=13  DELEGATECALL=0 CALL=0 STATICCALL=13
+   flat_base_pushes=1 pc=4081 val=1000000 next=0x82
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== assetManagementLens 0x1d4c4c07e34a6b43f104204d243aae084d5f6e09  runtime=2381B  literal=0 dynamic=0  DELEGATECALL=0 CALL=0 STATICCALL=1
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== liquidityMiningLens 0x769d54d25dd9da2159fa690e67b27484eeb39e98  runtime=4025B  literal=0 dynamic=0  DELEGATECALL=0 CALL=0 STATICCALL=5
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+== powerTokenLens 0x5a4fc8f98ca356b7e957d18c155bc62e32d21ec3  runtime=1485B  literal=0 dynamic=0  DELEGATECALL=0 CALL=0 STATICCALL=7
+   flat_base_pushes=0 
+   SSTORE literal slots=[]
+   SSTORE flat ordinals=[]
+   R1_GOVERNANCE_WRITE=[]
+   R4_UNCLASSIFIED=0
+
+# SUMMARY
+services_resolved=15 services_with_code=15 literal_sites=0 dynamic_sites=117
+R1_GOVERNANCE_WRITES_TOTAL=0  R3_UNCLASSIFIED_TOTAL=0
+   ammPoolsService            0x912ae5d95bd86f4ae6e580a0fa14a124c998f337 code= 21056B literal=  0 dynamic=  2 ordinals_written=[] gov_writes=0 unclassified=0
+   ammOpenSwapService         0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1 code= 12655B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   ammCloseSwapServiceUsdc    0x9a9f60349e2da59250433276b3ef474f1f69f8e8 code= 24525B literal=  0 dynamic=  3 ordinals_written=[] gov_writes=0 unclassified=0
+   ammCloseSwapServiceUsdt    0x11a02a63e9142ed929b9fd95357762fc7bab56f9 code= 24525B literal=  0 dynamic=  3 ordinals_written=[] gov_writes=0 unclassified=0
+   ammCloseSwapServiceDai     0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9 code= 24525B literal=  0 dynamic=  3 ordinals_written=[] gov_writes=0 unclassified=0
+   ammGovernanceService       0xb64f71300626499d3d9f8e87bfa34f50c75f0470 code= 12531B literal=  0 dynamic= 86 ordinals_written=[] gov_writes=0 unclassified=0
+   stakeService               0x3790383f8685b439391dc1bc56f7b3f82236f6c7 code=  6471B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   flowService                0xd3486d81d52b52125b9fb1ae9d674645ece665ac code=  4252B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   ammPoolsLens               0x1f44c5ada019cbb0729e277775877ccdb940e04a code= 14283B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   ammPoolsLensBaseV1         0xce96800a16791d68ee96706915ead714d67db70d code= 11780B literal=  0 dynamic=  7 ordinals_written=[] gov_writes=0 unclassified=0
+   ammSwapsLens               0x476c44e60a377c1d23877e9dd2955c384b2dcd8c code= 21293B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   ammCloseSwapLens           0x066cbd24d8285e25cb38222ea669735bdebbaac2 code= 23144B literal=  0 dynamic= 13 ordinals_written=[] gov_writes=0 unclassified=0
+   assetManagementLens        0x1d4c4c07e34a6b43f104204d243aae084d5f6e09 code=  2381B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   liquidityMiningLens        0x769d54d25dd9da2159fa690e67b27484eeb39e98 code=  4025B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0
+   powerTokenLens             0x5a4fc8f98ca356b7e957d18c155bc62e32d21ec3 code=  1485B literal=  0 dynamic=  0 ordinals_written=[] gov_writes=0 unclassified=0

@@ -7130,5 +7130,115 @@
   ],
   "payable": false,
   "finding": "findings/S165-RUNTIME-LITERAL-SLOT-SURFACE-CLOSED.md"
+ },
+ "tick_s139": {
+  "utc_start": "2027-01-02T04:41Z",
+  "mode": "post_window_readonly",
+  "tx_sent": false,
+  "head_alarm": 26762241,
+  "head_param": 26762242,
+  "head_census": 26762247,
+  "unit": "class C-139 (router-delegatecalled services, seam k-ii) named and measured: address set resolved on-chain, literal flat-ordinal operands 0/21 runtimes, delegatecall target proven code-constant (R5 closed), R1/R2 declared not decidable by disassembly",
+  "unit_why": "brief item (k)(ii): the only named seam S165 could not close; no open hypothesis; rebase 2273 blocks short",
+  "alarm_set": {
+   "watch": "WATCH 0x1985c01 impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "sub_probes": "five rc=0",
+   "pause": "24/52 of 76",
+   "wiring": "GREEN",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "stETH": {
+    "supply": "26.099860015917816652",
+    "float": "0.025635320984763933",
+    "note": "float bit-identical to s129..s139 -> no rebase since 26,757,377"
+   },
+   "param": {
+    "line": "PARAM 0x1985c01 | keys=75 drift=1 new=0",
+    "drift": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move, rule 180)"
+   },
+   "fee_series": "FEE-SERIES 26762242 | withdraw_fee_moves=0 | request_fee_moves=0 | last_withdraw_move=26761323 | window=[26762144, 26762242]",
+   "dep_install": "pycryptodome + requests absent at container start, 23rd consecutive tick (s117..s139)"
+  },
+  "fee": {
+   "value_pct": "0.736866",
+   "raw": 7368655560654280,
+   "set_block": 26761323,
+   "held_blocks": 919
+  },
+  "rebase": {
+   "due_frame": "2027-01-02T12:00:11Z",
+   "low_edge_block": 26764522,
+   "blocks_short_at_head": 2273,
+   "occurred": false
+  },
+  "authority_probe": {
+   "due": "s139",
+   "shape": "not a proxy, 8872 B, EIP-1967 slots empty",
+   "fee_gate": "updateWithdrawFee accepted only from setter EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6; 7 other candidates revert 0x068ca9d8 (IPOR_014)",
+   "access_manager": "0xa3281cd6a4b7e4d324ba06be334861e867fa7238",
+   "role": {
+    "target_role": 902,
+    "admin": 100,
+    "guardian": 2,
+    "grant_delay": 0,
+    "hasRole100": "false for all 8 candidates",
+    "membership_change": false
+   },
+   "push4_role_census": "28 PUSH4 constants, 9 role-gated, roles {3,3,5,5,100,100,200,901,902}; selector->signature unresolved for the 9"
+  },
+  "services_addr_book": {
+   "ammPoolsService": "0x912ae5d95bd86f4ae6e580a0fa14a124c998f337",
+   "ammOpenSwapService": "0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1",
+   "ammCloseSwapServiceUsdc": "0x9a9f60349e2da59250433276b3ef474f1f69f8e8",
+   "ammCloseSwapServiceUsdt": "0x11a02a63e9142ed929b9fd95357762fc7bab56f9",
+   "ammCloseSwapServiceDai": "0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9",
+   "ammGovernanceService": "0xb64f71300626499d3d9f8e87bfa34f50c75f0470",
+   "stakeService": "0x3790383f8685b439391dc1bc56f7b3f82236f6c7",
+   "flowService": "0xd3486d81d52b52125b9fb1ae9d674645ece665ac",
+   "resolution": "router getters ammPoolsService()/ammOpenSwapService()/ammCloseSwapServiceUsdc()/Usdt()/Dai()/ammGovernanceService()/stakeService()/flowService()"
+  },
+  "census": {
+   "runtimes_measured_total": 21,
+   "literal_sites_total": 266,
+   "computed_sites_total": 1295,
+   "service_literal_sites": 0,
+   "service_dynamic_sites": 137,
+   "R4_unclassified": 0,
+   "R1_governance_writes_observed": [],
+   "R1_R2_verdict": "UNMEASURABLE by disassembly (ordinal is an inlined-lib argument, non-folded sum)"
+  },
+  "dispatch": {
+   "router_delegatecall_sites": 1,
+   "delegatecall_pc": 17234,
+   "PUSH20_of_service_addresses": 0,
+   "zero_padded_PUSH32_sites": {
+    "ammPoolsService": 4,
+    "ammOpenSwapService": 4,
+    "closeUsdc": 3,
+    "closeUsdt": 3,
+    "closeDai": 3,
+    "ammGovernanceService": 4,
+    "stakeService": 3,
+    "flowService": 3,
+    "stETH": 6,
+    "weETH": 4,
+    "USDM": 4
+   },
+   "R5_verdict": "CLOSED NEGATIVE while impl_drift=0: target is a code constant, no storage word can redirect it",
+   "gap": "per-selector reachability needs stack dataflow"
+  },
+  "not_measured": [
+   "stETH rebase (2273 blocks short)",
+   "fee-edge-four-pool (trigger did not fire)",
+   "per-selector delegatecall reachability",
+   "C-139 R1/R2 ordinal ownership (needs source call-site analysis)",
+   "9 unresolved role-gated manager selectors",
+   "1,295 computed-slot sites",
+   "third-party inlined code"
+  ],
+  "payable": false,
+  "finding": "findings/S166-DELEGATECALLED-SERVICES-AND-CODE-CONSTANT-DISPATCH.md"
  }
 }
