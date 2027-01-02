@@ -720,6 +720,41 @@
   "claim": "Overdue authority probe (due s123) run at head: withdraw manager role 902 / adminRole 100 / grantDelay 0; 9 of 28 PUSH4 selectors role-gated (0xdaf635de->902, 0x103cd6c8->901, 0xdf7843ae->200, 0x2eb6be66/0x99fd908c->100, 0x5aa42e1c/0xd8b3b0b4->3, 0x87ef0b87/0xdb99bddd->5); membership probes 0 for every sampled account => NO membership change vs s120/M-532 => no role crawler (rule 84).",
   "kind": "OBSERVED"
  },
+ "M-563_post_rebase_drift_law_survives": {
+  "artifact": "findings/S154-REBASE-REACHES-THE-AM-EXPOSURE-011PCT.md",
+  "at": "2027-01-02T00:41Z",
+  "claim": "Six-interval PINS profile of the stETH lane (findings/harness/steth-mw-drift-slots.py, PINS=26755000,26755600,26757000,26758500,26760000,26760954,26761048): five drift intervals at -2,986,753,275 / -2,989,205,434 / -2,990,695,133 / -2,990,695,133 / -2,990,695,133 wei/s, i.e. M-513's pre-rebase constant -2,989,243,297 wei/s explains every one to <=0.0833 %; shares(treasury)=2,844,611,436,591,447,877,984 byte-identical at all seven pins. The brief's '+11.2 wei/slot is UNKNOWN after the rebase' is answered for the per-second law; the +11.2 figure is a residual lens and is NOT d_mw/dt (rule 177).",
+  "kind": "OBSERVED",
+  "pin": 26761048
+ },
+ "M-564_mint_step_is_a_flow": {
+  "artifact": "findings/S154-REBASE-REACHES-THE-AM-EXPOSURE-011PCT.md",
+  "at": "2027-01-02T00:41Z",
+  "claim": "The only positive interval (26,757,000, 26,758,500) is localized by findings/harness/lane-step-locate.py to block 26,757,397: AM.totalSupply mints +2,579,553,360,075,153,199 at constant treasury shares, d_ta +1,029,177,224,475,519,312 => kind=FLOW. Identity mw == floor(shares*ta/supply) with residual 0 at 26,757,396 AND 26,757,397, so the +15,657,041,912,915,465 mw step is fully explained by d_ta x treasury share (mw_excess/ta_excess = 0.015646582 == shares/supply).",
+  "kind": "OBSERVED",
+  "pin": 26757397
+ },
+ "M-565_rebase_located": {
+  "artifact": "findings/S154-REBASE-REACHES-THE-AM-EXPOSURE-011PCT.md",
+  "at": "2027-01-02T00:41Z",
+  "claim": "eth_getLogs (LOG_RPC=mevblocker, drpc answers HTTP 400 on the range) over [26,755,501, 26,760,954] returns exactly 1 TokenRebased at block 26,757,377, report_ts 1798804811, timeElapsed 86400, preTotalShares 7689038746874713454520500 / preTotalEther 9637909996159438897357815 -> postTotalShares 7623562640305788880155849 / postTotalEther 9556544711196456546588894, sharesMintedAsFees 50599902799879344773, Lido rate 1.253460973919121368 -> 1.253553641793534679 = +0.007392960 %. The s126 statement 'a rebase occurred between 26,755,501 and 26,760,954' is CONFIRMED and now located to a block with the protocol's own event.",
+  "kind": "OBSERVED",
+  "pin": 26757377
+ },
+ "M-566_rebase_reaches_the_AM_0112pct": {
+  "artifact": "findings/S154-REBASE-REACHES-THE-AM-EXPOSURE-011PCT.md",
+  "at": "2027-01-02T00:41Z",
+  "claim": "M-437b PREMISE FALSIFIED. At the rebase block 26,757,377 the AM totalAssets steps +164,326,959,069,842 wei against the following-block drift -2,292,543,319,939 => excess +166,619,502,389,781 wei; dividing by the rebase step +0.007392960 % gives an implied stETH exposure of 2.253758868 stETH = 0.112224 % of ta (2,008.2636 stETH). The same quotient re-derived from M-437b's own numbers (relative ta step 6.98e-8 / rebase 6.3231e-5) is 0.1104 % => stable structural parameter at TWO rebases. mw_excess/ta_excess = 0.015646582 == treasury share (9 dp exact). M-437b's CONCLUSION (the freeze margin improves by diluting fixed buckets, not via the AM leg) stands: 0.11 % cannot move a 96.6 % margin.",
+  "kind": "OBSERVED+INFERRED",
+  "pin": 26757377
+ },
+ "M-567_mint_origin_unknown": {
+  "artifact": "findings/S154-REBASE-REACHES-THE-AM-EXPOSURE-011PCT.md",
+  "at": "2027-01-02T00:41Z",
+  "claim": "UNKNOWN (bounded): at block 26,757,397 2,579,553,360,075,153,199 shares were minted while ta rose 1,029,177,224,475,519,312 wei; at the post-block rate 0.011051815 those shares cost only 2.85e16 wei, so ~1.0007 stETH of value arrived WITHOUT shares. The block carries NO TokenRebased (0 logs on mevblocker and drpc) and the 26,757,377 rebase is fully accounted for by M-566, so the mint is a separate event. Not a rebase (rule 182); not called a donation until the tx is read.",
+  "kind": "UNKNOWN",
+  "pin": 26757397
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",

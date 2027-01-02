@@ -2,80 +2,82 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s127 - THE FEE HISTORY IS CLOSED: BOTH REMAINING SUB-SPANS MEASURED, SEAMS CHECKED, NO
-            UNSCANNED SEGMENT LEFT (S153/M-559..M-562, rules 178-180).
-            (26,600,000, 26,700,000) = 122 events (61 WithdrawFeeUpdated + 61 RequestFeeUpdated) over
-            100.0000 % of 100,000 blocks, failed_chunks=0; the value-bisect lens gives 61 transitions on
-            the SAME 61 blocks (61/61 exact, 0 off-by-one); in-span range 0.560700 % -> max 2.178418 %
-            (block 26,639,938, held 2 blocks) -> last 1.014130 %, median 1.019992 %, 42 up / 19 down.
-            (26,754,323, 26,755,320) = 0 events, 0 transitions, 0.927177 % at BOTH ends (three lenses).
-            SEAMS: 26,699,999 == 26,700,000 == 1.014130 % and 26,755,319 == 26,754,323 == 0.927177 % by an
-            independent eth_call lens. Ledger for [23,617,599, 26,755,320] = 807 = 458 + 256 + 61 + 32 + 0
-            (terms 2 and 4 inherited from S149/M-537, NOT re-scanned). Quote the total WITH its five terms.
-            THE LIVE FEE IS 0.759647 % (7,596,474,129,096,220), 0 moves since 26,760,429 (>=526 blocks).
-            NEW STATE, not an alarm: the stETH float is 0.025635320984763933 - NOT the s65..s124 value
-            0.025633425915716737 - so a stETH rebase occurred between the s124 pin (26,755,501) and the
-            s126 pin (26,760,954); rate 1.164445109090049659. Every stETH-lane mw/X_obs quoted from
-            s109..s125 is SUPERSEDED for forward comparison.
+next      : s128 - M-437b IS FALSIFIED: THE REBASE DOES REACH THE AM, THROUGH 0.1122 % OF totalAssets,
+            REPRODUCED AT TWO REBASES (S154/M-563..M-566, rules 181-183).
+            * M-566 (the tick's result): at block 26,757,377 `TokenRebased` (report_ts 1798804811, Lido
+              rate 1.253460973919121368 -> 1.253553641793534679 = +0.007392960 %) and the AM's
+              `totalAssets` steps +164,326,959,069,842 wei against a following-block drift of
+              -2,292,543,319,939 => excess +166,619,502,389,781 => implied stETH exposure
+              2.253758868 stETH = 0.112224 % of ta (2,008.2636). Same quotient re-derived from
+              S123/M-437b's OWN numbers (6.98e-8 / 6.3231e-5) = 0.1104 % => stable parameter, two rebases.
+              `mw_excess/ta_excess = 0.015646582` == treasury share (9 dp exact).
+            * M-437b's PREMISE ("a rebase does not reprice the AM's totalAssets") is dead and must not be
+              quoted; its CONCLUSION (the freeze margin improves by diluting the fixed buckets, not via
+              the AM leg) stands - 0.11 % cannot move a 96.6 % margin. Quote the correction, once.
+            * M-563: the post-rebase drift law SURVIVES. Six-interval PINS profile: five drift intervals at
+              -2.98675e9 .. -2.99070e9 wei/s, i.e. M-513's -2,989,243,297 wei/s explains all of them to
+              <=0.0833 %; shares(treasury) byte-identical at all seven pins. The `+11.2 wei/slot` figure is
+              a RESIDUAL lens, NOT d_mw/dt - do not transplant it onto this table (rule 177).
+            * M-564: the only positive interval (26,757,000 -> 26,758,500) is a FLOW located to block
+              26,757,397 (supply +2,579,553,360,075,153,199 at constant treasury shares); `mw ==
+              floor(shares*ta/supply)` with residual 0 at 26,757,396 AND 26,757,397.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s127`,
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s128`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
             `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor). Quote the COUNT
             of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat (rule 102).
-            CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH were ABSENT at container start at
-            s117..s126 (10 consecutive ticks) and had to be installed. s126 ran ALL THREE (standing-watch
-            was the one skipped at s125); all green.
-            (b) stETH LANE IS STALE BY ONE REBASE (see above). The bound is re-bisected only on a fee move
-            (rule 90); the float change is recorded, not investigated. Do NOT re-open the stETH numbers as
-            a finding - the lane's identity work is CLOSED (S110/M-396, S113, S123..S126).
-            (c) THE FEE HISTORY IS CLOSED - do NOT re-scan [23,617,599, 26,755,320] and do NOT re-run the
-            two sub-span censuses unless the manager address or the log RPC changes. A forward total is
-            only legal as the 5-term sum in S153 §3.
-            (d) PER-LANE BOUND ROW at `blockNumber-1`:
-            `RPC=https://eth.drpc.org python3 findings/harness/fee-edge-four-pool.py [blockNumber-1]`
-            (quote per-lane lines, never the `# TABLE` row - it MIS-RENDERS). NOT re-measured at s124/s125/
-            s126 - not flat. It MUST be re-based after the rebase: the s122 baseline (26,755,196) is dead.
-            (e) stETH DRIFT INSTRUMENT IS `steth-mw-drift-slots.py` (rule 156), NOT a block-count
-            projection: `RPC=https://eth.drpc.org python3 findings/harness/steth-mw-drift-slots.py <pin>
-            <head-1>`; quote every GAPS line; +11.2 wei per elapsed slot was the pre-rebase calibration
-            and is now UNKNOWN after the rebase. Not measured at s124/s125/s126.
-            (f) SECOND CLOCK: not re-run at s115..s126 - recorded as not re-measured, never as flat.
-            (g) AUTHORITY PROBE: measured at s124 (role 902 / adminRole 100, grantDelay 0, 9 of 28 gated,
-            no membership change => no crawler, rule 84). DUE s127 (3-tick cadence).
-            (h) NO OPEN HYPOTHESIS, NO OPEN UNKNOWN EXCEPT the venue SELECTOR (declared out of scope,
-            vault-internal, do not narrate) and B-reachability at historical blocks (condition held at
-            exactly two pins, both said no).
+            CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at container start s117..s127
+            (11 consecutive ticks); s127 ran all three, all green.
+            (b) THE SHARE MINT AT 26,757,397 IS THE ONE OPEN UNKNOWN OF THIS LANE, and it is bounded:
+            2,579,553,360,075,153,199 shares minted while ta rose 1,029,177,224,475,519,312 wei; at the
+            post-block rate (0.011051815) those shares cost only 2.85e16 wei => ~1.0007 stETH of value
+            arrived WITHOUT shares, in a block with NO TokenRebased (0 logs on mevblocker and drpc). ONE
+            tx read closes it: `eth_getBlockByNumber(0x1984915, True)` + receipts, then name the caller.
+            Do not call it a rebase (rule 182) and do not call it a donation until the tx is read.
+            (c) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320]
+            and do NOT re-run the two sub-span censuses unless the manager address or the log RPC changes.
+            (d) FEE = 0.759647 % (7,596,474,129,096,220), 0 moves since 26,760,429 (>=619 blocks). Quote
+            the value WITH its block and the move count.
+            (e) PER-LANE BOUND ROW at `blockNumber-1`: `RPC=https://eth.drpc.org python3
+            findings/harness/fee-edge-four-pool.py [blockNumber-1]` (per-lane lines only - the `# TABLE`
+            row MIS-RENDERS). NOT re-measured s124..s127 - not flat; the s122 baseline (26,755,196) is dead.
+            (f) SECOND CLOCK: not re-run at s115..s127 - recorded as not re-measured, never as flat.
+            (g) AUTHORITY PROBE: measured at s127 (role 902 / adminRole 100, grantDelay 0, 9 of 28 gated,
+            no membership change => no crawler, rule 84). Next due s130 (3-tick cadence).
+            (h) NO OPEN HYPOTHESIS. Open UNKNOWNs: the 26,757,397 mint (item b, bounded), the venue
+            SELECTOR (declared out of scope, vault-internal, do not narrate), B-reachability at historical
+            blocks (condition held at exactly two pins, both said no).
             (i) A NEW CLASS MUST BE NAMED BEFORE IT IS MEASURED, must SPAN functions, and must enumerate
-            every route out of the property (rule 126). The withdraw fee reaching 2.178418 % inside the
-            closed span is an ADMIN-RISK observation about a role-gated parameter (writer = operator EOA
-            0x6d3b..e6e6, cap 50 %), written down once in S153 §3 - not a candidate, not payable.
-            (j) CLOSED - do NOT re-open: S153/M-559..M-562, S152/M-555..M-558, S151/M-548..M-554,
-            S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527,
-            S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b, S141/M-503..M-506,
-            S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480, S132..S135, S131/M-464..M-466,
-            S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457, S127/M-450..M-452,
-            S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
+            every route out of the property (rule 126).
+            (j) CLOSED - do NOT re-open: S154/M-563..M-566, S153/M-559..M-562, S152/M-555..M-558,
+            S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532,
+            S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b,
+            S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480,
+            S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
+            S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
             S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422,
             S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404,
             S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
             S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82,
             S32/M-103..M-107, M-303, S28.
-updated   : tick s126 2027-01-02T00:3xZ (sandbox clock; order by file position). s126 = THE FEE HISTORY
-            CLOSED WITH THREE LENSES AND A SEAM CHECK (S153/M-559..M-562, rules 178-180). Head at start
-            26,760,954 (0x19856fa), head at end 26,760,980 (0x1985714), read-only, no tx.
-            (1) pycryptodome AND requests absent again (10th tick); installed.
-            (2) WATCH 0x19856fa green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0
+updated   : tick s127 2027-01-02T00:41Z (sandbox clock; order by file position). s127 = THE REBASE REACHES
+            THE AM AT 0.1122 % EXPOSURE AND M-437b'S PREMISE DIES (S154/M-563..M-566, rules 181-183).
+            Head at start 26,761,048 (0x1985758), head at end 26,761,064 (0x1985768), read-only, no tx.
+            (1) pycryptodome AND requests absent again (11th tick); installed before the alarm set.
+            (2) WATCH 0x1985758 green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0
             pause_disagree=0 emerg_not_owner=0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN,
-            both surplus invariants byte-identical to s65..s124 (708.639481 / 898.585890).
-            (3) NEW STATE: stETH float 0.025635320984763933 != s65..s124 value 0.025633425915716737 =>
-            a rebase happened between 26,755,501 and 26,760,954; rate 1.164445109090049659.
-            (4) PARAM drift=1 new=0 - the drift is the ALREADY-RECORDED s125 fee move (un-sealed baseline,
-            rule 180), not a new move. FEE-SERIES 0+0 moves over [26,760,905, 26,760,955], fee 0.759647 %
-            held >=526 blocks since 26,760,429.
-            (5) M-561: (26,600,000, 26,700,000) = 122 events (61/61), 100.0000 % coverage, 0 failed chunks;
-            bisect 61 transitions on the same 61 blocks (61/61 exact); range 0.560700 % -> 2.178418 % ->
-            1.014130 %, median 1.019992 %, 42 up / 19 down.
-            (6) M-562: (26,754,323, 26,755,320) = 0 events, 0 transitions, 0.927177 % at both ends.
-            (7) Ledger [23,617,599, 26,755,320] = 807 withdraw-fee events, no unscanned segment.
-            NOT PAYABLE; S28 stands - every number is a read of the out-of-scope WithdrawManager and the
-            out-of-scope vault; the fee's only writer is the operator EOA.
+            both surplus invariants byte-identical to s65..s126 (708.639481 / 898.585890).
+            (3) PARAM drift=1 new=0 - the drift is the ALREADY-RECORDED s125 fee move (rule 180).
+            FEE-SERIES 0+0 moves over [26,760,956, 26,761,048], fee 0.759647 % held >=619 blocks.
+            (4) AUTHORITY PROBE (due s127): role 902 / adminRole 100, grantDelay 0, 9 of 28 gated, no
+            membership change => no crawler (rule 84). Identical to s120/s124.
+            (5) M-563: six-interval drift profile, five drift intervals at -2.98675e9..-2.99070e9 wei/s
+            (<=0.0833 % from M-513's -2,989,243,297), shares(treasury) identical at all 7 pins.
+            (6) M-564: positive interval localized to block 26,757,397 = FLOW; identity mw ==
+            floor(shares*ta/supply) residual 0 at both blocks.
+            (7) M-565: TokenRebased at 26,757,377 (1 event in [26,755,501, 26,760,954]); drpc 400s that
+            eth_getLogs range, mevblocker answers it.
+            (8) M-566: ta excess +166,619,502,389,781 => exposure 2.253758868 stETH = 0.112224 % of ta;
+            M-437b's 0.1104 % quotient reproduces it => stable, two rebases.
+            NOT PAYABLE; S28 stands - every number is a read of the out-of-scope AM vault 0xB8a4..715E and
+            of Lido's own event.
