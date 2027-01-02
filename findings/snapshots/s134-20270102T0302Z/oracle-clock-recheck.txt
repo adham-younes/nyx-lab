@@ -1,0 +1,17 @@
+# lido-oracle-clock rpc=https://eth.drpc.org log_rpc=https://rpc.mevblocker.io span=[26730000,26761745] head=26761770
+#  block        block_utc            report_utc           latency_s  timeElapsed  d_report
+  26735941     2026-12-29T12:21:59Z  2026-12-29T12:00:11Z       1308        86400          -
+  26743087     2026-12-30T12:21:59Z  2026-12-30T12:00:11Z       1308        86400      86400
+  26750230     2026-12-31T12:21:59Z  2026-12-31T12:00:11Z       1308        86400      86400
+  26757377     2027-01-01T12:21:35Z  2027-01-01T12:00:11Z       1284        86400      86400
+# events=4 intervals=3
+# d_report_ts set      = [86400]  -> EXACT 86400
+# timeElapsed set      = [86400]
+# report time-of-day   = ['12:00:11Z']
+# block latency band   = [1284, 1308] s (spread 24)
+# last event           = block 26757377 report 2027-01-01T12:00:11Z latency 1284 s
+# NEXT report_ts       = 1798891211 (2027-01-02T12:00:11Z) [exact only if d_report_ts == 86400]
+# NEXT block window    = 2027-01-02T12:21:35Z .. 2027-01-02T12:21:59Z (latency band - never fitted from block intervals)
+# block time over span = 12.09069 s/block
+# NEXT block (oracle)  = [26764522, 26764525]  (no frozen window passed - NOT COMPARED)
+#JSON {"block_time": 12.09068856129875, "d_report_ts": [86400], "events": 4, "frozen_due_window": null, "head": 26761770, "last": {"block": 26757377, "block_ts": 1798806095, "report_ts": 1798804811, "time_elapsed": 86400}, "latency_band": [1284, 1308], "next_block_window_oracle": [26764522, 26764525], "next_report_ts": 1798891211, "overlap": null, "time_elapsed_set": [86400]}

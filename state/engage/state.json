@@ -6339,7 +6339,7 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s133 2027-01-02T02:4xZ (sandbox clock; order by file position)",
+ "updated": "tick s134 2027-01-02T03:0xZ (sandbox clock; order by file position)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -6453,5 +6453,153 @@
   "claim": "s118 alarm set green: WATCH 0x1983e8b impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s117; float bit-identical (no rebase since 26,750,230); coverage 1.035283x/1.000000x/1.007650x/1.052680x. PARAM 0x1983e8b drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (9th identical read). FEE-SERIES 0 moves over 75 blocks => fee held >=1,884 blocks since 26,752,987. Per-lane at 26,754,699: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 (12th), X_obs residual 0 (9th), f* 92.827245% = 91.900067 pp below live; USDC mw-payable (26,754,245 edge held >=454 blocks); USDT 17,204,644,823 (-66.5/blk, drift); weETH 0/0/0; NAV==mw on all four.",
   "kind": "OBSERVED",
   "pin": 26754699
+ },
+ "tick_s134": {
+  "utc_start": "2027-01-02T03:02Z",
+  "mode": "read-only",
+  "tx_sent": false,
+  "stage": "post_window_readonly",
+  "unit": "retire the largest standing instrument debit: re-measure the second clock (not run s115..s133, 19 ticks) and separate the oracle frame from the block clock",
+  "unit_why": "no open hypothesis remained after M-583; the second clock was the largest unmeasured item and its own history demanded a bounded run (rule 102)",
+  "class_named": "C-134: the rebase clock is two clocks - (i) the oracle frame (integer 86400 s cadence from the indexed reportTimestamp), (ii) block production (drifts), (iii) the latency band (a sample statistic), (iv) the block projection (a function of ii and of the estimator)",
+  "second_clock": {
+   "harness": "findings/harness/lido-oracle-clock.py (timeout 420, unbuffered, backgrounded+polled)",
+   "rc": 0,
+   "lines": 45,
+   "measured_on_completion": true,
+   "span": [
+    26546745,
+    26761745
+   ],
+   "head": 26761745,
+   "events": 30,
+   "intervals": 29,
+   "d_report_ts": [
+    86400
+   ],
+   "time_elapsed_set": [
+    86400
+   ],
+   "report_time_of_day": [
+    "12:00:11Z"
+   ],
+   "latency_band": [
+    1284,
+    1380
+   ],
+   "latency_set": [
+    1284,
+    1296,
+    1308,
+    1320,
+    1332,
+    1344,
+    1356,
+    1380
+   ],
+   "latency_mod_12": [
+    0
+   ],
+   "latency_slots": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    115
+   ],
+   "last_event_block": 26757377,
+   "last_event_report_ts": 1798804811,
+   "last_event_latency": 1284,
+   "next_report_ts": 1798891211,
+   "next_report_utc": "2027-01-02T12:00:11Z",
+   "band_edge_moved": "1296 -> 1284 s (first observation below 1296 in 30 events; the recorded band was sample-limited)"
+  },
+  "block_leg": {
+   "block_gap_min_max_mean_median": [
+    7141,
+    7190,
+    7165.38,
+    7170
+   ],
+   "block_time_span": 12.05798,
+   "block_time_last_interval": 12.08899,
+   "oos_error_persistence": "mean |err| 11.04 / max 41 blocks over 27 predictions",
+   "oos_error_running_mean": "mean |err| 15.48 / max 36 blocks over 27 predictions",
+   "implication": "96 s latency spread = 8 slots ~ 9 blocks => a band-width block window is ~4x too narrow",
+   "artifact": "findings/snapshots/s134-20270102T0302Z/oracle-clock-analysis.txt"
+  },
+  "next_block_projections": {
+   "span_bt_12.05798": [
+    26764542,
+    26764551
+   ],
+   "last_interval_bt_12.08899": [
+    26764524,
+    26764532
+   ],
+   "last_4_events_bt_12.09069": [
+    26764522,
+    26764525
+   ],
+   "disjoint": true,
+   "time_form": "2027-01-02T12:21:35Z .. 2027-01-02T12:23:11Z"
+  },
+  "instrument_fix": "lido-oracle-clock.py compared the frozen s118 DUE_WINDOW (ended 11,517 blocks before head) and printed 'NO - independent signal disagrees'; now the window must be passed as argv[3] argv[4] and is compared only while ahead of head, else STALE / NOT COMPARED with overlap=null (rule 198); validated by a live recheck census rc=0 over 31,745 blocks / 4 events",
+  "cross_confirmation": "log lens: last TokenRebased = block 26,757,377; state lens: stETH float 0.025635320984763933 bit-identical to s129..s133 => M-583's inference is now a direct log observation",
+  "watch": {
+   "pin": "0x1985a20",
+   "pin_decimal": 26761760,
+   "impl_drift": 0,
+   "wiring_drift": 0,
+   "soap_nonzero": 0,
+   "dRate_bad": 0,
+   "pause_disagree": 0,
+   "emerg_not_owner": 0,
+   "sub_probes_rc": "five rc=0",
+   "pause": "24/52 of 76",
+   "wiring": "GREEN",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "surplus_note": "byte-identical to s65..s133",
+   "stETH_float": "0.025635320984763933",
+   "stETH_rate": "1.164443993932917775",
+   "coverage": "1.035265x / 1.000000x / 1.007649x / 1.052678x"
+  },
+  "param": {
+   "pin": "0x1985a20",
+   "keys": 75,
+   "drift": 1,
+   "new": 0,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move; rule 180)"
+  },
+  "fee_series": {
+   "cursor": 26761760,
+   "window": [
+    26761651,
+    26761760
+   ],
+   "withdraw_fee_moves": 0,
+   "request_fee_moves": 0,
+   "events": 0,
+   "blocks": 110,
+   "last_withdraw_move": 26761323,
+   "fee_now": "7368655560654280",
+   "fee_pct": "0.736866 %",
+   "held_blocks": 437
+  },
+  "not_measured": [
+   "authority probe (next due s136)",
+   "fee-edge-four-pool.py (trigger did not fire: fee quiet, totalSupply constant, idle unmoved)",
+   "11 inner MorphoFlashLoanFuse actions (vault-internal, out of scope)",
+   "B-reachability at historical blocks (S152, two pins both no)"
+  ],
+  "deps": "pycryptodome AND requests absent at container start for the 18th consecutive tick (s117..s134); installed Crypto 4.8.1 / requests 2.34.2 first",
+  "artifact": "findings/S161-SECOND-CLOCK-FRAME-EXACT-BLOCK-WINDOW-NOT.md",
+  "verdict": "NOT PAYABLE; S28 stands (Lido rebase topic + in-scope lane state + out-of-scope PlasmaVault views); zero open hypotheses"
  }
 }

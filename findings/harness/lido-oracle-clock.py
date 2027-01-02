@@ -46,6 +46,9 @@ cad.RPC, cad.LOG_RPC = RPC, LOG_RPC
 
 EXPECTED_S = 86400
 DUE_WINDOW = (26750228, 26750277)   # S121/M-430, fitted on 29 block intervals
+# s134: the comparison is only meaningful while the frozen window is still ahead of
+# head.  Passing it as argv[3] argv[4] makes that explicit; the constant above is
+# history and is NOT compared against by default (a past window halved the verdict).
 
 
 def utc(ts):
@@ -59,6 +62,7 @@ def main():
     head = int(head["result"], 16)
     lo = int(sys.argv[1]) if len(sys.argv) > 1 else head - 215_000
     hi = int(sys.argv[2]) if len(sys.argv) > 2 else head
+    due = (int(sys.argv[3]), int(sys.argv[4])) if len(sys.argv) > 4 else None
     print(f"# lido-oracle-clock rpc={RPC} log_rpc={LOG_RPC} span=[{lo},{hi}] head={head}")
 
     logs = cad.census(lo, hi)
@@ -115,15 +119,24 @@ def main():
     k_lo = last["block"] + int((next_block_lo - last["block_ts"]) / bt)
     k_hi = last["block"] + int((next_block_hi - last["block_ts"]) / bt) + 1
     print(f"# block time over span = {bt:.5f} s/block")
-    print(f"# NEXT block (oracle)  = [{k_lo}, {k_hi}]  vs frozen DUE_WINDOW {list(DUE_WINDOW)}")
-    overlaps = not (k_hi < DUE_WINDOW[0] or k_lo > DUE_WINDOW[1])
-    print(f"# OVERLAP with frozen window: {'YES' if overlaps else 'NO - independent signal disagrees'}")
-    print(f"# blocks to window     = {DUE_WINDOW[0] - head} .. {DUE_WINDOW[1] - head} from head {head}")
+    if due is None:
+        print("# NEXT block (oracle)  = [%d, %d]  (no frozen window passed - NOT COMPARED)"
+              % (k_lo, k_hi))
+        overlaps = None
+    elif due[1] < head:
+        print("# NEXT block (oracle)  = [%d, %d]  vs frozen window %s: STALE (window ended "
+              "%d blocks before head) - NOT COMPARED" % (k_lo, k_hi, list(due), head - due[1]))
+        overlaps = None
+    else:
+        print(f"# NEXT block (oracle)  = [{k_lo}, {k_hi}]  vs frozen DUE_WINDOW {list(due)}")
+        overlaps = not (k_hi < due[0] or k_lo > due[1])
+        print(f"# OVERLAP with frozen window: {'YES' if overlaps else 'NO - independent signal disagrees'}")
+        print(f"# blocks to window     = {due[0] - head} .. {due[1] - head} from head {head}")
 
     out = {"head": head, "events": len(rows), "d_report_ts": uniq_d,
            "time_elapsed_set": uniq_te, "latency_band": [min(lat), max(lat)],
            "last": last, "next_report_ts": next_report_ts,
-           "next_block_window_oracle": [k_lo, k_hi], "frozen_due_window": list(DUE_WINDOW),
+           "next_block_window_oracle": [k_lo, k_hi], "frozen_due_window": list(due) if due else None,
            "overlap": overlaps, "block_time": bt}
     print("#JSON " + json.dumps(out, sort_keys=True))
     return 0

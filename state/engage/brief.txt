@@ -2,82 +2,101 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s134 - s133 CLOSED THE RECORD'S LAST OPEN HYPOTHESIS BY READING THE PARAMETER INSTEAD OF WAITING
-            FOR AN EVENT: the AM mark's accrual is `feeInPercentage = 30` (0.3000 %/yr, uint16, 1e4 = 100 %)
-            out of the vault's erc7201 slot, and the deployed formula reproduces 60/60 blocks and 61/61 pins
-            to 0 wei on a FROZEN gross (S160/M-583, rules 195-196). M-582 CONFIRMED.
-            * M-583: slot 0x239dd7e4..3f00 -> feeAccount 0xde48cff1..b195, feeInPercentage 30,
-              lastUpdateTimestamp 1798783163 (2027-01-01T05:59:23Z); gross BIT-IDENTICAL at 61 pins
-              (2,009,297,130,052,411,047,709 wei), d_gross=0 on 60/60 blocks, d_ta = -d_fee on every block;
-              per-block residual vs the floored formula 0/60; measured 191,143,182,082.6 wei/s == implied
-              191,143,182,082.6 (ratio 1.000000000000); the -2,293,718,184,991/992 alternation of M-580 is
-              the FLOOR of one linear accumulator, not two rates.
-            * Rule 196 landed a numeric correction: S159's "0.013813 stETH gap" is the same quantity as the
-              measured 0.014113248 stETH unrealized fee 1,570.8 s (26 min) earlier.
+next      : s135 - s134 RETIRED THE LARGEST STANDING INSTRUMENT DEBIT AND SPLIT ONE CLOCK INTO TWO
+            (S161/M-584..M-587, rules 197-198). The second clock (not re-run s115..s133, 19 ticks) is now
+            MEASURED on completion (bounded timeout 420, rc=0, 45 lines):
+            * M-584: 30 TokenRebased events over [26,549,581, 26,757,377]; d_report_ts = {86400} on 29/29
+              intervals, log timeElapsed 86400 on 30/30, report time-of-day 12:00:11Z on 30/30 =>
+              next_report_ts 1,798,891,211 = 2027-01-02T12:00:11Z is exact to the second.
+            * M-585: the latency band's LOWER EDGE MOVED 1296 -> 1284 s (1 slot). Set
+              [1284,1296,1308,1320,1332,1344,1356,1380], every latency == 0 mod 12, slots 107..113,115
+              (114 missing). The recorded band [1296,1380] was a sample statistic that had not yet seen its
+              min (rule 105, one level up). Quote the band WITH its sample size (30 events, 2026-12-03..
+              2027-01-01).
+            * M-586: the block leg is where the imprecision lives - out-of-sample block-prediction error
+              (fit strictly before each interval, 27 predictions): persistence mean |err| 11.04 / max 41
+              blocks, running-mean 15.48 / 36. Block gaps 7141..7190, mean 7165.38. The 96 s latency spread
+              is 8 slots ~ 9 blocks => a band-width block window is ~4x too narrow. The s118/M-430 window
+              (50 blocks wide) was adequate by construction, not by the latency argument attributed to it.
+            * M-587: three projections of the NEXT event are MUTUALLY DISJOINT - span bt 12.05798 ->
+              [26,764,542, 26,764,551]; last-interval bt 12.08899 -> [26,764,524, 26,764,532]; last-4-events
+              bt 12.09069 -> [26,764,522, 26,764,525]. Time form (the only licensed form):
+              2027-01-02T12:21:35Z .. 12:23:11Z.
+            * Instrument defect found + FIXED: the harness compared against the frozen s118 DUE_WINDOW and
+              printed "NO - independent signal disagrees" 11,517 blocks AFTER that window closed (rule 198).
+              Window now passed explicitly, compared only while ahead of head, else STALE / NOT COMPARED,
+              overlap=null. Patch validated by a live recheck census (rc=0, 4 events).
+            * Cross-confirmation: log lens says last rebase block 26,757,377 while the state lens'
+              float 0.025635320984763933 is bit-identical to s129..s133 => M-583's inference is now a direct
+              log observation.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s134`,
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s135`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
             `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor).
             Quote the COUNT of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat
-            (rule 102). CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at container start
-            s117..s133 (17 consecutive ticks); install before the set.
-            (b) **THE SECOND CLOCK IS THE LARGEST STANDING DEBIT: not re-run s115..s133 (19 ticks).** It is
-            bounded (`timeout 420`) and cheap; run it next tick and record `d_report_ts`, the report-time
-            histogram and the oracle window vs the M-430 law. Corollary from s104: an empty output file is
-            UNMEASURED only at the moment it is read - check `ps` for the live process before writing the
-            verdict. NEVER record it as flat.
-            (c) RULE 195 APPLIES TO EVERY OTHER RATE IN THE RECORD: if a stream's rate is attributed to a
-            protocol parameter, READ THE PARAMETER (diamond slot / getter in the verified source) and check
-            the verbatim formula. Do not design an event that perturbs the base. Rule 193 still binds: floor
-            through the formula, never a per-second rate times dt (a linear accumulator alternates by 1 wei).
+            (rule 102). CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at every container
+            start s117..s134 (18 consecutive ticks); install before the set.
+            (b) **THE NEXT REBASE IS DUE 2027-01-02T12:00:11Z** (frame, exact) / 12:21:35Z..12:23:11Z (time
+            window) / ~[26,764,522, 26,764,551] (block, +-45). This is NOT a hypothesis - do not write a new
+            prereg JSON (M-576 adjudicated, rules 98/191). FREE adjudication after the event, offline from the
+            saved file: `python3 findings/harness/oracle-clock-analyze.py <new oracle-clock.txt>` prints which
+            of the three disjoint s134 projections contained the actual block (M-587 calibration, rule 197).
+            Also expect the stETH float to MOVE (it has been bit-identical since 26,757,377).
+            (c) RULE 195 STILL APPLIES TO EVERY RATE IN THE RECORD: if a stream's rate is attributed to a
+            protocol parameter, READ THE PARAMETER (diamond slot / getter in verified source) and check the
+            verbatim formula. Do not design an event to perturb the base. Rule 193: floor through the
+            formula, never a per-second rate times dt.
             (d) PER-LANE BOUND IS CLOSED AT THREE PINS (S157/M-574). Do NOT re-run fee-edge-four-pool.py until
             EITHER the fee moves again OR stETH `idle` moves OR the AM `totalSupply` moves; when it does,
             re-pin at blockNumber-1, expect residual 0, and print the secant vs the analytic derivative
-            (rule 190). At s133: totalSupply constant, fee quiet, idle unmoved -> no trigger.
-            (e) FEE = 0.736866 % (7,368,655,560,654,280), set at 26,761,323, held 327 blocks at s133
-            (0 moves over the 78-block window [26,761,572, 26,761,650]; cursor now 26,761,650).
-            Quote value + block + move count.
-            (f) AUTHORITY PROBE: run at s133 (DUE) - unchanged, no membership change, crawler NOT run.
+            (rule 190). At s134: totalSupply constant, fee quiet, idle unmoved -> no trigger.
+            (e) FEE = 0.736866 % (`getWithdrawFee` = 7,368,655,560,654,280), set at 26,761,323, held 437
+            blocks at s134 (0 moves over the 110-block window [26,761,651, 26,761,760]; cursor now
+            26,761,760). Quote value + block + move count.
+            (f) AUTHORITY PROBE: ran at s133 - unchanged, no membership change, crawler NOT run.
             Next due s136 (3-tick cadence); crawler only on a membership change (rule 84).
-            (g) NEXT stETH REBASE: time-driven, ~12:21Z daily (M-424), window law M-430. At 02:4xZ it is
-            ~10 h away. `steth-rebase-prereg.json` is ADJUDICATED (CONFIRMED, M-576): do NOT re-record
-            (rule 98) and do NOT re-check at head (rule 191). `freeze-margin-rebase-prereg.json` (M-438)
-            stands (checked S155).
+            (g) stETH rebase window law M-430: quote the TIME window. A block window carries a measured
+            +-45-block penalty (rule 197) and MUST name its block-time estimator.
+            `steth-rebase-prereg.json` is ADJUDICATED (CONFIRMED, M-576): do NOT re-record (rule 98) and do
+            NOT re-check at head (rule 191). `freeze-margin-rebase-prereg.json` (M-438) stands (checked S155).
             (h) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320].
-            (i) PREREGS: no new one is warranted - there is no open hypothesis left to arm.
+            (i) PREREGS: still no new economic one - there is no open hypothesis to arm. The s134 block-window
+            calibration is adjudicated from the finding's own table, not from a new JSON.
             (j) OPEN UNKNOWNS (unchanged, all out of scope or closed): (i) WHICH of the 11 inner
             MorphoFlashLoanFuse actions produced the +1.00068 stETH mark at 26,757,397 (vault-internal);
             (ii) the venue SELECTOR (declared out of scope, do not narrate); (iii) B-reachability at
             historical blocks (two pins, both no). NO OPEN HYPOTHESIS.
             (k) A NEW CLASS MUST BE NAMED BEFORE IT IS MEASURED, must SPAN functions, and must enumerate
             every route out of the property (rule 126).
-            (l) CLOSED - do NOT re-open: S160/M-583, S159/M-579..M-582, S158/M-576..M-578, S157/M-573..M-575,
-            S156/M-571..M-572, S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562, S152/M-555..M-558,
-            S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532,
-            S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b,
-            S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480,
-            S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
+            (l) CLOSED - do NOT re-open: S161/M-584..M-587, S160/M-583, S159/M-579..M-582, S158/M-576..M-578,
+            S157/M-573..M-575, S156/M-571..M-572, S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562,
+            S152/M-555..M-558, S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536,
+            S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515,
+            S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484,
+            S136/M-480, S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
             S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
             S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422,
             S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404,
             S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
             S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82,
             S32/M-103..M-107, M-303, S28.
-updated   : tick s133 2027-01-02T02:4xZ (sandbox clock; order by file position). s133 = THE COEFFICIENT IS
-            A STORED PARAMETER (S160/M-583, rules 195-196). Head 26,761,644 (0x19859ac) at the watch;
-            26,761,649 for the authority probe and 26,761,650 for the fee series; read-only, no tx.
-            (1) pycryptodome AND requests absent again (17th tick); installed before the set.
-            (2) WATCH 0x19859ac green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0
-            pause_disagree=0 emerg_not_owner=0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN,
-            surplus 708.639481 / 898.585890 byte-identical to s65..s132; stETH float bit-identical to
-            s129..s132 => no rebase since 26,757,377. PARAM drift=1 is the ALREADY-RECORDED s130 fee move
-            (rule 180). FEE-SERIES 0 moves over 78 blocks; fee 0.736866 % held 327 blocks.
-            (3) AUTHORITY PROBE (due, run at 26,761,649): unchanged - 8,872 B, three EIP-1967 slots empty,
-            3 getters present, role 902 / admin 100 / guardian 2 / grantDelay 0, 9 of 28 PUSH4 gated,
-            membership = setter EOA only, hasRole(100,.) all 0 => no membership change, crawler NOT run.
-            (4) M-583: feeInPercentage=30 read from storage, formula reproduces 60/60 blocks + 61/61 pins to
-            0 wei, gross frozen at 61 pins, measured == implied slope (ratio 1.000000000000).
-            (5) NOT measured (recorded, never flat): second clock (s115..s133 - 19 ticks, the largest
-            standing debit), the 11 inner flash-loan actions (out of scope), B-reachability (S152).
-            NOT PAYABLE; S28 stands - every number read is in-scope lane state plus the out-of-scope AM
-            vault's own totalAssets/getUnrealizedManagementFee/totalSupply/balanceOf.
+updated   : tick s134 2027-01-02T03:0xZ (sandbox clock; order by file position). s134 = THE CLOCK IS TWO
+            CLOCKS (S161/M-584..M-587, rules 197-198). Head 26,761,745 (0x1985a10) at the clock census,
+            26,761,760 (0x1985a20) for the alarm set, 26,761,770 for the recheck; read-only, no tx.
+            (1) pycryptodome AND requests absent again (18th tick); installed before the set.
+            (2) SECOND CLOCK MEASURED on completion: 30 events / 29 intervals, d_report_ts {86400} 29/29,
+            timeElapsed 86400 30/30, report 12:00:11Z 30/30, band [1284,1380] (edge moved from 1296 by 12 s).
+            (3) Out-of-sample block error mean 11.04 / max 41 blocks (persistence), 15.48 / 36 (running mean)
+            => block windows must be widened by the estimator error, not by the latency spread (rule 197).
+            (4) Three disjoint next-block projections recorded; time form 2027-01-02T12:21:35Z..12:23:11Z.
+            (5) WATCH 0x1985a20 green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0
+            emerg_not_owner=0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN, surplus
+            708.639481 / 898.585890 byte-identical to s65..s133; stETH float bit-identical to s129..s133
+            => no rebase since 26,757,377 (now also a LOG observation: the last TokenRebased IS 26,757,377).
+            PARAM drift=1 is the ALREADY-RECORDED s130 fee move (rule 180). FEE-SERIES 0 moves over 110
+            blocks; fee 0.736866 % held 437 blocks.
+            (6) Instrument fix (rule 198): lido-oracle-clock.py no longer compares a frozen window by default.
+            (7) NOT measured (recorded, never flat): the 11 inner flash-loan actions (out of scope),
+            B-reachability (S152). Authority probe not due (s136). Bound re-pin trigger did not fire.
+            NOT PAYABLE; S28 stands - every number read is in-scope lane state plus Lido's own rebase topic
+            and the out-of-scope AM vault's own totalAssets/maxWithdraw/totalSupply.

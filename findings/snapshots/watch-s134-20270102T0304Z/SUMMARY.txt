@@ -1,0 +1,14 @@
+# standing watch s134 20270102T0304Z rpc=https://eth.drpc.org
+impl    rc=0
+wiring  rc=0
+pause   rc=0
+soap    rc=0
+emerg   rc=0
+WATCH 0x1985a20 | impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0
+stETH supply=26.099860015917816652 float=0.025635320984763933 AM=31.437960176416559587 LP=30.391825238025409316 coverage=1.035265x rate=1.164443993932917775
+weETH supply=0.438684912160995870 float=0.486320372188819783 AM=0.000000000000000000 LP=0.486320372188819783 coverage=1.000000x rate=1.108586957762390199
+USDC  supply=70196.480104 float=2750.208094 AM=90604.376375 LP=92645.944988 surplus=708.639481 coverage=1.007649x
+USDT  supply=12839.637171 float=751.222950 AM=17205.327044 LP=17057.964104 surplus=898.585890 coverage=1.052678x
+
+# SUMMARY 24 paused / 52 not-paused of 76 state-changing selectors; 7 not present in impl compare set
+WIRING GREEN - every pointer matches the S2/S20 baseline

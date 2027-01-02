@@ -1,0 +1,45 @@
+# rows=30 span_blocks=207796 span_s=2505600
+# latency set (sorted) = [1284, 1296, 1308, 1320, 1332, 1344, 1356, 1380]
+# latency band = [1284, 1380] spread=96 s
+# latency histogram = [(1284, 1), (1296, 5), (1308, 11), (1320, 4), (1332, 2), (1344, 1), (1356, 2), (1380, 4)]
+# latency mod 12 = [0] (0 => every event block is slot-aligned to report_ts)
+# latency in slots = [107, 108, 109, 110, 111, 112, 113, 115]
+# block gap: min=7141 max=7190 mean=7165.38 median=7170 n=29
+# gap expected at span block time = 7165.38 blocks
+# block time span  = 12.05798 s/block (207796 blocks)
+# block time last  = 12.08899 s/block (7147 blocks)
+# last event block=26757377 report=2027-01-01T12:00:11Z latency=1284 s
+# next report_ts = 1798891211 (2027-01-02T12:00:11Z) [exact only if the cadence is 86400 s]
+# next block window (span block time 12.05798) = [26764542, 26764551] width=9 blocks
+# next block window (last-interval block time 12.08899) = [26764524, 26764532] width=8 blocks
+# next window, time form = 2027-01-02T12:21:35Z .. 2027-01-02T12:23:11Z
+# out-of-sample block prediction error (the frame is exact, the block is not):
+    interval  3: actual= 7186 persistence= 7185 err=   +1  running-mean= 7180 err=   +6
+    interval  4: actual= 7179 persistence= 7186 err=   -7  running-mean= 7182 err=   -3
+    interval  5: actual= 7146 persistence= 7179 err=  -33  running-mean= 7182 err=  -36
+    interval  6: actual= 7147 persistence= 7146 err=   +1  running-mean= 7174 err=  -27
+    interval  7: actual= 7171 persistence= 7147 err=  +24  running-mean= 7170 err=   +1
+    interval  8: actual= 7169 persistence= 7171 err=   -2  running-mean= 7170 err=   -1
+    interval  9: actual= 7182 persistence= 7169 err=  +13  running-mean= 7170 err=  +12
+    interval 10: actual= 7186 persistence= 7182 err=   +4  running-mean= 7171 err=  +15
+    interval 11: actual= 7174 persistence= 7186 err=  -12  running-mean= 7173 err=   +1
+    interval 12: actual= 7190 persistence= 7174 err=  +16  running-mean= 7173 err=  +17
+    interval 13: actual= 7181 persistence= 7190 err=   -9  running-mean= 7174 err=   +7
+    interval 14: actual= 7173 persistence= 7181 err=   -8  running-mean= 7175 err=   -2
+    interval 15: actual= 7183 persistence= 7173 err=  +10  running-mean= 7175 err=   +8
+    interval 16: actual= 7170 persistence= 7183 err=  -13  running-mean= 7175 err=   -5
+    interval 17: actual= 7186 persistence= 7170 err=  +16  running-mean= 7175 err=  +11
+    interval 18: actual= 7160 persistence= 7186 err=  -26  running-mean= 7176 err=  -16
+    interval 19: actual= 7188 persistence= 7160 err=  +28  running-mean= 7175 err=  +13
+    interval 20: actual= 7147 persistence= 7188 err=  -41  running-mean= 7175 err=  -28
+    interval 21: actual= 7144 persistence= 7147 err=   -3  running-mean= 7174 err=  -30
+    interval 22: actual= 7141 persistence= 7144 err=   -3  running-mean= 7173 err=  -32
+    interval 23: actual= 7148 persistence= 7141 err=   +7  running-mean= 7171 err=  -23
+    interval 24: actual= 7146 persistence= 7148 err=   -2  running-mean= 7170 err=  -24
+    interval 25: actual= 7150 persistence= 7146 err=   +4  running-mean= 7169 err=  -19
+    interval 26: actual= 7152 persistence= 7150 err=   +2  running-mean= 7168 err=  -16
+    interval 27: actual= 7146 persistence= 7152 err=   -6  running-mean= 7168 err=  -22
+    interval 28: actual= 7143 persistence= 7146 err=   -3  running-mean= 7167 err=  -24
+    interval 29: actual= 7147 persistence= 7143 err=   +4  running-mean= 7166 err=  -19
+# persistence   |err| mean=11.04 max=41 blocks over 27 predictions
+# running-mean  |err| mean=15.48 max=36 blocks over 27 predictions
