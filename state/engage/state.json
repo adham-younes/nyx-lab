@@ -789,6 +789,414 @@
   "kind": "HYPOTHESIS",
   "pin": 26761543
  },
+ "M-588_narrowing_cast_census": {
+  "assembly": "9-13 per codebase, all ERC-7201 diamond-slot getters + IporMath.rayPow (read, not scanned)",
+  "command": "python3 findings/harness/narrowing-cast-census.py",
+  "contracts": 13,
+  "entry_level_sites": [
+   "AmmStorage.sol:249 addLiquidityInternal",
+   "AmmStorage.sol:256 subtractLiquidityInternal",
+   "AmmStorage.sol:367 updateStorageWhenTransferToCharlieTreasuryInternal",
+   "AmmStorage.sol:379 updateStorageWhenTransferToTreasuryInternal"
+  ],
+  "raw": "findings/snapshots/s135-20270102T0322Z/narrowing-cast-census.txt",
+  "raw_casts_in_project_files": 0,
+  "runtime_match": "match on 11, exact_match on the 2 legacy treasuries",
+  "safecast_calls_ammstorage_sol": 68,
+  "sites_total": 1112,
+  "status": "OBSERVED",
+  "unchecked_blocks": "AmmStorage.sol:236,477 PauseManager.sol:36,56 IporMath.sol:24,41 (out of class)"
+ },
+ "M-589_uint128_headroom": {
+  "cap_over_lp_usdc": 47012.5,
+  "command": "RPC=https://eth.drpc.org python3 findings/harness/uint-headroom.py",
+  "maxLiquidityPoolBalance": 4294967295000000000000000000,
+  "pin": 26761858,
+  "raw": "findings/snapshots/s135-20270102T0322Z/uint-headroom.txt",
+  "status": "OBSERVED",
+  "swap_side_words": "totalCollateral* and totalNotional* = 0 on all four storages (books empty, re-confirms S23/M-071)",
+  "uint128_max": 340282366920938463463374607431768211455,
+  "uint128_over_cap": 79228162532.71,
+  "usdc_stored_lp": "91357.971575726717683080",
+  "usdc_vault": "89316.402963000000000000",
+  "usdt_stored_lp": "16872.119761555879086551",
+  "usdt_vault": "17019.482702000000000000",
+  "verdict": "SafeCast-only + cap binds 7.9e10x before uint128 => C-135 closed negative"
+ },
+ "M-590_stored_vs_mark_lens_identity": {
+  "identity": "LP_watch = liquidityPool_stored + (maxWithdraw(treasury) - vault_stored)",
+  "note": "residual below half of the watch's last printed digit; 'surplus' is the AM unrealised gain, not a hole",
+  "status": "OBSERVED",
+  "usdc": {
+   "am": "90604.488116",
+   "am_minus_vault": "1288.085153",
+   "reconstructed": "92646.056728726717683080",
+   "residual": "-2.73e-7",
+   "stored_lp": "91357.971575726717683080",
+   "vault": "89316.402963",
+   "watch_lp": "92646.056729"
+  },
+  "usdt": {
+   "am": "17205.321609",
+   "am_minus_vault": "185.838907",
+   "reconstructed": "17057.958668555879086551",
+   "residual": "-4.44e-7",
+   "stored_lp": "16872.119761555879086551",
+   "vault": "17019.482702",
+   "watch_lp": "17057.958669"
+  },
+  "weeth": "not testable - BaseV1 getBalance() does not expose liquidityPool and the AM leg is 0"
+ },
+ "M-591_class_C136_named": {
+  "class": "C-136 every unchecked block in the executed code, and whether any arithmetic in one can wrap",
+  "finding": "S163",
+  "instrument": "findings/harness/unchecked-block-census.py (Sourcify v2, decl attribution, guard scan)",
+  "labels": [
+   "OBSERVED"
+  ],
+  "result": "11 unique IPOR-authored unchecked blocks in 13 implementations: 9 LOOP_COUNTER, 2 in IporMath.divisionInt (L24 div/mod, L41 signed mul)",
+  "routes": [
+   "LOOP_COUNTER",
+   "UNDERFLOW",
+   "OVERFLOW",
+   "CAST_IN_BLOCK"
+  ],
+  "verdict": "C-136 CLOSED NEGATIVE - 0 unguarded wrap-capable arithmetic ops in IPOR-authored code"
+ },
+ "M-592_divisionInt_non_wrapping_proof": {
+  "callers": "exactly one: InterestRates.sol:38 with y=YEAR_IN_SECONDS",
+  "claim": "IporMath.divisionInt L41 z = int256(divAbs)*(sign|1) cannot wrap for ANY input",
+  "finding": "S163",
+  "labels": [
+   "OBSERVED",
+   "INFERRED"
+  ],
+  "proof": [
+   "unchecked keeps the div-by-zero trap => absY>=1 at L41",
+   "x==type(int256).min reverts at L13 (checked -x) => absX<=2^255-1",
+   "divAbs=absX/absY<=2^255-1=type(int256).max => cast value-preserving",
+   "(sign|1) in {+1,-1} => product in [-(2^255-1), 2^255-1]"
+  ]
+ },
+ "M-593_rounding_asymmetry_bounded": {
+  "bound": "<= 1 wad unit of the rate (1e-18 relative); (2) direction makes a positive exponent larger => adverse to the actor who would exploit it",
+  "finding": "S163",
+  "labels": [
+   "OBSERVED",
+   "INFERRED"
+  ],
+  "site1": "IporMath.divisionInt L31 (>) vs L35 (>=) - negative ties round toward zero, positive ties away",
+  "site2": "InterestRates._toQuadruplePrecisionInt L86-95 - +1 nudge only when number % decimals > 0, i.e. positives only",
+  "verdict": "recorded, not a candidate"
+ },
+ "M-594_alarm_set_s136": {
+  "authority_probe": {
+   "block": 26761954,
+   "crawler": "not run (rule 84)",
+   "due": "s136",
+   "membership_change": false,
+   "others": "IPOR_014 0x068ca9d8",
+   "setter_only": "0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6"
+  },
+  "fee_series": {
+   "cursor": 26761943,
+   "fee_pct": 0.736866,
+   "fee_wad": "7368655560654280",
+   "held_blocks": 620,
+   "moves": 0,
+   "set_block": 26761323,
+   "window": [
+    26761843,
+    26761943
+   ]
+  },
+  "finding": "S163",
+  "labels": [
+   "OBSERVED"
+  ],
+  "param": {
+   "drift": 1,
+   "keys": 75,
+   "new": 0,
+   "note": "s130 fee move, already recorded (rule 180)"
+  },
+  "watch": {
+   "block": "0x1985ad6",
+   "dRate_bad": 0,
+   "dec": "26761942",
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "pause": "24 of 76",
+   "pause_disagree": 0,
+   "soap_nonzero": 0,
+   "steth_float": "0.025635320984763933 bit-identical s129..s136",
+   "surplus_usdc": "708.639481",
+   "surplus_usdt": "898.585890",
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "M-595_class_C137_named": {
+  "class": "every position computed in the swap-id registry (page size, in-array position, idsIndex) and whether any can address the wrong element",
+  "facts": "resolveResultSetSize is internal pure => inlined, V1 copy byte-identical logic; MAX_CHUNK_SIZE=50 (AmmStorageBaseV1.sol:160); _lastSwapId is uint32 (AmmStorage.sol:41) so no truncating cast route",
+  "finding": "S164",
+  "routes": [
+   "R1 OOB read (revert only)",
+   "R2 partition duplicate/omission (wrong answer)",
+   "R3 idsIndex drift (wrong answer + orphan)",
+   "R4 direction tag (wrong answer)"
+  ],
+  "sites": [
+   "PaginationUtils.sol:5 / AmmStorageBaseV1.sol:164 resolveResultSetSize",
+   "AmmStorage.sol:226-237 getSwapIds cross-array walk",
+   "AmmStorage.sol:456-462 _getPositions ids[i+offset]",
+   "AmmStorage.sol:569,580,606-618,625-638 idsIndex append + swap-and-pop"
+  ],
+  "status": "OBSERVED"
+ },
+ "M-596_L1_model": {
+  "cases": 3528,
+  "domain": "payFixedLen 0..6 x receiveFixedLen 0..6 x chunk 1..8 x offset 0..total+2 + partition at chunk 1,2,3,50",
+  "finding": "S164",
+  "oob": 0,
+  "status": "OBSERVED",
+  "violations": 0
+ },
+ "M-597_L2_deployed_boundary": {
+  "boundary": "chunk=0 -> IPOR_009, chunk=51 -> IPOR_010, chunk=50 accepted, offset>total -> empty, identical on all three",
+  "cross_check": "1378 USDC / 463 USDT == S60/M-194 open counts",
+  "finding": "S164",
+  "head": 26762071,
+  "registries_at_head": "empty on both pools (totalCount=0) => head state cannot exercise the cross-array walk",
+  "resolved_by": "router.getAmmGovernancePoolConfiguration(asset)[2] on-chain (S1-SCOPE-MAP lists the IMPLEMENTATIONS for USDC/USDT - known trap, reproduced: impl answered getLastSwapId=0)",
+  "status": "OBSERVED",
+  "storages": {
+   "USDC": {
+    "era": "AmmStorage V2 0.62",
+    "lastSwapId": 1378,
+    "proxy": "0xb3d1c1ab4d30800162da40eb18b3024154924ba5"
+   },
+   "USDT": {
+    "era": "AmmStorage V2 0.62",
+    "lastSwapId": 463,
+    "proxy": "0x364f116352eb95033d73822ba81257b8c1f5b1ce"
+   },
+   "weETH": {
+    "era": "AmmStorageBaseV1 0.67",
+    "lastSwapId": 0,
+    "proxy": "0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5"
+   }
+  }
+ },
+ "M-598_L4_live_mixed_registry": {
+  "buyer_source": "getters only: getSwap(direction,id).buyer (no logs)",
+  "byproduct": "at 26,705,920 ids 1341..1378 still answer getSwap with state=0 (=INACTIVE, IporTypes.sol:7-10) while the account arrays are empty => close flips only state (AmmStorage.sol:616); a readable struct is not an orphan id",
+  "finding": "S164",
+  "pin1": {
+   "block": 23700000,
+   "boundary": "offset 3 and 4 -> empty",
+   "buyer": "0x96900ee60c4e20f61d5b08c5608c52a1cd9c18ff",
+   "concat": "exact",
+   "idsIndex": "3/3 position-exact",
+   "mixed_page": "offset=1 chunk=2 -> [(1374,0),(1372,1)] exact",
+   "partitions": "chunk 1,2,3,5,50 all reproduce the full list",
+   "pf": 2,
+   "rf": 1,
+   "totalCount": 3
+  },
+  "pin2": {
+   "block": 24100000,
+   "boundary": "offset 2 and 3 -> empty",
+   "buyer": "0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35",
+   "concat": "exact",
+   "idsIndex": "2/2",
+   "partitions": "chunk 1,2,3,5,50 exact",
+   "pf": 2,
+   "rf": 0,
+   "totalCount": 2
+  },
+  "status": "OBSERVED"
+ },
+ "M-599_L3_no_onchain_consumer": {
+  "conclusion": "pagination surface has only off-chain lens consumers => R1..R4 cannot change state; payable impact none",
+  "finding": "S164",
+  "getSwapIds": "7 occurrences, 0 non-declaration",
+  "getSwapsPayFixed": "7/0",
+  "getSwapsReceiveFixed": "7/0",
+  "status": "OBSERVED"
+ },
+ "M-600_alarm_set_s137": {
+  "finding": "S164",
+  "head": 26762047,
+  "see": "tick_s137.alarm_set",
+  "status": "OBSERVED"
+ },
+ "M-601_class_C138_named": {
+  "class": "every storage slot the DEPLOYED RUNTIME touches with a constant (PUSHed) slot operand, and whether any lies outside the slot set the verified source declares",
+  "finding": "S165",
+  "routes": [
+   "R1 base-chain slot <1000 (Initializable at 0 then one slot per base + 50-slot gap: 0,51,101,151,201,251,252..262,301)",
+   "R2 IPOR flat StorageId space [1_000_000,1_000_064] (slot = STORAGE_SLOT_BASE + ordinal)",
+   "R3 EIP-1967 impl/admin/beacon",
+   "R4 anything else = UNCLASSIFIED (only bucket that could carry a finding)",
+   "R5 computed slot (mapping keccak / compiler loop) = DYNAMIC, counted not classified"
+  ],
+  "static": "StorageLib.sol and StorageLibBaseV1.sol both STORAGE_SLOT_BASE=1_000_000, both '// append only', ordinals 0..8 verbatim identical; BaseV1 appends MessageSigner/AssetLensData/AssetGovernancePoolConfig/AssetServices = 9..12",
+  "status": "OBSERVED",
+  "why": "all 164 prior findings came from two lenses (Sourcify source, eth_call getters); both are blind to a word written at a constant slot the source never names, and to a slot whose content contradicts the declared type"
+ },
+ "M-602_L1_runtime_census": {
+  "command": "RPC=https://eth.drpc.org python3 findings/harness/runtime-slot-literal-census.py",
+  "finding": "S165",
+  "head": 26762172,
+  "instrument_selfcheck": "636/636 PUSH1/PUSH2->JUMP/JUMPI targets land on JUMPDEST, 0 misses; head bytes 6080604052...; solc 0.8.20 CBOR tail; all 26 AmmStorageBaseV1 ABI selectors and 46/47 router PUSH4s match the verified ABI",
+  "per_contract": {
+   "ipUSDC": {
+    "code": 4412,
+    "dynamic": 31,
+    "literal": 6
+   },
+   "ipUSDT": {
+    "code": 4412,
+    "dynamic": 31,
+    "literal": 6
+   },
+   "ipstETH": {
+    "code": 4027,
+    "dynamic": 30,
+    "literal": 7
+   },
+   "ipweETH": {
+    "code": 5577,
+    "dynamic": 35,
+    "literal": 5
+   },
+   "router": {
+    "code": 20089,
+    "dynamic": 43,
+    "literal": 0
+   },
+   "storageBaseV1_stETH": {
+    "code": 19928,
+    "dynamic": 194,
+    "literal": 46
+   },
+   "storageBaseV1_weETH": {
+    "code": 24117,
+    "dynamic": 198,
+    "literal": 40
+   },
+   "storageLegacy_USDC": {
+    "code": 24312,
+    "dynamic": 220,
+    "literal": 57
+   },
+   "storageLegacy_USDT": {
+    "code": 24312,
+    "dynamic": 220,
+    "literal": 57
+   },
+   "treasuryBaseV2_stETH": {
+    "code": 12812,
+    "dynamic": 39,
+    "literal": 11
+   },
+   "treasuryBaseV2_weETH": {
+    "code": 12812,
+    "dynamic": 39,
+    "literal": 11
+   },
+   "treasuryLegacy_USDC": {
+    "code": 13027,
+    "dynamic": 39,
+    "literal": 10
+   },
+   "treasuryLegacy_USDT": {
+    "code": 13027,
+    "dynamic": 39,
+    "literal": 10
+   }
+  },
+  "raw": "findings/snapshots/s138-runtime-slots/census.txt",
+  "status": "OBSERVED",
+  "totals": {
+   "contracts": 13,
+   "dynamic_sites": 1158,
+   "literal_sites": 266,
+   "unclassified_slots": 0
+  },
+  "verdict": "every literal slot in 13/13 runtimes is <1000 (base chain); zero literal operands in [1000,1_000_000) and zero in the flat space => R4_UNCLASSIFIED=0"
+ },
+ "M-603_L2_content_witnesses": {
+  "era_difference": "INFERRED: the two eras do not share a layout (owner 201->151, _lastSwapId 251->201); OBSERVED: no in-scope runtime touches the other era's slot set",
+  "finding": "S165",
+  "getter_decode": "weETH impl 0x4f4f..ef8c pc1296-1313 = (sload(201) >> 160) & 0xffffffff, a uint32 at byte offset 20 of slot 201",
+  "raw": "findings/snapshots/s138-runtime-slots/slot-witnesses.txt",
+  "status": "OBSERVED",
+  "usdc": {
+   "slot201": "0x...d92e9f039e4189c342b4067cc61f5d063960d248 = IPOR owner EOA 0xD92E9F039E4189c342b4067CC61f5d063960D248",
+   "slot251": "0x562 << 160 = 1378 = _lastSwapId, independently the S60/M-194 USDC open count",
+   "slot255": "two uint128 (packed Balance word pair)",
+   "slot259_261": "uint32 timestamps 1769749643 / 1771522495 at offset 12"
+  },
+  "usdc_legacy_proxy": "0xb3d1c1ab4d30800162da40eb18b3024154924ba5",
+  "weeth": {
+   "slot0": "1 = Initializable._initialized",
+   "slot151": "same IPOR owner EOA => owner at 151 in this era",
+   "slot201": "0 = _lastSwapId, matches getLastSwapId()=0 at S164/M-597",
+   "slot51_101_216_251_256_301": "zero"
+  },
+  "weeth_basev1_proxy": "0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5"
+ },
+ "M-604_L3_flat_space_is_a_loop_base": {
+  "context": "router pc 17138: JUMPDEST PUSH0 PUSH3 0x0f4240 DUP3 PUSH1 0x0c DUP2 GT ISZERO PUSH2 0x4309 JUMPI ... => base + 12-entry bound, computed slot",
+  "finding": "S165",
+  "limitation": "flat-space scalars land in the DYNAMIC bucket (1,158 sites) and are NOT individually classified; the claim is 'no literal slot outside the base chain', never 'the flat space was enumerated slot by slot'",
+  "status": "OBSERVED",
+  "witness": {
+   "router": "pc 17140 push 1_000_000 next opcode 0x82 DUP3",
+   "storageBaseV1_and_ipTokens": "0 flat-base pushes",
+   "storageLegacy_USDC_USDT": "pc 21376 push 1_000_000 next 0x82",
+   "treasuryBaseV2_stETH_weETH": "pc 10465 push 1_000_000 next 0x82",
+   "treasuryLegacy_USDC_USDT": "pc 10949 push 1_000_000 next 0x82"
+  }
+ },
+ "M-605_class_C138_verdict": {
+  "finding": "S165",
+  "not_closed": [
+   "1,158 computed slot sites (mapping bases + flat-space loop) counted, not enumerated",
+   "delegatecalled services are not among the 13 addresses => router's effective storage surface is larger than its dispatcher runtime",
+   "third-party inlined code read as a unit",
+   "rebase (2,379 blocks short), fee-edge-four-pool (trigger did not fire), authority probe (due s139)"
+  ],
+  "payable": false,
+  "status": "OBSERVED",
+  "verdict": "C-138 CLOSED NEGATIVE - 266 literal sites, 0 unclassified, 0 in the flat space, two content-verified witnesses; no hidden scalar storage"
+ },
+ "M-612_alarm_set_s140": {
+  "artifact": "findings/S167-ROLE-GATED-SELECTORS-RESOLVED.md",
+  "at": "2027-01-02T05:0xZ",
+  "claim": "alarm set GREEN at 0x1985c6a (impl_drift/wiring_drift/soap_nonzero/dRate_bad/pause_disagree/emerg_not_owner all 0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN, surplus 708.639481/898.585890 byte-identical to s65..s139); PARAM drift=1 = the recorded s130 fee move (rule 180); FEE-SERIES 0 moves over the 99-block window [26762243,26762347], fee 0.736866 % (7368655560654280) set at 26761323 held 1024 blocks; stETH float 0.025635320984763933 bit-identical to s129..s140 => no rebase since 26757377, due rebase 2162 blocks short of the low edge 26764522; pycryptodome+requests absent for the 24th consecutive tick.",
+  "kind": "OBSERVED"
+ },
+ "M-613_push4_census_manager": {
+  "artifact": "findings/snapshots/s140-role-selectors/role-selectors.json",
+  "at": "2027-01-02T05:0xZ",
+  "claim": "WithdrawManager 0xad88f4..ee79 runtime 8872 B: instruction-walk PUSH4 = 53 sites / 28 distinct constants (confirms the s139 28); naive byte scan = 35 distinct, 7 of them false (only-in-naive 21eed1cd,4300081a,4f6602a1,578063dc,6a761461,76dadd6b,dd786bf9) => rule 203 re-witnessed; all 21 Sourcify ABI function selectors present as PUSH4 (structural calibration); 7 PUSH4 are not ABI selectors (six outbound token selectors incl. 70a08231 balanceOf at pc 3153, plus ffffffff x19).",
+  "kind": "OBSERVED"
+ },
+ "M-614_role_map_resolved": {
+  "artifact": "findings/S167-ROLE-GATED-SELECTORS-RESOLVED.md",
+  "at": "2027-01-02T05:0xZ",
+  "claim": "9 gated selectors resolved: 901 updateRequestFee(uint256); 902 updateWithdrawFee(uint256); 200 releaseFunds(uint256,uint256); 100 updatePlasmaVaultAddress(address) + updateWithdrawWindow(uint256); 3 canWithdrawFromRequest(address,uint256) + canWithdrawFromUnallocated(uint256); 5 setupContext(address) + clearContext(). Role multiset {3,3,5,5,100,100,200,901,902} IDENTICAL to s139 (measured without names). 12 other ABI functions ungated (role 0). Every gated role has grantDelay 0; admins: 3->0, 5->5, 100->1, 200/901/902->100.",
+  "kind": "OBSERVED"
+ },
+ "M-615_role_holders": {
+  "artifact": "findings/S167-ROLE-GATED-SELECTORS-RESOLVED.md",
+  "at": "2027-01-02T05:0xZ",
+  "claim": "holders measured with the gate own hasRole: role 3 = stETH AM vault 0xb8a451107a9f87fde481d4d686247d6e43ed715e (which IS the manager getPlasmaVaultAddress() answer, resolved on-chain); roles 200/901/902 = EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6; roles 5 and 100 = NO member of the 8-address probed set; canCall(operator) TRUE on exactly 200/901/902, false for control on all nine; getRoleGuardian(3)=2; no probed account holds role 100 or role 1 => the EOA authority is not revocable by any known address. HYPOTHESIS (unmeasured): holder-less role 5 (setupContext/clearContext) may make the request-withdrawal context path inert.",
+  "kind": "OBSERVED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -1655,8 +2063,8 @@
   "kind": "CONFIRMED",
   "payable": false
  },
- "head_at_start": 26760954,
- "head_at_start_hex": "0x19856fa",
+ "head_at_start": 26762344,
+ "head_at_start_hex": "0x1985c68",
  "impl_code_baseline_26718543": {
   "note": "first measurement of code identity at the pinned impl addresses (dimension x); compare on every later tick",
   "router": [
@@ -1700,7 +2108,7 @@
    "0x0d45315ab22d429499b47e20837e6a34baa5e7b3277542c0cb02ea09a98e9217"
   ]
  },
- "last_read_pin": 26760980,
+ "last_read_pin": 26762360,
  "legacy_am_valuation": {
   "harness": "findings/harness/legacy-am-valuation.py",
   "identity": "surplus = asset.balanceOf(treasury) + AM_value - rate*supply/1e18 ; AM_value = totalBalance() (legacy) | maxWithdraw(treasury) (successor)",
@@ -5057,21 +5465,7 @@
    "status": "done"
   }
  },
- "standing_watch_head": {
-  "at": "2026-12-27T02:36:00Z",
-  "block_freeze_stakeflow": 26718629,
-  "block_upgrade_wiring_pause": 26718639,
-  "dimension_x": "impl keccak 8/8 == S53 baseline (drift=0)",
-  "dimension_xi": "0 in-scope logs / 5000 blk; 10 AM-leg flows only",
-  "dimension_xii": "USDC/USDT AM NAV-maxWithdraw = 0 wei",
-  "freeze_margin": "stETH 96.5893% / weETH 100.0000%; delta_vs_getter 0 both pins",
-  "impl_slots": "9/9 SAME",
-  "ipToken_keccaks": "4/4 SAME vs S38/S46/S48..S53",
-  "pause": "24 paused / 52 not-paused of 76; AGREE 76/76",
-  "raw_dir": "findings/snapshots/watch-20261227T0230Z",
-  "rpc": "https://ethereum-rpc.publicnode.com",
-  "wiring": "18/18 + 12/12 + 36/36 SAME; 19/19 wired target code identical; WIRING GREEN"
- },
+ "standing_watch_head": 26762346,
  "surplus_decomposition_2673": {
   "corrects": "S40/M-142 INFERRED mechanism",
   "harness": "findings/harness/legacy-am-valuation.py --decompose",
@@ -6339,7 +6733,423 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s136 2027-01-02T03:5xZ - class C-136 (unchecked blocks) named, measured, closed negative (S163/M-591..M-594)",
+ "tick_s134": {
+  "artifact": "findings/S161-SECOND-CLOCK-FRAME-EXACT-BLOCK-WINDOW-NOT.md",
+  "block_leg": {
+   "artifact": "findings/snapshots/s134-20270102T0302Z/oracle-clock-analysis.txt",
+   "block_gap_min_max_mean_median": [
+    7141,
+    7190,
+    7165.38,
+    7170
+   ],
+   "block_time_last_interval": 12.08899,
+   "block_time_span": 12.05798,
+   "implication": "96 s latency spread = 8 slots ~ 9 blocks => a band-width block window is ~4x too narrow",
+   "oos_error_persistence": "mean |err| 11.04 / max 41 blocks over 27 predictions",
+   "oos_error_running_mean": "mean |err| 15.48 / max 36 blocks over 27 predictions"
+  },
+  "class_named": "C-134: the rebase clock is two clocks - (i) the oracle frame (integer 86400 s cadence from the indexed reportTimestamp), (ii) block production (drifts), (iii) the latency band (a sample statistic), (iv) the block projection (a function of ii and of the estimator)",
+  "cross_confirmation": "log lens: last TokenRebased = block 26,757,377; state lens: stETH float 0.025635320984763933 bit-identical to s129..s133 => M-583's inference is now a direct log observation",
+  "deps": "pycryptodome AND requests absent at container start for the 18th consecutive tick (s117..s134); installed Crypto 4.8.1 / requests 2.34.2 first",
+  "fee_series": {
+   "blocks": 110,
+   "cursor": 26761760,
+   "events": 0,
+   "fee_now": "7368655560654280",
+   "fee_pct": "0.736866 %",
+   "held_blocks": 437,
+   "last_withdraw_move": 26761323,
+   "request_fee_moves": 0,
+   "window": [
+    26761651,
+    26761760
+   ],
+   "withdraw_fee_moves": 0
+  },
+  "instrument_fix": "lido-oracle-clock.py compared the frozen s118 DUE_WINDOW (ended 11,517 blocks before head) and printed 'NO - independent signal disagrees'; now the window must be passed as argv[3] argv[4] and is compared only while ahead of head, else STALE / NOT COMPARED with overlap=null (rule 198); validated by a live recheck census rc=0 over 31,745 blocks / 4 events",
+  "mode": "read-only",
+  "next_block_projections": {
+   "disjoint": true,
+   "last_4_events_bt_12.09069": [
+    26764522,
+    26764525
+   ],
+   "last_interval_bt_12.08899": [
+    26764524,
+    26764532
+   ],
+   "span_bt_12.05798": [
+    26764542,
+    26764551
+   ],
+   "time_form": "2027-01-02T12:21:35Z .. 2027-01-02T12:23:11Z"
+  },
+  "not_measured": [
+   "authority probe (next due s136)",
+   "fee-edge-four-pool.py (trigger did not fire: fee quiet, totalSupply constant, idle unmoved)",
+   "11 inner MorphoFlashLoanFuse actions (vault-internal, out of scope)",
+   "B-reachability at historical blocks (S152, two pins both no)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move; rule 180)",
+   "keys": 75,
+   "new": 0,
+   "pin": "0x1985a20"
+  },
+  "second_clock": {
+   "band_edge_moved": "1296 -> 1284 s (first observation below 1296 in 30 events; the recorded band was sample-limited)",
+   "d_report_ts": [
+    86400
+   ],
+   "events": 30,
+   "harness": "findings/harness/lido-oracle-clock.py (timeout 420, unbuffered, backgrounded+polled)",
+   "head": 26761745,
+   "intervals": 29,
+   "last_event_block": 26757377,
+   "last_event_latency": 1284,
+   "last_event_report_ts": 1798804811,
+   "latency_band": [
+    1284,
+    1380
+   ],
+   "latency_mod_12": [
+    0
+   ],
+   "latency_set": [
+    1284,
+    1296,
+    1308,
+    1320,
+    1332,
+    1344,
+    1356,
+    1380
+   ],
+   "latency_slots": [
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    115
+   ],
+   "lines": 45,
+   "measured_on_completion": true,
+   "next_report_ts": 1798891211,
+   "next_report_utc": "2027-01-02T12:00:11Z",
+   "rc": 0,
+   "report_time_of_day": [
+    "12:00:11Z"
+   ],
+   "span": [
+    26546745,
+    26761745
+   ],
+   "time_elapsed_set": [
+    86400
+   ]
+  },
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "unit": "retire the largest standing instrument debit: re-measure the second clock (not run s115..s133, 19 ticks) and separate the oracle frame from the block clock",
+  "unit_why": "no open hypothesis remained after M-583; the second clock was the largest unmeasured item and its own history demanded a bounded run (rule 102)",
+  "utc_start": "2027-01-02T03:02Z",
+  "verdict": "NOT PAYABLE; S28 stands (Lido rebase topic + in-scope lane state + out-of-scope PlasmaVault views); zero open hypotheses",
+  "watch": {
+   "coverage": "1.035265x / 1.000000x / 1.007649x / 1.052678x",
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x1985a20",
+   "pin_decimal": 26761760,
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "stETH_rate": "1.164443993932917775",
+   "sub_probes_rc": "five rc=0",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "surplus_note": "byte-identical to s65..s133",
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "tick_s135": {
+  "alarm_set": {
+   "deps": "Crypto and requests absent at container start (19th consecutive tick), installed 4.8.1/2.34.2 first",
+   "fee_series": "withdraw_fee_moves=0 request_fee_moves=0 events=0 over 82 blocks [26761761,26761842]; fee 0.736866% held since 26761323 = 519 blocks",
+   "param": "drift=1 (already-recorded s130 fee move), new=0, keys=75",
+   "watch": "WATCH 0x1985a72 impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0"
+  },
+  "findings": "findings/S162-NARROWING-CAST-FAMILY-CLOSED.md",
+  "first_command": "coverage-matrix.py -> never_named=0 of 339 ABI fns (177 state-changing)",
+  "head_census": 26761855,
+  "head_headroom": 26761858,
+  "head_watch": 26761842,
+  "label": "s135 - class C-135 (narrowing-cast family) named, measured, closed negative",
+  "mode": "post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z)",
+  "not_measured": [
+   "assembly masking (read only)",
+   "unchecked underflow (out of class)",
+   "out-of-scope AM vault"
+  ],
+  "payable": false,
+  "result": "0 raw narrowing casts; all 68 AmmStorage conversions are SafeCast; cap binds 7.9e10x before uint128",
+  "start": "2027-01-02T03:20Z",
+  "unit": "findings/harness/narrowing-cast-census.py + findings/harness/uint-headroom.py"
+ },
+ "tick_s137": {
+  "alarm_set": {
+   "deps": "Crypto and requests absent at container start (21st consecutive tick), installed 4.8.1/2.34.2 first",
+   "fee_series": {
+    "cursor": 26762047,
+    "fee_pct": 0.736866,
+    "fee_wad": "7368655560654280",
+    "held_blocks": 724,
+    "moves": 0,
+    "set_block": 26761323,
+    "window": [
+     26761944,
+     26762047
+    ]
+   },
+   "param": "keys=75 drift=1 new=0 (already-recorded s130 fee move)",
+   "pause": "24/52 of 76",
+   "steth_float": "0.025635320984763933 bit-identical s129..s137 => no rebase since 26,757,377",
+   "sub_probes": "five rc=0",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "watch": "WATCH 0x1985b3f impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "wiring": "GREEN"
+  },
+  "finding": "findings/S164-PAGINATION-INDEX-ALGEBRA-CLOSED.md",
+  "head_l2": 26762071,
+  "head_watch": 26762047,
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "rebase (not yet due)",
+   "authority probe (due s139)",
+   "fee-edge-four-pool (trigger did not fire)",
+   "third-party inlined code"
+  ],
+  "payable": false,
+  "result": "L1 3528 cases 0 violations 0 OOB; L2 boundary + MAX_CHUNK=50 measured on all three in-scope storages; L4 mixed-registry pins exact; L3 0 on-chain consumers",
+  "tx_sent": false,
+  "unit": "class C-137 (pagination/offset index algebra) named, measured, closed negative",
+  "unit_why": "brief item (k): the one un-classed seam S163 left visible; no open hypothesis and the rebase is 8h away",
+  "utc_start": "2027-01-02T04:02Z"
+ },
+ "tick_s138": {
+  "alarm_set": {
+   "USDC": {
+    "AM": "90604.805468",
+    "LP": "92646.374081",
+    "coverage": "1.007649x",
+    "float": "2750.208094",
+    "supply": "70196.480104"
+   },
+   "USDT": {
+    "AM": "17205.301899",
+    "LP": "17057.938959",
+    "coverage": "1.052678x",
+    "float": "751.222950",
+    "supply": "12839.637171"
+   },
+   "deps": "pycryptodome AND requests absent at container start (22nd consecutive tick, s117..s138); installed Crypto 4.8.1 / requests 2.34.2 first",
+   "fee_series": {
+    "cursor": 26762143,
+    "fee_pct": "0.736866",
+    "fee_wad": "7368655560654280",
+    "held_blocks": 820,
+    "moves": 0,
+    "set_block": 26761323,
+    "window": [
+     26762048,
+     26762143
+    ]
+   },
+   "param": {
+    "drift": 1,
+    "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move, rule 180)",
+    "keys": 75,
+    "new": 0,
+    "pin": "0x1985b9f"
+   },
+   "pause": "24/52 of 76",
+   "stETH": {
+    "AM": "31.437946395293385031",
+    "LP": "30.391811456902234770",
+    "coverage": "1.035265x",
+    "float": "0.025635320984763933",
+    "note": "float bit-identical to s129..s138 => no rebase since 26,757,377",
+    "rate": "1.164443465917703665",
+    "supply": "26.099860015917816652"
+   },
+   "sub_probes": "five rc=0",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "watch": "WATCH 0x1985b9e impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "weETH": {
+    "AM": "0.000000000000000000",
+    "LP": "0.486320372188819783",
+    "float": "0.486320372188819783",
+    "supply": "0.438684912160995870"
+   },
+   "wiring": "GREEN"
+  },
+  "finding": "findings/S165-RUNTIME-LITERAL-SLOT-SURFACE-CLOSED.md",
+  "head_alarm": 26762142,
+  "head_census": 26762172,
+  "head_param": 26762143,
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "rebase (2,379 blocks short of the low edge 26,764,522 at head 26,762,143)",
+   "authority probe (due s139)",
+   "fee-edge-four-pool (S157/M-574 trigger did not fire)",
+   "third-party inlined code",
+   "1,158 computed-slot sites"
+  ],
+  "payable": false,
+  "tx_sent": false,
+  "unit": "class C-138 (deployed runtime literal storage-slot surface) named, measured, closed negative",
+  "unit_why": "brief item (k): no open hypothesis, rebase ~7.5h away, authority probe due s139; rule 169 demands a lens whose blind spot differs from the two already used",
+  "utc_start": "2027-01-02T04:21Z"
+ },
+ "tick_s139": {
+  "alarm_set": {
+   "dep_install": "pycryptodome + requests absent at container start, 23rd consecutive tick (s117..s139)",
+   "fee_series": "FEE-SERIES 26762242 | withdraw_fee_moves=0 | request_fee_moves=0 | last_withdraw_move=26761323 | window=[26762144, 26762242]",
+   "param": {
+    "drift": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move, rule 180)",
+    "line": "PARAM 0x1985c01 | keys=75 drift=1 new=0"
+   },
+   "pause": "24/52 of 76",
+   "stETH": {
+    "float": "0.025635320984763933",
+    "note": "float bit-identical to s129..s139 -> no rebase since 26,757,377",
+    "supply": "26.099860015917816652"
+   },
+   "sub_probes": "five rc=0",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "watch": "WATCH 0x1985c01 impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "wiring": "GREEN"
+  },
+  "authority_probe": {
+   "access_manager": "0xa3281cd6a4b7e4d324ba06be334861e867fa7238",
+   "due": "s139",
+   "fee_gate": "updateWithdrawFee accepted only from setter EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6; 7 other candidates revert 0x068ca9d8 (IPOR_014)",
+   "push4_role_census": "28 PUSH4 constants, 9 role-gated, roles {3,3,5,5,100,100,200,901,902}; selector->signature unresolved for the 9",
+   "role": {
+    "admin": 100,
+    "grant_delay": 0,
+    "guardian": 2,
+    "hasRole100": "false for all 8 candidates",
+    "membership_change": false,
+    "target_role": 902
+   },
+   "shape": "not a proxy, 8872 B, EIP-1967 slots empty"
+  },
+  "census": {
+   "R1_R2_verdict": "UNMEASURABLE by disassembly (ordinal is an inlined-lib argument, non-folded sum)",
+   "R1_governance_writes_observed": [],
+   "R4_unclassified": 0,
+   "computed_sites_total": 1295,
+   "literal_sites_total": 266,
+   "runtimes_measured_total": 21,
+   "service_dynamic_sites": 137,
+   "service_literal_sites": 0
+  },
+  "dispatch": {
+   "PUSH20_of_service_addresses": 0,
+   "R5_verdict": "CLOSED NEGATIVE while impl_drift=0: target is a code constant, no storage word can redirect it",
+   "delegatecall_pc": 17234,
+   "gap": "per-selector reachability needs stack dataflow",
+   "router_delegatecall_sites": 1,
+   "zero_padded_PUSH32_sites": {
+    "USDM": 4,
+    "ammGovernanceService": 4,
+    "ammOpenSwapService": 4,
+    "ammPoolsService": 4,
+    "closeDai": 3,
+    "closeUsdc": 3,
+    "closeUsdt": 3,
+    "flowService": 3,
+    "stETH": 6,
+    "stakeService": 3,
+    "weETH": 4
+   }
+  },
+  "fee": {
+   "held_blocks": 919,
+   "raw": 7368655560654280,
+   "set_block": 26761323,
+   "value_pct": "0.736866"
+  },
+  "finding": "findings/S166-DELEGATECALLED-SERVICES-AND-CODE-CONSTANT-DISPATCH.md",
+  "head_alarm": 26762241,
+  "head_census": 26762247,
+  "head_param": 26762242,
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "stETH rebase (2273 blocks short)",
+   "fee-edge-four-pool (trigger did not fire)",
+   "per-selector delegatecall reachability",
+   "C-139 R1/R2 ordinal ownership (needs source call-site analysis)",
+   "9 unresolved role-gated manager selectors",
+   "1,295 computed-slot sites",
+   "third-party inlined code"
+  ],
+  "payable": false,
+  "rebase": {
+   "blocks_short_at_head": 2273,
+   "due_frame": "2027-01-02T12:00:11Z",
+   "low_edge_block": 26764522,
+   "occurred": false
+  },
+  "services_addr_book": {
+   "ammCloseSwapServiceDai": "0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9",
+   "ammCloseSwapServiceUsdc": "0x9a9f60349e2da59250433276b3ef474f1f69f8e8",
+   "ammCloseSwapServiceUsdt": "0x11a02a63e9142ed929b9fd95357762fc7bab56f9",
+   "ammGovernanceService": "0xb64f71300626499d3d9f8e87bfa34f50c75f0470",
+   "ammOpenSwapService": "0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1",
+   "ammPoolsService": "0x912ae5d95bd86f4ae6e580a0fa14a124c998f337",
+   "flowService": "0xd3486d81d52b52125b9fb1ae9d674645ece665ac",
+   "resolution": "router getters ammPoolsService()/ammOpenSwapService()/ammCloseSwapServiceUsdc()/Usdt()/Dai()/ammGovernanceService()/stakeService()/flowService()",
+   "stakeService": "0x3790383f8685b439391dc1bc56f7b3f82236f6c7"
+  },
+  "tx_sent": false,
+  "unit": "class C-139 (router-delegatecalled services, seam k-ii) named and measured: address set resolved on-chain, literal flat-ordinal operands 0/21 runtimes, delegatecall target proven code-constant (R5 closed), R1/R2 declared not decidable by disassembly",
+  "unit_why": "brief item (k)(ii): the only named seam S165 could not close; no open hypothesis; rebase 2273 blocks short",
+  "utc_start": "2027-01-02T04:41Z"
+ },
+ "tick_s140": {
+  "artifact": "findings/S167-ROLE-GATED-SELECTORS-RESOLVED.md",
+  "at": "2027-01-02T05:0xZ",
+  "claim": "role map of the stETH AM WithdrawManager resolved by three agreeing lenses; see M-612..M-616",
+  "kind": "OBSERVED",
+  "measurements": [
+   "M-612",
+   "M-613",
+   "M-614",
+   "M-615",
+   "M-616"
+  ]
+ },
+ "updated": "2027-01-02T05:0xZ (tick s140)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -6453,792 +7263,5 @@
   "claim": "s118 alarm set green: WATCH 0x1983e8b impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s117; float bit-identical (no rebase since 26,750,230); coverage 1.035283x/1.000000x/1.007650x/1.052680x. PARAM 0x1983e8b drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (9th identical read). FEE-SERIES 0 moves over 75 blocks => fee held >=1,884 blocks since 26,752,987. Per-lane at 26,754,699: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 (12th), X_obs residual 0 (9th), f* 92.827245% = 91.900067 pp below live; USDC mw-payable (26,754,245 edge held >=454 blocks); USDT 17,204,644,823 (-66.5/blk, drift); weETH 0/0/0; NAV==mw on all four.",
   "kind": "OBSERVED",
   "pin": 26754699
- },
- "tick_s134": {
-  "utc_start": "2027-01-02T03:02Z",
-  "mode": "read-only",
-  "tx_sent": false,
-  "stage": "post_window_readonly",
-  "unit": "retire the largest standing instrument debit: re-measure the second clock (not run s115..s133, 19 ticks) and separate the oracle frame from the block clock",
-  "unit_why": "no open hypothesis remained after M-583; the second clock was the largest unmeasured item and its own history demanded a bounded run (rule 102)",
-  "class_named": "C-134: the rebase clock is two clocks - (i) the oracle frame (integer 86400 s cadence from the indexed reportTimestamp), (ii) block production (drifts), (iii) the latency band (a sample statistic), (iv) the block projection (a function of ii and of the estimator)",
-  "second_clock": {
-   "harness": "findings/harness/lido-oracle-clock.py (timeout 420, unbuffered, backgrounded+polled)",
-   "rc": 0,
-   "lines": 45,
-   "measured_on_completion": true,
-   "span": [
-    26546745,
-    26761745
-   ],
-   "head": 26761745,
-   "events": 30,
-   "intervals": 29,
-   "d_report_ts": [
-    86400
-   ],
-   "time_elapsed_set": [
-    86400
-   ],
-   "report_time_of_day": [
-    "12:00:11Z"
-   ],
-   "latency_band": [
-    1284,
-    1380
-   ],
-   "latency_set": [
-    1284,
-    1296,
-    1308,
-    1320,
-    1332,
-    1344,
-    1356,
-    1380
-   ],
-   "latency_mod_12": [
-    0
-   ],
-   "latency_slots": [
-    107,
-    108,
-    109,
-    110,
-    111,
-    112,
-    113,
-    115
-   ],
-   "last_event_block": 26757377,
-   "last_event_report_ts": 1798804811,
-   "last_event_latency": 1284,
-   "next_report_ts": 1798891211,
-   "next_report_utc": "2027-01-02T12:00:11Z",
-   "band_edge_moved": "1296 -> 1284 s (first observation below 1296 in 30 events; the recorded band was sample-limited)"
-  },
-  "block_leg": {
-   "block_gap_min_max_mean_median": [
-    7141,
-    7190,
-    7165.38,
-    7170
-   ],
-   "block_time_span": 12.05798,
-   "block_time_last_interval": 12.08899,
-   "oos_error_persistence": "mean |err| 11.04 / max 41 blocks over 27 predictions",
-   "oos_error_running_mean": "mean |err| 15.48 / max 36 blocks over 27 predictions",
-   "implication": "96 s latency spread = 8 slots ~ 9 blocks => a band-width block window is ~4x too narrow",
-   "artifact": "findings/snapshots/s134-20270102T0302Z/oracle-clock-analysis.txt"
-  },
-  "next_block_projections": {
-   "span_bt_12.05798": [
-    26764542,
-    26764551
-   ],
-   "last_interval_bt_12.08899": [
-    26764524,
-    26764532
-   ],
-   "last_4_events_bt_12.09069": [
-    26764522,
-    26764525
-   ],
-   "disjoint": true,
-   "time_form": "2027-01-02T12:21:35Z .. 2027-01-02T12:23:11Z"
-  },
-  "instrument_fix": "lido-oracle-clock.py compared the frozen s118 DUE_WINDOW (ended 11,517 blocks before head) and printed 'NO - independent signal disagrees'; now the window must be passed as argv[3] argv[4] and is compared only while ahead of head, else STALE / NOT COMPARED with overlap=null (rule 198); validated by a live recheck census rc=0 over 31,745 blocks / 4 events",
-  "cross_confirmation": "log lens: last TokenRebased = block 26,757,377; state lens: stETH float 0.025635320984763933 bit-identical to s129..s133 => M-583's inference is now a direct log observation",
-  "watch": {
-   "pin": "0x1985a20",
-   "pin_decimal": 26761760,
-   "impl_drift": 0,
-   "wiring_drift": 0,
-   "soap_nonzero": 0,
-   "dRate_bad": 0,
-   "pause_disagree": 0,
-   "emerg_not_owner": 0,
-   "sub_probes_rc": "five rc=0",
-   "pause": "24/52 of 76",
-   "wiring": "GREEN",
-   "surplus": {
-    "USDC": "708.639481",
-    "USDT": "898.585890"
-   },
-   "surplus_note": "byte-identical to s65..s133",
-   "stETH_float": "0.025635320984763933",
-   "stETH_rate": "1.164443993932917775",
-   "coverage": "1.035265x / 1.000000x / 1.007649x / 1.052678x"
-  },
-  "param": {
-   "pin": "0x1985a20",
-   "keys": 75,
-   "drift": 1,
-   "new": 0,
-   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move; rule 180)"
-  },
-  "fee_series": {
-   "cursor": 26761760,
-   "window": [
-    26761651,
-    26761760
-   ],
-   "withdraw_fee_moves": 0,
-   "request_fee_moves": 0,
-   "events": 0,
-   "blocks": 110,
-   "last_withdraw_move": 26761323,
-   "fee_now": "7368655560654280",
-   "fee_pct": "0.736866 %",
-   "held_blocks": 437
-  },
-  "not_measured": [
-   "authority probe (next due s136)",
-   "fee-edge-four-pool.py (trigger did not fire: fee quiet, totalSupply constant, idle unmoved)",
-   "11 inner MorphoFlashLoanFuse actions (vault-internal, out of scope)",
-   "B-reachability at historical blocks (S152, two pins both no)"
-  ],
-  "deps": "pycryptodome AND requests absent at container start for the 18th consecutive tick (s117..s134); installed Crypto 4.8.1 / requests 2.34.2 first",
-  "artifact": "findings/S161-SECOND-CLOCK-FRAME-EXACT-BLOCK-WINDOW-NOT.md",
-  "verdict": "NOT PAYABLE; S28 stands (Lido rebase topic + in-scope lane state + out-of-scope PlasmaVault views); zero open hypotheses"
- },
- "M-588_narrowing_cast_census": {
-  "status": "OBSERVED",
-  "command": "python3 findings/harness/narrowing-cast-census.py",
-  "raw": "findings/snapshots/s135-20270102T0322Z/narrowing-cast-census.txt",
-  "sites_total": 1112,
-  "contracts": 13,
-  "runtime_match": "match on 11, exact_match on the 2 legacy treasuries",
-  "raw_casts_in_project_files": 0,
-  "safecast_calls_ammstorage_sol": 68,
-  "entry_level_sites": [
-   "AmmStorage.sol:249 addLiquidityInternal",
-   "AmmStorage.sol:256 subtractLiquidityInternal",
-   "AmmStorage.sol:367 updateStorageWhenTransferToCharlieTreasuryInternal",
-   "AmmStorage.sol:379 updateStorageWhenTransferToTreasuryInternal"
-  ],
-  "assembly": "9-13 per codebase, all ERC-7201 diamond-slot getters + IporMath.rayPow (read, not scanned)",
-  "unchecked_blocks": "AmmStorage.sol:236,477 PauseManager.sol:36,56 IporMath.sol:24,41 (out of class)"
- },
- "M-589_uint128_headroom": {
-  "status": "OBSERVED",
-  "command": "RPC=https://eth.drpc.org python3 findings/harness/uint-headroom.py",
-  "raw": "findings/snapshots/s135-20270102T0322Z/uint-headroom.txt",
-  "pin": 26761858,
-  "usdc_stored_lp": "91357.971575726717683080",
-  "usdc_vault": "89316.402963000000000000",
-  "usdt_stored_lp": "16872.119761555879086551",
-  "usdt_vault": "17019.482702000000000000",
-  "swap_side_words": "totalCollateral* and totalNotional* = 0 on all four storages (books empty, re-confirms S23/M-071)",
-  "uint128_max": 340282366920938463463374607431768211455,
-  "maxLiquidityPoolBalance": 4294967295000000000000000000,
-  "cap_over_lp_usdc": 47012.5,
-  "uint128_over_cap": 79228162532.71,
-  "verdict": "SafeCast-only + cap binds 7.9e10x before uint128 => C-135 closed negative"
- },
- "M-590_stored_vs_mark_lens_identity": {
-  "status": "OBSERVED",
-  "identity": "LP_watch = liquidityPool_stored + (maxWithdraw(treasury) - vault_stored)",
-  "usdc": {
-   "stored_lp": "91357.971575726717683080",
-   "vault": "89316.402963",
-   "am": "90604.488116",
-   "am_minus_vault": "1288.085153",
-   "reconstructed": "92646.056728726717683080",
-   "watch_lp": "92646.056729",
-   "residual": "-2.73e-7"
-  },
-  "usdt": {
-   "stored_lp": "16872.119761555879086551",
-   "vault": "17019.482702",
-   "am": "17205.321609",
-   "am_minus_vault": "185.838907",
-   "reconstructed": "17057.958668555879086551",
-   "watch_lp": "17057.958669",
-   "residual": "-4.44e-7"
-  },
-  "note": "residual below half of the watch's last printed digit; 'surplus' is the AM unrealised gain, not a hole",
-  "weeth": "not testable - BaseV1 getBalance() does not expose liquidityPool and the AM leg is 0"
- },
- "tick_s135": {
-  "label": "s135 - class C-135 (narrowing-cast family) named, measured, closed negative",
-  "start": "2027-01-02T03:20Z",
-  "head_watch": 26761842,
-  "head_census": 26761855,
-  "head_headroom": 26761858,
-  "mode": "post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z)",
-  "alarm_set": {
-   "watch": "WATCH 0x1985a72 impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
-   "param": "drift=1 (already-recorded s130 fee move), new=0, keys=75",
-   "fee_series": "withdraw_fee_moves=0 request_fee_moves=0 events=0 over 82 blocks [26761761,26761842]; fee 0.736866% held since 26761323 = 519 blocks",
-   "deps": "Crypto and requests absent at container start (19th consecutive tick), installed 4.8.1/2.34.2 first"
-  },
-  "first_command": "coverage-matrix.py -> never_named=0 of 339 ABI fns (177 state-changing)",
-  "unit": "findings/harness/narrowing-cast-census.py + findings/harness/uint-headroom.py",
-  "result": "0 raw narrowing casts; all 68 AmmStorage conversions are SafeCast; cap binds 7.9e10x before uint128",
-  "not_measured": [
-   "assembly masking (read only)",
-   "unchecked underflow (out of class)",
-   "out-of-scope AM vault"
-  ],
-  "payable": false,
-  "findings": "findings/S162-NARROWING-CAST-FAMILY-CLOSED.md"
- },
- "M-591_class_C136_named": {
-  "finding": "S163",
-  "class": "C-136 every unchecked block in the executed code, and whether any arithmetic in one can wrap",
-  "routes": [
-   "LOOP_COUNTER",
-   "UNDERFLOW",
-   "OVERFLOW",
-   "CAST_IN_BLOCK"
-  ],
-  "instrument": "findings/harness/unchecked-block-census.py (Sourcify v2, decl attribution, guard scan)",
-  "result": "11 unique IPOR-authored unchecked blocks in 13 implementations: 9 LOOP_COUNTER, 2 in IporMath.divisionInt (L24 div/mod, L41 signed mul)",
-  "verdict": "C-136 CLOSED NEGATIVE - 0 unguarded wrap-capable arithmetic ops in IPOR-authored code",
-  "labels": [
-   "OBSERVED"
-  ]
- },
- "M-592_divisionInt_non_wrapping_proof": {
-  "finding": "S163",
-  "claim": "IporMath.divisionInt L41 z = int256(divAbs)*(sign|1) cannot wrap for ANY input",
-  "proof": [
-   "unchecked keeps the div-by-zero trap => absY>=1 at L41",
-   "x==type(int256).min reverts at L13 (checked -x) => absX<=2^255-1",
-   "divAbs=absX/absY<=2^255-1=type(int256).max => cast value-preserving",
-   "(sign|1) in {+1,-1} => product in [-(2^255-1), 2^255-1]"
-  ],
-  "callers": "exactly one: InterestRates.sol:38 with y=YEAR_IN_SECONDS",
-  "labels": [
-   "OBSERVED",
-   "INFERRED"
-  ]
- },
- "M-593_rounding_asymmetry_bounded": {
-  "finding": "S163",
-  "site1": "IporMath.divisionInt L31 (>) vs L35 (>=) - negative ties round toward zero, positive ties away",
-  "site2": "InterestRates._toQuadruplePrecisionInt L86-95 - +1 nudge only when number % decimals > 0, i.e. positives only",
-  "bound": "<= 1 wad unit of the rate (1e-18 relative); (2) direction makes a positive exponent larger => adverse to the actor who would exploit it",
-  "verdict": "recorded, not a candidate",
-  "labels": [
-   "OBSERVED",
-   "INFERRED"
-  ]
- },
- "M-594_alarm_set_s136": {
-  "finding": "S163",
-  "watch": {
-   "block": "0x1985ad6",
-   "dec": "26761942",
-   "impl_drift": 0,
-   "wiring_drift": 0,
-   "soap_nonzero": 0,
-   "dRate_bad": 0,
-   "pause_disagree": 0,
-   "emerg_not_owner": 0,
-   "pause": "24 of 76",
-   "wiring": "GREEN",
-   "steth_float": "0.025635320984763933 bit-identical s129..s136",
-   "surplus_usdc": "708.639481",
-   "surplus_usdt": "898.585890"
-  },
-  "param": {
-   "keys": 75,
-   "drift": 1,
-   "new": 0,
-   "note": "s130 fee move, already recorded (rule 180)"
-  },
-  "fee_series": {
-   "moves": 0,
-   "window": [
-    26761843,
-    26761943
-   ],
-   "cursor": 26761943,
-   "fee_wad": "7368655560654280",
-   "fee_pct": 0.736866,
-   "set_block": 26761323,
-   "held_blocks": 620
-  },
-  "authority_probe": {
-   "block": 26761954,
-   "due": "s136",
-   "setter_only": "0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6",
-   "others": "IPOR_014 0x068ca9d8",
-   "membership_change": false,
-   "crawler": "not run (rule 84)"
-  },
-  "labels": [
-   "OBSERVED"
-  ]
- },
- "tick_s137": {
-  "utc_start": "2027-01-02T04:02Z",
-  "mode": "post_window_readonly",
-  "tx_sent": false,
-  "head_watch": 26762047,
-  "head_l2": 26762071,
-  "unit": "class C-137 (pagination/offset index algebra) named, measured, closed negative",
-  "unit_why": "brief item (k): the one un-classed seam S163 left visible; no open hypothesis and the rebase is 8h away",
-  "alarm_set": {
-   "watch": "WATCH 0x1985b3f impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
-   "sub_probes": "five rc=0",
-   "pause": "24/52 of 76",
-   "wiring": "GREEN",
-   "steth_float": "0.025635320984763933 bit-identical s129..s137 => no rebase since 26,757,377",
-   "surplus": {
-    "USDC": "708.639481",
-    "USDT": "898.585890"
-   },
-   "param": "keys=75 drift=1 new=0 (already-recorded s130 fee move)",
-   "fee_series": {
-    "cursor": 26762047,
-    "window": [
-     26761944,
-     26762047
-    ],
-    "moves": 0,
-    "fee_wad": "7368655560654280",
-    "fee_pct": 0.736866,
-    "set_block": 26761323,
-    "held_blocks": 724
-   },
-   "deps": "Crypto and requests absent at container start (21st consecutive tick), installed 4.8.1/2.34.2 first"
-  },
-  "result": "L1 3528 cases 0 violations 0 OOB; L2 boundary + MAX_CHUNK=50 measured on all three in-scope storages; L4 mixed-registry pins exact; L3 0 on-chain consumers",
-  "not_measured": [
-   "rebase (not yet due)",
-   "authority probe (due s139)",
-   "fee-edge-four-pool (trigger did not fire)",
-   "third-party inlined code"
-  ],
-  "payable": false,
-  "finding": "findings/S164-PAGINATION-INDEX-ALGEBRA-CLOSED.md"
- },
- "M-595_class_C137_named": {
-  "finding": "S164",
-  "status": "OBSERVED",
-  "class": "every position computed in the swap-id registry (page size, in-array position, idsIndex) and whether any can address the wrong element",
-  "sites": [
-   "PaginationUtils.sol:5 / AmmStorageBaseV1.sol:164 resolveResultSetSize",
-   "AmmStorage.sol:226-237 getSwapIds cross-array walk",
-   "AmmStorage.sol:456-462 _getPositions ids[i+offset]",
-   "AmmStorage.sol:569,580,606-618,625-638 idsIndex append + swap-and-pop"
-  ],
-  "routes": [
-   "R1 OOB read (revert only)",
-   "R2 partition duplicate/omission (wrong answer)",
-   "R3 idsIndex drift (wrong answer + orphan)",
-   "R4 direction tag (wrong answer)"
-  ],
-  "facts": "resolveResultSetSize is internal pure => inlined, V1 copy byte-identical logic; MAX_CHUNK_SIZE=50 (AmmStorageBaseV1.sol:160); _lastSwapId is uint32 (AmmStorage.sol:41) so no truncating cast route"
- },
- "M-596_L1_model": {
-  "finding": "S164",
-  "status": "OBSERVED",
-  "cases": 3528,
-  "violations": 0,
-  "oob": 0,
-  "domain": "payFixedLen 0..6 x receiveFixedLen 0..6 x chunk 1..8 x offset 0..total+2 + partition at chunk 1,2,3,50"
- },
- "M-597_L2_deployed_boundary": {
-  "finding": "S164",
-  "status": "OBSERVED",
-  "head": 26762071,
-  "storages": {
-   "USDC": {
-    "proxy": "0xb3d1c1ab4d30800162da40eb18b3024154924ba5",
-    "era": "AmmStorage V2 0.62",
-    "lastSwapId": 1378
-   },
-   "USDT": {
-    "proxy": "0x364f116352eb95033d73822ba81257b8c1f5b1ce",
-    "era": "AmmStorage V2 0.62",
-    "lastSwapId": 463
-   },
-   "weETH": {
-    "proxy": "0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5",
-    "era": "AmmStorageBaseV1 0.67",
-    "lastSwapId": 0
-   }
-  },
-  "resolved_by": "router.getAmmGovernancePoolConfiguration(asset)[2] on-chain (S1-SCOPE-MAP lists the IMPLEMENTATIONS for USDC/USDT - known trap, reproduced: impl answered getLastSwapId=0)",
-  "cross_check": "1378 USDC / 463 USDT == S60/M-194 open counts",
-  "boundary": "chunk=0 -> IPOR_009, chunk=51 -> IPOR_010, chunk=50 accepted, offset>total -> empty, identical on all three",
-  "registries_at_head": "empty on both pools (totalCount=0) => head state cannot exercise the cross-array walk"
- },
- "M-598_L4_live_mixed_registry": {
-  "finding": "S164",
-  "status": "OBSERVED",
-  "pin1": {
-   "block": 23700000,
-   "buyer": "0x96900ee60c4e20f61d5b08c5608c52a1cd9c18ff",
-   "pf": 2,
-   "rf": 1,
-   "totalCount": 3,
-   "concat": "exact",
-   "idsIndex": "3/3 position-exact",
-   "partitions": "chunk 1,2,3,5,50 all reproduce the full list",
-   "mixed_page": "offset=1 chunk=2 -> [(1374,0),(1372,1)] exact",
-   "boundary": "offset 3 and 4 -> empty"
-  },
-  "pin2": {
-   "block": 24100000,
-   "buyer": "0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35",
-   "pf": 2,
-   "rf": 0,
-   "totalCount": 2,
-   "concat": "exact",
-   "idsIndex": "2/2",
-   "partitions": "chunk 1,2,3,5,50 exact",
-   "boundary": "offset 2 and 3 -> empty"
-  },
-  "buyer_source": "getters only: getSwap(direction,id).buyer (no logs)",
-  "byproduct": "at 26,705,920 ids 1341..1378 still answer getSwap with state=0 (=INACTIVE, IporTypes.sol:7-10) while the account arrays are empty => close flips only state (AmmStorage.sol:616); a readable struct is not an orphan id"
- },
- "M-599_L3_no_onchain_consumer": {
-  "finding": "S164",
-  "status": "OBSERVED",
-  "getSwapIds": "7 occurrences, 0 non-declaration",
-  "getSwapsPayFixed": "7/0",
-  "getSwapsReceiveFixed": "7/0",
-  "conclusion": "pagination surface has only off-chain lens consumers => R1..R4 cannot change state; payable impact none"
- },
- "M-600_alarm_set_s137": {
-  "finding": "S164",
-  "status": "OBSERVED",
-  "head": 26762047,
-  "see": "tick_s137.alarm_set"
- },
- "M-601_class_C138_named": {
-  "finding": "S165",
-  "status": "OBSERVED",
-  "class": "every storage slot the DEPLOYED RUNTIME touches with a constant (PUSHed) slot operand, and whether any lies outside the slot set the verified source declares",
-  "why": "all 164 prior findings came from two lenses (Sourcify source, eth_call getters); both are blind to a word written at a constant slot the source never names, and to a slot whose content contradicts the declared type",
-  "routes": [
-   "R1 base-chain slot <1000 (Initializable at 0 then one slot per base + 50-slot gap: 0,51,101,151,201,251,252..262,301)",
-   "R2 IPOR flat StorageId space [1_000_000,1_000_064] (slot = STORAGE_SLOT_BASE + ordinal)",
-   "R3 EIP-1967 impl/admin/beacon",
-   "R4 anything else = UNCLASSIFIED (only bucket that could carry a finding)",
-   "R5 computed slot (mapping keccak / compiler loop) = DYNAMIC, counted not classified"
-  ],
-  "static": "StorageLib.sol and StorageLibBaseV1.sol both STORAGE_SLOT_BASE=1_000_000, both '// append only', ordinals 0..8 verbatim identical; BaseV1 appends MessageSigner/AssetLensData/AssetGovernancePoolConfig/AssetServices = 9..12"
- },
- "M-602_L1_runtime_census": {
-  "finding": "S165",
-  "status": "OBSERVED",
-  "command": "RPC=https://eth.drpc.org python3 findings/harness/runtime-slot-literal-census.py",
-  "raw": "findings/snapshots/s138-runtime-slots/census.txt",
-  "head": 26762172,
-  "totals": {
-   "contracts": 13,
-   "literal_sites": 266,
-   "dynamic_sites": 1158,
-   "unclassified_slots": 0
-  },
-  "per_contract": {
-   "router": {
-    "code": 20089,
-    "literal": 0,
-    "dynamic": 43
-   },
-   "treasuryBaseV2_stETH": {
-    "code": 12812,
-    "literal": 11,
-    "dynamic": 39
-   },
-   "treasuryBaseV2_weETH": {
-    "code": 12812,
-    "literal": 11,
-    "dynamic": 39
-   },
-   "treasuryLegacy_USDC": {
-    "code": 13027,
-    "literal": 10,
-    "dynamic": 39
-   },
-   "treasuryLegacy_USDT": {
-    "code": 13027,
-    "literal": 10,
-    "dynamic": 39
-   },
-   "storageLegacy_USDC": {
-    "code": 24312,
-    "literal": 57,
-    "dynamic": 220
-   },
-   "storageLegacy_USDT": {
-    "code": 24312,
-    "literal": 57,
-    "dynamic": 220
-   },
-   "storageBaseV1_weETH": {
-    "code": 24117,
-    "literal": 40,
-    "dynamic": 198
-   },
-   "storageBaseV1_stETH": {
-    "code": 19928,
-    "literal": 46,
-    "dynamic": 194
-   },
-   "ipUSDC": {
-    "code": 4412,
-    "literal": 6,
-    "dynamic": 31
-   },
-   "ipUSDT": {
-    "code": 4412,
-    "literal": 6,
-    "dynamic": 31
-   },
-   "ipweETH": {
-    "code": 5577,
-    "literal": 5,
-    "dynamic": 35
-   },
-   "ipstETH": {
-    "code": 4027,
-    "literal": 7,
-    "dynamic": 30
-   }
-  },
-  "instrument_selfcheck": "636/636 PUSH1/PUSH2->JUMP/JUMPI targets land on JUMPDEST, 0 misses; head bytes 6080604052...; solc 0.8.20 CBOR tail; all 26 AmmStorageBaseV1 ABI selectors and 46/47 router PUSH4s match the verified ABI",
-  "verdict": "every literal slot in 13/13 runtimes is <1000 (base chain); zero literal operands in [1000,1_000_000) and zero in the flat space => R4_UNCLASSIFIED=0"
- },
- "M-603_L2_content_witnesses": {
-  "finding": "S165",
-  "status": "OBSERVED",
-  "raw": "findings/snapshots/s138-runtime-slots/slot-witnesses.txt",
-  "usdc_legacy_proxy": "0xb3d1c1ab4d30800162da40eb18b3024154924ba5",
-  "usdc": {
-   "slot201": "0x...d92e9f039e4189c342b4067cc61f5d063960d248 = IPOR owner EOA 0xD92E9F039E4189c342b4067CC61f5d063960D248",
-   "slot251": "0x562 << 160 = 1378 = _lastSwapId, independently the S60/M-194 USDC open count",
-   "slot255": "two uint128 (packed Balance word pair)",
-   "slot259_261": "uint32 timestamps 1769749643 / 1771522495 at offset 12"
-  },
-  "weeth_basev1_proxy": "0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5",
-  "weeth": {
-   "slot0": "1 = Initializable._initialized",
-   "slot151": "same IPOR owner EOA => owner at 151 in this era",
-   "slot201": "0 = _lastSwapId, matches getLastSwapId()=0 at S164/M-597",
-   "slot51_101_216_251_256_301": "zero"
-  },
-  "getter_decode": "weETH impl 0x4f4f..ef8c pc1296-1313 = (sload(201) >> 160) & 0xffffffff, a uint32 at byte offset 20 of slot 201",
-  "era_difference": "INFERRED: the two eras do not share a layout (owner 201->151, _lastSwapId 251->201); OBSERVED: no in-scope runtime touches the other era's slot set"
- },
- "M-604_L3_flat_space_is_a_loop_base": {
-  "finding": "S165",
-  "status": "OBSERVED",
-  "witness": {
-   "router": "pc 17140 push 1_000_000 next opcode 0x82 DUP3",
-   "treasuryBaseV2_stETH_weETH": "pc 10465 push 1_000_000 next 0x82",
-   "treasuryLegacy_USDC_USDT": "pc 10949 push 1_000_000 next 0x82",
-   "storageLegacy_USDC_USDT": "pc 21376 push 1_000_000 next 0x82",
-   "storageBaseV1_and_ipTokens": "0 flat-base pushes"
-  },
-  "context": "router pc 17138: JUMPDEST PUSH0 PUSH3 0x0f4240 DUP3 PUSH1 0x0c DUP2 GT ISZERO PUSH2 0x4309 JUMPI ... => base + 12-entry bound, computed slot",
-  "limitation": "flat-space scalars land in the DYNAMIC bucket (1,158 sites) and are NOT individually classified; the claim is 'no literal slot outside the base chain', never 'the flat space was enumerated slot by slot'"
- },
- "M-605_class_C138_verdict": {
-  "finding": "S165",
-  "status": "OBSERVED",
-  "verdict": "C-138 CLOSED NEGATIVE - 266 literal sites, 0 unclassified, 0 in the flat space, two content-verified witnesses; no hidden scalar storage",
-  "not_closed": [
-   "1,158 computed slot sites (mapping bases + flat-space loop) counted, not enumerated",
-   "delegatecalled services are not among the 13 addresses => router's effective storage surface is larger than its dispatcher runtime",
-   "third-party inlined code read as a unit",
-   "rebase (2,379 blocks short), fee-edge-four-pool (trigger did not fire), authority probe (due s139)"
-  ],
-  "payable": false
- },
- "tick_s138": {
-  "utc_start": "2027-01-02T04:21Z",
-  "mode": "post_window_readonly",
-  "tx_sent": false,
-  "head_alarm": 26762142,
-  "head_param": 26762143,
-  "head_census": 26762172,
-  "unit": "class C-138 (deployed runtime literal storage-slot surface) named, measured, closed negative",
-  "unit_why": "brief item (k): no open hypothesis, rebase ~7.5h away, authority probe due s139; rule 169 demands a lens whose blind spot differs from the two already used",
-  "alarm_set": {
-   "watch": "WATCH 0x1985b9e impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
-   "sub_probes": "five rc=0",
-   "pause": "24/52 of 76",
-   "wiring": "GREEN",
-   "surplus": {
-    "USDC": "708.639481",
-    "USDT": "898.585890"
-   },
-   "stETH": {
-    "supply": "26.099860015917816652",
-    "float": "0.025635320984763933",
-    "AM": "31.437946395293385031",
-    "LP": "30.391811456902234770",
-    "coverage": "1.035265x",
-    "rate": "1.164443465917703665",
-    "note": "float bit-identical to s129..s138 => no rebase since 26,757,377"
-   },
-   "weETH": {
-    "supply": "0.438684912160995870",
-    "float": "0.486320372188819783",
-    "AM": "0.000000000000000000",
-    "LP": "0.486320372188819783"
-   },
-   "USDC": {
-    "supply": "70196.480104",
-    "float": "2750.208094",
-    "AM": "90604.805468",
-    "LP": "92646.374081",
-    "coverage": "1.007649x"
-   },
-   "USDT": {
-    "supply": "12839.637171",
-    "float": "751.222950",
-    "AM": "17205.301899",
-    "LP": "17057.938959",
-    "coverage": "1.052678x"
-   },
-   "param": {
-    "pin": "0x1985b9f",
-    "keys": 75,
-    "drift": 1,
-    "new": 0,
-    "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move, rule 180)"
-   },
-   "fee_series": {
-    "cursor": 26762143,
-    "window": [
-     26762048,
-     26762143
-    ],
-    "moves": 0,
-    "fee_wad": "7368655560654280",
-    "fee_pct": "0.736866",
-    "set_block": 26761323,
-    "held_blocks": 820
-   },
-   "deps": "pycryptodome AND requests absent at container start (22nd consecutive tick, s117..s138); installed Crypto 4.8.1 / requests 2.34.2 first"
-  },
-  "not_measured": [
-   "rebase (2,379 blocks short of the low edge 26,764,522 at head 26,762,143)",
-   "authority probe (due s139)",
-   "fee-edge-four-pool (S157/M-574 trigger did not fire)",
-   "third-party inlined code",
-   "1,158 computed-slot sites"
-  ],
-  "payable": false,
-  "finding": "findings/S165-RUNTIME-LITERAL-SLOT-SURFACE-CLOSED.md"
- },
- "tick_s139": {
-  "utc_start": "2027-01-02T04:41Z",
-  "mode": "post_window_readonly",
-  "tx_sent": false,
-  "head_alarm": 26762241,
-  "head_param": 26762242,
-  "head_census": 26762247,
-  "unit": "class C-139 (router-delegatecalled services, seam k-ii) named and measured: address set resolved on-chain, literal flat-ordinal operands 0/21 runtimes, delegatecall target proven code-constant (R5 closed), R1/R2 declared not decidable by disassembly",
-  "unit_why": "brief item (k)(ii): the only named seam S165 could not close; no open hypothesis; rebase 2273 blocks short",
-  "alarm_set": {
-   "watch": "WATCH 0x1985c01 impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
-   "sub_probes": "five rc=0",
-   "pause": "24/52 of 76",
-   "wiring": "GREEN",
-   "surplus": {
-    "USDC": "708.639481",
-    "USDT": "898.585890"
-   },
-   "stETH": {
-    "supply": "26.099860015917816652",
-    "float": "0.025635320984763933",
-    "note": "float bit-identical to s129..s139 -> no rebase since 26,757,377"
-   },
-   "param": {
-    "line": "PARAM 0x1985c01 | keys=75 drift=1 new=0",
-    "drift": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move, rule 180)"
-   },
-   "fee_series": "FEE-SERIES 26762242 | withdraw_fee_moves=0 | request_fee_moves=0 | last_withdraw_move=26761323 | window=[26762144, 26762242]",
-   "dep_install": "pycryptodome + requests absent at container start, 23rd consecutive tick (s117..s139)"
-  },
-  "fee": {
-   "value_pct": "0.736866",
-   "raw": 7368655560654280,
-   "set_block": 26761323,
-   "held_blocks": 919
-  },
-  "rebase": {
-   "due_frame": "2027-01-02T12:00:11Z",
-   "low_edge_block": 26764522,
-   "blocks_short_at_head": 2273,
-   "occurred": false
-  },
-  "authority_probe": {
-   "due": "s139",
-   "shape": "not a proxy, 8872 B, EIP-1967 slots empty",
-   "fee_gate": "updateWithdrawFee accepted only from setter EOA 0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6; 7 other candidates revert 0x068ca9d8 (IPOR_014)",
-   "access_manager": "0xa3281cd6a4b7e4d324ba06be334861e867fa7238",
-   "role": {
-    "target_role": 902,
-    "admin": 100,
-    "guardian": 2,
-    "grant_delay": 0,
-    "hasRole100": "false for all 8 candidates",
-    "membership_change": false
-   },
-   "push4_role_census": "28 PUSH4 constants, 9 role-gated, roles {3,3,5,5,100,100,200,901,902}; selector->signature unresolved for the 9"
-  },
-  "services_addr_book": {
-   "ammPoolsService": "0x912ae5d95bd86f4ae6e580a0fa14a124c998f337",
-   "ammOpenSwapService": "0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1",
-   "ammCloseSwapServiceUsdc": "0x9a9f60349e2da59250433276b3ef474f1f69f8e8",
-   "ammCloseSwapServiceUsdt": "0x11a02a63e9142ed929b9fd95357762fc7bab56f9",
-   "ammCloseSwapServiceDai": "0x735b3fbc2ea7fce1b4e17d9e50eceafe4e6fc3d9",
-   "ammGovernanceService": "0xb64f71300626499d3d9f8e87bfa34f50c75f0470",
-   "stakeService": "0x3790383f8685b439391dc1bc56f7b3f82236f6c7",
-   "flowService": "0xd3486d81d52b52125b9fb1ae9d674645ece665ac",
-   "resolution": "router getters ammPoolsService()/ammOpenSwapService()/ammCloseSwapServiceUsdc()/Usdt()/Dai()/ammGovernanceService()/stakeService()/flowService()"
-  },
-  "census": {
-   "runtimes_measured_total": 21,
-   "literal_sites_total": 266,
-   "computed_sites_total": 1295,
-   "service_literal_sites": 0,
-   "service_dynamic_sites": 137,
-   "R4_unclassified": 0,
-   "R1_governance_writes_observed": [],
-   "R1_R2_verdict": "UNMEASURABLE by disassembly (ordinal is an inlined-lib argument, non-folded sum)"
-  },
-  "dispatch": {
-   "router_delegatecall_sites": 1,
-   "delegatecall_pc": 17234,
-   "PUSH20_of_service_addresses": 0,
-   "zero_padded_PUSH32_sites": {
-    "ammPoolsService": 4,
-    "ammOpenSwapService": 4,
-    "closeUsdc": 3,
-    "closeUsdt": 3,
-    "closeDai": 3,
-    "ammGovernanceService": 4,
-    "stakeService": 3,
-    "flowService": 3,
-    "stETH": 6,
-    "weETH": 4,
-    "USDM": 4
-   },
-   "R5_verdict": "CLOSED NEGATIVE while impl_drift=0: target is a code constant, no storage word can redirect it",
-   "gap": "per-selector reachability needs stack dataflow"
-  },
-  "not_measured": [
-   "stETH rebase (2273 blocks short)",
-   "fee-edge-four-pool (trigger did not fire)",
-   "per-selector delegatecall reachability",
-   "C-139 R1/R2 ordinal ownership (needs source call-site analysis)",
-   "9 unresolved role-gated manager selectors",
-   "1,295 computed-slot sites",
-   "third-party inlined code"
-  ],
-  "payable": false,
-  "finding": "findings/S166-DELEGATECALLED-SERVICES-AND-CODE-CONSTANT-DISPATCH.md"
  }
 }

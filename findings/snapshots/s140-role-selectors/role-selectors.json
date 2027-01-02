@@ -1,0 +1,333 @@
+{
+  "head": 26762360,
+  "pin": 26762360,
+  "manager": "0xad88f84c152f9a65f71472235f9e8f3f63abee79",
+  "access_manager": "0xa3281cd6a4b7e4d324ba06be334861e867fa7238",
+  "admin_chain": [
+    {
+      "role": 3,
+      "chain": [
+        3,
+        0
+      ],
+      "holders": {
+        "stETH AM vault 0xB8a4\u2026715E": [
+          3
+        ],
+        "PlasmaVault getPlasmaVaultAddress() = 0xb8a451107a9f87fde481d4d686247d6e43ed715e": [
+          3
+        ]
+      }
+    },
+    {
+      "role": 5,
+      "chain": [
+        5
+      ],
+      "holders": {}
+    },
+    {
+      "role": 100,
+      "chain": [
+        100,
+        1
+      ],
+      "holders": {}
+    },
+    {
+      "role": 200,
+      "chain": [
+        200,
+        100,
+        1
+      ],
+      "holders": {
+        "operator/fee setter 0x6d3b\u2026e6e6": [
+          200
+        ]
+      }
+    },
+    {
+      "role": 901,
+      "chain": [
+        901,
+        100,
+        1
+      ],
+      "holders": {
+        "operator/fee setter 0x6d3b\u2026e6e6": [
+          901
+        ]
+      }
+    },
+    {
+      "role": 902,
+      "chain": [
+        902,
+        100,
+        1
+      ],
+      "holders": {
+        "operator/fee setter 0x6d3b\u2026e6e6": [
+          902
+        ]
+      }
+    }
+  ],
+  "push4_walk_count": 53,
+  "push4_distinct": 28,
+  "push4_naive_distinct": 35,
+  "abi_functions": 21,
+  "gated": [
+    {
+      "selector": "103cd6c8",
+      "role": 901,
+      "signature": "updateRequestFee(uint256)",
+      "pcs": [
+        297,
+        308
+      ]
+    },
+    {
+      "selector": "2eb6be66",
+      "role": 100,
+      "signature": "updatePlasmaVaultAddress(address)",
+      "pcs": [
+        212,
+        271
+      ]
+    },
+    {
+      "selector": "5aa42e1c",
+      "role": 3,
+      "signature": "canWithdrawFromRequest(address,uint256)",
+      "pcs": [
+        282
+      ]
+    },
+    {
+      "selector": "87ef0b87",
+      "role": 5,
+      "signature": "setupContext(address)",
+      "pcs": [
+        256
+      ]
+    },
+    {
+      "selector": "99fd908c",
+      "role": 100,
+      "signature": "updateWithdrawWindow(uint256)",
+      "pcs": [
+        138,
+        149
+      ]
+    },
+    {
+      "selector": "d8b3b0b4",
+      "role": 3,
+      "signature": "canWithdrawFromUnallocated(uint256)",
+      "pcs": [
+        42,
+        101
+      ]
+    },
+    {
+      "selector": "daf635de",
+      "role": 902,
+      "signature": "updateWithdrawFee(uint256)",
+      "pcs": [
+        112
+      ]
+    },
+    {
+      "selector": "db99bddd",
+      "role": 5,
+      "signature": "clearContext()",
+      "pcs": [
+        123
+      ]
+    },
+    {
+      "selector": "df7843ae",
+      "role": 200,
+      "signature": "releaseFunds(uint256,uint256)",
+      "pcs": [
+        75
+      ]
+    }
+  ],
+  "ungated": [
+    {
+      "selector": "0bdcc726",
+      "signature": "getPlasmaVaultAddress()",
+      "pcs": [
+        345
+      ]
+    },
+    {
+      "selector": "0d37b537",
+      "signature": "getRequestFee()",
+      "pcs": [
+        356
+      ]
+    },
+    {
+      "selector": "1540aa89",
+      "signature": "getWithdrawFee()",
+      "pcs": [
+        319
+      ]
+    },
+    {
+      "selector": "25636a76",
+      "signature": "requestInfo(address)",
+      "pcs": [
+        330
+      ]
+    },
+    {
+      "selector": "78ae0d8a",
+      "signature": "getWithdrawWindow()",
+      "pcs": [
+        223,
+        234
+      ]
+    },
+    {
+      "selector": "7a9e5e4b",
+      "signature": "setAuthority(address)",
+      "pcs": [
+        245
+      ]
+    },
+    {
+      "selector": "8d69a8e4",
+      "signature": "getLastReleaseFundsTimestamp()",
+      "pcs": [
+        31,
+        186
+      ]
+    },
+    {
+      "selector": "8fb36037",
+      "signature": "isConsumingScheduledOp()",
+      "pcs": [
+        197
+      ]
+    },
+    {
+      "selector": "bd5404a8",
+      "signature": "proxyInitialize(address)",
+      "pcs": [
+        160
+      ]
+    },
+    {
+      "selector": "bf7e214f",
+      "signature": "authority()",
+      "pcs": [
+        171
+      ]
+    },
+    {
+      "selector": "dc710039",
+      "signature": "getSharesToRelease()",
+      "pcs": [
+        53,
+        64
+      ]
+    },
+    {
+      "selector": "fc415e9c",
+      "signature": "requestShares(uint256)",
+      "pcs": [
+        86
+      ]
+    }
+  ],
+  "not_abi": [
+    {
+      "selector": "38d52e0f",
+      "pcs": [
+        2995
+      ]
+    },
+    {
+      "selector": "70a08231",
+      "pcs": [
+        3153
+      ]
+    },
+    {
+      "selector": "94c7d7ee",
+      "pcs": [
+        4738
+      ]
+    },
+    {
+      "selector": "965c501e",
+      "pcs": [
+        4153
+      ]
+    },
+    {
+      "selector": "9dc2bceb",
+      "pcs": [
+        8832
+      ]
+    },
+    {
+      "selector": "c6e6f592",
+      "pcs": [
+        3299
+      ]
+    },
+    {
+      "selector": "ffffffff",
+      "pcs": [
+        1184,
+        1327,
+        1388,
+        1407,
+        1510,
+        1653,
+        2356,
+        3004,
+        4635,
+        4750,
+        5636,
+        5865,
+        6700,
+        6819,
+        6964,
+        7098,
+        7975,
+        8668,
+        8766
+      ]
+    }
+  ],
+  "role_to_functions": {
+    "901": [
+      "updateRequestFee(uint256)"
+    ],
+    "100": [
+      "updatePlasmaVaultAddress(address)",
+      "updateWithdrawWindow(uint256)"
+    ],
+    "3": [
+      "canWithdrawFromRequest(address,uint256)",
+      "canWithdrawFromUnallocated(uint256)"
+    ],
+    "5": [
+      "setupContext(address)",
+      "clearContext()"
+    ],
+    "902": [
+      "updateWithdrawFee(uint256)"
+    ],
+    "200": [
+      "releaseFunds(uint256,uint256)"
+    ]
+  }
+}
