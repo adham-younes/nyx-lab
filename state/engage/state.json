@@ -5993,7 +5993,138 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s129 2027-01-02T01:2xZ",
+ "tick_s130": {
+  "M_574_third_pin_bound_law": {
+   "artifact": "findings/S157-THIRD-PIN-BOUND-LAW-FEE-CUT-IS-NET-NEUTRAL.md",
+   "claim": "stETH idle BYTE-IDENTICAL at three pins 2,349 blocks apart while the fee moved twice; X_obs == ceil(idle/(1-fee)) residual 0 at all three; implied fee = global +1 wei at all three (ceil) => no per-lane override; both steps reproduced by idle*dfee*1e18/((1e18-fA)(1e18-fB)) at ratio 0.9999999999999996 (A->B) and 1.0000000000000009 (B->C); secant dX/dfee vs analytic idle*1e18/(1e18-f)^2 agree to 1.3e-7 / 1.3e-8 => the functional form is the closed form, not merely monotone (rule 190)",
+   "derivative_test": {
+    "A_to_B": {
+     "analytic": 2.289702933,
+     "rel": 1.261e-07,
+     "secant": 2.289703221
+    },
+    "B_to_C": {
+     "analytic": 2.287552776,
+     "rel": 1.317e-08,
+     "secant": 2.287552806
+    }
+   },
+   "kind": "OBSERVED+INFERRED",
+   "other_lanes": {
+    "NAV_eq_mw": "all four lanes",
+    "USDC": "mw-payable X_obs==mw==90603952123, idle 11270005544 (+11 wei vs pins A/B), interval from dated edge 26,754,245 to >=26,761,349 = >=7,104 blocks",
+    "USDT": "mw-payable X_obs==mw==17205353958, idle 11116675375 bit-identical to pins A/B",
+    "mw_over_X": 13.85,
+    "weETH": "0/0/0"
+   },
+   "pins": {
+    "A": {
+     "X_obs": 2272309550072852906,
+     "block": 26759000,
+     "fee": "8300902705552310",
+     "idle": 2253447329580800809,
+     "mw": 31438059766564500707,
+     "residual": 0
+    },
+    "B": {
+     "X_obs": 2270696617692125330,
+     "block": 26761244,
+     "fee": "7596474129096220",
+     "idle": 2253447329580800809,
+     "mw": 31437978694800825395,
+     "residual": 0
+    },
+    "C": {
+     "X_obs": 2270175470686536101,
+     "block": 26761349,
+     "fee": "7368655560654280",
+     "idle": 2253447329580800809,
+     "mw": 31437974926524957353,
+     "residual": 0
+    }
+   },
+   "raw": "findings/snapshots/s130-20270102T0142Z/per-lane-bound-26761349.txt",
+   "step_test": {
+    "A_to_B": {
+     "dX_obs": -1612932380727576,
+     "dX_pred": -1612932380727576.8,
+     "ratio": 0.9999999999999996
+    },
+    "B_to_C": {
+     "dX_obs": -521147005589229,
+     "dX_pred": -521147005589228.5,
+     "ratio": 1.0000000000000009
+    }
+   }
+  },
+  "M_575_fee_cut_is_net_neutral": {
+   "claim": "floor(X_obs*(1e18-fee)/1e18) == idle with delta 0 at all three pins (2,253,447,329,580,800,809): the fee is a pure gross-up, so a cut lowers the headline X and leaves the obtainable net INVARIANT => no fee in [0,1e18) relieves (or deepens) the instant-withdraw wall in net terms; only idle moves it",
+   "kind": "OBSERVED+INFERRED",
+   "raw": "findings/snapshots/s130-20270102T0142Z/delta-closed-form.txt"
+  },
+  "authority_probe": {
+   "claim": "due s130, unchanged vs s115/M-510: authority() 0xa3281cd6a4b7e4d324ba06be334861e867fa7238; canCall True only for 0x6d3b..e6e6 and only for updateWithdrawFee/updateRequestFee/releaseFunds; operator simulated setters ALLOWED (positive control), random/zero/dead revert 0x068ca9d8 + caller word; requestShares the only permissionless entry; membership unchanged => no crawler (rule 84)",
+   "kind": "OBSERVED",
+   "raw": "findings/snapshots/s130-20270102T0142Z/authority.txt"
+  },
+  "deps": "pycryptodome AND requests absent again (14th tick s117..s130); installed Crypto 4.8.1 / requests 2.34.2",
+  "fee_series": {
+   "events": 2,
+   "fee_now": "7368655560654280 = 0.736866 %",
+   "head": 26761350,
+   "last_withdraw_move": 26761323,
+   "move_detail": "26,761,322 RequestFeeUpdated + 26,761,323 WithdrawFeeUpdated, from 0x6d3b..e6e6, nonce 27439/27440 (gap 1), identical value 7,368,655,560,654,280",
+   "prior_value_held_blocks": 893,
+   "request_fee_moves": 1,
+   "trend": "last three dated values monotone decreasing 0.781879 % (26,760,131) -> 0.759647 % (26,760,429) -> 0.736866 % (26,761,323)",
+   "window": [
+    26761250,
+    26761350
+   ],
+   "withdraw_fee_moves": 1
+  },
+  "head_rpc_agreement": "drpc/publicnode/mevblocker all 26761347",
+  "head_start": 26761347,
+  "head_start_hex": "0x1985883",
+  "mode": "read-only",
+  "not_measured": [
+   "second clock (not re-run s115..s130)",
+   "11 inner flash-loan actions (vault-internal, out of scope)",
+   "B-reachability at historical blocks (S152, two pins both no)",
+   "no new USDC/USDT mode edge => no new bisect (rule 147)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (baseline is the s115-era value; drift=1 is NOT a move count, rule 180)",
+   "keys": 75,
+   "new": 0,
+   "pin": "0x1985885"
+  },
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "unit": "queued s129 item (b): the fee moved, so re-pin the per-lane instant-withdraw bound at a THIRD fee",
+  "utc_start": "2027-01-02T01:41Z",
+  "verdict": "NOT PAYABLE; S28 stands (out-of-scope PlasmaVault 0xB8a4..715E and out-of-scope Morpho/Lido fuses); nothing open",
+  "watch": {
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "note": "AM and LP both -3,696,499,184,842 wei with float+supply unchanged => out-of-scope vault NAV drift, 0 wei unattributed; float bit-identical to s129 => no rebase since 26,757,377",
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x1985885",
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "stETH_rate": "1.164444561824280868",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "updated": "tick s130 2027-01-02T01:4xZ (sandbox clock; order by file position)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,

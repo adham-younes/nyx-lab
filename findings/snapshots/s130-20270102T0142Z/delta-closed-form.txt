@@ -1,0 +1,24 @@
+per-pin model check (stETH idle byte-identical at all three pins: 2253447329580800809)
+  pin A block 26759000 fee 8300902705552310 (0.830090%) model 2272309550072852906 X_obs 2272309550072852906 residual 0
+  pin B block 26761244 fee 7596474129096220 (0.759647%) model 2270696617692125330 X_obs 2270696617692125330 residual 0
+  pin C block 26761349 fee 7368655560654280 (0.736866%) model 2270175470686536101 X_obs 2270175470686536101 residual 0
+
+closed-form step test  dX = idle*dfee*1e18/((1e18-fA)(1e18-fB))
+  A->B (2244 blocks): dX_obs -1612932380727576  dX_pred -1612932380727576.750000  ratio 0.9999999999999996  dfee -704428576456090
+  B->C (105 blocks): dX_obs -521147005589229  dX_pred -521147005589228.500000  ratio 1.0000000000000009  dfee -227818568441940
+
+secant vs analytic derivative  dX/dfee = idle*1e18/(1e18-f)^2
+  A->B: secant 2.289703221  analytic@mid 2.289702933  rel +1.261e-07
+  B->C: secant 2.287552806  analytic@mid 2.287552776  rel +1.317e-08
+
+NET identity: floor(X_obs*(1e18-fee)/1e18) == idle ?
+  pin A: net 2253447329580800809  idle 2253447329580800809  net-idle 0  exact X*(1-f)/1e18 = 2253447329580800768.000000
+  pin B: net 2253447329580800809  idle 2253447329580800809  net-idle 0  exact X*(1-f)/1e18 = 2253447329580800768.000000
+  pin C: net 2253447329580800809  idle 2253447329580800809  net-idle 0  exact X*(1-f)/1e18 = 2253447329580800768.000000
+
+fee history (dated, from the event series):
+  26760131  7818791553749430  0.781879%
+  26760429  7596474129096220  0.759647%
+  26761323  7368655560654280  0.736866%
+  monotone decreasing across the last 3 dated values: True; span 1192 blocks
+  held at 0.759647%: 893 blocks; new value age at pin C: 26 blocks

@@ -1,0 +1,37 @@
+# withdraw-manager-param-authz manager=0xad88f84c152f9a65f71472235f9e8f3f63abee79 block=26761352 rpc=https://eth.drpc.org
+A. authority() = 0xa3281cd6a4b7e4d324ba06be334861e867fa7238
+   getWithdrawFee               = 7368655560654280
+   getRequestFee                = 7368655560654280
+   getWithdrawWindow            = 259200
+   getSharesToRelease           = 0
+   getPlasmaVaultAddress        = 1054118685746817986896112045201942181618897482078
+   getLastReleaseFundsTimestamp = 1798647396
+
+B. authority.canCall(caller, manager, selector)   [canCall sel 0xb7009613]
+   updateWithdrawFee(uint256)       0xdaf635de  operator=True/0  random=False/0  zero=False/0  dead=False/0
+   updateRequestFee(uint256)        0x103cd6c8  operator=True/0  random=False/0  zero=False/0  dead=False/0
+   updateWithdrawWindow(uint256)    0x99fd908c  operator=False/0  random=False/0  zero=False/0  dead=False/0
+   updatePlasmaVaultAddress(address) 0x2eb6be66  operator=False/0  random=False/0  zero=False/0  dead=False/0
+   setAuthority(address)            0x7a9e5e4b  operator=False/0  random=False/0  zero=False/0  dead=False/0
+   releaseFunds(uint256,uint256)    0xdf7843ae  operator=True/0  random=False/0  zero=False/0  dead=False/0
+   requestShares(uint256)           0xfc415e9c  operator=False/0  random=False/0  zero=False/0  dead=False/0
+   proxyInitialize(address)         0xbd5404a8  operator=False/0  random=False/0  zero=False/0  dead=False/0
+
+C. simulated eth_call of each setter (ALLOWED = call did not revert)
+   selector/function                            operator              random                zero                dead
+   updateWithdrawFee(uint256)                    ALLOWED  revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+   updateRequestFee(uint256)                     ALLOWED  revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+   updateWithdrawWindow(uint256)      revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+   updatePlasmaVaultAddress(address)  revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+   setAuthority(address)              revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+   releaseFunds(uint256,uint256)      revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+   requestShares(uint256)                        ALLOWED             ALLOWED  revert:eth_call: {'code': 3,              ALLOWED
+   proxyInitialize(address)           revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3,   revert:eth_call: {'code': 3, 
+
+   full revert text per caller for updateWithdrawFee(uint256):
+     operator  ALLOWED
+     random    eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000000000000000000000000000000000000000000000deadbe'}
+     zero      eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d80000000000000000000000000000000000000000000000000000000000000000'}
+     dead      eth_call: {'code': 3, 'message': 'execution reverted', 'data': '0x068ca9d8000000000000000000000000000000000000000000000000000000000000dead'}
+
+NOTE: 'ALLOWED' = the simulated call returned without reverting; it is evidence about the access modifier only, never about the arithmetic of the argument.
