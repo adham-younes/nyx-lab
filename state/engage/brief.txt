@@ -2,73 +2,62 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s141 - s140 CLOSED THE OPEN ROLE DATUM (S167/M-612..M-616). The nine role-gated
-            `PUSH4` selectors of the stETH AM WithdrawManager 0xad88f4..ee79 are resolved by three
-            lenses that agree (bytecode walk / Sourcify ABI / the AccessManager's own getters):
-            901=updateRequestFee(uint256), 902=updateWithdrawFee(uint256), 200=releaseFunds(uint256,uint256),
-            100=updatePlasmaVaultAddress(address)+updateWithdrawWindow(uint256),
-            3=canWithdrawFromRequest(address,uint256)+canWithdrawFromUnallocated(uint256),
-            5=setupContext(address)+clearContext(). Role multiset {3,3,5,5,100,100,200,901,902} == s139.
-            Holders: role 3 = the stETH AM vault 0xB8a4..715E (read from the manager's OWN
-            getPlasmaVaultAddress(), never from memory); roles 200/901/902 = the single EOA 0x6d3b..e6e6;
-            roles 5 and 100 = NO member in the 8-address probed set; every gated role has grantDelay=0;
-            canCall(operator) TRUE on exactly 200/901/902 and false for the control on all nine.
-            Admin chains: 5->[5] self-admin (holder-less), 100->[100,1], 200/901/902->[...,100,1] with no
-            holder of 100 or 1 => the EOA's authority is not revocable by any address we know.
-            Do NOT re-run manager-role-selector-resolve.py unless the AccessManager or the manager
-            address/code changes; the role map is a measurement, not a hypothesis.
+next      : s142 - s141 CLOSED THE SOURCE-BODY SEAM (S168/M-617..M-621). **HYPOTHESIS M-615 IS FALSIFIED**:
+            `canWithdrawFromRequest(address,uint256)` reads NO context (the account is a PARAMETER), the only
+            context reader in the manager is `_msgSender() = _getSenderFromContext()`, and
+            `getSenderFromContext()` FALLS BACK to `msg.sender` when the sender is address(0) -- measured:
+            context slot 0x68262fe0..8b00 = 0 at 26,762,456 and ContextSet count 0 over 50,001 blocks. The
+            holder-less role 5 kills only delegated attribution; the request path is LIVE (2 requests + 2
+            releases in the same window, lifecycle reconciled to 0 wei). Do NOT re-run
+            withdraw-manager-source-lens.py unless the manager code/address changes.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET FIRST: `bash findings/harness/standing-watch.sh s141`,
+            (a) PER-TICK ALARM SET FIRST: `bash findings/harness/standing-watch.sh s142`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
             `python3 findings/harness/fee-event-series.py`. Quote the COUNT of moves, never "unchanged
             since" (rule 146). rc=1 / UNMEASURED is never flat (rule 102). CHECK FIRST:
-            `python3 -c "import Crypto, requests"` - BOTH absent at every container start s117..s140
-            (24 consecutive ticks); install before the set.
+            `python3 -c "import Crypto, requests"` - BOTH absent at every container start s117..s141
+            (25 consecutive ticks); install before the set.
             (b) **THE REBASE IS DUE 2027-01-02T12:00:11Z** (frame, exact) / 12:21:35Z..12:23:11Z (time
             window) / ~[26,764,522, 26,764,551] (block, +-45; estimator = span block-time 12.05798 s/block).
-            At head 26,762,360 it had NOT occurred (2,162 blocks short of the low edge) and stETH `float`
-            is bit-identical to s129..s140. The stETH `float` moving is the log-free detector
-            (S134/M-473). Once it has moved, adjudicate OFFLINE from a fresh saved clock file:
+            At head 26,762,696 it had NOT occurred (1,826 blocks short of the low edge) and stETH `float`
+            is bit-identical to s129..s141. The stETH `float` moving is the log-free detector (S134/M-473).
+            Once it has moved, adjudicate OFFLINE from a fresh saved clock file:
             `python3 findings/harness/oracle-clock-analyze.py <new oracle-clock.txt>` prints which of the
             three disjoint s134 projections contained the actual block (M-587, rule 197). NOT a hypothesis
             - do NOT write a new prereg JSON (M-576 adjudicated, rules 98/191).
-            (c) AUTHORITY PROBE next due s142 (3-tick cadence s136 -> s139 -> s142); crawler only on a
-            membership change (rule 84). s140 did the role-map work; s142 should re-check ONLY the
-            membership deltas (hasRole for the six gated roles + role 100/1) and the manager code size.
-            (d) **C-135..C-139 ARE ALL CLOSED or LABELLED** - do NOT re-run the narrowing census, the
-            uint-headroom read, the unchecked-block census, the pagination harness, the runtime slot
-            census, the service slot census, or the role-selector resolve. Re-open only if `impl_drift`
-            fires or the AccessManager/manager addresses change.
-            (e) RULE 195 STILL APPLIES TO EVERY RATE IN THE RECORD: if a stream's rate is attributed to a
-            protocol parameter, READ THE PARAMETER (diamond slot / getter in verified source) and check the
-            verbatim formula. Rule 193: floor through the formula, never a per-second rate times dt.
+            (c) AUTHORITY PROBE next due s142 (3-tick cadence s136 -> s139 -> s142); re-check ONLY the
+            membership deltas (hasRole for the six gated roles + role 100/1), the manager code size and the
+            AccessManager address; crawler only on a membership change (rule 84).
+            (d) **C-135..C-139, S167/S168 ARE ALL CLOSED or LABELLED** - do NOT re-run the narrowing census,
+            the uint-headroom read, the unchecked-block census, the pagination harness, the runtime slot
+            census, the service slot census, the role-selector resolve, or the source lens.
+            (e) RULE 195 APPLIES TO EVERY RATE IN THE RECORD: if a stream's rate is attributed to a
+            protocol parameter, READ THE PARAMETER and check the verbatim formula. Rule 193: floor through
+            the formula, never a per-second rate times dt.
             (f) PER-LANE BOUND IS CLOSED AT THREE PINS (S157/M-574). Do NOT re-run fee-edge-four-pool.py
-            until EITHER the fee moves again OR stETH `idle` moves OR the AM `totalSupply` moves; when it
-            does, re-pin at blockNumber-1, expect residual 0, print secant vs analytic derivative (rule 190).
+            until EITHER the fee moves again OR stETH `idle` moves OR the AM `totalSupply` moves.
             (g) FEE = 0.736866 % (`getWithdrawFee` = 7,368,655,560,654,280), set at 26,761,323, held
-            **1,024** blocks at s140 (0 moves over the 99-block window [26,762,243, 26,762,347]; cursor now
-            26,762,347). Quote value + block + move count.
-            (h) stETH rebase window law M-430: quote the TIME window. A block window carries a measured
-            +-45-block penalty (rule 197) and MUST name its block-time estimator.
-            `steth-rebase-prereg.json` is ADJUDICATED (CONFIRMED, M-576): do NOT re-record (rule 98) and do
-            NOT re-check at head (rule 191). `freeze-margin-rebase-prereg.json` (M-438) stands (S155).
-            (i) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320].
-            (j) PREREGS: still no new economic one - there is no open hypothesis to arm.
-            (k) **THE TWO NAMED OPEN SEAMS**: (i) the 1,295 COMPUTED slot sites (mapping bases + the flat
-            loop) - enumerating them needs keys, i.e. a different instrument; (ii) **C-139 R1/R2, ordinal
-            ownership in the eight services - it needs SOURCE CALL-SITE analysis and the services are NOT
-            in the Sourcify cache**. S167 adds a THIRD, cheaper seam of the same family: the body of
-            `canWithdrawFromRequest` (HYPOTHESIS M-615: if it depends on a context set only by the
-            holder-less role-5 `setupContext`, the request-withdrawal path is inert). Fetching the
-            manager's verified SOURCE (it IS Sourcify-verified, match=runtimeMatch=match) is the natural
-            s141 unit - a lens whose blind spot differs from disassembly (rule 169).
+            **1,117** blocks at s141 (0 moves over the 93-block window [26,762,348, 26,762,440]; cursor now
+            26,762,440). NOTE (S168/M-619): `getRequestFee()` is BIT-IDENTICAL to `getWithdrawFee()`, and the
+            two events move in lockstep (32/32 in 50,001 blocks) - they are one operator decision in practice.
+            (h) stETH rebase window law M-430: quote the TIME window; a block window MUST name its block-time
+            estimator (rule 197). `steth-rebase-prereg.json` is ADJUDICATED (CONFIRMED, M-576) - do NOT
+            re-record (rule 98) and do NOT re-check at head (rule 191). `freeze-margin-rebase-prereg.json`
+            (M-438) stands (S155).
+            (i) THE FEE HISTORY IS CLOSED (S153/M-559..M-562).
+            (j) PREREGS: still no new economic one - there is no open hypothesis worth arming.
+            (k) THE NAMED OPEN SEAMS ARE NOW TWO: (i) the 1,295 COMPUTED slot sites (mapping bases + the flat
+            loop) - enumerating them needs keys, i.e. a different instrument; (ii) C-139 R1/R2, ordinal
+            ownership in the eight services - it needs SOURCE CALL-SITE analysis and the services are NOT in
+            the Sourcify cache. The cheapest next instrument for (ii) is the SAME source lens S168 used
+            successfully (fetch the 8 services' Sourcify `fields=all` and grep for StorageId ordinal writes);
+            verify Sourcify coverage for ONE service before committing the tick to it.
             (l) ADDRESS BOOK (measured s137/s138, keep it): USDC AmmStorage proxy
             0xb3d1c1ab4d30800162da40eb18b3024154924ba5 (lastSwapId 1378), USDT AmmStorage proxy
             0x364f116352eb95033d73822ba81257b8c1f5b1ce (463), weETH AmmStorage proxy
             0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5 (0). Resolve them with
-            router.getAmmGovernancePoolConfiguration(asset)[2]; S1-SCOPE-MAP.md lists the
-            IMPLEMENTATIONS for USDC/USDT, and an implementation answers getters from its own empty
-            storage (it returned getLastSwapId=0 for a pool with 1,378 swaps).
+            router.getAmmGovernancePoolConfiguration(asset)[2]; an implementation answers getters from its own
+            empty storage (it returned getLastSwapId=0 for a pool with 1,378 swaps).
             (l2) SERVICE ADDRESS BOOK (measured s139/S166, keep it) - all via router getters, all verified
             to have code at 26,762,247: ammPoolsService 0x912ae5d95bd86f4ae6e580a0fa14a124c998f337 (21,056 B),
             ammOpenSwapService 0x4ef45eccc64e4bb36b9c46b9ad353855a48016d1 (12,655 B), closeSwapServiceUsdc
@@ -86,26 +75,59 @@ next      : s141 - s140 CLOSED THE OPEN ROLE DATUM (S167/M-612..M-616). The nine
             200 = releaseFunds, 901 = updateRequestFee, 902 = updateWithdrawFee (all three held by
             0x6d3b..e6e6, admin 100). getPlasmaVaultAddress() = 0xb8a451107a9f87fde481d4d686247d6e43ed715e.
             Every gated role has grantDelay 0. getRoleGuardian(3) = 2.
+            (l4) WITHDRAW-MANAGER STATE BOOK (measured s141/S168, keep it): window **259,200 s (3 d)**,
+            request fee == withdraw fee == **7,368,655,560,654,280**, lastReleaseFundsTimestamp
+            **1,798,647,396** (2026-12-30T16:16:36Z), sharesToRelease **0**, first code block **23,617,599**,
+            code **8,872 B**, Sourcify-verified with 26 source files, all 6 ERC-7201 slot constants recomputed
+            6/6. `requestShares` is external and NOT restricted; `updateWithdrawRequest` OVERWRITES the
+            request (never accumulates) and escrows nothing; `releaseFunds` OVERWRITES sharesToRelease.
+            Only lifecycle in 50,001 blocks: 1 request (0xf9039d4f..10c4, 2,323,007,946,566,498,132 shares),
+            1 release at requestTs+1, 1 withdrawal -> 0, 0 wei residual (S168/M-620).
             (m) SLOT BOOK (measured s138/S165, keep it): the IPOR owner EOA
             0xD92E9F039E4189c342b4067CC61f5d063960D248 sits at slot **201** in the legacy storages and
-            slot **151** in the BaseV1 storages; `_lastSwapId` is a uint32 at byte offset 20 of slot
-            **251** (legacy) and slot **201** (BaseV1); `Initializable._initialized = 1` at slot 0. The
-            two eras do NOT share a layout - never read a slot across eras.
-            (n) CLOSED - do NOT re-open: S167/M-612..M-616, S166/M-606..M-611, S165/M-601..M-605,
-            S164/M-595..M-600, S163/M-591..M-594, S162/M-588..M-590, S161/M-584..M-587, S160/M-583,
-            S159/M-579..M-582, S158/M-576..M-578, S157/M-573..M-575, S156/M-571..M-572, S155/M-568..M-570,
-            S154/M-563..M-566, S153/M-559..M-562, S152/M-555..M-558, S151/M-548..M-554,
-            S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532,
-            S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515,
-            S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491,
-            S137/M-484, S136/M-480, S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460,
-            S128/M-453..M-457, S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447,
-            S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431,
+            slot **151** in the BaseV1 storages; `_lastSwapId` is a uint32 at byte offset 20 of slot **251**
+            (legacy) and slot **201** (BaseV1); `Initializable._initialized = 1` at slot 0. The two eras do
+            NOT share a layout - never read a slot across eras.
+            (n) CLOSED - do NOT re-open: S168/M-617..M-621, S167/M-612..M-616, S166/M-606..M-611,
+            S165/M-601..M-605, S164/M-595..M-600, S163/M-591..M-594, S162/M-588..M-590, S161/M-584..M-587,
+            S160/M-583, S159/M-579..M-582, S158/M-576..M-578, S157/M-573..M-575, S156/M-571..M-572,
+            S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562, S152/M-555..M-558, S151/M-548..M-554,
+            S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527,
+            S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b, S141/M-503..M-506,
+            S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480, S132..S135, S131/M-464..M-466,
+            S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457, S127/M-450..M-452, S126/M-448..M-449,
+            S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431,
             S120/M-424..M-427, S119/M-423, S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415,
             S115/M-410..M-411, S114/M-405, S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399,
             S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390,
             S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82, S32/M-103..M-107,
             M-303, S28.
+updated   : tick s141 2027-01-02T05:2xZ (sandbox clock; order by file position). s141 = SOURCE LENS
+            (S168/M-617..M-621): M-615 FALSIFIED. Head 26,762,696 at the alarm set, 26,762,440 for
+            param/fee-series, 26,762,454/456 for the lens; read-only (Sourcify GET + eth_call +
+            eth_getStorageAt + eth_getCode + eth_getLogs + eth_getBlockByNumber), no tx, no fork.
+            (1) pycryptodome AND requests absent again (25th tick); installed before the set.
+            (2) ALARM SET GREEN: all six drift terms 0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN,
+            surplus 708.639481 / 898.585890 byte-identical to s65..s140, stETH float bit-identical to
+            s129..s141 => no rebase since 26,757,377; due rebase 1,826 blocks short. PARAM drift=1 is the
+            already-recorded s130 fee move (rule 180). FEE-SERIES 0+0 moves over 93 blocks; fee held 1,117
+            blocks.
+            (3) The manager IS Sourcify-verified (match=runtimeMatch=creationMatch) and all 6 ERC-7201 slot
+            constants recompute 6/6, so the source is the executed code and the storage reads are real.
+            (4) M-615 dies three ways: canWithdrawFromRequest reads no context and takes the account as a
+            PARAMETER; setupContext/clearContext have zero internal call sites; getSenderFromContext FALLS
+            BACK to msg.sender and the context slot is 0 at head. The holder-less role 5 kills only
+            delegated attribution.
+            (5) The request path is LIVE and was witnessed end-to-end: request -> release at requestTs+1
+            (the tightest strict-inequality margin) -> withdrawal, sharesToRelease 2,323,007,946,566,498,132
+            -> 0, request -> 0, 0 wei residual; window 259,200 s reconciles the event to the second.
+            (6) NEW HYPOTHESIS M-621 (not armed, not a candidate): the back-dated release stamp plus a
+            free-form unrestricted requestShares gives a coverage interval wider than the release tx =>
+            queue-jumping, bounded by sharesToRelease. Falsifier needs the out-of-scope PlasmaVault body.
+            (7) NOT measured (recorded, never flat): the rebase, fee-edge re-pin (trigger did not fire),
+            whether the requester paid the request fee, C-139 R1/R2, the 1,295 computed-slot sites.
+            NOT PAYABLE; S28 stands - every number is an out-of-scope dependency's verified source, its own
+            getters/events, or its own tx timing.
 updated   : tick s140 2027-01-02T05:0xZ (sandbox clock; order by file position). s140 = ROLE MAP
             RESOLVED (S167/M-612..M-616). Head 26,762,344 at tick start, 26,762,346 at the alarm set,
             26,762,347 for param/fee-series, 26,762,356 and 26,762,360 for the two resolve runs;

@@ -7263,5 +7263,35 @@
   "claim": "s118 alarm set green: WATCH 0x1983e8b impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0, all five sub-probes rc=0, pause 24/52 of 76 with 0 DISAGREE, WIRING GREEN; surplus 708.639481/898.585890 byte-identical to s65..s117; float bit-identical (no rebase since 26,750,230); coverage 1.035283x/1.000000x/1.007650x/1.052680x. PARAM 0x1983e8b drift=0 new=0 over 75 keys, fee 9,271,774,321,361,920 (9th identical read). FEE-SERIES 0 moves over 75 blocks => fee held >=1,884 blocks since 26,752,987. Per-lane at 26,754,699: stETH idle 2,253,863,002,827,023,955 BIT-IDENTICAL to s109..s118 (12th), X_obs residual 0 (9th), f* 92.827245% = 91.900067 pp below live; USDC mw-payable (26,754,245 edge held >=454 blocks); USDT 17,204,644,823 (-66.5/blk, drift); weETH 0/0/0; NAV==mw on all four.",
   "kind": "OBSERVED",
   "pin": 26754699
+ },
+ "M-617_manager_sourcify_source_lens": {
+  "artifact": "findings/S168-WITHDRAW-MANAGER-SOURCE-LENS.md",
+  "at": "2027-01-02T05:26:00Z",
+  "claim": "WithdrawManager 0xad88f84c152f9a65f71472235f9e8f3f63abee79 is Sourcify-verified (match=runtimeMatch=creationMatch=match), 26 source files served incl. WithdrawManager.sol + WithdrawManagerStorageLib.sol + ContextClient(StorageLib).sol; all 6 ERC-7201 slot constants recompute locally to the declared value (6/6) => the storage reads address the slots the source means. A SOURCE lens, not an ABI lens.",
+  "kind": "OBSERVED"
+ },
+ "M-618_M615_FALSIFIED": {
+  "artifact": "findings/S168-WITHDRAW-MANAGER-SOURCE-LENS.md",
+  "at": "2027-01-02T05:26:00Z",
+  "claim": "HYPOTHESIS M-615 falsified three ways: (1) canWithdrawFromRequest reads NO context (ctx=0) and takes the account as a PARAMETER; (2) setupContext/clearContext are restricted with ZERO internal call sites, the only context reader is _msgSender() = _getSenderFromContext(); (3) ContextClientStorageLib.getSenderFromContext() falls back to msg.sender when the sender is address(0), and the context slot 0x68262fe0..8b00 reads ZERO at 26,762,456 (ContextSet count 0 over 50,001 blocks). The holder-less role 5 kills only the delegated-attribution feature; the request-withdrawal path is LIVE (2 WithdrawRequestUpdated + 2 ReleaseFundsUpdated in the same window).",
+  "kind": "OBSERVED"
+ },
+ "M-619_manager_state_machine": {
+  "artifact": "findings/S168-WITHDRAW-MANAGER-SOURCE-LENS.md",
+  "at": "2027-01-02T05:26:00Z",
+  "claim": "At 26,762,456: getWithdrawWindow=259200 (3 d exactly), getRequestFee=getWithdrawFee=7368655560654280 (0.736866 %), getLastReleaseFundsTimestamp=1798647396 (2026-12-30T16:16:36Z), getSharesToRelease=0, getPlasmaVaultAddress=0xb8a451107a9f87fde481d4d686247d6e43ed715e, code 8872 B, first code block 23617599 (binary search). Log census over 50,001 blocks / 68 events: WithdrawFeeUpdated 32, RequestFeeUpdated 32, ReleaseFundsUpdated 2, WithdrawRequestUpdated 2, WithdrawWindowLengthUpdated 0, ContextSet 0, ContextCleared 0, 0 failed chunks => the two fee knobs move in lockstep (32/32).",
+  "kind": "OBSERVED"
+ },
+ "M-620_withdraw_lifecycle_witness": {
+  "artifact": "findings/snapshots/s141-source-lens/26762456/source-lens.json",
+  "at": "2027-01-02T05:26:00Z",
+  "claim": "Full lifecycle witnessed and reconciled to 0 wei: block 26,744,252 (ts 1798647395) request by 0xf9039d4f..10c4 shares=2323007946566498132 end=1798906595; 26,744,304 (ts 1798648019) releaseFunds(1798647396, 2323007946566498132); 26,744,468 (ts 1798650011) sharesToRelease->0 + request shares->0 with end unchanged. end-requestTs=259200 == live getWithdrawWindow() to the second; releaseTimestamp = requestTs+1, the tightest value satisfying the STRICT requestTimestamp_ < releaseFundsTimestamp_ (margin 1 s, and 623 s in the past vs its own block, allowed because releaseFunds guards only timestamp_ < block.timestamp); released == requested exactly; no residual.",
+  "kind": "OBSERVED"
+ },
+ "M-621_release_coverage_interval_hypothesis": {
+  "artifact": "findings/S168-WITHDRAW-MANAGER-SOURCE-LENS.md",
+  "at": "2027-01-02T05:26:00Z",
+  "claim": "HYPOTHESIS (not armed, not a candidate): releaseFunds stamps a back-dated timestamp (requestTs+1 while the tx lands 623 s later) and requestShares is external WITHOUT restricted and records a free-form shares_ with no balance check and no escrow, so any account requesting inside [releaseTimestamp, releaseTxTime] also clears requestTimestamp < releaseFundsTimestamp and can claim from the same sharesToRelease pool; decreaseSharesToRelease reverts below zero so exposure is bounded by the released amount and the claimer must own and burn vault shares => queue-jumping/capacity griefing, not theft; both contracts out of scope. FALSIFIER: read PlasmaVault 0xb8a4..715E _withdraw/maxWithdraw body to see whether canWithdrawFromRequest is the only gate.",
+  "kind": "HYPOTHESIS"
  }
 }
