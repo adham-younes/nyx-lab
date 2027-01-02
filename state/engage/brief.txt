@@ -2,80 +2,77 @@ objective : bug-bounty: find verified, payable vuln on a live program (scope/str
 target    : IPOR protocol (Immunefi, no-KYC, PoC required) - 12 in-scope contracts (S27/M-087)
 stage     : post_window_readonly (grant G-5c3e21e6a836 expired 2026-12-25T04:45Z; renewal operator-held,
             findings/RENEWAL-REQUEST.md; the agent never issues/edits/extends a grant)
-next      : s129 - M-567 IS CLOSED: THE 26,757,397 MINT IS THE OPERATOR'S OWN `execute()` FEE MINT
-            (S155/M-568..M-570, rules 184-186).
-            * M-568: block 26,757,397 has 183 txs and EXACTLY ONE touches the AM: 0x6d1fdf83.. (from ops EOA
-              0x6d3b..e6e6, sel 0xbaae8abf = execute((address,bytes)[]), status 0x1, gasUsed 2,643,949,
-              4,324 B calldata). The supply step +2,579,553,360,075,153,199 IS the vault-share
-              Transfer(0x0 -> 0x861c1cdc..25e8) emitted by the vault; that recipient's balance moves by
-              EXACTLY d_supply (7,097,310,935,784,153,624 -> 9,676,864,295,859,306,823). Treasury shares
-              BYTE-IDENTICAL at b-1 and b (2,844,611,436,591,447,877,984) => the mint is NOT to the treasury.
-              0x861c..25e8 = 1,594 B of code, UNVERIFIED (Sourcify 404), returned by NO address getter
-              (PLASMA_VAULT_BASE/asset/authority). Same recipient as S138/M-491.
-            * M-569: the two fuses, decoded + named by Sourcify: 0x8a7879..c4d2 = StEthWrapperFuse
-              (sel 0xa59f3e0c, arg 483,072,331,104,732) then 0x4a6e3f..52ac = MorphoFlashLoanFuse
-              (sel 0xedc3c229, WETH, 4,699.150221 WETH, 11 inner actions). The wrap leg matches the token's
-              own Transfer to 2 wei; the vault's wstETH balance only +32,722,302,988,539 wei => the wrapped
-              output went into a position inside the same execute.
-            * M-570: d_ta +1,029,177,224,475,519,312 (+0.051247 %), d_supply +2,579,553,360,075,153,199
-              (+0.001419 %), rate 0.01104631040129166 -> 0.01105181450695316 (+0.049828 %) => the mint does
-              NOT dilute. The brief's "1.0007 stETH without shares" reproduces EXACTLY
-              (1,000,682,677,363,434,299 wei) but is a CATEGORY ERROR (rule 185): a gain raises ta at constant
-              supply by definition. A deposit of d_ta would have minted 9.316932e19 shares; the mint is
-              2.7687 % of that => a fee slice. The 10 % performance-fee figure is a HYPOTHESIS transplanted
-              from the USDC vault (S146), NOT read here.
+next      : s130 - s129 CLOSED THE PER-LANE ROW (two-pin law) AND CORRECTED THE s128 HEAD DECIMAL
+            (S156/M-571..M-572, rules 187-188).
+            * M-571: per-lane bound at TWO pins, stETH `idle` BYTE-IDENTICAL at both
+              (2,253,447,329,580,800,809) while the fee moved twice (0.830090 % -> 0.781879 % at
+              26,760,131 -> 0.759647 % at 26,760,429):
+              pin A 26,759,000 X_obs = model = 2,272,309,550,072,852,906 residual 0, implied fee
+              global +1 wei; pin B 26,761,244 X_obs = model = 2,270,696,617,692,125,330 residual 0,
+              implied fee global +1 wei. dX = -1,612,932,380,727,576 reproduced by
+              idle*dfee/((1-fA)(1-fB)) to ratio 0.9999999999999996 => the bound is a law in
+              (idle, fee_at_pin) and there is NO per-lane fee override. A LOWER fee gives a SMALLER
+              gross X (fee is taken out of the payout) - do not read a fee cut as wall relief.
+              USDC and USDT are `mw-payable` at BOTH pins (X_obs == mw), so that mode is the
+              out-of-scope vault's instant liquidity, not a fee artefact; USDC's interval runs from
+              its dated edge 26,754,245 to >=26,761,244 (>=6,999 blocks). weETH 0/0/0 both pins,
+              NAV==mw on all four lanes at both pins. mw/X = 13.84 => the share cap never binds.
+            * M-572: s128's "head 26,762,434 (0x19857c2)" is a HAND-CONVERSION ERROR. 0x19857c2 =
+              26,761,154, ts 2027-01-02T01:03:23Z = s128's tick start; 26,762,434 = 0x1985cc2 never
+              existed (head 26,761,251 at 01:22:59Z, three RPCs agree). Use 26,761,154 for s128 and
+              treat any offset derived from 26,762,434 as 1,280 blocks (~4.3 h) too far.
             Remaining work, in order:
-            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s129`,
+            (a) PER-TICK ALARM SET: `bash findings/harness/standing-watch.sh s130`,
             `RPC=https://eth.drpc.org python3 findings/harness/param-watch.py`,
-            `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor). Quote the COUNT
-            of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat (rule 102).
-            CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at container start s117..s128
-            (12 consecutive ticks); s128 ran all three, all green.
-            (b) NO OPEN UNKNOWN REMAINS IN THE stETH LANE. The only open items are: (i) WHICH of the 11 inner
-            MorphoFlashLoanFuse actions produced the +1.00068 stETH mark at 26,757,397 - vault-internal, out
-            of scope, does not gate any verdict; (ii) the venue SELECTOR (declared out of scope, do not
-            narrate); (iii) B-reachability at historical blocks (condition held at exactly two pins, both
-            said no). Do NOT re-open the 26,757,397 mint - it is CLOSED.
-            (c) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320]
-            and do NOT re-run the two sub-span censuses unless the manager address or the log RPC changes.
-            (d) FEE = 0.759647 % (7,596,474,129,096,220), 0 moves since 26,760,429 (>=726 blocks at s128).
-            Quote the value WITH its block and the move count.
-            (e) PER-LANE BOUND ROW at `blockNumber-1`: `RPC=https://eth.drpc.org python3
-            findings/harness/fee-edge-four-pool.py [blockNumber-1]` (per-lane lines only - the `# TABLE`
-            row MIS-RENDERS). NOT re-measured s124..s128 - not flat; the s122 baseline (26,755,196) is dead
-            after the 26,757,377 rebase.
-            (f) SECOND CLOCK: not re-run at s115..s128 - recorded as not re-measured, never as flat.
-            (g) AUTHORITY PROBE: measured at s127 (role 902 / adminRole 100, grantDelay 0, 9 of 28 gated,
-            no membership change => no crawler, rule 84). Next due s130 (3-tick cadence).
-            (h) NO OPEN HYPOTHESIS. M-437b's premise stays FALSIFIED (S154/M-563..M-566); M-437b's
-            conclusion stands. S28 stands.
-            (i) A NEW CLASS MUST BE NAMED BEFORE IT IS MEASURED, must SPAN functions, and must enumerate
-            every route out of the property (rule 126).
-            (j) CLOSED - do NOT re-open: S155/M-568..M-570, S154/M-563..M-566, S153/M-559..M-562,
-            S152/M-555..M-558, S151/M-548..M-554, S150/M-544..M-547, S149/M-537..M-543, S148/M-533..M-536,
-            S147/M-528..M-532, S146/M-524..M-527, S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515,
-            S142/M-507..M-510b, S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484,
-            S136/M-480, S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
-            S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443, S123/M-437..M-439,
-            S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423, S118/M-420..M-422,
-            S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405, S113/M-403..M-404,
-            S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397, S109/M-393..M-395, S108/M-391..M-392,
-            S107/M-387..M-390, S106/M-383..M-386, S105/M-379..M-381, S104..S94, S87, S85, S83, S82,
-            S32/M-103..M-107, M-303, S28.
-updated   : tick s128 2027-01-02T01:05Z (sandbox clock; order by file position). s128 = THE 26,757,397
-            MINT CLOSES AS THE OPERATOR'S OWN execute() FEE MINT (S155/M-568..M-570, rules 184-186).
-            Head at start 26,762,434 (0x19857c2), last read pin 26,757,697, read-only, no tx.
-            (1) pycryptodome AND requests absent again (12th tick); installed before the alarm set.
-            (2) WATCH 0x19857c2 green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0
+            `python3 findings/harness/fee-event-series.py` (no args -> advances the cursor). Quote the
+            COUNT of moves, never "unchanged since" (rule 146). rc=1 / UNMEASURED is never flat
+            (rule 102). CHECK FIRST: `python3 -c "import Crypto, requests"` - BOTH absent at
+            container start s117..s129 (13 consecutive ticks); install before the alarm set.
+            (b) PER-LANE BOUND IS CLOSED at two pins (M-571). Do NOT re-run fee-edge-four-pool.py
+            until EITHER the fee moves OR stETH `idle` moves; when it does, re-pin at
+            blockNumber-1 and expect X_obs == ceil(idle/(1-fee)) with residual 0 (rule 188).
+            (c) AUTHORITY PROBE IS DUE s130 (3-tick cadence from s127; crawler only on a membership
+            change, rule 84).
+            (d) FEE = 0.759647 % (7,596,474,129,096,220), set at 26,760,429, held >=820 blocks at
+            s129, 0 moves in [26,761,156, 26,761,249]. Quote value + block + move count.
+            (e) SECOND CLOCK: not re-run s115..s129 - recorded as not re-measured, never as flat.
+            (f) THE FEE HISTORY IS CLOSED (S153/M-559..M-562) - do NOT re-scan [23,617,599, 26,755,320]
+            and do NOT re-run the two sub-span censuses unless the manager address or log RPC changes.
+            (g) NO OPEN HYPOTHESIS; open UNKNOWNs are only: (i) WHICH of the 11 inner
+            MorphoFlashLoanFuse actions produced the +1.00068 stETH mark at 26,757,397 (vault-internal,
+            out of scope); (ii) the venue SELECTOR (declared out of scope, do not narrate);
+            (iii) B-reachability at historical blocks (two pins, both no).
+            (h) A NEW CLASS MUST BE NAMED BEFORE IT IS MEASURED, must SPAN functions, and must
+            enumerate every route out of the property (rule 126).
+            (i) CLOSED - do NOT re-open: S156/M-571..M-572, S155/M-568..M-570, S154/M-563..M-566,
+            S153/M-559..M-562, S152/M-555..M-558, S151/M-548..M-554, S150/M-544..M-547,
+            S149/M-537..M-543, S148/M-533..M-536, S147/M-528..M-532, S146/M-524..M-527,
+            S145/M-520..M-523, S144/M-516..M-519, S143/M-511..M-515, S142/M-507..M-510b,
+            S141/M-503..M-506, S140/M-498..M-502, S139/M-497, S138/M-491, S137/M-484, S136/M-480,
+            S132..S135, S131/M-464..M-466, S130/M-461..M-463, S129/M-458..M-460, S128/M-453..M-457,
+            S127/M-450..M-452, S126/M-448..M-449, S125/M-444..M-447, S124/M-440..M-443,
+            S123/M-437..M-439, S122/M-432..M-436, S121/M-428..M-431, S120/M-424..M-427, S119/M-423,
+            S118/M-420..M-422, S117/M-416..M-419, S116/M-412..M-415, S115/M-410..M-411, S114/M-405,
+            S113/M-403..M-404, S112/M-400..M-409, S111/M-398..M-399, S110/M-396..M-397,
+            S109/M-393..M-395, S108/M-391..M-392, S107/M-387..M-390, S106/M-383..M-386,
+            S105/M-379..M-381, S104..S94, S87, S85, S83, S82, S32/M-103..M-107, M-303, S28.
+updated   : tick s129 2027-01-02T01:2xZ (sandbox clock; order by file position). s129 = TWO-PIN BOUND
+            LAW + s128 HEAD-DECIMAL CORRECTION (S156/M-571..M-572, rules 187-188).
+            Head at start 26,761,245 (0x198581d); head 26,761,251 (0x1985823) at 01:22:59Z on three
+            agreeing RPCs; read-only, no tx.
+            (1) pycryptodome AND requests absent again (13th tick); installed before the alarm set.
+            (2) WATCH 0x1985820 green: impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0
             pause_disagree=0 emerg_not_owner=0, five sub-probes rc=0, pause 24/52 of 76, WIRING GREEN,
-            both surplus invariants byte-identical to s65..s127 (708.639481 / 898.585890).
+            both surplus invariants byte-identical to s65..s128 (708.639481 / 898.585890). stETH AM
+            and LP both -3,409,392,452,039 wei with float+supply unchanged => out-of-scope vault NAV
+            drift, 0 wei unattributed.
             (3) PARAM drift=1 new=0 - the drift is the ALREADY-RECORDED s125 fee move (rule 180).
-            FEE-SERIES 0+0 moves over [26,761,049, 26,761,155], fee 0.759647 % held >=726 blocks.
-            (4) M-568: one tx in the block touches the AM; the mint recipient is 0x861c..25e8, NOT the
-            treasury; d_supply == the mint exactly.
-            (5) M-569: StEthWrapperFuse.wrap(483,072,331,104,732) + MorphoFlashLoanFuse(4,699.150221 WETH,
-            11 inner actions), both named by Sourcify v2 compilation metadata.
-            (6) M-570: rate ROSE +0.049828 %; a deposit-equivalent mint would be 9.316932e19 shares, the
-            observed mint is 2.7687 % of it => fee slice, not deposit, not anomaly.
-            NOT PAYABLE; S28 stands - every number is a read of the out-of-scope AM vault 0xB8a4..715E, of
-            the out-of-scope fee recipient 0x861c..25e8, and of out-of-scope Morpho/Lido fuses.
+            FEE-SERIES 0+0 moves over [26,761,156, 26,761,249]; fee 0.759647 % held >=820 blocks.
+            (4) M-571: stETH idle byte-identical at two pins 2,244 blocks apart while the fee moved
+            twice; residual 0 against ceil(idle/(1-fee)) at BOTH pins; dX matches the closed form to
+            1.0; implied fee = global +1 wei at both => no per-lane override. USDC/USDT mw-payable at
+            both pins; weETH 0/0/0; NAV==mw on all four.
+            (5) M-572: 0x19857c2 = 26,761,154 (not 26,762,434). The s128 head decimal was hand-typed;
+            no pin is affected, but offsets derived from it are 1,280 blocks short.
+            NOT PAYABLE; S28 stands - every number is a read of in-scope lane state plus the
+            out-of-scope AM vaults' own idle/mw/NAV.

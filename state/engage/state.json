@@ -5856,7 +5856,144 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s128 2027-01-02T01:05Z",
+ "tick_s129": {
+  "M_571_two_pin_bound_law": {
+   "artifact": "findings/S156-TWO-PIN-BOUND-LAW-AND-HEAD-CONVERSION-CORRECTION.md",
+   "claim": "stETH idle BYTE-IDENTICAL at both pins (2253447329580800809); X_obs == ceil(idle/(1-fee)) with residual 0 at BOTH pins; implied fee = global fee +1 wei at both (ceil) => no per-lane fee override; dX = -1,612,932,380,727,576 wei reproduced by idle*dfee/((1-fA)(1-fB)) to ratio 0.9999999999999996; lower fee => SMALLER gross X (fee is taken out of the payout); mw/X = 13.84 so the share cap never binds; NAV==mw on all four lanes at both pins",
+   "fee_path_between_pins": "two moves, 26,760,131 -> 7,818,791,553,749,430 (0.781879 %) and 26,760,429 -> 7,596,474,129,096,220, from 0x6d3b..e6e6 (s125 fee-series snapshot)",
+   "kind": "OBSERVED+INFERRED",
+   "pin_A": {
+    "USDC": {
+     "X_obs": 90601195101,
+     "idle": 11270005533,
+     "mode": "mw-payable",
+     "mw": 90601195101,
+     "residual": 79236855288
+    },
+    "USDT": {
+     "X_obs": 17204360580,
+     "idle": 11116675375,
+     "mode": "mw-payable",
+     "mw": 17204360580,
+     "residual": 5994634358
+    },
+    "block": 26759000,
+    "fee": "8300902705552310 = 0.830090 %",
+    "stETH": {
+     "X_obs": 2272309550072852906,
+     "idle": 2253447329580800809,
+     "implied_fee": 8300902705552311,
+     "mode": "liquidity binds",
+     "model": 2272309550072852906,
+     "mw": 31438059766564500707,
+     "residual": 0
+    },
+    "weETH": {
+     "X_obs": 0,
+     "idle": 0,
+     "mw": 0,
+     "residual": 0
+    }
+   },
+   "pin_B": {
+    "USDC": {
+     "X_obs": 90603846621,
+     "idle": 11270005544,
+     "mode": "mw-payable",
+     "mw": 90603846621,
+     "residual": 79247573441
+    },
+    "USDT": {
+     "X_obs": 17205360834,
+     "idle": 11116675375,
+     "mode": "mw-payable",
+     "mw": 17205360834,
+     "residual": 6003591508
+    },
+    "block": 26761244,
+    "fee": "7596474129096220 = 0.759647 %",
+    "stETH": {
+     "X_obs": 2270696617692125330,
+     "idle": 2253447329580800809,
+     "implied_fee": 7596474129096221,
+     "mode": "liquidity binds",
+     "model": 2270696617692125330,
+     "mw": 31437978694800825395,
+     "residual": 0
+    },
+    "weETH": {
+     "X_obs": 0,
+     "idle": 0,
+     "mw": 0,
+     "residual": 0
+    }
+   },
+   "raw": [
+    "findings/snapshots/s129-20270102T0122Z/per-lane-bound-26759000.txt",
+    "findings/snapshots/s129-20270102T0122Z/per-lane-bound-26761244.txt"
+   ],
+   "usdc_mw_payable_held": "from dated edge 26,754,245 (s114/M-505) to >=26,761,244 = >=6,999 blocks, across a 0.0704 pp fee change => mode is vault instant liquidity, not a fee artefact"
+  },
+  "M_572_head_conversion_correction": {
+   "claim": "s128 recorded 'head at start 26,762,434 (0x19857c2)'. 0x19857c2 = 26,761,154 (ts 1798851803 = 2027-01-02T01:03:23Z, exactly s128 tick start) and 26,762,434 = 0x1985cc2 did not exist then and does not exist now (head 26,761,251 at 01:22:59Z, 3 RPCs agree). Corrected head at s128 start = 26,761,154; any block offset derived from the s128 head is short by 1,280 blocks (~4.3 h). No pin in the record is affected (all pins are decimal eth_call/eth_getLogs output). Sweep of every decimal/(0xhex) pair in findings/S13x..S15x + brief.txt: exactly one genuine mismatch (this line).",
+   "kind": "OBSERVED"
+  },
+  "deps": "pycryptodome AND requests absent again (13th tick s117..s129); installed Crypto 4.8.1 / requests 2.34.2",
+  "fee_series": {
+   "events": 0,
+   "fee_now": "7596474129096220 = 0.759647 %",
+   "head": 26761249,
+   "held_ge_blocks_since_26760429": 820,
+   "last_withdraw_move": 26760429,
+   "request_fee_moves": 0,
+   "window": [
+    26761156,
+    26761249
+   ],
+   "withdraw_fee_moves": 0
+  },
+  "head_at_012259Z": 26761251,
+  "head_rpc_agreement": "drpc/publicnode/mevblocker all 26761251",
+  "head_start": 26761245,
+  "head_start_hex": "0x198581d",
+  "mode": "read-only",
+  "not_measured": [
+   "second clock (not re-run s115..s129)",
+   "authority probe (last s127, next due s130)",
+   "preregs (rule 98)",
+   "11 inner flash-loan actions (vault-internal, out of scope)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7596474129096220 (already-recorded s125 move, rule 180)",
+   "keys": 75,
+   "new": 0,
+   "pin": "0x1985820"
+  },
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "utc_start": "2027-01-02T01:22Z",
+  "verdict": "NOT PAYABLE; S28 stands",
+  "watch": {
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "note": "AM and LP both -3,409,392,452,039 wei with float+supply unchanged => out-of-scope vault NAV drift, 0 wei unattributed",
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x1985820",
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "stETH_rate": "1.164444700703282496",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "updated": "tick s129 2027-01-02T01:2xZ",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
