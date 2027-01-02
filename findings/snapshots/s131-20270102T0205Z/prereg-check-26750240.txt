@@ -1,0 +1,16 @@
+# prereg pin 26746657 (0x509921cb7ba7451a573253f6b323e3764ddf72f6266925a0deb01d24c59714bf)  check pin 26750240
+  shares  pre 1775983051750197739  now 1775983051750197739  SAME
+  idle    pre 2225970955420390693  now 2226125445710656194  delta +154490290265501
+  rate    pre 1.253373985312944416  now 1.253460973919121368  delta +8.698860617695203246e-05 (+0.006940355%)
+  identity residual now 0 (0 = balance == shares*pooled//shares)
+  fee     pre 11011733042269290  now 10994913434618710  CHANGED (ceiling moved - re-bisect)
+  X_obs   model pre 2250755676068630790  now 2250873606162682940  delta 117930094052150
+  TokenRebased in (26746657, 26750240]: 1
+    block 26750230 tx 0xf449026f8e725237… timeElapsed 86400 rate 1.253373985312944416 -> 1.253460973919121368 (+0.006940355%, 2.5332%/yr)
+      APR 2.5332% INSIDE the pre-registered band [2.0, 3.5]
+
+  model step at block 26750230 on the FROZEN share count 1775983051750197739:
+    2225970955420390693 -> 2226125445710656194 = +154490290265501
+
+VERDICT CONFIRMED - idle stepped +154490290265501 == the model step to the wei (residual 0). idle = shares*rate holds across a block-dated rebase.
+  X_obs moved +117930094052150 (fee CHANGED)

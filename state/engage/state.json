@@ -6124,7 +6124,97 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s130 2027-01-02T01:4xZ (sandbox clock; order by file position)",
+ "tick_s131": {
+  "M_576_prereg_confirmed": {
+   "artifact": "findings/S158-ARMED-FALSIFIER-CONFIRMED-AT-ITS-OWN-EVENT.md",
+   "check_pin": 26750240,
+   "claim": "the frozen S118/M-420 prereg (recorded 2026-12-31T00:43:33Z, pre_pin 26,746,657, hash 0x509921cb7ba7451a573253f6b323e3764ddf72f6266925a0deb01d24c59714bf, shares 1,775,983,051,750,197,739) is CONFIRMED at its own event: TokenRebased at 26,750,230 (tx 0xf449026f8e725237.., timeElapsed 86,400), rate 1.253373985312944416 -> 1.253460973919121368 (+0.006940355 %, 2.5332 %/yr inside the frozen band [2.0,3.5]); idle 2,225,970,955,420,390,693 -> 2,226,125,445,710,656,194 = +154,490,290,265,501 == the model step on the FROZEN share count, residual 0, identity residual 0; due mode 26,750,233 vs actual 26,750,230 => inside the M-430 window [26,750,228, 26,750,277]",
+   "kind": "OBSERVED",
+   "raw": "findings/snapshots/s131-20270102T0205Z/prereg-check-26750240.txt",
+   "verdict": "CONFIRMED"
+  },
+  "M_577_flow_that_hid_it": {
+   "artifact": "findings/S158-ARMED-FALSIFIER-CONFIRMED-AT-ITS-OWN-EVENT.md",
+   "claim": "check at 26,750,290 returns FLOW_OR_BROKEN; bisecting sharesOf(AM) over (26,746,657, 26,750,290] localises the ENTIRE share change to one block: 26,750,248 added +22,128,775,999,816,254 vault shares (+1.246 %) 18 blocks after the rebase (the already-recorded S138 flow). The only valid adjudication window is [26,750,231, 26,750,247] (17 blocks).",
+   "kind": "OBSERVED+INFERRED",
+   "raw": "findings/snapshots/s131-20270102T0205Z/prereg-check-26750290.txt",
+   "verdict": "why 13 ticks of 'preregs not re-run' hid a fired prediction"
+  },
+  "M_578_second_event_and_identity": {
+   "artifact": "findings/S158-ARMED-FALSIFIER-CONFIRMED-AT-ITS-OWN-EVENT.md",
+   "check_pin": 26757377,
+   "claim": "same law at the 26,757,377 TokenRebased (tx 0x0492f6b2e652cd053b..): shares identical across it (1,798,032,670,294,883,865), rate 1.253460973919121368 -> 1.253553641793534679 (+0.007392960 %, 2.6984 %/yr), model step +166,619,865,681,954 == idle delta, residual 0. At head-1 26,761,453 the identity idle == sharesOf(AM)*getTotalPooledEther()//getTotalShares() == 2,253,447,329,580,800,809 with residual 0, and sharesOf(AM) fell 385,362,313,186,351 before 26,759,000 => the bit-identical `idle` column (M-396, pins A/B/C/D) is frozen because the share count is frozen",
+   "kind": "OBSERVED",
+   "raw": "findings/snapshots/s131-20270102T0205Z/second-rebase-and-head-identity.txt"
+  },
+  "bound_repin_trigger": "DID NOT FIRE - fee unchanged (0 moves) and stETH idle delta 0 at 26,761,453 (4th consecutive pin, 2,253,447,329,580,800,809); fee-edge-four-pool.py deliberately NOT re-run (S157/M-574 three-pin law stands)",
+  "deps": "pycryptodome AND requests absent again (15th tick s117..s131); installed Crypto 4.8.1 / requests 2.34.2",
+  "drift_not_event": "mw 31,437,974,926,524,957,353 (pin C 26,761,349) -> 31,437,971,158,249,089,310 (26,761,453) = -3,768,275,868,043 over 104 blocks; recorded -35,870,919,553 wei/blk projects -3,730,575,633,512 => 1.0 % larger; per-block rate NOT re-measured, residual recorded unfitted (rule 151)",
+  "fee_series": {
+   "events": 0,
+   "fee_now": "7368655560654280 = 0.736866 %",
+   "held_blocks": 130,
+   "last_withdraw_move": 26761323,
+   "request_fee_moves": 0,
+   "window": [
+    26761351,
+    26761453
+   ],
+   "withdraw_fee_moves": 0
+  },
+  "head_rpc_agreement": "drpc/publicnode/mevblocker all 26761450",
+  "head_start": 26761450,
+  "head_start_hex": "0x19858ea",
+  "lane_26761453": {
+   "NAV_eq_mw": true,
+   "fee": "7368655560654280",
+   "idle": 2253447329580800809,
+   "model": 2270175470686536101,
+   "mw": 31437971158249089310,
+   "mw_minus_model": 29167795687562553209,
+   "mw_over_X": 13.848256,
+   "nav": 31437971158249089310
+  },
+  "mode": "read-only",
+  "not_measured": [
+   "second clock (not re-run s115..s131)",
+   "authority probe (next due s133)",
+   "11 inner MorphoFlashLoanFuse actions (vault-internal, out of scope)",
+   "B-reachability at historical blocks (S152, two pins both no)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7368655560654280 (already-recorded s130 move; rule 180: drift is NOT a move count)",
+   "keys": 75,
+   "new": 0,
+   "pin": "0x19858ec"
+  },
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "unit": "the ONE falsifiable item still open: adjudicate the S118/M-420 armed prereg against its own due event (never re-run s127..s130)",
+  "utc_start": "2027-01-02T02:02Z",
+  "verdict": "NOT PAYABLE; S28 stands (out-of-scope PlasmaVault 0xB8a4..715E and out-of-scope Morpho/Lido fuses); nothing open",
+  "watch": {
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "note": "float bit-identical to s129/s130 => no rebase since 26,757,377; surplus byte-identical to s65..s130",
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x19858ec",
+   "pin_decimal": 26761452,
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "sub_probes_rc": "five rc=0",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "updated": "tick s131 2027-01-02T02:0xZ (sandbox clock; order by file position)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
