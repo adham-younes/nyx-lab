@@ -1,0 +1,84 @@
+# L1 MODEL - bounded exhaustive check of the three index sites
+CASES 3528 | VIOLATIONS 0 | OOB 0
+RESULT L1 PASS
+
+# L2 DEPLOYED - boundary probe (books are empty; head state)
+# storage proxy resolved on-chain: router.getAmmGovernancePoolConfiguration(asset)[2]
+
+## USDC AmmStorage proxy 0xb3d1c1ab4d30800162da40eb18b3024154924ba5 (V2, 0.62)
+getLastSwapId -> 1378
+getSwapIds chunk=0 (expect revert IPOR_009): REVERT execution reverted: IPOR_009
+getSwapIds chunk=50 (expect accepted): OK totalCount=0 idsLen=64
+getSwapIds chunk=51 (expect revert IPOR_010): REVERT execution reverted: IPOR_010
+getSwapIds offset=0 chunk=1 (empty registry): OK totalCount=0 idsLen=64
+getSwapIds offset=1 chunk=1 (offset>total): OK totalCount=0 idsLen=64
+getSwapsPayFixed off=0 chunk=50: OK totalCount=0 len=64
+getSwapsReceiveFixed off=0 chunk=50: OK totalCount=0 len=64
+
+## USDT AmmStorage proxy 0x364f116352eb95033d73822ba81257b8c1f5b1ce (V2, 0.62)
+getLastSwapId -> 463
+getSwapIds chunk=0 (expect revert IPOR_009): REVERT execution reverted: IPOR_009
+getSwapIds chunk=50 (expect accepted): OK totalCount=0 idsLen=64
+getSwapIds chunk=51 (expect revert IPOR_010): REVERT execution reverted: IPOR_010
+getSwapIds offset=0 chunk=1 (empty registry): OK totalCount=0 idsLen=64
+getSwapIds offset=1 chunk=1 (offset>total): OK totalCount=0 idsLen=64
+getSwapsPayFixed off=0 chunk=50: OK totalCount=0 len=64
+getSwapsReceiveFixed off=0 chunk=50: OK totalCount=0 len=64
+
+## weETH AmmStorage proxy 0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5 (V1, 0.67)
+getLastSwapId -> 0
+getSwapIds chunk=0 (expect revert IPOR_009): REVERT execution reverted: IPOR_009
+getSwapIds chunk=50 (expect accepted): OK totalCount=0 idsLen=64
+getSwapIds chunk=51 (expect revert IPOR_010): REVERT execution reverted: IPOR_010
+getSwapIds offset=0 chunk=1 (empty registry): OK totalCount=0 idsLen=64
+getSwapIds offset=1 chunk=1 (offset>total): OK totalCount=0 idsLen=64
+getSwapsPayFixed off=0 chunk=50: OK totalCount=0 len=64
+getSwapsReceiveFixed off=0 chunk=50: OK totalCount=0 len=64
+RESULT L2 PASS
+
+# L4 LIVE - cross-array walk on a NON-EMPTY registry
+
+## block 0x169a220 (23700000) buyer 0x96900ee60c4e20f61d5b08c5608c52a1cd9c18ff
+  getSwapIds totalCount=3 len=3 | payFixed total=2 len=2 | receiveFixed total=1 len=1
+  CONCAT MATCH getSwapIds==[payFixed ids, receiveFixed ids]: True
+  IDSINDEX position-consistent: payFixed 2/2, receiveFixed 1/1
+  PARTITION chunk=1: pages==full True (3 ids)
+  PARTITION chunk=2: pages==full True (3 ids)
+  PARTITION chunk=3: pages==full True (3 ids)
+  PARTITION chunk=5: pages==full True (3 ids)
+  PARTITION chunk=50: pages==full True (3 ids)
+  MIXED PAGE offset=1 chunk=2 -> [(1374, 0), (1372, 1)] (expect [(1374,0),(1372,1)]): True
+  BOUNDARY offset=3: len=0 (expect 0)
+  BOUNDARY offset=4: len=0 (expect 0)
+
+## block 0x16fbca0 (24100000) buyer 0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35
+  getSwapIds totalCount=2 len=2 | payFixed total=2 len=2 | receiveFixed total=0 len=0
+  CONCAT MATCH getSwapIds==[payFixed ids, receiveFixed ids]: True
+  IDSINDEX position-consistent: payFixed 2/2, receiveFixed 0/0
+  PARTITION chunk=1: pages==full True (2 ids)
+  PARTITION chunk=2: pages==full True (2 ids)
+  PARTITION chunk=3: pages==full True (2 ids)
+  PARTITION chunk=5: pages==full True (2 ids)
+  PARTITION chunk=50: pages==full True (2 ids)
+  BOUNDARY offset=2: len=0 (expect 0)
+  BOUNDARY offset=3: len=0 (expect 0)
+RESULT L4 PASS
+
+# L3 CALLERS - who consumes a page, across every cached verified source
+
+## getSwapIds( occurrences=7 non-declaration=0
+
+## getSwapsPayFixed( occurrences=7 non-declaration=0
+
+## getSwapsReceiveFixed( occurrences=7 non-declaration=0
+
+## _getPositions( occurrences=9 non-declaration=6
+   AmmStorageBaseV1.sol:5275  _getPositions(
+   AmmStorageBaseV1.sol:5293  _getPositions(
+   lib/ipor-protocol/contracts/amm/AmmStorage.sol:198  return (ids.length, _getPositions(_swapsPayFixed.swaps, ids, offset, chunkSize));
+   lib/ipor-protocol/contracts/amm/AmmStorage.sol:207  return (ids.length, _getPositions(_swapsReceiveFixed.swaps, ids, offset, chunkSize));
+   AmmStorageBaseV1.sol:5261  _getPositions(
+   AmmStorageBaseV1.sol:5279  _getPositions(
+RESULT L3 consumers exist
+
+VERDICT L1/L2/L4 pass

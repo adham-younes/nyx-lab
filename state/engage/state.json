@@ -6772,5 +6772,143 @@
   "labels": [
    "OBSERVED"
   ]
+ },
+ "tick_s137": {
+  "utc_start": "2027-01-02T04:02Z",
+  "mode": "post_window_readonly",
+  "tx_sent": false,
+  "head_watch": 26762047,
+  "head_l2": 26762071,
+  "unit": "class C-137 (pagination/offset index algebra) named, measured, closed negative",
+  "unit_why": "brief item (k): the one un-classed seam S163 left visible; no open hypothesis and the rebase is 8h away",
+  "alarm_set": {
+   "watch": "WATCH 0x1985b3f impl_drift=0 wiring_drift=0 soap_nonzero=0 dRate_bad=0 pause_disagree=0 emerg_not_owner=0",
+   "sub_probes": "five rc=0",
+   "pause": "24/52 of 76",
+   "wiring": "GREEN",
+   "steth_float": "0.025635320984763933 bit-identical s129..s137 => no rebase since 26,757,377",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "param": "keys=75 drift=1 new=0 (already-recorded s130 fee move)",
+   "fee_series": {
+    "cursor": 26762047,
+    "window": [
+     26761944,
+     26762047
+    ],
+    "moves": 0,
+    "fee_wad": "7368655560654280",
+    "fee_pct": 0.736866,
+    "set_block": 26761323,
+    "held_blocks": 724
+   },
+   "deps": "Crypto and requests absent at container start (21st consecutive tick), installed 4.8.1/2.34.2 first"
+  },
+  "result": "L1 3528 cases 0 violations 0 OOB; L2 boundary + MAX_CHUNK=50 measured on all three in-scope storages; L4 mixed-registry pins exact; L3 0 on-chain consumers",
+  "not_measured": [
+   "rebase (not yet due)",
+   "authority probe (due s139)",
+   "fee-edge-four-pool (trigger did not fire)",
+   "third-party inlined code"
+  ],
+  "payable": false,
+  "finding": "findings/S164-PAGINATION-INDEX-ALGEBRA-CLOSED.md"
+ },
+ "M-595_class_C137_named": {
+  "finding": "S164",
+  "status": "OBSERVED",
+  "class": "every position computed in the swap-id registry (page size, in-array position, idsIndex) and whether any can address the wrong element",
+  "sites": [
+   "PaginationUtils.sol:5 / AmmStorageBaseV1.sol:164 resolveResultSetSize",
+   "AmmStorage.sol:226-237 getSwapIds cross-array walk",
+   "AmmStorage.sol:456-462 _getPositions ids[i+offset]",
+   "AmmStorage.sol:569,580,606-618,625-638 idsIndex append + swap-and-pop"
+  ],
+  "routes": [
+   "R1 OOB read (revert only)",
+   "R2 partition duplicate/omission (wrong answer)",
+   "R3 idsIndex drift (wrong answer + orphan)",
+   "R4 direction tag (wrong answer)"
+  ],
+  "facts": "resolveResultSetSize is internal pure => inlined, V1 copy byte-identical logic; MAX_CHUNK_SIZE=50 (AmmStorageBaseV1.sol:160); _lastSwapId is uint32 (AmmStorage.sol:41) so no truncating cast route"
+ },
+ "M-596_L1_model": {
+  "finding": "S164",
+  "status": "OBSERVED",
+  "cases": 3528,
+  "violations": 0,
+  "oob": 0,
+  "domain": "payFixedLen 0..6 x receiveFixedLen 0..6 x chunk 1..8 x offset 0..total+2 + partition at chunk 1,2,3,50"
+ },
+ "M-597_L2_deployed_boundary": {
+  "finding": "S164",
+  "status": "OBSERVED",
+  "head": 26762071,
+  "storages": {
+   "USDC": {
+    "proxy": "0xb3d1c1ab4d30800162da40eb18b3024154924ba5",
+    "era": "AmmStorage V2 0.62",
+    "lastSwapId": 1378
+   },
+   "USDT": {
+    "proxy": "0x364f116352eb95033d73822ba81257b8c1f5b1ce",
+    "era": "AmmStorage V2 0.62",
+    "lastSwapId": 463
+   },
+   "weETH": {
+    "proxy": "0x77fe3a8e8d1d73df54ca07674bf1bd6c5841e3b5",
+    "era": "AmmStorageBaseV1 0.67",
+    "lastSwapId": 0
+   }
+  },
+  "resolved_by": "router.getAmmGovernancePoolConfiguration(asset)[2] on-chain (S1-SCOPE-MAP lists the IMPLEMENTATIONS for USDC/USDT - known trap, reproduced: impl answered getLastSwapId=0)",
+  "cross_check": "1378 USDC / 463 USDT == S60/M-194 open counts",
+  "boundary": "chunk=0 -> IPOR_009, chunk=51 -> IPOR_010, chunk=50 accepted, offset>total -> empty, identical on all three",
+  "registries_at_head": "empty on both pools (totalCount=0) => head state cannot exercise the cross-array walk"
+ },
+ "M-598_L4_live_mixed_registry": {
+  "finding": "S164",
+  "status": "OBSERVED",
+  "pin1": {
+   "block": 23700000,
+   "buyer": "0x96900ee60c4e20f61d5b08c5608c52a1cd9c18ff",
+   "pf": 2,
+   "rf": 1,
+   "totalCount": 3,
+   "concat": "exact",
+   "idsIndex": "3/3 position-exact",
+   "partitions": "chunk 1,2,3,5,50 all reproduce the full list",
+   "mixed_page": "offset=1 chunk=2 -> [(1374,0),(1372,1)] exact",
+   "boundary": "offset 3 and 4 -> empty"
+  },
+  "pin2": {
+   "block": 24100000,
+   "buyer": "0xfd9f45f118f0a6aaa0eb1491576e79e6899c4e35",
+   "pf": 2,
+   "rf": 0,
+   "totalCount": 2,
+   "concat": "exact",
+   "idsIndex": "2/2",
+   "partitions": "chunk 1,2,3,5,50 exact",
+   "boundary": "offset 2 and 3 -> empty"
+  },
+  "buyer_source": "getters only: getSwap(direction,id).buyer (no logs)",
+  "byproduct": "at 26,705,920 ids 1341..1378 still answer getSwap with state=0 (=INACTIVE, IporTypes.sol:7-10) while the account arrays are empty => close flips only state (AmmStorage.sol:616); a readable struct is not an orphan id"
+ },
+ "M-599_L3_no_onchain_consumer": {
+  "finding": "S164",
+  "status": "OBSERVED",
+  "getSwapIds": "7 occurrences, 0 non-declaration",
+  "getSwapsPayFixed": "7/0",
+  "getSwapsReceiveFixed": "7/0",
+  "conclusion": "pagination surface has only off-chain lens consumers => R1..R4 cannot change state; payable impact none"
+ },
+ "M-600_alarm_set_s137": {
+  "finding": "S164",
+  "status": "OBSERVED",
+  "head": 26762047,
+  "see": "tick_s137.alarm_set"
  }
 }

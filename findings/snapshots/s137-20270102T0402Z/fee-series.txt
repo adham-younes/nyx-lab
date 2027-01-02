@@ -1,0 +1,4 @@
+# fee-event-series manager=0xad88f84c152f9a65f71472235f9e8f3f63abee79 window=[26761944, 26762047] head=26762047 log_rpc=https://rpc.mevblocker.io chunk=3000
+# RAW_LOGS 0 events over [26761944, 26762047]
+FEE-SERIES 26762047 | withdraw_fee_moves=0 | request_fee_moves=0 | last_withdraw_move=26761323 | window=[26761944, 26762047] | events=0
+FEE_RC=0
