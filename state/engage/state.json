@@ -6339,7 +6339,7 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s135 2027-01-02T03:3xZ - class C-135 closed negative (S162/M-588..M-590)",
+ "updated": "tick s136 2027-01-02T03:5xZ - class C-136 (unchecked blocks) named, measured, closed negative (S163/M-591..M-594)",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
@@ -6683,5 +6683,94 @@
   ],
   "payable": false,
   "findings": "findings/S162-NARROWING-CAST-FAMILY-CLOSED.md"
+ },
+ "M-591_class_C136_named": {
+  "finding": "S163",
+  "class": "C-136 every unchecked block in the executed code, and whether any arithmetic in one can wrap",
+  "routes": [
+   "LOOP_COUNTER",
+   "UNDERFLOW",
+   "OVERFLOW",
+   "CAST_IN_BLOCK"
+  ],
+  "instrument": "findings/harness/unchecked-block-census.py (Sourcify v2, decl attribution, guard scan)",
+  "result": "11 unique IPOR-authored unchecked blocks in 13 implementations: 9 LOOP_COUNTER, 2 in IporMath.divisionInt (L24 div/mod, L41 signed mul)",
+  "verdict": "C-136 CLOSED NEGATIVE - 0 unguarded wrap-capable arithmetic ops in IPOR-authored code",
+  "labels": [
+   "OBSERVED"
+  ]
+ },
+ "M-592_divisionInt_non_wrapping_proof": {
+  "finding": "S163",
+  "claim": "IporMath.divisionInt L41 z = int256(divAbs)*(sign|1) cannot wrap for ANY input",
+  "proof": [
+   "unchecked keeps the div-by-zero trap => absY>=1 at L41",
+   "x==type(int256).min reverts at L13 (checked -x) => absX<=2^255-1",
+   "divAbs=absX/absY<=2^255-1=type(int256).max => cast value-preserving",
+   "(sign|1) in {+1,-1} => product in [-(2^255-1), 2^255-1]"
+  ],
+  "callers": "exactly one: InterestRates.sol:38 with y=YEAR_IN_SECONDS",
+  "labels": [
+   "OBSERVED",
+   "INFERRED"
+  ]
+ },
+ "M-593_rounding_asymmetry_bounded": {
+  "finding": "S163",
+  "site1": "IporMath.divisionInt L31 (>) vs L35 (>=) - negative ties round toward zero, positive ties away",
+  "site2": "InterestRates._toQuadruplePrecisionInt L86-95 - +1 nudge only when number % decimals > 0, i.e. positives only",
+  "bound": "<= 1 wad unit of the rate (1e-18 relative); (2) direction makes a positive exponent larger => adverse to the actor who would exploit it",
+  "verdict": "recorded, not a candidate",
+  "labels": [
+   "OBSERVED",
+   "INFERRED"
+  ]
+ },
+ "M-594_alarm_set_s136": {
+  "finding": "S163",
+  "watch": {
+   "block": "0x1985ad6",
+   "dec": "26761942",
+   "impl_drift": 0,
+   "wiring_drift": 0,
+   "soap_nonzero": 0,
+   "dRate_bad": 0,
+   "pause_disagree": 0,
+   "emerg_not_owner": 0,
+   "pause": "24 of 76",
+   "wiring": "GREEN",
+   "steth_float": "0.025635320984763933 bit-identical s129..s136",
+   "surplus_usdc": "708.639481",
+   "surplus_usdt": "898.585890"
+  },
+  "param": {
+   "keys": 75,
+   "drift": 1,
+   "new": 0,
+   "note": "s130 fee move, already recorded (rule 180)"
+  },
+  "fee_series": {
+   "moves": 0,
+   "window": [
+    26761843,
+    26761943
+   ],
+   "cursor": 26761943,
+   "fee_wad": "7368655560654280",
+   "fee_pct": 0.736866,
+   "set_block": 26761323,
+   "held_blocks": 620
+  },
+  "authority_probe": {
+   "block": 26761954,
+   "due": "s136",
+   "setter_only": "0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6",
+   "others": "IPOR_014 0x068ca9d8",
+   "membership_change": false,
+   "crawler": "not run (rule 84)"
+  },
+  "labels": [
+   "OBSERVED"
+  ]
  }
 }
