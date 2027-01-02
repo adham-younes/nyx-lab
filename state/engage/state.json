@@ -755,6 +755,12 @@
   "kind": "UNKNOWN",
   "pin": 26757397
  },
+ "M-567_unknown_closed": {
+  "artifact": "findings/S155-MINT-26757397-IS-EXECUTE-FEE-MINT.md",
+  "at": "2027-01-02T01:05Z",
+  "claim": "The 26,757,397 share mint is the operator's own execute() fee mint: single tx 0x6d1fdf83.. from ops EOA 0x6d3b..e6e6, sel 0xbaae8abf, 2 fuses (StEthWrapperFuse.wrap 483,072,331,104,732 then MorphoFlashLoanFuse 4,699.150221 WETH with 11 inner actions); the mint 2,579,553,360,075,153,199 is Transfer(0x0 -> 0x861c1cdc..25e8) and equals d_supply exactly while treasury shares are byte-identical. Rate ROSE +0.049828 % => not dilutive. The brief's '1.0007 stETH without shares' (1,000,682,677,363,434,299 wei) reproduces but is a NAV rise, not an anomaly.",
+  "kind": "OBSERVED+INFERRED"
+ },
  "archive_capability_20261227T0305Z": {
   "address_cap": "none (12-addr filter OK)",
   "at": "2026-12-27T03:05:00Z",
@@ -5736,7 +5742,121 @@
    "wiring_drift": 0
   }
  },
- "updated": "tick s126 2027-01-02T00:3xZ",
+ "tick_s128": {
+  "M-568_mint_attributed": {
+   "block": 26757397,
+   "calldata_bytes": 4324,
+   "caller": "0x6d3be3f86fb1139d0c9668bd552f05fcb643e6e6",
+   "gasUsed": 2643949,
+   "kind": "OBSERVED",
+   "mint": "Transfer(0x0 -> 0x861c1cdc83a58821068845a1c47d9167e9fb25e8, 2579553360075153199)",
+   "recipient_code_bytes": 1594,
+   "recipient_delta_equals_d_supply": true,
+   "recipient_named_by_vault_getters": false,
+   "recipient_shares_b": 9676864295859306823,
+   "recipient_shares_b_minus_1": 7097310935784153624,
+   "recipient_sourcify": "404 unverified",
+   "selector": "0xbaae8abf execute((address,bytes)[])",
+   "status": "0x1",
+   "treasury_shares": "2844611436591447877984 byte-identical at b-1 and b",
+   "tx": "0x6d1fdf836d7dc116de5496619fd63eb7d313d4489edcda695bdf269fd7d8809d",
+   "txs_in_block": 183,
+   "txs_touching_AM": 1
+  },
+  "M-569_fuse_actions": {
+   "action0": {
+    "arg_wei": 483072331104732,
+    "fuse": "0x8a78797412407f33cfe3026cfbcfb73c2b27c4d2",
+    "name": "StEthWrapperFuse",
+    "sel": "0xa59f3e0c",
+    "token_transfer_check": "vault stETH -483072331104730 vs arg 483072331104732 => 2 wei"
+   },
+   "action1": {
+    "amount_wei": 4699150221383461834942,
+    "fuse": "0x4a6e3f7305a331ff85359e2a3e45c42ed9db52ac",
+    "inner_actions": 11,
+    "name": "MorphoFlashLoanFuse",
+    "sel": "0xedc3c229",
+    "token": "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2 WETH"
+   },
+   "kind": "OBSERVED",
+   "wstETH_delta_of_vault": 32722302988539
+  },
+  "M-570_accounting": {
+   "correction": "a gain raises totalAssets at constant supply by definition (rule 185); the mint is a fee slice, NOT a deposit and NOT an anomaly; the 10 % performance-fee figure is a HYPOTHESIS transplanted from the USDC vault (S146)",
+   "d_supply": 2579553360075153199,
+   "d_supply_pct": 0.001419,
+   "d_ta": 1029177224475519312,
+   "d_ta_minus_mint_value_wei": 1000682677363434299,
+   "d_ta_pct": 0.051247,
+   "deposit_equivalent_shares": 9.316932e+19,
+   "kind": "OBSERVED+INFERRED",
+   "mint_over_deposit_equiv": 0.027687,
+   "mint_value_at_pre_rate_wei": 28494547112085013,
+   "no_token_rebased_at_block": "S154/M-565 locates the rebase at 26,757,377 (20 blocks earlier) => not a rebase (rule 182)",
+   "rate_pct": 0.049828,
+   "rate_post": "0.01105181450695316",
+   "rate_pre": "0.01104631040129166"
+  },
+  "artifact": "findings/S155-MINT-26757397-IS-EXECUTE-FEE-MINT.md",
+  "deps": "pycryptodome AND requests both absent at container start (12th tick running); installed Crypto 4.8.1 / requests 2.34.2",
+  "fee_series": {
+   "events": 0,
+   "fee_now": "7596474129096220 = 0.759647 %",
+   "held_ge_blocks_since_26760429": 726,
+   "last_withdraw_move": 26760429,
+   "request_fee_moves": 0,
+   "window": [
+    26761049,
+    26761155
+   ],
+   "withdraw_fee_moves": 0
+  },
+  "head_start": 26762434,
+  "head_start_hex": "0x19857c2",
+  "last_read_pin": 26757697,
+  "mode": "post_window_readonly",
+  "not_measured": [
+   "per-lane bound row at blockNumber-1",
+   "steth-mw-drift-slots drift profile",
+   "second clock (lido-oracle-clock.py)",
+   "preregs (not re-recorded, rule 98)",
+   "authority probe (next due s130)",
+   "inner 11 flash-loan actions (vault-internal, out of scope)"
+  ],
+  "param": {
+   "drift": 1,
+   "drift_key": "withdrawManager.getWithdrawFee 9271774321361920 -> 7596474129096220",
+   "keys": 75,
+   "new": 0,
+   "note": "the drift is the ALREADY-RECORDED s125 move (rule 180) - not a new move",
+   "pin": "0x19857c3"
+  },
+  "raw": "findings/snapshots/s128-20270102T0105Z/mint-block-26757397.txt",
+  "stage": "post_window_readonly",
+  "tx_sent": false,
+  "unit": "close M-567: name the caller of the 26,757,397 share mint and classify it",
+  "utc_start": "2027-01-02T01:03Z",
+  "verdict": "NOT PAYABLE; S28 stands (out-of-scope PlasmaVault 0xB8a4..715E, out-of-scope fee recipient 0x861c..25e8, out-of-scope Morpho/Lido fuses)",
+  "watch": {
+   "dRate_bad": 0,
+   "emerg_not_owner": 0,
+   "impl_drift": 0,
+   "pause": "24/52 of 76",
+   "pause_disagree": 0,
+   "pin": "0x19857c2",
+   "soap_nonzero": 0,
+   "stETH_float": "0.025635320984763933",
+   "stETH_rate": "1.164444831332046403",
+   "surplus": {
+    "USDC": "708.639481",
+    "USDT": "898.585890"
+   },
+   "wiring": "GREEN",
+   "wiring_drift": 0
+  }
+ },
+ "updated": "tick s128 2027-01-02T01:05Z",
  "watch_tick_26712500": {
   "block_freeze_stakeflow": 26712490,
   "block_upgrade_wiring_pause": 26712500,
